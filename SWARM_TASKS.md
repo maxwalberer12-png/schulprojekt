@@ -27,7 +27,7 @@ Files: `components/ArbeitsblattToolbar.tsx`, `tests/worksheet_toolbar.test.cjs`,
 Verify: `node tests/worksheet_toolbar.test.cjs`
 Scope: Schülerblatt/Lösungsblatt sichtbar und semantisch eindeutig; Tastatur, aria-pressed oder tabs, Druckauswahl separat. Beide Modi mit identischen Aufgaben-IDs und stabiler Seitenwahl testen.
 
-## TASK-004 [TODO] [COMPLEX] A4-Print-CSS konsolidieren
+## TASK-004 [DONE] [COMPLEX] A4-Print-CSS konsolidieren
 Files: `components/ArbeitsblattPrintStyles.tsx`, `tests/worksheet_print_contract.test.cjs`, `faecher/README.md`
 Verify: `node tests/worksheet_print_contract.test.cjs`
 Scope: A4-Ränder und Seitenfläche ohne Doppelmargen, keine Preview-Transforms oder App-Bedienflächen beim Druck, eindeutige Breaks. Bestehende Maße nicht unbelegt ersetzen. CSS-Rendervertrag für Schüler/Lösung/beide und Mehrseiten testen; tatsächliche PDF-Abnahme folgt TASK-007.

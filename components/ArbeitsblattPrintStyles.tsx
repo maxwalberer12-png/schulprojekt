@@ -61,12 +61,22 @@ export function ArbeitsblattPrintStyles() {
             size: A4 portrait;
             margin: 10mm 12mm 10mm 12mm;
           }
-          body {
-            background: white !important;
+          html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          .no-print {
+          nav,
+          header,
+          aside,
+          button,
+          .no-print,
+          .generator-settings,
+          .preview-extras,
+          [data-blank-a4] {
             display: none !important;
           }
           .arbeitsblatt-scale-wrapper {
@@ -74,33 +84,116 @@ export function ArbeitsblattPrintStyles() {
             height: auto !important;
             position: static !important;
             margin: 0 !important;
+            padding: 0 !important;
+            transform: none !important;
           }
           .arbeitsblatt-scale-wrapper > div {
             width: 100% !important;
+            height: auto !important;
             transform: none !important;
             position: static !important;
+            top: auto !important;
+            left: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
           }
           #arbeitsblatt-print-area {
+            position: static !important;
+            left: auto !important;
+            top: auto !important;
             box-shadow: none !important;
             border: none !important;
+            border-radius: 0 !important;
+            outline: none !important;
             padding: 0 !important;
             margin: 0 !important;
+            gap: 0 !important;
             width: 100% !important;
             max-width: 100% !important;
             min-height: auto !important;
             overflow: visible !important;
+            background: transparent !important;
           }
           .arbeitsblatt-page {
+            position: static !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
             box-shadow: none !important;
             border: none !important;
+            border-radius: 0 !important;
+            outline: none !important;
             padding: 0 !important;
             margin: 0 !important;
             width: 100% !important;
             max-width: 100% !important;
+            height: auto !important;
             min-height: auto !important;
             background: transparent !important;
             break-inside: avoid !important;
             page-break-inside: avoid !important;
+          }
+          #arbeitsblatt-print-area[data-math-sheet="true"] {
+            display: block !important;
+            width: 703px !important;
+            min-width: 703px;
+            max-width: 703px !important;
+            margin: 0 auto !important;
+          }
+          #arbeitsblatt-print-area[data-math-sheet="true"] .arbeitsblatt-page {
+            width: 703px !important;
+            min-width: 703px;
+            max-width: 703px !important;
+            height: 1040px !important;
+            min-height: 1040px !important;
+            max-height: 1040px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            outline: none !important;
+            box-shadow: none !important;
+            display: flex !important;
+            flex-direction: column;
+            justify-content: space-between;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          #arbeitsblatt-print-area .arbeitsblatt-page.math-measure-only,
+          #arbeitsblatt-print-area .arbeitsblatt-page.hidden,
+          #arbeitsblatt-print-area[data-math-sheet="true"] .math-measure-only {
+            display: none !important;
+            break-before: auto !important;
+            page-break-before: auto !important;
+          }
+          #arbeitsblatt-print-area[data-math-print-ready="false"] .arbeitsblatt-page {
+            display: none !important;
+          }
+          #arbeitsblatt-print-area[data-math-print-ready="false"]::before {
+            content: "Druck noch nicht freigegeben. Bitte zur Vorschau zurückkehren und den Aufgabenumfang oder Seitenmodus prüfen.";
+            display: block;
+            visibility: visible;
+          }
+          .print-page-break {
+            page-break-before: always !important;
+            break-before: page !important;
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+          }
+          /* Multi-page visibility in print: force visible regardless of screen-hidden */
+          #arbeitsblatt-print-area .arbeitsblatt-page[data-screen-hidden="true"] {
+            position: static !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+          }
+          /* Enforce view visibility contract in print */
+          #arbeitsblatt-print-area[data-math-print-both="false"][data-math-active-view="student"] .arbeitsblatt-page[data-math-view="solution"],
+          #arbeitsblatt-print-area[data-math-print-both="false"][data-math-active-view="solution"] .arbeitsblatt-page[data-math-view="student"] {
+            display: none !important;
+          }
+          /* Suppress unwanted print artifacts */
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
           .task-block {
             break-inside: avoid !important;
@@ -118,26 +211,11 @@ export function ArbeitsblattPrintStyles() {
             margin-top: 8px !important;
             padding-top: 6px !important;
           }
-          #arbeitsblatt-print-area[data-math-sheet="true"] {
-            display: block !important; width: 703px !important; min-width: 703px; max-width: 703px !important;
-          }
-          #arbeitsblatt-print-area[data-math-sheet="true"] .arbeitsblatt-page {
-            width: 703px !important; min-width: 703px; max-width: 703px !important;
-            height: 1040px !important; min-height: 1040px !important;
-            padding: 0 !important; outline: none; display: flex;
-            break-inside: avoid; page-break-inside: avoid;
-          }
-          #arbeitsblatt-print-area[data-math-sheet="true"] .math-measure-only { display: none !important; }
-          #arbeitsblatt-print-area[data-math-print-ready="false"] .arbeitsblatt-page { display: none !important; }
-          #arbeitsblatt-print-area[data-math-print-ready="false"]::before {
-            content: "Druck noch nicht freigegeben. Bitte zur Vorschau zurückkehren und den Aufgabenumfang oder Seitenmodus prüfen.";
-            display: block; visibility: visible;
-          }
-          .print-page-break {
-            page-break-before: always !important;
-            break-before: page !important;
-            margin-top: 0 !important;
-            padding-top: 0 !important;
+          /* Neutralize interactive hover/focus rings on contenteditable */
+          #arbeitsblatt-print-area [contenteditable] {
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
           }
         }
       `}</style>
