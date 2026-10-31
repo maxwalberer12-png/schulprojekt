@@ -204,6 +204,7 @@ export function inspectPrintPageGeometry(pageElements, options = 'both') {
     }
   }
 
+  if (activeCount === 0) errors.push('No visible printable pages')
   return {
     valid: errors.length === 0,
     activeCount,
@@ -235,7 +236,7 @@ export function inspectPdfGeometry(pdfBuffer, expectedPages) {
   const TOLERANCE = 1.0
 
   const pageObjCount = (text.match(/\/Type\s*\/Page\b(?!s)/g) || []).length
-  let pageCount = mediaBoxes.length > 0 ? mediaBoxes.length : pageObjCount
+  let pageCount = pageObjCount
   if (pageCount === 0) {
     const countMatch = text.match(/\/Type\s*\/Pages[^>]*\/Count\s+(\d+)/)
     if (countMatch) {
@@ -276,260 +277,170 @@ export function inspectPdfGeometry(pdfBuffer, expectedPages) {
 export async function main() {
   await ensureServerRunning()
   const port = await getFreePort(9320)
-  const chrome = spawn(CHROME_PATH, [
-    '--headless=new',
-    `--remote-debugging-port=${port}`,
-    '--disable-gpu',
-    '--no-sandbox',
-    '--window-size=1440,900',
-    'about:blank',
-  ], { windowsHide: true, stdio: 'ignore' })
-
-  let ws
   const outDir = path.resolve('scratch/generator-ui')
   fs.mkdirSync(outDir, { recursive: true })
-
-  process.on('SIGINT', () => {
-    try { ws?.close() } catch {}
-    try { chrome.kill() } catch {}
-    process.exit(130)
-  })
-
+  // Never let a stale success file masquerade as this attempt's result.
+  fs.writeFileSync(path.join(outDir, 'latest-attempt.json'), JSON.stringify({status: 'running', startedAt: new Date().toISOString()}))
+  const chrome = spawn(CHROME_PATH, ['--headless=new', `--remote-debugging-port=${port}`, '--disable-gpu', '--no-sandbox', 'about:blank'], {windowsHide: true, stdio: 'ignore'})
+  let ws
+  const results = {viewports: {}, interactions: {}, printModes: {}, generatedAt: null}
   try {
     let targets
-    for (let i = 0; i < 50; i++) {
-      try {
-        targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
-        if (targets.some(t => t.type === 'page')) break
-      } catch {}
+    for (let i = 0; i < 80; i++) {
+      try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.some(t => t.type === 'page')) break } catch {}
       await new Promise(r => setTimeout(r, 100))
     }
     const target = targets?.find(t => t.type === 'page')
-    if (!target) throw new Error('Chrome unavailable')
-
+    assert(target, 'Chrome page unavailable')
     ws = new WebSocket(target.webSocketDebuggerUrl)
-    await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject })
+    await new Promise((resolve, reject) => {ws.onopen = resolve; ws.onerror = reject})
     const cdp = new CDPClient(ws)
-
-    await cdp.send('Page.enable')
-    await cdp.send('Runtime.enable')
-    await cdp.send('DOM.enable')
-    await cdp.send('CSS.enable')
-
-    const results = { viewports: {}, liveInteractions: {}, printGeometry: {}, pdf: {} }
-
-    const getPrintPages = async () => {
-      return await cdp.eval(`(() => {
-        const area = document.getElementById('arbeitsblatt-print-area');
-        if (!area) return [];
-        return [...area.querySelectorAll('.arbeitsblatt-page')].map(p => {
-          const main = p.querySelector('.math-page-main');
-          const footer = p.querySelector('.arbeitsblatt-footer');
-          const c = getComputedStyle(p);
-          return {
-            view: p.dataset.mathView || 'student',
-            pageIndex: p.dataset.mathPageIndex || '1',
-            display: c.display,
-            visibility: c.visibility,
-            width: p.getBoundingClientRect().width,
-            height: p.getBoundingClientRect().height,
-            mainHeight: main ? main.getBoundingClientRect().height : 0,
-            footerHeight: footer ? footer.getBoundingClientRect().height : 0,
-            measureOnly: p.classList.contains('math-measure-only'),
-            tasks: [...p.querySelectorAll('.task-block')].map(t => ({
-              id: t.dataset.taskId || '',
-              type: t.dataset.taskType || '',
-              height: t.getBoundingClientRect().height,
-            })),
-          };
-        });
-      })()`)
+    await cdp.send('Page.enable'); await cdp.send('Runtime.enable')
+    const sleep = ms => new Promise(r => setTimeout(r, ms))
+    const wait = async (expression, label = expression) => {
+      for (let i = 0; i < 200; i++) { if (await cdp.eval(expression)) return; await sleep(150) }
+      const diagnostic = await cdp.eval(`({url:location.pathname, printArea:document.querySelector('#arbeitsblatt-print-area')?.dataset, statuses:[...document.querySelectorAll('[role="status"],[role="alert"]')].map(e=>e.textContent), buttons:[...document.querySelectorAll('button')].filter(b=>/generier|aktualisier/i.test(b.textContent)).map(b=>({text:b.textContent,disabled:b.disabled}))})`)
+      throw new Error('Timed out: ' + label + '\n' + JSON.stringify(diagnostic))
     }
-
-    console.log('Testing Viewports (1440x900, 1280x720, 390x844)...')
+    const ready = () => wait(`document.querySelector('#arbeitsblatt-print-area')?.dataset.mathPrintReady === 'true'`, 'worksheet print-ready')
+    const clickText = async text => {
+      await wait(`(() => {const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(text)}); return !!b && Object.keys(b).some(k=>k.startsWith('__reactProps$') && typeof b[k]?.onClick==='function')})()`, 'hydrated action: ' + text)
+      assert.equal(await cdp.eval(`(() => {const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(text)}); if (!b || b.disabled) return false; b.click(); return true})()`), true, 'Missing button: ' + text)
+      await sleep(250)
+    }
+    const keyboardClick = async text => {
+      await wait(`(() => {const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(text)}); return !!b && Object.keys(b).some(k=>k.startsWith('__reactProps$') && typeof b[k]?.onClick==='function')})()`, 'hydrated keyboard action: ' + text)
+      assert.equal(await cdp.eval(`(() => {const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(text)}); if (!b || b.disabled) return false; b.focus(); return document.activeElement === b})()`), true, 'Focusable action: ' + text)
+      await cdp.send('Page.bringToFront')
+      await cdp.send('Input.dispatchKeyEvent', {type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32})
+      await cdp.send('Input.dispatchKeyEvent', {type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32})
+      await sleep(300)
+    }
+    const screenState = () => cdp.eval(`(() => {
+      const sheet = document.querySelector('.arbeitsblatt-page:not(.math-measure-only):not([data-screen-hidden="true"])') || document.querySelector('[data-blank-a4]');
+      const s = document.querySelector('.generator-settings'); if (!sheet || !s) return null;
+      const r = sheet.getBoundingClientRect(), sr = s.getBoundingClientRect(), old = s.scrollTop;
+      s.scrollTop = s.scrollHeight; const after = sheet.getBoundingClientRect(); s.scrollTop = old;
+      return {viewport:[innerWidth,innerHeight], sheet:{x:r.x,y:r.y,w:r.width,h:r.height}, afterScrollSheet:{x:after.x,y:after.y}, doc:{scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight}, sidebar:{x:sr.x,y:sr.y,width:sr.width,height:sr.height,clientHeight:s.clientHeight,scrollHeight:s.scrollHeight}};
+    })()`)
+    const taskContents = () => cdp.eval(`([...document.querySelectorAll('[data-math-view="student"]:not(.math-measure-only) .task-block')].map(e => ({id:e.dataset.taskId,type:e.dataset.taskType || '',count:Number(e.dataset.taskItemCount),text:e.textContent})))`)
+    console.log('Checking actual worksheet geometry at three viewport sizes...')
     for (const [width, height] of [[1440, 900], [1280, 720], [390, 844]]) {
-      await cdp.send('Emulation.setDeviceMetricsOverride', {
-        width, height, deviceScaleFactor: 1, mobile: width < 600,
-      })
-      await cdp.send('Page.navigate', { url: getAuditBaseUrl() + '/dashboard/tool/aufgaben-differenziert' })
-      await new Promise(r => setTimeout(r, 2000))
-
-      const pageState = await cdp.eval(`(() => {
-        const sheet = document.querySelector('[data-blank-a4="true"], #arbeitsblatt-print-area');
-        const sheetRect = sheet ? sheet.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
-        const settings = document.querySelector('.generator-settings') || document.querySelector('form');
-        let settingsScrollable = false;
-        let afterScrollSheet = { x: sheetRect.x, y: sheetRect.y };
-        if (settings) {
-          settingsScrollable = settings.scrollHeight > settings.clientHeight;
-          const oldScroll = settings.scrollTop;
-          settings.scrollTop = 100;
-          const r = sheet ? sheet.getBoundingClientRect() : sheetRect;
-          afterScrollSheet = { x: r.x, y: r.y };
-          settings.scrollTop = oldScroll;
+      await cdp.send('Emulation.setDeviceMetricsOverride', {width,height,deviceScaleFactor:1,mobile:false})
+      await cdp.send('Page.navigate', {url: getAuditBaseUrl() + '/dashboard/tool/aufgaben-differenziert'})
+      await wait(`!!document.querySelector('.generator-settings') && (!!document.querySelector('[data-blank-a4]') || document.querySelector('#arbeitsblatt-print-area')?.dataset.mathPrintReady === 'true')`, 'normal generator route')
+      await wait(`(() => {const sheet=document.querySelector('.arbeitsblatt-page:not(.math-measure-only):not([data-screen-hidden="true"])') || document.querySelector('[data-blank-a4]');const columns=document.querySelector('.generator-columns');return !!sheet && sheet.getBoundingClientRect().width>0 && !!columns && getComputedStyle(columns).display==='grid'})()`, 'hydrated and measured workspace layout')
+      await sleep(200)
+      const state = await screenState()
+      assert(state, 'Worksheet and settings must exist')
+      const check = inspectWorkspaceGeometry(state)
+      assert.equal(check.valid, true, `${width}x${height}: ${check.errors.join('; ')}`)
+      results.viewports[`${width}x${height}`] = state
+      fs.writeFileSync(path.join(outDir, `viewport-${width}.png`), Buffer.from((await cdp.send('Page.captureScreenshot', {format:'png'})).data,'base64'))
+    }
+    await cdp.send('Emulation.setDeviceMetricsOverride', {width:1440,height:900,deviceScaleFactor:1,mobile:false})
+    await cdp.send('Page.navigate', {url:getAuditBaseUrl() + '/dashboard/tool/aufgaben-differenziert'})
+    await wait(`!!document.querySelector('[data-blank-a4]')`, 'blank entry worksheet')
+    await clickText('Arbeitsblatt generieren')
+    await ready()
+    await clickText('Mehrere DIN-A4-Seiten')
+    await ready()
+    const input = 'input[type="number"][aria-label^="Anzahl "]'
+    const setCount = async count => {
+      assert.equal(await cdp.eval(`(() => {const e=document.querySelector(${JSON.stringify(input)}); if(!e) return false; e.focus(); e.select(); return true})()`), true)
+      await cdp.send('Input.insertText',{text:String(count)})
+      await wait(`document.querySelector(${JSON.stringify(input)})?.value === ${JSON.stringify(String(count))}`)
+      await sleep(550); await ready()
+    }
+    await setCount(1)
+    const before = await taskContents()
+    assert.equal(before[0].count, 1, 'Actual rendered first block has one item')
+    await setCount(2); await setCount(1)
+    assert.deepEqual(await taskContents(), before, 'Shrink/restore preserves task content, order and identifiers')
+    await setCount(24)
+    await wait(`document.querySelectorAll('[data-math-view="student"]:not(.math-measure-only)').length > 1`, 'genuine multiple student pages')
+    await ready()
+    const student = await taskContents()
+    assert.equal(student.filter(t=>t.id===student[0].id).reduce((sum,t)=>sum+t.count,0),24,'All requested items retained across continuation fragments')
+    assert.equal(await cdp.eval(`(() => {const b=document.querySelector('button[aria-label="Nächste Seite"]'); if(!b || b.disabled) return false; b.click(); return true})()`), true)
+    await sleep(200)
+    const screenPage = () => cdp.eval(`document.querySelector('.arbeitsblatt-page:not(.math-measure-only):not([data-screen-hidden="true"])')?.dataset.mathPageIndex`)
+    const selectedPage = await screenPage()
+    assert.equal(selectedPage,'2')
+    await keyboardClick('Lösungsblatt')
+    await wait(`document.querySelector('#arbeitsblatt-print-area')?.dataset.mathActiveView === 'solution'`)
+    assert.equal(await screenPage(), selectedPage, 'Keyboard view toggle preserves page selection')
+    await ready()
+    const solution = await cdp.eval(`([...document.querySelectorAll('[data-math-view="solution"]:not(.math-measure-only) .task-block')].map(e => ({id:e.dataset.taskId,type:e.dataset.taskType || '',count:Number(e.dataset.taskItemCount)})))`)
+    assert.deepEqual(solution, student.map(({id,type,count})=>({id,type,count})), 'Student/solution task identities, order and counts match')
+    await keyboardClick('Schülerblatt'); await ready()
+    assert.equal(await screenPage(),selectedPage)
+    results.interactions = {cacheRetained:true, keyboardViewToggle:true, preservedPage:selectedPage, studentTasks:student.map(({id,type,count})=>({id,type,count}))}
+    assert.equal(await cdp.eval(`(() => {const b=document.querySelector('button[title="Schwarz-Weiß druckoptimiert für Schulkopierer"]'); if(!b) return false; b.click(); return true})()`),true)
+    await wait(`document.querySelector('button[title="Schwarz-Weiß druckoptimiert für Schulkopierer"]')?.getAttribute('aria-pressed') === 'true'`)
+    await ready()
+    const printState = () => cdp.eval(`(() => {
+      const area=document.getElementById('arbeitsblatt-print-area');
+      return [...area.querySelectorAll('.arbeitsblatt-page')].map(p=>{
+        const r=p.getBoundingClientRect(), c=getComputedStyle(p), main=p.querySelector('.math-page-main'), footer=p.querySelector('.arbeitsblatt-footer');
+        return {view:p.dataset.mathView,pageIndex:p.dataset.mathPageIndex,display:c.display,visibility:c.visibility,width:r.width,height:r.height,mainHeight:main?.getBoundingClientRect().height || 0,footerHeight:footer?.getBoundingClientRect().height || 0,mainScrollWidth:main?.scrollWidth,mainClientWidth:main?.clientWidth,measureOnly:p.classList.contains('math-measure-only'), tasks:[...p.querySelectorAll('.task-block')].map(t=>({id:t.dataset.taskId,type:t.dataset.taskType})),childOverflows:[...p.querySelectorAll('.task-block')].filter(t=>{const q=t.getBoundingClientRect(); return q.width && (q.right>r.right+1 || q.left<r.left-1 || q.bottom>r.bottom+1 || q.top<r.top-1)}).map(t=>t.dataset.taskId)};
+      });
+    })()`)
+    for (const mode of ['student','solution','both']) {
+      await cdp.send('Emulation.setEmulatedMedia',{media:''})
+      await clickText(mode==='student' ? 'Schülerblatt' : 'Lösungsblatt')
+      assert.equal(await cdp.eval(`(() => {const e=document.querySelector('input[aria-label="Schüler- und Lösungsblatt zusammen drucken"]'); if(!e)return false; if(e.checked!==${mode==='both'})e.click(); return e.checked===${mode==='both'}})()`),true)
+      await ready()
+      await cdp.send('Emulation.setEmulatedMedia',{media:'print'})
+      await sleep(250)
+      const pages = await printState()
+      const geometry = inspectPrintPageGeometry(pages,mode)
+      assert.equal(geometry.valid,true,`${mode} print geometry: ${geometry.errors.join('; ')}`)
+      const expected = pages.filter(p=>!p.measureOnly && (mode==='both' || p.view===mode))
+      assert.equal(geometry.activeCount,expected.length,`${mode}: all requested pages visible`)
+      const hidden = await cdp.eval(`([...document.querySelectorAll('nav,header,aside,button,.generator-settings,.preview-extras')].filter(e=>e.getClientRects().length && getComputedStyle(e).visibility!=='hidden').map(e=>e.tagName))`)
+      assert.deepEqual(hidden,[],'Shell/actions must not paint in print mode')
+      const colors = await cdp.eval(String.raw`(() => {
+        const bad=[], area=document.getElementById('arbeitsblatt-print-area'); let textCount=0;
+        const rgb=s=>{const m=s?.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);return m?m.slice(1).map(Number):null};
+        const mono=a=>!a || Math.max(...a)-Math.min(...a)<=5;
+        const lum=a=>a.map(v=>{const s=v/255;return s<=0.04045?s/12.92:((s+0.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0);
+        const bg=e=>{for(let p=e;p;p=p.parentElement){const c=getComputedStyle(p).backgroundColor;if(c!=='transparent' && c!=='rgba(0, 0, 0, 0)')return rgb(c)||[255,255,255]}return [255,255,255]};
+        for(const e of area.querySelectorAll('*')) {
+          const s=getComputedStyle(e); if(!e.getClientRects().length || s.visibility==='hidden' || s.display==='none')continue;
+          const label=e.tagName+':'+(e.textContent||'').slice(0,25);
+          const ownText=[...e.childNodes].some(n=>n.nodeType===3 && n.textContent.trim());
+          if(ownText){textCount++;const fg=rgb(s.color),background=bg(e);const ratio=(Math.max(lum(fg||[0,0,0]),lum(background))+0.05)/(Math.min(lum(fg||[0,0,0]),lum(background))+0.05); if(!mono(fg)||ratio<4.5)bad.push({label,color:s.color,contrast:ratio})}
+          for(const side of ['Top','Right','Bottom','Left'])if(parseFloat(s['border'+side+'Width'])>0 && !mono(rgb(s['border'+side+'Color'])))bad.push({label,border:s['border'+side+'Color']});
+          if(e instanceof SVGElement && !getComputedStyle(e.closest('svg')).filter.includes('grayscale(1)'))for(const k of ['fill','stroke']){const a=rgb(s[k]);if(a && !mono(a))bad.push({label,property:k,value:s[k]})}
         }
-        return {
-          viewport: [window.innerWidth, window.innerHeight],
-          sheet: { x: sheetRect.x, y: sheetRect.y, w: sheetRect.width, h: sheetRect.height },
-          afterScrollSheet,
-          docHeight: document.documentElement.scrollHeight,
-          docWidth: document.documentElement.scrollWidth,
-          settingsScrollable,
-        };
+        return {textCount,violations:bad};
       })()`)
-
-      const geoCheck = inspectWorkspaceGeometry(pageState)
-      assert.equal(geoCheck.valid, true, `Workspace geometry failed for ${width}x${height}: ${geoCheck.violations.join(', ')}`)
-      results.viewports[`${width}x${height}`] = { pageState, geoCheck }
+      assert(colors.textCount>0,'Non-vacuous visible text contrast check')
+      assert.equal(colors.violations.length,0,`${mode} B/W: ${JSON.stringify(colors.violations.slice(0,10))}`)
+      const pdf = Buffer.from((await cdp.send('Page.printToPDF',{preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false})).data,'base64')
+      fs.writeFileSync(path.join(outDir,`${mode}-attempt.pdf`),pdf)
+      fs.writeFileSync(path.join(outDir,`${mode}-attempt.json`),JSON.stringify({pages,geometry,colors},null,2))
+      const pdfCheck=inspectPdfGeometry(pdf,geometry.activeCount)
+      assert.equal(pdfCheck.valid,true,`${mode} PDF: ${pdfCheck.errors.join('; ')}`)
+      fs.writeFileSync(path.join(outDir,`${mode}.pdf`),pdf)
+      fs.writeFileSync(path.join(outDir,`print-${mode}.png`),Buffer.from((await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true})).data,'base64'))
+      results.printModes[mode]={geometry,colors,pdf:pdfCheck,artifact:`scratch/generator-ui/${mode}.pdf`}
+      console.log(`PASS ${mode}: ${geometry.activeCount} physical A4 pages, identity/geometry/contrast checked`)
     }
-
-    await cdp.send('Emulation.setDeviceMetricsOverride', {
-      width: 1440, height: 900, deviceScaleFactor: 1, mobile: false,
-    })
-    await cdp.send('Page.navigate', { url: getAuditBaseUrl() + '/dashboard/tool/aufgaben-differenziert' })
-    await new Promise(r => setTimeout(r, 2000))
-
-    console.log('Testing Keyboard focus & Quantity change cache retention...')
-    const quantitySelector = 'input[type="number"][max="24"][aria-label^="Anzahl "]'
-    const quantityPresent = await cdp.eval(`Boolean(document.querySelector(${JSON.stringify(quantitySelector)}))`)
-    assert.ok(quantityPresent, 'Quantity input with max 24 must be present')
-
-    await cdp.eval(`(() => { const el = document.querySelector(${JSON.stringify(quantitySelector)}); el.focus(); el.select(); })()`)
-    await cdp.send('Input.insertText', { text: '24' })
-    await new Promise(r => setTimeout(r, 600))
-    let entered = await cdp.eval(`document.querySelector(${JSON.stringify(quantitySelector)}).value`)
-    assert.equal(entered, '24', 'UI must accept quantity 24')
-
-    await cdp.eval(`(() => { const el = document.querySelector(${JSON.stringify(quantitySelector)}); el.focus(); el.select(); })()`)
-    await cdp.send('Input.insertText', { text: '6' })
-    await new Promise(r => setTimeout(r, 600))
-    entered = await cdp.eval(`document.querySelector(${JSON.stringify(quantitySelector)}).value`)
-    assert.equal(entered, '6', 'UI must accept quantity 6')
-
-    await cdp.eval(`document.querySelector(${JSON.stringify(quantitySelector)}).nextElementSibling.click()`)
-    await new Promise(r => setTimeout(r, 600))
-    const incremented = await cdp.eval(`document.querySelector(${JSON.stringify(quantitySelector)}).value`)
-    assert.equal(incremented, '7', 'UI must increment quantity to 7')
-
-    results.liveInteractions.quantity = { initial: '24', changed: '6', incremented: '7' }
-
-    console.log('Testing Multipage & Student/Solution Switch...')
-    for (let i = 0; i < 30; i++) {
-      const ready = await cdp.eval(`Boolean(document.getElementById('arbeitsblatt-print-area'))`)
-      if (ready) break
-      await new Promise(r => setTimeout(r, 200))
-    }
-
-    const pagesStudent = await getPrintPages()
-    assert.ok(pagesStudent.length >= 2, 'Worksheet must produce at least 2 pages for 7 tasks')
-    const studentIds = pagesStudent.filter(p => p.view === 'student' && !p.measureOnly).flatMap(p => p.tasks.map(t => t.id))
-
-    const solutionBtnSelector = 'button[data-view-mode="solution"], button[aria-label="Lösungsblatt anzeigen"], button[aria-label*="Lösung"]'
-    await cdp.eval(`(() => {
-      const b = document.querySelector(${JSON.stringify(solutionBtnSelector)}) || [...document.querySelectorAll('button')].find(b => b.textContent.includes('Lösung'));
-      b?.click();
-    })()`)
-    await new Promise(r => setTimeout(r, 1000))
-
-    const pagesSolution = await getPrintPages()
-    const solutionIds = pagesSolution.filter(p => !p.measureOnly).flatMap(p => p.tasks.map(t => t.id))
-
-    assert.ok(studentIds.length > 0, 'Must have student task IDs')
-    assert.deepEqual(studentIds, solutionIds, 'Task IDs must be strictly identical across student and solution views')
-
-    const bothPages = await getPrintPages()
-    const checkGeometry = inspectPrintPageGeometry(bothPages, { targetView: 'both', maxWidth: 703, maxHeight: 1040 })
-    assert.equal(checkGeometry.valid, true, `Print page geometry check failed: ${checkGeometry.violations.join(', ')}`)
-    results.printGeometry = checkGeometry
-
-    // Exercise the actual toolbar before inspecting print-only colors.
-    assert.equal(await cdp.eval(`(() => {
-      const button = document.querySelector('button[title="Schwarz-Weiß druckoptimiert für Schulkopierer"]');
-      if (!button) return false;
-      button.click();
-      return true;
-    })()`), true, 'S/W toolbar action must exist')
-    await new Promise(r => setTimeout(r, 600))
-    assert.equal(await cdp.eval(`document.querySelector('button[title="Schwarz-Weiß druckoptimiert für Schulkopierer"]').getAttribute('aria-pressed')`), 'true', 'S/W mode must really be selected')
-    await cdp.send('Emulation.setEmulatedMedia', { media: 'print' })
-    await new Promise(r => setTimeout(r, 600))
-    console.log('Testing Monochrome Contrast in Print DOM...')
-    const contrastViolations = await cdp.eval(String.raw`(() => {
-      const area = document.getElementById('arbeitsblatt-print-area');
-      if (!area) return [];
-      const elements = area.querySelectorAll('*');
-      const bad = [];
-      for (const el of elements) {
-        const style = getComputedStyle(el);
-        if (!el.getClientRects().length || style.display === 'none' || style.visibility === 'hidden') continue;
-        const color = style.color;
-        const border = style.borderColor;
-        const isMono = (c) => {
-          const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-          if (!m) return true;
-          const [r, g, b] = [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])];
-          return Math.abs(r - g) <= 5 && Math.abs(g - b) <= 5;
-        };
-        if (!isMono(color)) bad.push({ tag: el.tagName, color, text: el.textContent?.slice(0, 20) });
-        if (style.borderWidth !== '0px' && !isMono(border)) bad.push({ tag: el.tagName, border });
-      }
-      return bad;
-    })()`)
-    // If non-monochrome styles remain in the DOM (e.g. emerald header or un-themed solution styles in the active application),
-    // fail loudly as required by task instructions without weakening assertions.
-    assert.equal(contrastViolations.length, 0, `Print DOM contains ${contrastViolations.length} non-monochrome styles; first 10: ${JSON.stringify(contrastViolations.slice(0, 10))}`)
-
-    console.log('Testing Print Selections (Student, Solution, Both) & Shell Exclusion...')
-    await cdp.send('Emulation.setEmulatedMedia', { media: 'print' })
-    await new Promise(r => setTimeout(r, 600))
-
-    const shellHidden = await cdp.eval(`(() => {
-      const selectors = ['nav', 'header', 'aside', 'button', '.generator-settings', '.preview-extras'];
-      for (const sel of selectors) {
-        const els = document.querySelectorAll(sel);
-        for (const el of els) {
-          if (getComputedStyle(el).display !== 'none') return false;
-        }
-      }
-      return true;
-    })()`)
-    assert.equal(shellHidden, true, 'Shell elements (nav, header, button, settings) must have display: none in print media')
-
-    const printPagesBothMedia = await getPrintPages()
-    const bothVisibleCount = printPagesBothMedia.filter(p => !p.measureOnly && p.display !== 'none').length
-    assert.equal(bothVisibleCount, checkGeometry.printablePagesCount, 'Both student and solution pages must be visible when printBoth is active')
-
-    console.log('Generating Real PDF and validating physical pages & MediaBoxes...')
-    const pdfData = await cdp.send('Page.printToPDF', {
-      printBackground: true,
-      paperWidth: 8.27,
-      paperHeight: 11.69,
-      marginTop: 0,
-      marginBottom: 0,
-      marginLeft: 0,
-      marginRight: 0,
-      preferCSSPageSize: true,
-    })
-
-    const pdfBuffer = Buffer.from(pdfData.data, 'base64')
-    const pdfInspection = inspectPdfGeometry(pdfBuffer, bothVisibleCount)
-    console.log('PDF inspection result:', JSON.stringify(pdfInspection))
-    assert.equal(pdfInspection.valid, true, `PDF inspection failed: ${pdfInspection.violations.join(', ')}`)
-    assert.equal(pdfInspection.pageCount, bothVisibleCount, 'PDF physical page count must match printable page count')
-
-    results.pdf = pdfInspection
-    fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results, null, 2))
-    fs.writeFileSync(path.join(outDir, 'abnahme-test.pdf'), pdfBuffer)
-    console.log(`PASS: All verifications passed! Output written to scratch/generator-ui/`)
+    results.generatedAt=new Date().toISOString()
+    fs.writeFileSync(path.join(outDir,'results.json'),JSON.stringify(results,null,2))
+    fs.writeFileSync(path.join(outDir,'latest-attempt.json'),JSON.stringify({status:'passed',generatedAt:results.generatedAt}))
+    console.log('PASS generator workspace: three viewports, real keyboard/cache/multipage behavior, three print modes and PDFs')
+    return results
+  } catch (error) {
+    fs.writeFileSync(path.join(outDir,'latest-attempt.json'),JSON.stringify({status:'failed',error:String(error),at:new Date().toISOString()}))
+    throw error
   } finally {
-    try { ws?.close() } catch {}
-    try { chrome.kill() } catch {}
+    ws?.close(); chrome.kill()
   }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
-  main().catch(err => {
-    console.error(err)
-    process.exit(1)
-  })
+  main().catch(err => {console.error(err); process.exitCode=1})
 }

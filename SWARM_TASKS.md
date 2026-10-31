@@ -52,7 +52,7 @@ Files: `tests/worksheet_print_contract.test.cjs`, `faecher/README.md`
 Verify: `node tests/worksheet_print_contract.test.cjs`
 Scope: Der vorhandene Test klickt Mehrblatt vor React-Hydration; danach wird irrtümlich im Einblatt-Modus generiert und der Test wartet vergeblich auf Druckfreigabe. Vor UI-Aktionen auf tatsächlich gebundene Event-Handler warten und den ausgewählten Mehrblatt-Modus belegen. Keine Produktlogik, Aufgabenmengen, Prüfassertionen oder Auth ändern. Reale bestehende SSR-/CDP-Druckprüfungen müssen bestehen; Diagnose und Grenzen ehrlich dokumentieren.
 
-## TASK-007 [TODO] [COMPLEX] Browser- und PDF-Abnahme der gemeinsamen Shell
+## TASK-007 [DONE] [COMPLEX] Browser- und PDF-Abnahme der gemeinsamen Shell
 Files: `scripts/check_generator_workspace.mjs`, `tests/worksheet_print_geometry.test.cjs`, `faecher/README.md`
 Verify: `node scripts/check_generator_workspace.mjs`
 Scope: Bestehenden echten Browsercheck um Tastatur, Umschalter und S/W-Print erweitern. Desktop/mobile, leeres Blatt, Mengenwechsel, mehrere Seiten, PDF-A4-MediaBox und keine Überläufe prüfen. Kein Auth-Bypass und keine fingierten Browserbelege. Falls Infrastruktur blockiert: offen lassen. Geometrieprüfer separat testen.

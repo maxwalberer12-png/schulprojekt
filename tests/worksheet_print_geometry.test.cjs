@@ -222,6 +222,11 @@ async function main() {
   assert.equal(bwInvalid.valid, false, 'Invalid monochrome state with colored fills must fail')
   assert(bwInvalid.errors.length >= 3)
 
+  // Fail closed: invisible/absent pages and bare MediaBox metadata are not exports.
+  assert.equal(mod.inspectPrintPageGeometry([], 'student').valid, false, 'Empty print job must fail')
+  assert.equal(mod.inspectPrintPageGeometry(samplePrintPages.map(p => ({...p, display: 'none'})), 'both').valid, false, 'All-hidden print job must fail')
+  assert.equal(mod.inspectPdfGeometry('%PDF-1.4 /MediaBox [0 0 595.28 841.89]', 1).valid, false, 'MediaBox without a Page object is not a page')
+
   console.log('ALL WORKSHEET PRINT GEOMETRY UNIT TESTS PASSED')
 
   // Browser/PDF acceptance is deliberately separate from synthetic unit fixtures.
