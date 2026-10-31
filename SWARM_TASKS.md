@@ -17,7 +17,7 @@ Files: `components/GeneratorWorkspace.tsx`, `tests/generator_workspace_shell.tes
 Verify: `node tests/generator_workspace_shell.test.cjs`
 Scope: Ausschließlich Shell-Flächen auf stone-50/zinc-100, neutrale Rahmen und klaren Tastaturfokus abstimmen. Bestehendes 280–340px-Split-Layout, mobile Stapelung, unabhängiges Scrollen, A4-Maße und Druckverhalten unverändert lassen. Keine Toolbar/Generatorlogik ändern. Test zuerst: tatsächliche React-SSR-Ausgabe von BlankWorksheet und Styles prüfen (JSX-Style im Test korrekt behandeln), neutrale Tokens, Grid und Print-Vertrag absichern. Kein reiner Dateiexistenztest. Fachindex um tatsächlichen Prüfungsumfang und offene Browserabnahme ergänzen.
 
-## TASK-002 [TODO] [COMPLEX] Smart Defaults und erweiterte Einstellungen
+## TASK-002 [DONE] [COMPLEX] Smart Defaults und erweiterte Einstellungen
 Files: `components/dashboard/ToolDetailClient.tsx`, `tests/generator_settings.test.cjs`, `faecher/README.md`
 Verify: `node tests/generator_settings.test.cjs`
 Scope: Maximal vier primäre Entscheidungsgruppen; restliche Optionen in tastaturbedienbare Accordions. Klassen-/Themenwechsel, aktive Chips und lokale Mengen erhalten. Keine Generator-Ausgabe, APIs oder Auth verändern. Tests prüfen Default-Auswahl, Accordion-Semantik und keine versteckten Pflichtaktionen.

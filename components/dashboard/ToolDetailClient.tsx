@@ -41,6 +41,21 @@ import {
   DEUTSCH_TASK_TYPES_KLASSE_3,
   DEUTSCH_TASK_TYPES_KLASSE_4,
 } from '@/lib/curriculum/deutsch/deutsch'
+
+export {
+  LEHRPLAN_DEUTSCH_KLASSE_1,
+  LEHRPLAN_DEUTSCH_KLASSE_2,
+  LEHRPLAN_DEUTSCH_KLASSE_3,
+  LEHRPLAN_DEUTSCH_KLASSE_4,
+  findDeutschThema,
+  DEUTSCH_KEY_TO_LABEL_MAP,
+  DEUTSCH_TASK_TYPES_KLASSE_1,
+  DEUTSCH_TASK_TYPES_KLASSE_2,
+  DEUTSCH_TASK_TYPES_KLASSE_3,
+  DEUTSCH_TASK_TYPES_KLASSE_4,
+  getMathTaskMaxCount,
+  MATH_UI_TOPICS,
+}
 import { generateDeutschArbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator1Klasse'
 import { generateDeutsch2Arbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator2Klasse'
 import { generateDeutsch3Arbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator3Klasse'
@@ -416,7 +431,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     use_lineatur: 'true',
   })
 
-  const [taskCounts, setTaskCounts] = useState<Record<string, number>>({})
+  const [taskCounts, setTaskCounts] = useState<Record<string, number>>({
+    'Schüttelboxen (Zahlzerlegung)': 3,
+    'Rechenhäuser': 3,
+    'Zwanzigerfeld / Punktefeld': 3,
+  })
   const [output, setOutput] = useState<string>('')
   const [worksheetVersion, setWorksheetVersion] = useState(0)
   const worksheetCache = useRef({ context: '', tasks: new Map<string, GeneratedTask>() })
@@ -670,7 +689,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       if (isNewDeutsch) {
         const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
         const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
-        const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : LEHRPLAN_DEUTSCH_KLASSE_1
+        const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2 : LEHRPLAN_DEUTSCH_KLASSE_1
         const defaultThema = deThemen[0].label
         const defaultLabels = deThemen[0].defaultSelectedTypes.map(
           (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
@@ -746,7 +765,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       }
 
       if (isDeutsch) {
-        const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : LEHRPLAN_DEUTSCH_KLASSE_1
+        const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2 : LEHRPLAN_DEUTSCH_KLASSE_1
         const defaultThema = deThemen[0].label
         const defaultLabels = deThemen[0].defaultSelectedTypes.map(
           (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
@@ -872,8 +891,8 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         ? topicCfg.availableTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
         : GRADE_TASK_TYPES[normGrade]
       allowedTypes = new Set(topicChips)
-    } else if (isDeutsch && (normGrade === 1 || normGrade === 3 || normGrade === 4)) {
-      const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
+    } else if (isDeutsch && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4)) {
+      const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
       const deThema = findDeutschThema(formValues.thema, normGrade) || fallbackThema
       const deChips = deThema.erlaubteAufgabentypen.map(
         (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
@@ -1468,246 +1487,303 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 
             {/* Felder */}
             <div className="p-6 space-y-5">
-              {(isWorksheet
-                ? [...tool.inputs].sort((a, b) => {
-                    const order: Record<string, number> = {
-                      fach: 1,
-                      klasse: 2,
-                      thema: 3,
-                      kontext: 4,
-                    }
-                    return (order[a.id] ?? 99) - (order[b.id] ?? 99)
-                  })
-                : tool.inputs
-              )
-                .filter((field) => field.id !== 'anzahl_aufgaben')
-                .map((field: ToolInputField) => (
-                <div key={field.id}>
-                  <label
-                    htmlFor={field.id}
-                    className="block text-sm font-medium text-gray-700 mb-1.5"
-                  >
-                    {field.label}
-                    {field.required && (
-                      <span className="text-red-400 ml-1" aria-hidden="true">*</span>
-                    )}
-                  </label>
-
-                  {field.id === 'thema' && isWorksheet && normalizeSubjectKey(formValues.fach) === 'Mathematik' ? (
-                    <div className="space-y-2">
-                      <div className="relative">
-                        <select
-                          id={field.id}
-                          disabled={isGenerating}
-                          value={formValues[field.id] ?? ''}
-                          onChange={(e) => handleChange(field.id, e.target.value)}
-                          required={field.required}
-                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
-                        >
-                          <option value="" disabled>Lehrplan-Thema auswählen...</option>
-                          {(() => {
-                            const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-                            const normGrade = Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4
-                            const bereiche = [
-                              "Zahlen und Operationen",
-                              "Raum und Form",
-                              "Größen und Messen",
-                              "Daten und Zufall"
-                            ] as const
-                            const klassenEintraege = MATH_UI_TOPICS.filter(e => e.klasse === normGrade)
-
-                            return bereiche.map((bereich) => {
-                              const eintraege = klassenEintraege.filter(e => e.bereich === bereich)
-                              if (eintraege.length === 0) return null
-                              return (
-                                <optgroup key={bereich} label={`── ${bereich.toUpperCase()} ──`}>
-                                  {eintraege.map((e) => (
-                                    <option key={e.id} value={e.titel}>
-                                      {e.titel}
-                                    </option>
-                                  ))}
-                                </optgroup>
-                              )
-                            })
-                          })()}
-                        </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                      </div>
-
-                      {/* Info-Badge zum ausgewählten Mathematik-Schwerpunkt */}
-                      {(() => {
-                        const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-                        const eintrag = MATH_UI_TOPICS.find(topic => topic.klasse === parsedGrade && topic.titel === formValues.thema) || resolveLehrplanStandard(parsedGrade, formValues.thema)
-                        if (!eintrag) return null
-                        return (
-                          <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
-                            <div className="flex items-center justify-between gap-1.5 font-semibold text-blue-800">
-                              <span className="flex items-center gap-1.5">
-                                <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                                LehrplanPLUS Bayern · {eintrag.bereich}
-                              </span>
-                              <span className="bg-blue-100/80 text-blue-800 px-2 py-0.5 rounded text-[11px] font-semibold">
-                                ZR {eintrag.zahlenraum >= 1000000 ? '1.000.000' : eintrag.zahlenraum >= 1000 ? '1.000' : eintrag.zahlenraum}
-                              </span>
-                            </div>
-                            <p className="text-blue-950/80 leading-relaxed italic">
-                              &bdquo;{eintrag.kompetenzText}&ldquo;
-                            </p>
-                          </div>
-                        )
-                      })()}
-                    </div>
-                  ) : field.id === 'thema' && isWorksheet && normalizeSubjectKey(formValues.fach) === 'Deutsch' && (normGrade === 1 || normGrade === 3 || normGrade === 4) ? (
-                    <div className="space-y-2">
-                      <div className="relative">
-                        <select
-                          id={field.id}
-                          disabled={isGenerating}
-                          value={formValues[field.id] ?? ''}
-                          onChange={(e) => handleChange(field.id, e.target.value)}
-                          required={field.required}
-                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
-                        >
-                          <option value="" disabled>Lehrplan-Thema (Deutsch {normGrade}. Klasse) auswählen...</option>
-                          {(normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : LEHRPLAN_DEUTSCH_KLASSE_1).map((e) => (
-                            <option key={e.id} value={e.label}>
-                              {e.label}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                      </div>
-
-                      {/* Info-Badge mit amtlicher LehrplanPLUS-Kompetenz für Deutsch */}
-                      {(() => {
-                        const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
-                        const eintrag = findDeutschThema(formValues.thema, normGrade) || fallbackThema
-                        if (!eintrag) return null
-                        return (
-                          <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
-                            <div className="flex items-center justify-between gap-1.5 font-semibold text-blue-800">
-                              <span className="flex items-center gap-1.5">
-                                <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                                LehrplanPLUS Bayern · {eintrag.bereich}
-                              </span>
-                              <span className="bg-blue-100/80 text-blue-800 px-2 py-0.5 rounded text-[11px] font-semibold">
-                                {normGrade}. Klasse
-                              </span>
-                            </div>
-                            <p className="text-blue-950/80 leading-relaxed italic">
-                              &bdquo;{eintrag.kompetenzZitat}&ldquo;
-                            </p>
-                          </div>
-                        )
-                      })()}
-                    </div>
-                  ) : field.type === 'text' ? (
-                    <>
-                      <input
-                        id={field.id}
-                        type="text"
-                        disabled={isGenerating}
-                        value={formValues[field.id] ?? ''}
-                        onChange={(e) => handleChange(field.id, e.target.value)}
-                        placeholder={
-                          field.id === 'thema' && isWorksheet
-                            ? 'z. B. Zahlenraum bis 20: Plus und Minus, Verdoppeln, Nachbarzahlen...'
-                            : field.placeholder
-                        }
-                        required={field.required}
-                        className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white disabled:bg-gray-50 disabled:text-gray-400"
-                      />
-                      {field.id === 'thema' && isWorksheet && (
-                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                          <span className="text-[11px] text-gray-400 font-medium">Beispiele:</span>
-                          {(normalizeSubjectKey(formValues.fach) === 'Mathematik'
-                            ? [
-                                'Zahlenraum bis 20: Plus und Minus (ohne Zehnerübergang)',
-                                'Zahlenraum bis 20: Verdoppeln und Halbieren',
-                                'Vorgänger, Nachfolger & Zahlenstrahl',
-                                'Verliebte Zahlen zur 10',
-                              ]
-                            : [
-                                'Leseverständnis',
-                                'Wortarten bestimmen',
-                                'Schüttelsätze & Satzzeichen',
-                              ]
-                          ).map((preset) => (
-                            <button
-                              key={preset}
-                              type="button"
-                              onClick={() => handleChange('thema', preset)}
-                              className="px-2 py-0.5 rounded-md bg-gray-100 hover:bg-blue-50 hover:text-blue-700 text-gray-600 text-[11px] font-medium border border-gray-200 transition-colors"
+              {isWorksheet ? (
+                <>
+                  {/* Gruppe 1: Fach & Jahrgangsstufe */}
+                  <div data-primary-decision-group="1" className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      {tool.inputs.filter(f => f.id === 'fach' || f.id === 'klasse').sort((a, b) => (a.id === 'fach' ? -1 : 1)).map(field => (
+                        <div key={field.id}>
+                          <label htmlFor={field.id} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                            {field.label}
+                            {field.required && <span className="text-red-400 ml-1">*</span>}
+                          </label>
+                          <div className="relative">
+                            <select
+                              id={field.id}
+                              disabled={isGenerating}
+                              value={formValues[field.id] ?? ''}
+                              onChange={(e) => handleChange(field.id, e.target.value)}
+                              required={field.required}
+                              className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-8 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
                             >
-                              {preset}
-                            </button>
-                          ))}
+                              <option value="" disabled>Bitte auswählen...</option>
+                              {field.options?.map((opt) => (
+                                <option key={opt} value={opt}>{opt}</option>
+                              ))}
+                            </select>
+                            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                          </div>
                         </div>
-                      )}
-                    </>
-                  ) : field.type === 'textarea' ? (
-                    <textarea
-                      id={field.id}
-                      disabled={isGenerating}
-                      value={formValues[field.id] ?? ''}
-                      onChange={(e) => handleChange(field.id, e.target.value)}
-                      placeholder={field.placeholder}
-                      required={field.required}
-                      rows={field.rows ?? 3}
-                      className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white resize-none disabled:bg-gray-50 disabled:text-gray-400"
-                    />
-                  ) : field.type === 'select' ? (
-                    <div className="relative">
-                      <select
-                        id={field.id}
-                        disabled={isGenerating}
-                        value={formValues[field.id] ?? ''}
-                        onChange={(e) => handleChange(field.id, e.target.value)}
-                        required={field.required}
-                        className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400"
-                      >
-                        <option value="" disabled>Bitte auswählen...</option>
-                        {field.options?.map((opt) => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                      ))}
                     </div>
-                  ) : field.type === 'number' ? (
-                    <input
-                      id={field.id}
-                      type="number"
-                      disabled={isGenerating}
-                      min={field.min ?? 1}
-                      max={field.max ?? 10}
-                      value={formValues[field.id] ?? ''}
-                      onChange={(e) => handleChange(field.id, e.target.value)}
-                      required={field.required}
-                      className="w-24 px-3 py-2 border rounded-lg text-center font-semibold text-gray-800"
-                    />
-                  ) : null}
-
-                  {/* Hinweistext */}
-                  {field.helperText && (
-                    <p className="flex items-start gap-1.5 mt-1.5 text-xs text-gray-400">
-                      <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-                      {field.helperText}
-                    </p>
-                  )}
-                </div>
-              ))}
-
-              {/* ── ERWEITERTE ARBEITSBLATT-EINSTELLUNGEN ───────── */}
-              {isWorksheet && (
-                <div className="pt-4 mt-2 border-t border-gray-100 space-y-4">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-900 uppercase tracking-wider">
-                    <Sliders className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Arbeitsblatt-Optionen</span>
                   </div>
 
-                  {/* 1. Seitenumfang */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1.5">
+                  {/* Gruppe 2: Thema / Lerninhalt */}
+                  <div data-primary-decision-group="2" className="space-y-2">
+                    {(() => {
+                      const field = tool.inputs.find(f => f.id === 'thema')
+                      if (!field) return null
+                      return (
+                        <div>
+                          <label htmlFor={field.id} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                            {field.label}
+                            {field.required && <span className="text-red-400 ml-1">*</span>}
+                          </label>
+                          {normalizeSubjectKey(formValues.fach) === 'Mathematik' ? (
+                            <div className="space-y-2">
+                              <div className="relative">
+                                <select
+                                  id={field.id}
+                                  disabled={isGenerating}
+                                  value={formValues[field.id] ?? ''}
+                                  onChange={(e) => handleChange(field.id, e.target.value)}
+                                  required={field.required}
+                                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
+                                >
+                                  <option value="" disabled>Lehrplan-Thema auswählen...</option>
+                                  {(() => {
+                                    const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
+                                    const normGrade = Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4
+                                    const bereiche = [
+                                      "Zahlen und Operationen",
+                                      "Raum und Form",
+                                      "Größen und Messen",
+                                      "Daten und Zufall"
+                                    ] as const
+                                    const klassenEintraege = MATH_UI_TOPICS.filter(e => e.klasse === normGrade)
+
+                                    return bereiche.map((bereich) => {
+                                      const eintraege = klassenEintraege.filter(e => e.bereich === bereich)
+                                      if (eintraege.length === 0) return null
+                                      return (
+                                        <optgroup key={bereich} label={`── ${bereich.toUpperCase()} ──`}>
+                                          {eintraege.map((e) => (
+                                            <option key={e.id} value={e.titel}>
+                                              {e.titel}
+                                            </option>
+                                          ))}
+                                        </optgroup>
+                                      )
+                                    })
+                                  })()}
+                                </select>
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                              </div>
+
+                              {/* Info-Badge zum ausgewählten Mathematik-Schwerpunkt */}
+                              {(() => {
+                                const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
+                                const eintrag = MATH_UI_TOPICS.find(topic => topic.klasse === parsedGrade && topic.titel === formValues.thema) || resolveLehrplanStandard(parsedGrade, formValues.thema)
+                                if (!eintrag) return null
+                                return (
+                                  <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
+                                    <div className="flex items-center justify-between gap-1.5 font-semibold text-blue-800">
+                                      <span className="flex items-center gap-1.5">
+                                        <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                                        LehrplanPLUS Bayern · {eintrag.bereich}
+                                      </span>
+                                      <span className="bg-blue-100/80 text-blue-800 px-2 py-0.5 rounded text-[11px] font-semibold">
+                                        ZR {eintrag.zahlenraum >= 1000000 ? '1.000.000' : eintrag.zahlenraum >= 1000 ? '1.000' : eintrag.zahlenraum}
+                                      </span>
+                                    </div>
+                                    <p className="text-blue-950/80 leading-relaxed italic">
+                                      &bdquo;{eintrag.kompetenzText}&ldquo;
+                                    </p>
+                                  </div>
+                                )
+                              })()}
+                            </div>
+                          ) : normalizeSubjectKey(formValues.fach) === 'Deutsch' && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4) ? (
+                            <div className="space-y-2">
+                              <div className="relative">
+                                <select
+                                  id={field.id}
+                                  disabled={isGenerating}
+                                  value={formValues[field.id] ?? ''}
+                                  onChange={(e) => handleChange(field.id, e.target.value)}
+                                  required={field.required}
+                                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
+                                >
+                                  <option value="" disabled>Lehrplan-Thema (Deutsch {normGrade}. Klasse) auswählen...</option>
+                                  {(normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2 : LEHRPLAN_DEUTSCH_KLASSE_1).map((e) => (
+                                    <option key={e.id} value={e.label}>
+                                      {e.label}
+                                    </option>
+                                  ))}
+                                </select>
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                              </div>
+
+                              {/* Info-Badge mit amtlicher LehrplanPLUS-Kompetenz für Deutsch */}
+                              {(() => {
+                                const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
+                                const eintrag = findDeutschThema(formValues.thema, normGrade) || fallbackThema
+                                if (!eintrag) return null
+                                return (
+                                  <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
+                                    <div className="flex items-center justify-between gap-1.5 font-semibold text-blue-800">
+                                      <span className="flex items-center gap-1.5">
+                                        <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                                        LehrplanPLUS Bayern · {eintrag.bereich}
+                                      </span>
+                                      <span className="bg-blue-100/80 text-blue-800 px-2 py-0.5 rounded text-[11px] font-semibold">
+                                        {normGrade}. Klasse
+                                      </span>
+                                    </div>
+                                    <p className="text-blue-950/80 leading-relaxed italic">
+                                      &bdquo;{eintrag.kompetenzZitat}&ldquo;
+                                    </p>
+                                  </div>
+                                )
+                              })()}
+                            </div>
+                          ) : (
+                            <>
+                              <input
+                                id={field.id}
+                                type="text"
+                                disabled={isGenerating}
+                                value={formValues[field.id] ?? ''}
+                                onChange={(e) => handleChange(field.id, e.target.value)}
+                                placeholder={field.placeholder}
+                                required={field.required}
+                                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white disabled:bg-gray-50 disabled:text-gray-400"
+                              />
+                              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                <span className="text-[11px] text-gray-400 font-medium">Beispiele:</span>
+                                {(normalizeSubjectKey(formValues.fach) === 'Mathematik'
+                                  ? [
+                                      'Zahlenraum bis 20: Plus und Minus (ohne Zehnerübergang)',
+                                      'Zahlenraum bis 20: Verdoppeln und Halbieren',
+                                      'Vorgänger, Nachfolger & Zahlenstrahl',
+                                      'Verliebte Zahlen zur 10',
+                                    ]
+                                  : [
+                                      'Leseverständnis',
+                                      'Wortarten bestimmen',
+                                      'Schüttelsätze & Satzzeichen',
+                                    ]
+                                ).map((preset) => (
+                                  <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() => handleChange('thema', preset)}
+                                    className="px-2 py-0.5 rounded-md bg-gray-100 hover:bg-blue-50 hover:text-blue-700 text-gray-600 text-[11px] font-medium border border-gray-200 transition-colors"
+                                  >
+                                    {preset}
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      )
+                    })()}
+                  </div>
+
+                  {/* Gruppe 3: Aufgabenauswahl / Aufgabentypen mit lokalen Mengen */}
+                  <div data-primary-decision-group="3">
+                    <div className="flex items-center justify-between mb-1.5 flex-wrap gap-1">
+                      <label className="text-xs font-semibold text-gray-700">
+                        Aufgabentypen ({currentFach}):
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {subjectActiveTypes.length > 3 && formValues.seitenumfang === '1 DIN-A4-Seite (Kompakt)' && (
+                          <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                            Tipp: 3–4 für 1 Seite
+                          </span>
+                        )}
+                        <span className="text-[11px] text-gray-400">
+                          {subjectActiveTypes.length} aktiv
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {availableTaskTypes.map((type) => {
+                        const isActive = subjectActiveTypes.includes(type)
+                        const currentCount = Math.min(taskCounts[type] ?? 3, taskCountMaximum(type))
+
+                        if (isActive) {
+                          return (
+                            <div
+                              key={type}
+                              className="inline-flex items-center rounded-md border border-blue-600 bg-blue-600 text-white shadow-2xs overflow-hidden text-xs"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleToggleTaskType(type)}
+                                className="px-2.5 py-1 font-medium hover:bg-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+                                title="Klicken zum Abwählen"
+                              >
+                                <span className="font-bold">✓</span>
+                                <span>{type}</span>
+                              </button>
+                              <div className="flex items-center bg-blue-700 border-l border-blue-500 px-1 py-0.5 gap-0.5">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    handleUpdateTaskCount(type, -1)
+                                  }}
+                                  disabled={currentCount <= 1}
+                                  className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-800 disabled:opacity-30 disabled:cursor-not-allowed text-[11px] font-bold leading-none select-none cursor-pointer"
+                                  title="1 Aufgabe weniger (Min: 1)"
+                                >
+                                  −
+                                </button>
+                                {normalizeSubjectKey(formValues.fach) === 'Mathematik' ? (
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={taskCountMaximum(type)}
+                                    step={1}
+                                    value={currentCount}
+                                    aria-label={`Anzahl ${type}`}
+                                    title={`1 bis ${taskCountMaximum(type)} Aufgaben`}
+                                    className="w-12 rounded border border-blue-400 bg-blue-800 px-1 text-center text-xs font-bold text-white"
+                                    onChange={event => {
+                                      const value = Number(event.target.value)
+                                      if (Number.isInteger(value) && value >= 1) setTaskCounts(prev => ({ ...prev, [type]: Math.min(value, taskCountMaximum(type)) }))
+                                    }}
+                                  />
+                                ) : (
+                                  <span className="text-[11px] font-bold font-mono px-1 min-w-[14px] text-center select-none">{currentCount}</span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    handleUpdateTaskCount(type, 1)
+                                  }}
+                                  disabled={currentCount >= taskCountMaximum(type)}
+                                  className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-800 disabled:opacity-30 disabled:cursor-not-allowed text-[11px] font-bold leading-none select-none cursor-pointer"
+                                  title={`1 Aufgabe mehr (Max: ${taskCountMaximum(type)})`}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          )
+                        }
+
+                        return (
+                          <button
+                            key={type}
+                            type="button"
+                            onClick={() => handleToggleTaskType(type)}
+                            className="px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                          >
+                            + {type}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Gruppe 4: Seitenumfang / Blattumfang */}
+                  <div data-primary-decision-group="4">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                       Seitenumfang:
                     </label>
                     <div className="grid grid-cols-2 gap-2 text-xs">
@@ -1737,389 +1813,427 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     </div>
                   </div>
 
-                  {/* 2. Differenzierungs-Modus */}
-                  {isMath ? <div className="space-y-2">
-                    <p className="text-xs text-gray-600">Anforderungsbereiche beschreiben die Denkaufgabe, unabhängig von Schwierigkeit und Hilfen.</p>
-                    {demandBlockLabel ? <>
-                      <label htmlFor="math-demand-mode" className="block text-xs font-medium text-gray-700">Anforderungsbereich für „{demandBlockLabel}“</label>
-                      <select id="math-demand-mode" value={formValues.math_demand_mode || 'mixed'}
-                        onChange={event => handleChange('math_demand_mode', event.target.value)}
-                        className="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm">
-                        {MATH_DEMAND_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                      </select>
-                      <p className="text-xs text-gray-600">Aktiviere dazu unten den Aufgabenblock „{demandBlockLabel}“. Die Auswahl gilt nur für diesen Block. Gemischt enthält ab 3 Aufgaben alle drei Bereiche; bei 1 oder 2 Aufgaben AB I bzw. AB I und II.</p>
-                    </> : <p className="text-xs text-gray-600">Für dieses Thema ist noch kein eigener Untersuchungsblock mit AB-Auswahl verfügbar.</p>}
-                  </div> : <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                      Differenzierungs-Modus:
-                    </label>
-                    <div className="space-y-1.5 text-xs">
-                      {[
-                        'Alle Niveaustufen auf einem Blatt (Stern-System)',
-                        '3 separate Blätter (Basis / Standard / Experte)',
-                      ].map((opt) => {
-                        const isSelected = formValues.diff_modus === opt
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => handleChange('diff_modus', opt)}
-                            className={`
-                              w-full py-2 px-3 rounded-lg border text-left font-medium transition-all
-                              ${
-                                isSelected
-                                  ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs'
-                                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
-                              }
-                            `}
-                          >
-                            {opt}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>}
-
-                  {/* 3. Aufgabentypen (Fachabhängige Auswahl-Chips) */}
-                  {(() => {
-                    return (
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5 flex-wrap gap-1">
-                          <label className="text-xs font-medium text-gray-700">
-                            Aufgabentypen ({currentFach}):
-                          </label>
-                          <div className="flex items-center gap-2">
-                            {subjectActiveTypes.length > 3 && formValues.seitenumfang === '1 DIN-A4-Seite (Kompakt)' && (
-                              <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
-                                Tipp: 3–4 für 1 Seite
-                              </span>
-                            )}
-                            <span className="text-[11px] text-gray-400">
-                              {subjectActiveTypes.length} aktiv
-                            </span>
-                          </div>
+                  {/* ── ERWEITERTE EINSTELLUNGEN (ACCORDIONS) ───────── */}
+                  <div className="pt-4 mt-2 border-t border-gray-100 space-y-3">
+                    {/* Accordion 1: Differenzierung, Kontext & Layout */}
+                    <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
+                      <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">
+                        <div className="flex items-center gap-2">
+                          <Sliders className="w-4 h-4 text-blue-600" />
+                          <span>Differenzierung & erweiterte Einstellungen</span>
                         </div>
-                        {isMath && subjectActiveTypes.some(type => /zahlenmauer/i.test(type)) && topicCfg && (
-                          <label className="block mb-2 text-xs font-medium text-gray-700" htmlFor="wall-rows">
-                            Steine in der untersten Reihe
-                            <select id="wall-rows" className="ml-2 rounded border border-gray-300 bg-white px-2 py-1" value={Math.min(Number(formValues.wall_rows || 3), maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry))} onChange={event => handleChange('wall_rows', event.target.value)}>
-                              {Array.from({ length: maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry) - 2 }, (_, i) => <option key={i + 3} value={i + 3}>{i + 3} Steine</option>)}
-                            </select>
+                        <ChevronDown className="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="p-3.5 pt-0 border-t border-gray-100 space-y-4 text-xs mt-3">
+                        {/* Thematischer Kontext */}
+                        <div>
+                          <label htmlFor="kontext" className="block font-medium text-gray-700 mb-1">
+                            Thematischer Kontext (optional):
                           </label>
-                        )}
-                        <div className="flex flex-wrap gap-1.5">
-                          {availableTaskTypes.map((type) => {
-                            const isActive = subjectActiveTypes.includes(type)
-                            const currentCount = Math.min(taskCounts[type] ?? 3, taskCountMaximum(type))
+                          <input
+                            id="kontext"
+                            type="text"
+                            disabled={isGenerating}
+                            value={formValues.kontext ?? ''}
+                            onChange={(e) => handleChange('kontext', e.target.value)}
+                            placeholder="z.B. Schulkiosk, Bauernhof, Fußball – macht die Aufgaben lebensnaher"
+                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-50 disabled:text-gray-400"
+                          />
+                        </div>
 
-                            if (isActive) {
-                              return (
-                                <div
-                                  key={type}
-                                  className="inline-flex items-center rounded-md border border-blue-600 bg-blue-600 text-white shadow-2xs overflow-hidden text-xs"
+                        {/* Differenzierungs-Modus / Anforderungsbereich */}
+                        {isMath ? (
+                          <div className="space-y-2">
+                            <p className="text-gray-600 leading-relaxed">Anforderungsbereiche beschreiben die Denkaufgabe, unabhängig von Schwierigkeit und Hilfen.</p>
+                            {demandBlockLabel ? (
+                              <>
+                                <label htmlFor="math-demand-mode" className="block font-medium text-gray-700">
+                                  Anforderungsbereich für „{demandBlockLabel}“
+                                </label>
+                                <select
+                                  id="math-demand-mode"
+                                  value={formValues.math_demand_mode || 'mixed'}
+                                  onChange={event => handleChange('math_demand_mode', event.target.value)}
+                                  className="w-full rounded-lg border border-gray-300 bg-white p-2 text-xs"
                                 >
-                                  <button
-                                    type="button"
-                                    onClick={() => handleToggleTaskType(type)}
-                                    className="px-2.5 py-1 font-medium hover:bg-blue-700 transition-colors cursor-pointer flex items-center gap-1"
-                                    title="Klicken zum Abwählen"
-                                  >
-                                    <span className="font-bold">✓</span>
-                                    <span>{type}</span>
-                                  </button>
-                                  <div className="flex items-center bg-blue-700 border-l border-blue-500 px-1 py-0.5 gap-0.5">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        handleUpdateTaskCount(type, -1)
-                                      }}
-                                      disabled={currentCount <= 1}
-                                      className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-800 disabled:opacity-30 disabled:cursor-not-allowed text-[11px] font-bold leading-none select-none cursor-pointer"
-                                      title="1 Aufgabe weniger (Min: 1)"
-                                    >
-                                      −
-                                    </button>
-                                    {normalizeSubjectKey(formValues.fach) === 'Mathematik' ? (
-                                      <input
-                                        type="number"
-                                        min={1}
-                                        max={taskCountMaximum(type)}
-                                        step={1}
-                                        value={currentCount}
-                                        aria-label={`Anzahl ${type}`}
-                                        title={`1 bis ${taskCountMaximum(type)} Aufgaben`}
-                                        className="w-12 rounded border border-blue-400 bg-blue-800 px-1 text-center text-xs font-bold text-white"
-                                        onChange={event => {
-                                          const value = Number(event.target.value)
-                                          if (Number.isInteger(value) && value >= 1) setTaskCounts(prev => ({ ...prev, [type]: Math.min(value, taskCountMaximum(type)) }))
-                                        }}
-                                      />
-                                    ) : (
-                                      <span className="text-[11px] font-bold font-mono px-1 min-w-[14px] text-center select-none">{currentCount}</span>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        handleUpdateTaskCount(type, 1)
-                                      }}
-                                      disabled={currentCount >= taskCountMaximum(type)}
-                                      className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-800 disabled:opacity-30 disabled:cursor-not-allowed text-[11px] font-bold leading-none select-none cursor-pointer"
-                                      title={`1 Aufgabe mehr (Max: ${taskCountMaximum(type)})`}
-                                    >
-                                      +
-                                    </button>
-                                  </div>
-                                </div>
-                              )
-                            }
-
-                            return (
-                              <button
-                                key={type}
-                                type="button"
-                                onClick={() => handleToggleTaskType(type)}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
-                              >
-                                + {type}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    )
-                  })()}
-
-                  {/* 4. Zusatzoptionen (Fachabhängige Checkboxen) */}
-                  <div className="space-y-2 pt-1 text-xs">
-                    {(formValues.fach || 'Deutsch') === 'Mathematik' ? (
-                      <label className="flex items-center gap-2 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={formValues.show_rechenkaestchen !== 'false'}
-                          onChange={(e) =>
-                            handleChange(
-                              'show_rechenkaestchen',
-                              e.target.checked ? 'true' : 'false'
-                            )
-                          }
-                          className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                        />
-                        <span className="text-gray-700 font-medium">
-                          Kariertes Rechenkästchen-Feld anzeigen
-                        </span>
-                      </label>
-                    ) : isDeutsch && (normGrade === 1 || normGrade === 3 || normGrade === 4) ? (
-                      <>
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={formValues.silbenschrift_aktiv !== 'false'}
-                            onChange={(e) =>
-                              handleChange(
-                                'silbenschrift_aktiv',
-                                e.target.checked ? 'true' : 'false'
-                              )
-                            }
-                            className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                          />
-                          <span className="text-gray-700 font-medium">
-                            Zweifarbige Silbenschrift (Blau/Rot)
-                          </span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={formValues.use_lineatur !== 'false'}
-                            onChange={(e) =>
-                              handleChange(
-                                'use_lineatur',
-                                e.target.checked ? 'true' : 'false'
-                              )
-                            }
-                            className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                          />
-                          <span className="text-gray-700 font-medium">
-                            {normGrade === 4
-                              ? 'Schreiblinien: Lineatur 4. Klasse (einzeilig)'
-                              : normGrade === 3
-                              ? 'Schreiblinien: Lineatur 3. Klasse (zweizeilig)'
-                              : 'Schreiblinien: Lineatur 1. Klasse (mit Häuschen)'}
-                          </span>
-                        </label>
-                      </>
-                    ) : (
-                      <label className="flex items-center gap-2 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={formValues.show_wortspeicher !== 'false'}
-                          onChange={(e) =>
-                            handleChange(
-                              'show_wortspeicher',
-                              e.target.checked ? 'true' : 'false'
-                            )
-                          }
-                          className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                        />
-                        <span className="text-gray-700 font-medium">
-                          Wortspeicher-Box oben anzeigen
-                        </span>
-                      </label>
-                    )}
-
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={formValues.show_loesung !== 'false'}
-                        onChange={(e) =>
-                          handleChange('show_loesung', e.target.checked ? 'true' : 'false')
-                        }
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                      />
-                      <span className="text-gray-700 font-medium">
-                        Separates Lösungsblatt am Ende anhängen
-                      </span>
-                    </label>
-
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={formValues.show_notenraster === 'true'}
-                        onChange={(e) =>
-                          handleChange('show_notenraster', e.target.checked ? 'true' : 'false')
-                        }
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                      />
-                      <span className="text-gray-700 font-medium">
-                        Punkte-/Notenraster oben rechts (___ / 20 P. Note: ___)
-                      </span>
-                    </label>
-
-                    {/* ── BEREICH: ILLUSTRATION & BILD ───────── */}
-                    <div className="pt-3 border-t border-gray-100 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-900 uppercase tracking-wider">
-                          <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
-                          <span>Illustration & Bild</span>
-                        </div>
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={formValues.show_illustration !== 'false'}
-                            onChange={(e) => {
-                              const isChecked = e.target.checked
-                              handleChange('show_illustration', isChecked ? 'true' : 'false')
-                              if (isChecked && !illustrationUrl && !isGeneratingImage) {
-                                generateIllustration()
-                              }
-                            }}
-                            className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                          />
-                          <span className="text-xs font-medium text-gray-700">Bild aktivieren</span>
-                        </label>
-                      </div>
-
-                      {illustrationError && (
-                        <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">
-                          {illustrationError}
-                        </p>
-                      )}
-
-                      {formValues.show_illustration !== 'false' && (
-                        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3 text-xs">
-                          {/* 1. Motiv / Prompt */}
-                          <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">
-                              Eigenes Bild-Motiv:
-                            </label>
-                            <input
-                              type="text"
-                              value={formValues.bild_motiv || ''}
-                              onChange={(e) => handleChange('bild_motiv', e.target.value)}
-                              placeholder='z. B. "Freundlicher Bleistift", "Eule mit Buch", "Hund im Garten"'
-                              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white placeholder:text-gray-400"
-                            />
-                            <p className="mt-1 text-[11px] text-gray-400">
-                              Default: Wird automatisch aus dem Thema abgeleitet.
-                            </p>
+                                  {MATH_DEMAND_OPTIONS.map(option => (
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                  ))}
+                                </select>
+                                <p className="text-gray-500 text-[11px]">
+                                  Aktiviere dazu den Aufgabenblock „{demandBlockLabel}“. Gemischt enthält ab 3 Aufgaben alle drei Bereiche; bei 1 oder 2 Aufgaben AB I bzw. AB I und II.
+                                </p>
+                              </>
+                            ) : (
+                              <p className="text-gray-500">Für dieses Thema ist noch kein eigener Untersuchungsblock mit AB-Auswahl verfügbar.</p>
+                            )}
                           </div>
-
-                          {/* 2. Stil-Auswahl (Chips) */}
+                        ) : (
                           <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                              Stil-Auswahl:
+                            <label className="block font-medium text-gray-700 mb-1.5">
+                              Differenzierungs-Modus:
                             </label>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            <div className="space-y-1.5">
                               {[
-                                { id: 'vektor', label: 'Schulbuch-Zeichnung (vektorisiert)' },
-                                { id: 'sketch', label: 'Klassische Strichzeichnung (Schwarz-Weiß)' },
-                              ].map((styleOpt) => {
-                                const isSelected =
-                                  (formValues.bild_stil || 'vektor') === styleOpt.id
+                                'Alle Niveaustufen auf einem Blatt (Stern-System)',
+                                '3 separate Blätter (Basis / Standard / Experte)',
+                              ].map((opt) => {
+                                const isSelected = formValues.diff_modus === opt
                                 return (
                                   <button
-                                    key={styleOpt.id}
+                                    key={opt}
                                     type="button"
-                                    onClick={() => handleChange('bild_stil', styleOpt.id)}
+                                    onClick={() => handleChange('diff_modus', opt)}
                                     className={`
-                                      py-1.5 px-2.5 rounded-lg border text-left font-medium transition-all text-[11px]
+                                      w-full py-2 px-3 rounded-lg border text-left font-medium transition-all
                                       ${
                                         isSelected
-                                          ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs font-semibold'
+                                          ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs'
                                           : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                                       }
                                     `}
                                   >
-                                    {isSelected ? '✓ ' : ''}{styleOpt.label}
+                                    {opt}
                                   </button>
                                 )
                               })}
                             </div>
                           </div>
+                        )}
 
-                          {/* 3. Bild-Position (Dropdown) */}
+                        {/* Steine in der untersten Reihe bei Zahlenmauern */}
+                        {isMath && subjectActiveTypes.some(type => /zahlenmauer/i.test(type)) && topicCfg && (
                           <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">
-                              Bild-Position:
+                            <label className="block font-medium text-gray-700 mb-1" htmlFor="wall-rows">
+                              Steine in der untersten Reihe (Zahlenmauern)
                             </label>
-                            <div className="relative">
-                              <select
-                                value={formValues.illustration_position || 'header'}
-                                onChange={(e) => handleChange('illustration_position', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none cursor-pointer pr-8"
+                            <select
+                              id="wall-rows"
+                              className="w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-xs"
+                              value={Math.min(Number(formValues.wall_rows || 3), maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry))}
+                              onChange={event => handleChange('wall_rows', event.target.value)}
+                            >
+                              {Array.from({ length: maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry) - 2 }, (_, i) => (
+                                <option key={i + 3} value={i + 3}>{i + 3} Steine</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+
+                        {/* Zusatzoptionen (Fachabhängige Checkboxen) */}
+                        <div className="space-y-2 pt-2 border-t border-gray-100">
+                          {(formValues.fach || 'Deutsch') === 'Mathematik' ? (
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={formValues.show_rechenkaestchen !== 'false'}
+                                onChange={(e) =>
+                                  handleChange(
+                                    'show_rechenkaestchen',
+                                    e.target.checked ? 'true' : 'false'
+                                  )
+                                }
+                                className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                              />
+                              <span className="text-gray-700 font-medium">
+                                Kariertes Rechenkästchen-Feld anzeigen
+                              </span>
+                            </label>
+                          ) : isDeutsch && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4) ? (
+                            <>
+                              <label className="flex items-center gap-2 cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={formValues.silbenschrift_aktiv !== 'false'}
+                                  onChange={(e) =>
+                                    handleChange(
+                                      'silbenschrift_aktiv',
+                                      e.target.checked ? 'true' : 'false'
+                                    )
+                                  }
+                                  className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                                />
+                                <span className="text-gray-700 font-medium">
+                                  Zweifarbige Silbenschrift (Blau/Rot)
+                                </span>
+                              </label>
+                              <label className="flex items-center gap-2 cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={formValues.use_lineatur !== 'false'}
+                                  onChange={(e) =>
+                                    handleChange(
+                                      'use_lineatur',
+                                      e.target.checked ? 'true' : 'false'
+                                    )
+                                  }
+                                  className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                                />
+                                <span className="text-gray-700 font-medium">
+                                  {normGrade === 4
+                                    ? 'Schreiblinien: Lineatur 4. Klasse (einzeilig)'
+                                    : normGrade === 3
+                                    ? 'Schreiblinien: Lineatur 3. Klasse (zweizeilig)'
+                                    : normGrade === 2
+                                    ? 'Schreiblinien: Lineatur 2. Klasse (dreizeilig mit Grundlinie)'
+                                    : 'Schreiblinien: Lineatur 1. Klasse (mit Häuschen)'}
+                                </span>
+                              </label>
+                            </>
+                          ) : (
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={formValues.show_wortspeicher !== 'false'}
+                                onChange={(e) =>
+                                  handleChange(
+                                    'show_wortspeicher',
+                                    e.target.checked ? 'true' : 'false'
+                                  )
+                                }
+                                className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                              />
+                              <span className="text-gray-700 font-medium">
+                                Wortspeicher-Box oben anzeigen
+                              </span>
+                            </label>
+                          )}
+
+                          <label className="flex items-center gap-2 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={formValues.show_loesung !== 'false'}
+                              onChange={(e) =>
+                                handleChange('show_loesung', e.target.checked ? 'true' : 'false')
+                              }
+                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                            />
+                            <span className="text-gray-700 font-medium">
+                              Separates Lösungsblatt am Ende anhängen
+                            </span>
+                          </label>
+
+                          <label className="flex items-center gap-2 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={formValues.show_notenraster === 'true'}
+                              onChange={(e) =>
+                                handleChange('show_notenraster', e.target.checked ? 'true' : 'false')
+                              }
+                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                            />
+                            <span className="text-gray-700 font-medium">
+                              Punkte-/Notenraster oben rechts (___ / 20 P. Note: ___)
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    </details>
+
+                    {/* Accordion 2: Illustration & Bild */}
+                    <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
+                      <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">
+                        <div className="flex items-center gap-2">
+                          <ImageIcon className="w-4 h-4 text-blue-600" />
+                          <span>Illustration & Bild</span>
+                        </div>
+                        <ChevronDown className="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="p-3.5 pt-0 border-t border-gray-100 space-y-3 text-xs mt-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-gray-700 font-medium">Deckblatt- / Begleit-Illustration</span>
+                          <label className="flex items-center gap-2 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={formValues.show_illustration !== 'false'}
+                              onChange={(e) => {
+                                const isChecked = e.target.checked
+                                handleChange('show_illustration', isChecked ? 'true' : 'false')
+                                if (isChecked && !illustrationUrl && !isGeneratingImage) {
+                                  generateIllustration()
+                                }
+                              }}
+                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                            />
+                            <span className="text-xs font-medium text-gray-700">Bild aktivieren</span>
+                          </label>
+                        </div>
+
+                        {illustrationError && (
+                          <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">
+                            {illustrationError}
+                          </p>
+                        )}
+
+                        {formValues.show_illustration !== 'false' && (
+                          <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3 text-xs">
+                            {/* 1. Motiv / Prompt */}
+                            <div>
+                              <label className="block text-xs font-medium text-gray-700 mb-1">
+                                Eigenes Bild-Motiv:
+                              </label>
+                              <input
+                                type="text"
+                                value={formValues.bild_motiv || ''}
+                                onChange={(e) => handleChange('bild_motiv', e.target.value)}
+                                placeholder='z. B. "Freundlicher Bleistift", "Eule mit Buch", "Hund im Garten"'
+                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white placeholder:text-gray-400"
+                              />
+                              <p className="mt-1 text-[11px] text-gray-400">
+                                Default: Wird automatisch aus dem Thema abgeleitet.
+                              </p>
+                            </div>
+
+                            {/* 2. Stil-Auswahl (Chips) */}
+                            <div>
+                              <label className="block text-xs font-medium text-gray-700 mb-1.5">
+                                Stil-Auswahl:
+                              </label>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                {[
+                                  { id: 'vektor', label: 'Schulbuch-Zeichnung (vektorisiert)' },
+                                  { id: 'sketch', label: 'Klassische Strichzeichnung (Schwarz-Weiß)' },
+                                ].map((styleOpt) => {
+                                  const isSelected =
+                                    (formValues.bild_stil || 'vektor') === styleOpt.id
+                                  return (
+                                    <button
+                                      key={styleOpt.id}
+                                      type="button"
+                                      onClick={() => handleChange('bild_stil', styleOpt.id)}
+                                      className={`
+                                        py-1.5 px-2.5 rounded-lg border text-left font-medium transition-all text-[11px]
+                                        ${
+                                          isSelected
+                                            ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs font-semibold'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                                        }
+                                      `}
+                                    >
+                                      {isSelected ? '✓ ' : ''}{styleOpt.label}
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                            </div>
+
+                            {/* 3. Bild-Position (Dropdown) */}
+                            <div>
+                              <label className="block text-xs font-medium text-gray-700 mb-1">
+                                Bild-Position:
+                              </label>
+                              <div className="relative">
+                                <select
+                                  value={formValues.illustration_position || 'header'}
+                                  onChange={(e) => handleChange('illustration_position', e.target.value)}
+                                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none cursor-pointer pr-8"
+                                >
+                                  <option value="header">Header (oben rechts)</option>
+                                  <option value="task1">Neben Aufgabe 1</option>
+                                  <option value="betweenTask1And2">Zwischen Aufgabe 1 und 2</option>
+                                  <option value="bottom">Fußbereich</option>
+                                </select>
+                                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                              </div>
+                            </div>
+
+                            {/* Button: Bild neu generieren */}
+                            <div className="pt-1 flex items-center justify-between">
+                              <button
+                                type="button"
+                                onClick={() => generateIllustration()}
+                                disabled={isGeneratingImage}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors disabled:opacity-50"
                               >
-                                <option value="header">Header (oben rechts)</option>
-                                <option value="task1">Neben Aufgabe 1</option>
-                                <option value="betweenTask1And2">Zwischen Aufgabe 1 und 2</option>
-                                <option value="bottom">Fußbereich</option>
-                              </select>
-                              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                                <RefreshCw
+                                  className={`w-3.5 h-3.5 ${isGeneratingImage ? 'animate-spin' : ''}`}
+                                />
+                                <span>{isGeneratingImage ? 'Generiere Bild...' : 'Bild generieren'}</span>
+                              </button>
+                              {illustrationUrl && (
+                                <span className="text-[11px] text-green-600 font-medium">✓ Bild bereit</span>
+                              )}
                             </div>
                           </div>
-
-                          {/* Button: Bild neu generieren */}
-                          <div className="pt-1 flex items-center justify-between">
-                            <button
-                              type="button"
-                              onClick={() => generateIllustration()}
-                              disabled={isGeneratingImage}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors disabled:opacity-50"
-                            >
-                              <RefreshCw
-                                className={`w-3.5 h-3.5 ${isGeneratingImage ? 'animate-spin' : ''}`}
-                              />
-                              <span>{isGeneratingImage ? 'Generiere Bild...' : 'Bild generieren'}</span>
-                            </button>
-                            {illustrationUrl && (
-                              <span className="text-[11px] text-green-600 font-medium">✓ Bild bereit</span>
-                            )}
-                          </div>
+                        )}
+                      </div>
+                    </details>
+                  </div>
+                </>
+              ) : (
+                tool.inputs
+                  .filter((field) => field.id !== 'anzahl_aufgaben')
+                  .map((field: ToolInputField) => (
+                    <div key={field.id}>
+                      <label
+                        htmlFor={field.id}
+                        className="block text-sm font-medium text-gray-700 mb-1.5"
+                      >
+                        {field.label}
+                        {field.required && (
+                          <span className="text-red-400 ml-1" aria-hidden="true">*</span>
+                        )}
+                      </label>
+                      {field.type === 'text' ? (
+                        <input
+                          id={field.id}
+                          type="text"
+                          disabled={isGenerating}
+                          value={formValues[field.id] ?? ''}
+                          onChange={(e) => handleChange(field.id, e.target.value)}
+                          placeholder={field.placeholder}
+                          required={field.required}
+                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white disabled:bg-gray-50 disabled:text-gray-400"
+                        />
+                      ) : field.type === 'textarea' ? (
+                        <textarea
+                          id={field.id}
+                          disabled={isGenerating}
+                          value={formValues[field.id] ?? ''}
+                          onChange={(e) => handleChange(field.id, e.target.value)}
+                          placeholder={field.placeholder}
+                          required={field.required}
+                          rows={field.rows ?? 3}
+                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white resize-none disabled:bg-gray-50 disabled:text-gray-400"
+                        />
+                      ) : field.type === 'select' ? (
+                        <div className="relative">
+                          <select
+                            id={field.id}
+                            disabled={isGenerating}
+                            value={formValues[field.id] ?? ''}
+                            onChange={(e) => handleChange(field.id, e.target.value)}
+                            required={field.required}
+                            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400"
+                          >
+                            <option value="" disabled>Bitte auswählen...</option>
+                            {field.options?.map((opt) => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                         </div>
+                      ) : field.type === 'number' ? (
+                        <input
+                          id={field.id}
+                          type="number"
+                          disabled={isGenerating}
+                          min={field.min ?? 1}
+                          max={field.max ?? 10}
+                          value={formValues[field.id] ?? ''}
+                          onChange={(e) => handleChange(field.id, e.target.value)}
+                          required={field.required}
+                          className="w-24 px-3 py-2 border rounded-lg text-center font-semibold text-gray-800"
+                        />
+                      ) : null}
+                      {field.helperText && (
+                        <p className="flex items-start gap-1.5 mt-1.5 text-xs text-gray-400">
+                          <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                          {field.helperText}
+                        </p>
                       )}
                     </div>
-                  </div>
-                </div>
+                  ))
               )}
             </div>
 
