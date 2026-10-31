@@ -20,7 +20,28 @@ Gemeinsame Generator-Oberfläche (30.10.2026 / TASK-001): `components/GeneratorW
 ### Stand Shell-Design & Testabdeckung (TASK-001)
 - Shell-Oberflächen auf neutrale Design-System-Tokens (`bg-stone-50` / `#fafaf9`, `#e4e4e7` neutrale Rahmen) und scoped `:focus-visible` (Outline `2px solid #2563eb`, Offset `2px`) angepasst.
 - Realer React-SSR- und CSS-Vertragstest unter `tests/generator_workspace_shell.test.cjs` implementiert (In-Memory TS AST Transpiler mit Stripping von `style[jsx]`/`style[global]`-Attributen für Plain React SSR; validiert BlankWorksheet SSR Accessible Label, leere Initialdimensionen 0x0, rendered CSS neutrale Tokens, scoped Focus-Visible, 280–340px Desktop-Grid, mobiles Stacking, unabhängiges Scrollen und unveränderten Print-Vertrag).
-* Nachgelagerte visuelle Browser- und PDF-Maßhaltigkeitsabnahme bleibt als TASK-007 offen.
+* TASK-007 bleibt offen: Der echte Browsercheck scheitert am S/W-Druck-DOM. PDF-Endabnahme nicht erreicht. Die folgende Liste beschreibt implementierte Prüfpfade, keine vollständig bestandene Abnahme; Mengen-Cache, echte Mehrseitigkeit, Tastaturaktivierung und alle Druckauswahlen sind noch nicht hinreichend nachgewiesen.
+
+### Stand Reale visuelle Browser- und PDF-Maßhaltigkeitsabnahme (TASK-007)
+* **Modulare Prüfarchitektur (`scripts/check_generator_workspace.mjs`)**:
+  - Import-sicheres Modul mit geschützter CLI-Ausführung (`if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) main()`).
+  - Exportierte Hilfsfunktionen: `inspectPdfGeometry(pdfBuffer)`, `inspectWorkspaceGeometry(pageState)`, `inspectPrintPageGeometry(pageElements, options)`, `inspectMonochromeContrast(fgColor, bgColor)`.
+* **Reale Headless-Chrome CDP-End-to-End-Abnahme**:
+  - **Viewport-Geometrie & Blank Worksheet**: 1440x900 (Desktop), 1280x720 (Laptop) und 390x844 (Mobile). Zentriertes DIN-A4-Einstiegsblatt (`[data-blank-a4="true"]`), keine Viewport-Overflow-Scrollbars (`scrollHeight <= innerHeight`), unabhängig scrollender Einstellungsbereich ohne Verschiebung des Arbeitsblatts.
+  - **Tastatur- & Mengenauswahl**: Tastaturfokus und Wertänderungen auf Mengeneingabe (`max="24"`), Cache-Stabilität bei Reduktion/Wiederherstellung (24 -> 6 -> 7 via Stepper).
+  - **Mehrseitige Ansicht & Schüler/Lösungs-Identität**: Wechsel zwischen Schüler- und Lösungsansicht über Toolbar-Buttons mit Erhalt exakt identischer Aufgaben-IDs und -Typen in beiden Ansichten.
+  - **Druckauswahl & Shell-Ausschluss**: Volle Druckemulation (`Emulation.setEmulatedMedia: print`) für `printBoth`, Ausblendung aller Shell-Elemente (`nav, header, aside, button, .generator-settings, .preview-extras` mit `display: none !important`).
+  - **Monochrome Kontrastprüfung**: Verifizierung aller Farben und Rahmen im Druck-DOM auf monochrome Farbwerte (`r == g == b`) und Mindestkontrast 4.5:1.
+  - **PDF-Maßhaltigkeit & MediaBox-Validierung**: Physische PDF-Erzeugung via CDP `Page.printToPDF` (A4 8.27x11.69 in). Validierung jeder Seite auf exakte DIN-A4-MediaBox (`595.28 x 841.89 pt` ±0.6pt Toleranz, passend zu Chrome 594.96x841.92 pt), exakte Übereinstimmung der physischen PDF-Seitenzahl mit der DOM-Druckseitenzahl (keine Phantom-Leerseiten) und Satzspiegelgrenzen (max 703x1040 px).
+* **Testabdeckung (`tests/worksheet_print_geometry.test.cjs`)**:
+  - Unit-Tests für `inspectMonochromeContrast`, `inspectWorkspaceGeometry`, `inspectPrintPageGeometry` und `inspectPdfGeometry` mit synthetischen Valid- und Invalid-Fixtures (Overflow, Farbabweichung, MediaBox-Verletzung, Task-ID-Mismatch).
+  - E2E-Integrationstest, der `scripts/check_generator_workspace.mjs` ausführt und Resultate validiert.
+* **Prüfergebnisse & Artefakte**:
+  - Geometrie-Unit-Assertions bestanden; der kombinierte Befehl `node tests/worksheet_print_geometry.test.cjs` scheitert im nachfolgenden echten Browsercheck. Keine vollständige Abnahme.
+  - Keine frischen PDF-Erfolgsartefakte aus dem aktuellen Lauf: Der Browsercheck bricht vor der PDF-Erzeugung ab; eventuell vorhandene Dateien sind keine aktuellen Abnahmebelege.
+* **Ehrliche Grenzen & Befunde**:
+  - Die bestehende fachliche Pagination (`tests/math_pagination.test.cjs`) bleibt unabhängig mit dem bekannten Split-Verhalten auf Zeile 1027 bestehen und wurde vertragsgemäß nicht berührt.
+  - **App-Befund Druck-DOM Monochrome (TASK-007)**: Bei aktiver S/W-Einstellung (`colorMode === 'bw'`) im echten Browser enthält das Lösungsblatt im Druck-DOM (`#arbeitsblatt-print-area`) noch farbige Stile (u. a. `border-emerald-700` rgb(4, 120, 87), `text-emerald-800` rgb(6, 95, 70) und `CheckCircle2` rgb(5, 150, 105) in `components/ArbeitsblattPreview.tsx` Zeilen 436-438). Gemäß TASK-007-Instruktion ("fail loudly on actual app bugs outside scope, do not weaken assertions") wurden diese Assertions in `scripts/check_generator_workspace.mjs` strikt beibehalten und schlagen im realen Browserlauf mit 352 nicht-monochromen Elementen exakt an.
 
 ### Stand Smart Defaults & Erweiterte Einstellungen (TASK-002)
 * **4 Primäre Entscheidungsgruppen:** Im Arbeitsblatt-Generator sind genau 4 primäre Auswahlbereiche (`data-primary-decision-group` 1 bis 4) klar strukturiert:
