@@ -43,6 +43,10 @@ Gemeinsame Generator-Oberfläche (30.10.2026 / TASK-001): `components/GeneratorW
   - Die bestehende fachliche Pagination (`tests/math_pagination.test.cjs`) bleibt unabhängig mit dem bekannten Split-Verhalten auf Zeile 1027 bestehen und wurde vertragsgemäß nicht berührt.
   - **App-Befund Druck-DOM Monochrome (TASK-007)**: Bei aktiver S/W-Einstellung (`colorMode === 'bw'`) im echten Browser enthält das Lösungsblatt im Druck-DOM (`#arbeitsblatt-print-area`) noch farbige Stile (u. a. `border-emerald-700` rgb(4, 120, 87), `text-emerald-800` rgb(6, 95, 70) und `CheckCircle2` rgb(5, 150, 105) in `components/ArbeitsblattPreview.tsx` Zeilen 436-438). Gemäß TASK-007-Instruktion ("fail loudly on actual app bugs outside scope, do not weaken assertions") wurden diese Assertions in `scripts/check_generator_workspace.mjs` strikt beibehalten und schlagen im realen Browserlauf mit 352 nicht-monochromen Elementen exakt an.
 
+### TASK-007B – Druck-Vertragstest nach Hydration
+
+Der bestehende CDP-Test bedient Mehrblatt jetzt erst nach React-Hydration und prüft den ausgewählten Zustand. Zuvor wurde der Klick vor Anbindung des Event-Handlers ignoriert; der Test generierte im Einblatt-Modus und wartete trotz Überfüllungsmeldung auf Druckfreigabe. Keine Produktlogik oder Mengenassertion wurde abgeschwächt. SSR-/CSS-Vertrag und echte CDP-Druckprüfungen für Schüler, Lösung und beide bestehen nach der Korrektur.
+
 ### Stand Smart Defaults & Erweiterte Einstellungen (TASK-002)
 * **4 Primäre Entscheidungsgruppen:** Im Arbeitsblatt-Generator sind genau 4 primäre Auswahlbereiche (`data-primary-decision-group` 1 bis 4) klar strukturiert:
   1. Fach & Jahrgangsstufe (Kompakt im 2-Spalten-Grid)

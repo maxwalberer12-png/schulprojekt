@@ -247,6 +247,7 @@ async function runIntegrationChecks() {
       throw Error('Timeout ' + expr)
     }
     const click = async (label) => {
+      await wait(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().includes(${JSON.stringify(label)}));return !!b && Object.keys(b).some(k=>k.startsWith('__reactProps$') && typeof b[k]?.onClick==='function')})()`)
       assert(await cdp.eval(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().includes(${JSON.stringify(label)}));if(!b||b.disabled)return false;b.click();return true})()`), label)
       await sleep(350)
     }
@@ -263,6 +264,7 @@ async function runIntegrationChecks() {
 
     // 1. Switch to multi-page
     await click('Mehrere DIN-A4-Seiten')
+    assert(await cdp.eval(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Mehrere DIN-A4-Seiten').classList.contains('bg-blue-50')`), 'Mehrblatt muss nach dem echten Klick ausgewählt sein')
     // 2. Increase all available task count inputs in .generator-settings
     await cdp.eval(`(() => {
       const inputs = document.querySelectorAll('.generator-settings input[aria-label^="Anzahl "]');
