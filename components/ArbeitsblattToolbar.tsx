@@ -21,30 +21,38 @@ export function ArbeitsblattToolbar({ totalPagesCount, setViewTab, viewTab, setC
           </div>
         </div>
 
-        {/* ── UMSCHALTER: [ 📝 Schülerblatt (Standard) | 🔑 Lösungsblatt ] ── */}
-        <div className="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-inner">
+        {/* ── UMSCHALTER: [ 📝 Schülerblatt | 🔑 Lösungsblatt ] ── */}
+        <div
+          role="group"
+          aria-label="Ansichtsmodus: Schülerblatt oder Lösungsblatt"
+          className="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-inner"
+        >
           <button
             type="button"
             onClick={() => setViewTab('student')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            aria-pressed={viewTab === 'student'}
+            data-active={viewTab === 'student'}
+            className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
               viewTab === 'student'
-                ? 'bg-white text-blue-700 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-blue-700 shadow-sm font-bold border border-blue-200/60 ring-1 ring-blue-500/20'
+                : 'text-gray-600 hover:text-gray-900 border border-transparent'
             }`}
           >
             <FileText className="w-3.5 h-3.5 text-blue-600" />
-            <span>Schülerblatt (Standard)</span>
+            <span>Schülerblatt</span>
           </button>
           <button
             type="button"
             onClick={() => setViewTab('solution')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            aria-pressed={viewTab === 'solution'}
+            data-active={viewTab === 'solution'}
+            className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
               viewTab === 'solution'
-                ? 'bg-white text-emerald-700 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-blue-700 shadow-sm font-bold border border-blue-200/60 ring-1 ring-blue-500/20'
+                : 'text-gray-600 hover:text-gray-900 border border-transparent'
             }`}
           >
-            <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <FileCheck className="w-3.5 h-3.5 text-blue-600" />
             <span>Lösungsblatt</span>
           </button>
         </div>
@@ -196,11 +204,15 @@ export function ArbeitsblattToolbar({ totalPagesCount, setViewTab, viewTab, setC
           )}
 
           {/* Option: Beide Blätter zusammen drucken */}
-          <label className="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none px-2 py-1.5 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100">
+          <label
+            title="Schüler- und Lösungsblatt zusammen drucken"
+            className="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none px-2 py-1.5 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-1"
+          >
             <input
               type="checkbox"
               checked={printBoth}
               onChange={(e) => setPrintBoth(e.target.checked)}
+              aria-label="Schüler- und Lösungsblatt zusammen drucken"
               className="w-3.5 h-3.5 text-blue-600 rounded focus:ring-0 cursor-pointer"
             />
             <span>Beide drucken</span>
@@ -212,11 +224,15 @@ export function ArbeitsblattToolbar({ totalPagesCount, setViewTab, viewTab, setC
             onClick={handlePrint}
             disabled={isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0)}
             title={isMathSheet && mathPrintCheck.errors.length ? mathPrintCheck.errors.join(' · ') : undefined}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm hover:shadow transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm hover:shadow transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
             <Printer className="w-4 h-4" />
             <span>
-              {viewTab === 'student' ? 'Schülerblatt drucken / PDF' : 'Lösungsblatt drucken / PDF'}
+              {printBoth
+                ? 'Schüler- und Lösungsblatt drucken / PDF'
+                : viewTab === 'student'
+                  ? 'Schülerblatt drucken / PDF'
+                  : 'Lösungsblatt drucken / PDF'}
             </span>
           </button>
         </div>
