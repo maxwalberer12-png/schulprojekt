@@ -20,53 +20,47 @@ export interface RechendreieckItemData {
  *  inner_2 (rechts unten): anliegend outer_1 (unten) und outer_2 (rechts)
  */
 export function validateRechendreieckMissing(missing: string[]): boolean {
+  if (!Array.isArray(missing) || missing.length >= 6) return false
+
+  // Wenn inner_0 fehlt, muss mindestens EINER der anliegenden Ränder (outer_0 oder outer_2) gegeben sein
   if (missing.includes('inner_0') && missing.includes('outer_0') && missing.includes('outer_2')) {
     return false
   }
+  // Wenn inner_1 fehlt, muss mindestens EINER der anliegenden Ränder (outer_0 oder outer_1) gegeben sein
   if (missing.includes('inner_1') && missing.includes('outer_0') && missing.includes('outer_1')) {
     return false
   }
+  // Wenn inner_2 fehlt, muss mindestens EINER der anliegenden Ränder (outer_1 oder outer_2) gegeben sein
   if (missing.includes('inner_2') && missing.includes('outer_1') && missing.includes('outer_2')) {
     return false
   }
+
+  // Für Klasse 1 darf maximal 1 Ecke fehlen, damit die Aufgabe direkt lösbar ist
+  const missingInners = missing.filter((m) => m.startsWith('inner_'))
+  if (missingInners.length > 1) {
+    return false
+  }
+
   return true
 }
 
 /**
- * Stellt sicher, dass für Klasse 1 AUSSCHLIESSLICH folgende 2 Muster existieren:
- * 1. Muster "NUR RÄNDER" (Standard): alle 3 Ecken vorgegeben, alle 3 Ränder gesucht
- * 2. Muster "EINE ECKE GESUCHT" (Differenzierung): genau 1 Ecke und 2 Ränder gesucht
- *    (der 1 vorgegebene Rand grenzt an die fehlende Ecke).
+ * Sanitized die Lücken-Liste und garantiert, dass nur mathematisch und didaktisch
+ * eindeutig lösbare Lückenkonfigurationen zurückgegeben werden.
  */
 export function sanitizeRechendreieckMissing(missing: unknown): string[] {
   if (!Array.isArray(missing) || missing.length === 0) {
     return ['outer_0', 'outer_1', 'outer_2']
   }
 
-  const strList = missing.map(String)
-  const missingInners = strList.filter((m) => m.startsWith('inner_'))
-
-  // 1. MUSTER "NUR RÄNDER" (Standard):
-  if (missingInners.length === 0) {
+  const strList = missing.map(String).filter((s) => s.startsWith('inner_') || s.startsWith('outer_'))
+  if (strList.length === 0) {
     return ['outer_0', 'outer_1', 'outer_2']
   }
 
-  // Für Klasse 1 darf höchstens 1 Ecke fehlen:
-  if (missingInners.length > 1) {
-    return ['outer_0', 'outer_1', 'outer_2']
-  }
-
-  // 2. MUSTER "EINE ECKE GESUCHT":
-  const corner = missingInners[0]
-  if (corner === 'inner_2') {
-    // Ecke C gesucht (rechts unten): Rand BC (outer_1) vorgegeben -> outer_0 und outer_2 gesucht
-    return ['inner_2', 'outer_0', 'outer_2']
-  } else if (corner === 'inner_1') {
-    // Ecke B gesucht (links unten): Rand AB (outer_0) vorgegeben -> outer_1 und outer_2 gesucht
-    return ['inner_1', 'outer_1', 'outer_2']
-  } else if (corner === 'inner_0') {
-    // Ecke A gesucht (oben): Rand CA (outer_2) vorgegeben -> outer_0 und outer_1 gesucht
-    return ['inner_0', 'outer_0', 'outer_1']
+  // Wenn das übergebene Muster mathematisch eindeutig lösbar ist, behalte es direkt bei!
+  if (validateRechendreieckMissing(strList)) {
+    return strList
   }
 
   return ['outer_0', 'outer_1', 'outer_2']

@@ -1,0 +1,14 @@
+const fs=require('node:fs'),ts=require('typescript'),assert=require('node:assert/strict');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,f);
+const {removeWorksheetImageBackground}=require('../lib/worksheetImageBackground.ts');
+const pixels=new Uint8Array(5*5*4).fill(255);
+for(let y=1;y<4;y++)for(let x=1;x<4;x++)if(x!==2||y!==2)pixels.set([0,0,0,255],(y*5+x)*4);
+removeWorksheetImageBackground(pixels,5,5);
+assert.equal(pixels[3],0,'White outside background removed');
+assert.equal(pixels[(2*5+2)*4+3],255,'Enclosed white eye/paper preserved');
+assert.equal(pixels[(1*5+1)*4+3],255,'Dark outline preserved');
+const edge=new Uint8Array([235,235,235,255,0,0,0,255]);
+removeWorksheetImageBackground(edge,2,1);
+assert(edge[3]>0&&edge[3]<255,'Soft edge alpha');assert.equal(edge[7],255);
+assert.throws(()=>removeWorksheetImageBackground(new Uint8Array(3),1,1),/dimensions/);
+console.log('PASS: connected white background, enclosed white details, dark outlines, soft edges and dimensions');

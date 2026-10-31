@@ -1,5 +1,9 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Projektübersicht
+
+Mit [Fächer und Arbeitsstand](faecher/README.md) beginnen. Dort stehen die kurzen Einstiege pro Fach und die gemeinsamen A4-Anforderungen. Arbeitsregeln für gezielten Kontext stehen in [AGENTS.md](AGENTS.md).
+
 ## Getting Started
 
 First, run the development server:

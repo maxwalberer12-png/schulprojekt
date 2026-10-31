@@ -1,0 +1,11 @@
+# Klasse 1 – Mengen schätzen und strukturiert erfassen
+
+Stand 29.10.2026. `estimateQuantity` im bestehenden optionalen Orientierungsbaustein ergänzt: rechte Darstellung zunächst abdecken, links 6–20 Punkte schätzen, dann dieselbe Menge rechts über Fünfergruppen/Zehnerreihen bestimmen und Schätzung vergleichen. Eigene Schätzwerte dürfen abweichen. Punkte haben in beiden Darstellungen dieselbe Anzahl; Zahlenlösung nur im Lösungsblatt. Kein Nachweis bis 100 behauptet.
+
+Dateien: `orientierungAnforderungsbereiche.ts`, `OrientationInvestigation.tsx`, gezielte Höhenreserve in `mathWorksheetPagination.ts`; Fachtest `math_orientation_demand.test.cjs`. Der Orientierungsrenderer markiert seine Einzelaufgaben jetzt für die vorhandene Einzelhöhenmessung. Andere Renderer/Messalgorithmen unverändert. Grund: Der erste A4-Lauf mit 12/18/24 meldete 1046 statt 1040 px; reine Reservekorrektur genügte wegen gemittelter Höhen nicht. Nach Aktivierung der Einzelhöhenmessung bestehen alle fünf Mengenfälle.
+
+Belege: Fachtest mit 18.400 AB-Aufgaben/acht Varianten, 352.400 Paritätschecks und 2.400 Zahlenstrahlaufgaben bestanden. Neue Punktanzahlen und Abstand aller tatsächlich gerenderten verstreuten Punkte unabhängig geprüft, keine Überschneidungen; Lösungstext bleibt verborgen. Typprüfung und gezieltes Lint bestanden. Vier normale UI-Modi bestanden; A4-Fälle 1/6/12/18/24 für den geänderten Baustein nach Korrektur bestanden (`output/math/k1-zahlbedeutungen/results.json`). `check_math_quantity1_bw.mjs` prüft acht AB-II-Aufgaben mit Zahlbedeutungen und Mengenaufgaben, Schüler/Lösung, Schwarz-Weiß, Aufgabenerhalt und echte A4-Grenzen. Vier betroffene PDF-Seiten visuell geprüft: Punkte, Leerfelder und Lösungen vollständig (`scratch/lehrplan-ab-roadmap/k1_zahlgrundlagen/bw/review-manifest.json`, Filter „Decke zuerst“).
+
+Grenzen: Zahlenraum bis 20, kein physischer Ausdruck; tatsächliche Schätzung durch ein Kind wird nicht automatisch geprüft. M1/2 1.1/3 und /5 bleiben wegen der Erweiterung bis 100 teilweise offen. Nächster Einstieg: Klasse 2, Zahlwortwechsel und Mengenstruktur/Schätzen bis 100; danach Einmaleinsableitung. Netzordnung als Restbefund weiterführen.
+
+Was du manuell tun musst: für die Implementierung nichts; im Unterricht Papier zum Abdecken bereithalten.

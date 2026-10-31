@@ -60,6 +60,8 @@ export interface GeneratedTask {
   type?: string
   instruction: string
   items: unknown[]
+  workGridRows?: number[]
+  workGridItemOffset?: number
   solutionItems?: unknown[]
 }
 

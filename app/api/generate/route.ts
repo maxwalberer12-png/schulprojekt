@@ -7,51 +7,51 @@ import { getCurriculumGuidelines, parseGradeNumber } from '@/lib/curriculum/lehr
 import {
   MatheThema,
   findMatheThema,
-} from '@/lib/curriculum/mathe'
-import { resolveLehrplanStandard } from '@/lib/curriculum/resolver'
-import { LehrplanEintrag } from '@/lib/curriculum/lehrplanplus_mathe'
+} from '@/lib/curriculum/mathe/mathe'
+import { resolveLehrplanStandard } from '@/lib/curriculum/mathe/resolver'
+import { LehrplanEintrag } from '@/lib/curriculum/mathe/lehrplanplus_mathe'
 import { GeneratedWorksheet } from '@/types/tools'
-import { generateRechendreiecke } from '@/lib/generators/rechendreieckGenerator'
-import { generateZahlenmauern } from '@/lib/generators/zahlenmauerGenerator'
+import { generateRechendreiecke } from '@/lib/generators/mathe/rechendreieckGenerator'
+import { generateZahlenmauern } from '@/lib/generators/mathe/zahlenmauerGenerator'
 import { generateConsistentRechenhaeuser } from '@/lib/rechenhaeuser'
 import {
-  generateGeldArbeitsblatt,
   generateGeldZaehlenTask,
   generateGeldRechnenTask,
   generateGeldVergleichTask,
-} from '@/lib/generators/geldGenerator'
+} from '@/lib/generators/mathe/geldGenerator'
 import {
-  generateUhrzeitArbeitsblatt,
   generateUhrzeitAblesenTask,
   generateUhrzeitZeichnenTask,
   generateUhrzeitRechnenTask,
-} from '@/lib/generators/uhrzeitGenerator'
+} from '@/lib/generators/mathe/uhrzeitGenerator'
 import {
-  generateStrichlistenArbeitsblatt,
   generateStrichlisteAblesenTask,
   generateStrichlisteZeichnenTask,
   generateStrichlisteZaehlenTask,
-} from '@/lib/generators/strichlistenGenerator'
+} from '@/lib/generators/mathe/strichlistenGenerator'
 import {
-  generateGeometrieArbeitsblatt,
   generateGeometrieFormenZaehlenTask,
   generateGeometrieMusterTask,
   generateGeometriePunktgitterTask,
-} from '@/lib/generators/geometrieGenerator'
+} from '@/lib/generators/mathe/geometrieGenerator'
 import {
-  generateRaumorientierungArbeitsblatt,
   generateRaumGitterOrientierungTask,
   generateRaumPfeileZaehlenTask,
   generateRaumGitterZeichnenTask,
-} from '@/lib/generators/raumorientierungGenerator'
-import { generateRechengeschichtenTask } from '@/lib/generators/rechengeschichtenGenerator'
-import { generateZwanzigerfeldTask } from '@/lib/generators/zwanzigerfeldGenerator'
-import { generateSchuettelboxTask } from '@/lib/generators/schuettelboxGenerator'
-import { generateZehnerstoppTask } from '@/lib/generators/zehnerstoppGenerator'
-import { generateAufgabenfamilienTask } from '@/lib/generators/aufgabenfamilienGenerator'
-import { generateWochentageTask } from '@/lib/generators/uhrzeitGenerator'
-import { generateKlasse2Arbeitsblatt } from '@/lib/generators/klasse2Generator'
-import { generateUniversalMathArbeitsblatt } from '@/lib/generators/universalMathGenerator'
+} from '@/lib/generators/mathe/raumorientierungGenerator'
+import { generateRechengeschichtenTask } from '@/lib/generators/mathe/rechengeschichtenGenerator'
+import { generateZwanzigerfeldTask } from '@/lib/generators/mathe/zwanzigerfeldGenerator'
+import { generateSchuettelboxTask } from '@/lib/generators/mathe/schuettelboxGenerator'
+import { generateZehnerstoppTask } from '@/lib/generators/mathe/zehnerstoppGenerator'
+import { generateAufgabenfamilienTask } from '@/lib/generators/mathe/aufgabenfamilienGenerator'
+import { generateWochentageTask } from '@/lib/generators/mathe/uhrzeitGenerator'
+import { generateHalbschriftlichTask } from '@/lib/generators/mathe/klasse2Generator'
+import {
+  generateUniversalMathArbeitsblatt,
+  normalizeUniversalTaskType,
+} from '@/lib/generators/mathe/universalMathGenerator'
+import { generateDeutschArbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator1Klasse'
+import { parseMathDemandMode } from '@/lib/generators/mathe/zerlegungAnforderungsbereiche'
 
 
 // ── Typen ──────────────────────────────────────────────────────
@@ -66,6 +66,7 @@ interface GenerateRequest {
   selectedTaskTypes?: string[]
   seitenumfang?: string
   diff_modus?: string
+  math_demand_mode?: string
   show_wortspeicher?: string | boolean
   show_rechenkaestchen?: string | boolean
   show_loesung?: string | boolean
@@ -74,7 +75,7 @@ interface GenerateRequest {
   tasksPerLevel?: number | string
   taskCounts?: Record<string, number>
   kontext?: string
-  fields?: Record<string, any>
+  fields?: Record<string, unknown>
 }
 
 const SYSTEM_PROMPT =
@@ -110,7 +111,8 @@ const MATHE_KEY_TO_LABEL_MAP: Record<string, string> = {
 function normalizeTaskTypeToKey(typeStr: string): string {
   const lower = typeStr.toLowerCase()
   if (lower.includes('hunderter') || lower.includes('zahlenrätsel') || lower.includes('tafel')) return 'hundertertafel'
-  if (lower.includes('halbschriftlich') || lower.includes('schritte') || lower.includes('rechenweg')) return 'halbschriftlich'
+  if (lower.includes('zehnerstopp') || lower.includes('stopp bei der 10') || (lower.includes('schritt') && (lower.includes('zehn') || lower.includes('10')))) return 'zehnerstopp'
+  if (lower.includes('halbschriftlich') || lower.includes('rechenweg')) return 'halbschriftlich'
   if (lower.includes('malreihe') || lower.includes('einmaleins') || lower.includes('1x1') || lower.includes('division')) return 'einmaleins'
   if (lower.includes('komma') || (lower.includes('geld') && lower.includes('ct'))) return 'geld_komma'
   if (lower.includes('länge') || lower.includes('laenge') || lower.includes('messen') || lower.includes('lineal')) return 'laengen_messen'
@@ -133,14 +135,19 @@ function normalizeTaskTypeToKey(typeStr: string): string {
 }
 
 // ── LehrplanPLUS-Resolver & Guard für Bayern ─────────────────────
-// ── LehrplanPLUS-Resolver & Guard für Bayern ─────────────────────
 function getCurriculumConstraints(klasse: number, themaInput: string) {
   const standard = resolveLehrplanStandard(klasse, themaInput)
   if (standard) {
+    let maxNumber = standard.zahlenraum
+    if (/bis 10\b|zr 10\b/i.test(themaInput)) {
+      maxNumber = 10
+    } else if (/bis 20\b|zr 20\b|zahlenraum bis 20|rechnen bis 20|zahlen bis 20/i.test(themaInput)) {
+      maxNumber = Math.min(20, maxNumber)
+    }
     const isOhneUebergang =
       /ohne\s+zehner/i.test(themaInput) || /ohne\s+zehner/i.test(standard.titel)
     return {
-      maxNumber: standard.zahlenraum,
+      maxNumber,
       allowedOps: standard.erlaubteOperationen,
       forbiddenOps: standard.verboteneOperationen,
       isOhneUebergang,
@@ -157,10 +164,17 @@ function getCurriculumConstraints(klasse: number, themaInput: string) {
   };
 
   const limits = classLimits[klasse] || classLimits[1];
+  let maxNumber = limits.maxNumber
+  if (/bis 10\b|zr 10\b/i.test(themaInput)) {
+    maxNumber = 10
+  } else if (/bis 20\b|zr 20\b|zahlenraum bis 20|rechnen bis 20|zahlen bis 20/i.test(themaInput)) {
+    maxNumber = 20
+  }
   const isOhneUebergang = /ohne\s+zehner/i.test(themaInput);
   
   return {
     ...limits,
+    maxNumber,
     isOhneUebergang,
     standard: undefined,
   };
@@ -467,8 +481,16 @@ function parseAndNormalizeWorksheet(
 
     const isZehnerstopp =
       rawType === 'zehnerstopp' ||
-      /zehnerstopp|stopp bei der 10|in zwei schritten|in 2 schritten/i.test(title) ||
-      /zehnerstopp|stopp bei der 10|in zwei schritten|in 2 schritten/i.test(instruction)
+      (!/halbschriftlich/i.test(title) &&
+        (/zehnerstopp|stopp bei der 10/i.test(title) ||
+         /zehnerstopp|stopp bei der 10/i.test(instruction) ||
+         ((/in zwei schritten|in 2 schritten/i.test(title) || /in zwei schritten|in 2 schritten/i.test(instruction)) &&
+          /zehn|10|stopp/i.test(`${title} ${instruction}`))))
+
+    const isHalbschriftlich =
+      rawType === 'halbschriftlich' ||
+      /halbschriftlich/i.test(title) ||
+      /halbschriftlich/i.test(instruction)
 
     const isAufgabenfamilien =
       rawType === 'aufgabenfamilien' ||
@@ -529,6 +551,8 @@ function parseAndNormalizeWorksheet(
         ? 'schuettelboxen'
         : isZehnerstopp
         ? 'zehnerstopp'
+        : isHalbschriftlich
+        ? 'halbschriftlich'
         : isAufgabenfamilien
         ? 'aufgabenfamilien'
         : isWochentage
@@ -545,14 +569,19 @@ function parseAndNormalizeWorksheet(
     let solutionItems: unknown[] | undefined = undefined
 
     const specificCount = (() => {
-      if (!taskCounts || Object.keys(taskCounts).length === 0) return tasksPerLevel
-      if (rawType && typeof taskCounts[rawType] === 'number') return taskCounts[rawType]
-      if (type && typeof taskCounts[type] === 'number') return taskCounts[type]
-      if (title && typeof taskCounts[title] === 'number') return taskCounts[title]
-      for (const [key, val] of Object.entries(taskCounts)) {
-        const kLow = key.toLowerCase()
-        if (title.toLowerCase().includes(kLow) || (type && type.toLowerCase().includes(kLow)) || (rawType && rawType.toLowerCase().includes(kLow))) {
-          return val
+      if (rawType && typeof taskCounts?.[rawType] === 'number') return taskCounts[rawType]
+      if (type && typeof taskCounts?.[type] === 'number') return taskCounts[type]
+      if (title && typeof taskCounts?.[title] === 'number') return taskCounts[title]
+      if (taskCounts && Object.keys(taskCounts).length > 0) {
+        const normTarget = normalizeUniversalTaskType(type || rawType || title || '')
+        for (const [key, val] of Object.entries(taskCounts)) {
+          if (typeof val !== 'number') continue
+          if (normalizeUniversalTaskType(key) === normTarget) return val
+          const kLow = key.toLowerCase()
+          const tLow = (type || rawType || '').toLowerCase()
+          const titleLow = (title || '').toLowerCase()
+          if (titleLow && (titleLow.includes(kLow) || kLow.includes(titleLow))) return val
+          if (tLow && (tLow.includes(kLow) || kLow.includes(tLow))) return val
         }
       }
       return tasksPerLevel
@@ -674,6 +703,18 @@ function parseAndNormalizeWorksheet(
       })
       items = generated.items
       solutionItems = generated.solutionItems
+    } else if (isHalbschriftlich) {
+      if (curriculumMaxNumber <= 20 || grade === 1 || /bis 20\b|zr 20\b|zahlenraum bis 20/i.test(defaultTitle)) {
+        const generated = generateZehnerstoppTask({
+          count: specificCount,
+        })
+        items = generated.items
+        solutionItems = generated.solutionItems
+      } else {
+        const generated = generateHalbschriftlichTask(specificCount)
+        items = generated.items
+        solutionItems = generated.solutionItems
+      }
     } else if (isAufgabenfamilien) {
       const generated = generateAufgabenfamilienTask({
         maxNumber: curriculumMaxNumber,
@@ -706,6 +747,7 @@ function parseAndNormalizeWorksheet(
         isZwanzigerfeld ||
         isSchuettelboxen ||
         isZehnerstopp ||
+        isHalbschriftlich ||
         isAufgabenfamilien ||
         isWochentage
 
@@ -763,7 +805,10 @@ export async function POST(req: Request) {
     // 2. Request parsen
     const body = (await req.json()) as GenerateRequest
     const toolId = body.toolId || body.id || 'aufgaben-differenziert'
-    const incomingFields = (body.fields && typeof body.fields === 'object') ? body.fields : {}
+    const incomingFields: Record<string, string> =
+      body.fields && typeof body.fields === 'object'
+        ? (body.fields as Record<string, string>)
+        : {}
 
     // Fach, Klasse, Thema und Optionen sauber und ohne harten Deutsch-Default auslesen
     const rawFach = typeof incomingFields.fach === 'string'
@@ -919,9 +964,32 @@ export async function POST(req: Request) {
         const worksheet = generateUniversalMathArbeitsblatt({
           grade: validGrade,
           thema: standard?.titel || matheThema?.label || thema || 'Mathematik',
+          demandMode: parseMathDemandMode(incomingFields.math_demand_mode ?? body.math_demand_mode),
           selectedTaskTypes: activeTypes,
           taskCounts,
           tasksPerLevel: typeof tasksPerLevel === 'number' ? tasksPerLevel : 4,
+        })
+
+        return new Response(JSON.stringify(worksheet, null, 2), {
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+          },
+        })
+      }
+
+      // ── Zentraler deterministischer Generator für Deutsch 1. Klasse (LehrplanPLUS Bayern) ──
+      if (subjectCategory === 'Deutsch' && grade === 1) {
+        const activeTypes =
+          selectedTaskTypes && selectedTaskTypes.length > 0
+            ? selectedTaskTypes
+            : aufgabentypen
+            ? aufgabentypen.split(',').map((s) => s.trim()).filter(Boolean)
+            : undefined
+
+        const worksheet = generateDeutschArbeitsblatt({
+          thema: thema || 'Deutsch 1. Klasse',
+          selectedTaskTypes: activeTypes || [],
+          taskCounts,
         })
 
         return new Response(JSON.stringify(worksheet, null, 2), {
@@ -1147,6 +1215,9 @@ export async function POST(req: Request) {
         ? `${ollamaBaseUrl}/chat`
         : `${ollamaBaseUrl}/api/chat`
       const ollamaModel = process.env.OLLAMA_MODEL ?? 'qwen2.5:14b'
+      const ollamaKeepAlive = process.env.OLLAMA_KEEP_ALIVE !== undefined
+        ? Number(process.env.OLLAMA_KEEP_ALIVE) || 0
+        : 0
 
       // Für Arbeitsblätter: Strikt typisiertes JSON-Objekt direkt und sauber zurückgeben
       if (toolId === 'aufgaben-differenziert') {
@@ -1161,6 +1232,7 @@ export async function POST(req: Request) {
             ],
             stream: false,
             format: 'json',
+            keep_alive: ollamaKeepAlive,
             options: {
               temperature: 0.2,
             },
@@ -1205,6 +1277,7 @@ export async function POST(req: Request) {
             { role: 'user', content: prompt },
           ],
           stream: true,
+          keep_alive: ollamaKeepAlive,
           options: {
             temperature: 0.7,
           },

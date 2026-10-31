@@ -1,0 +1,65 @@
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript')
+const assert=require('node:assert/strict'),root=path.resolve(__dirname,'..'),resolve=Module._resolveFilename
+Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?path.join(root,name.slice(2)):name,...args)}
+for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,f)
+const {generateUniversalMathArbeitsblatt}=require('../lib/generators/mathe/universalMathGenerator.ts')
+const {generateEinmaleinsTask}=require('../lib/generators/mathe/klasse2Generator.ts')
+const {computeWrittenDivisionSteps}=require('../lib/generators/mathe/grade34Generator.ts')
+const React=require('react'),{renderToStaticMarkup:render}=require('react-dom/server')
+const {parseEinmaleinsItemData,EinmaleinsCard}=require('../components/ArbeitsblattPreview.tsx')
+const originalRandom=Math.random,divisors=new Set(),restDivisors=new Set(),factors=new Set()
+let checked=0
+try {
+ for(let run=1;run<=200;run++) {
+  let seed=run;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  for(const count of [1,3,6,12,24]) {
+   const sheet=generateUniversalMathArbeitsblatt({grade:2,thema:'k2_einmaleins_kern',selectedTaskTypes:['einmaleins'],tasksPerLevel:count})
+   const task=sheet.tasks[0]
+   assert.equal(task.items.length,count)
+   if(count>=3)assert(task.items.some(x=>x.rows===0||x.cols===0),'Null products must occur in the default-sized exercise set')
+   if(count>=6){assert.equal(task.items[2].rows,0);assert.equal(task.items[5].cols,0)}
+   for(const x of task.items){
+    assert(Number.isInteger(x.rows)&&x.rows>=0&&x.rows<=10)
+    assert(Number.isInteger(x.cols)&&x.cols>=0&&x.cols<=10)
+    assert.equal(x.product,x.rows*x.cols)
+    assert.equal(parseEinmaleinsItemData(x).product,x.product)
+    factors.add(x.rows);factors.add(x.cols);checked++
+   }
+  }
+  for(const mode of ['kern','quadrat','tausch'])for(const x of generateEinmaleinsTask(12,mode).items){
+   assert(x.rows>0&&x.cols>0,'Specialised modes retain their intended factors')
+   if(mode==='kern')assert([1,2,5,10].includes(x.rows))
+   if(mode==='quadrat')assert.equal(x.rows,x.cols)
+   if(mode==='tausch')assert.notEqual(x.rows,x.cols)
+  }
+  const task=generateUniversalMathArbeitsblatt({grade:4,thema:'k4_schriftlich_division',selectedTaskTypes:['schriftlich_division'],tasksPerLevel:24}).tasks[0]
+  assert.equal(task.items.length,24)
+  assert.deepEqual([...new Set(task.items.slice(0,10).map(x=>x.num2))].sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10])
+  for(const x of task.items){
+   const {num1:n,num2:d,result:q,rest:r,divSteps:steps}=x
+   divisors.add(d);if(r>0)restDivisors.add(d)
+   assert(d>=1&&d<=10);assert.equal(n,q*d+r);assert(r>=0&&r<d)
+   if(d===1)assert.equal(r,0)
+   assert.equal(Number(steps.map(s=>s.quotientDigit).join('')),q)
+   for(const s of steps){assert(s.quotientDigit>=0&&s.quotientDigit<=9);assert.equal(s.subtrahend,s.quotientDigit*d);assert.equal(s.partialDividend-s.subtrahend,s.remainder);assert(s.remainder<d)}
+   assert.equal(steps.at(-1).remainder,r);checked++
+  }
+ }
+}finally{Math.random=originalRandom}
+assert.equal(factors.size,11)
+assert.equal(divisors.size,10)
+assert.deepEqual([...restDivisors].sort((a,b)=>a-b),[2,3,4,5,6,7,8,9,10])
+// Quotient zero digits must survive when dividing by 10.
+assert.equal(computeWrittenDivisionSteps(1007,10).steps.map(s=>s.quotientDigit).join(''),'100')
+for(const [rows,cols] of [[0,7],[7,0],[0,0],[10,10]]) {
+ const data={prefix:'a)',rows,cols,product:rows*cols}
+ for(const bw of ['color','bw']){
+  const pupil=render(React.createElement(EinmaleinsCard,{data,colorMode:bw}))
+  const solution=render(React.createElement(EinmaleinsCard,{data,colorMode:bw,isSolution:true}))
+  assert(pupil.includes(`>${rows}</span>`)&&pupil.includes(`>${cols}</span>`))
+  assert(!pupil.includes('NaN')&&!solution.includes('NaN'))
+  assert(solution.includes(`>${rows*cols}</div>`),'Solution must retain zero instead of treating it as missing')
+ }
+}
+console.log(`Curriculum boundaries passed: ${checked} generated items, 200 seeded variants, zero rendering and division steps`)
+

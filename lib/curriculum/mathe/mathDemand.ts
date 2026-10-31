@@ -1,0 +1,63 @@
+/** Shared demand selection metadata; no generator code in the UI import. */
+export type MathDemandMode = 'AB_I' | 'AB_II' | 'AB_III' | 'mixed'
+export const MATH_DEMAND_TASK_LABELS: Record<string, string> = {
+  zahlenraetsel: 'Zahlenrätsel',
+  zerlegung_entdecken: 'Zerlegungen untersuchen',
+  plusminus_entdecken: 'Plus und Minus untersuchen',
+  orientierung_entdecken: 'Zahlen bis 20 untersuchen',
+  ohne_uebergang_entdecken: 'Ohne Zehnerübergang untersuchen',
+  verdoppeln_entdecken: 'Verdoppeln und Halbieren untersuchen',
+  zehneruebergang_entdecken: 'Zehnerübergang untersuchen',
+  geld_entdecken: 'Geld untersuchen',
+  zeit_entdecken: 'Zeit und Wochentage untersuchen',
+  daten_entdecken_k2: 'Daten und Zufall untersuchen',
+  daten_entdecken: 'Daten untersuchen',
+  formen_entdecken: 'Formen und Muster untersuchen',
+  lage_entdecken: 'Lage und Wege untersuchen',
+  sachaufgaben_entdecken_k2: 'Sachaufgaben bis 100 untersuchen',
+  sachaufgaben_entdecken: 'Sachaufgaben untersuchen',
+  stellenwerte_entdecken_k2: 'Stellenwerte bis 100 untersuchen',
+  orientierung_entdecken_k3: 'Zahlen bis 1.000 untersuchen',
+  orientierung_entdecken_k4: 'Zahlen bis 1.000.000 untersuchen',
+  sachaufgaben_entdecken_k3: 'Sachaufgaben in Klasse 3 untersuchen',
+  daten_entdecken_k3: 'Daten und Zufall in Klasse 3 untersuchen',
+  geld_entdecken_k3: 'Geld in Klasse 3 untersuchen',
+  zeit_entdecken_k3: 'Zeit in Klasse 3 untersuchen',
+  hohlmasse_entdecken_k3: 'Hohlmaße in Klasse 3 untersuchen',
+  gewichte_entdecken_k3: 'Gewichte in Klasse 3 untersuchen',
+  laengen_entdecken_k3: 'Längen in Klasse 3 untersuchen',
+  geometrie_entdecken_k3: 'Geometrie in Klasse 3 untersuchen',
+  mult_div_entdecken_k3: 'Mal und Geteilt bis 1.000 untersuchen',
+  laengen_entdecken_k4: 'Längen in Klasse 4 untersuchen',
+  gewichte_entdecken_k4: 'Gewichte in Klasse 4 untersuchen',
+  hohlmasse_entdecken_k4: 'Hohlmaße in Klasse 4 untersuchen',
+  sachaufgaben_entdecken_k4: 'Sachaufgaben in Klasse 4 untersuchen',
+  daten_entdecken_k4: 'Daten und Zufall in Klasse 4 untersuchen',
+  raum_entdecken_k4: 'Ansichten und Drehungen untersuchen',
+  flaechen_entdecken_k4: 'Flächen, Maßstab und Kreis untersuchen',
+  division_entdecken_k4: 'Division in Klasse 4 untersuchen',
+  multiplikation_entdecken_k4: 'Multiplikation in Klasse 4 untersuchen',
+  schriftlich_entdecken_k4: 'Schriftliches Rechnen bis 1.000.000 untersuchen',
+  schriftlich_entdecken_k3: 'Schriftliches Rechnen untersuchen',
+  plusminus_entdecken_k3: 'Plus und Minus bis 1.000 untersuchen',
+  zahlenfolgen_entdecken_k2: 'Zahlenfolgen bis 100 untersuchen',
+  plusminus_entdecken_k2: 'Plus und Minus bis 100 untersuchen',
+  einmaleins_entdecken_k2: 'Einmaleins-Kernaufgaben untersuchen',
+  division_entdecken_k2: 'Division und Umkehrung untersuchen',
+  geld_entdecken_k2: 'Geld bis 100 Euro untersuchen',
+  laengen_entdecken_k2: 'Längen messen und untersuchen',
+  zeit_entdecken_k2: 'Zeit und Kalender untersuchen',
+  flaechen_rand_entdecken_k2: 'Flächen und Randlängen untersuchen',
+  koerper_symmetrie_entdecken_k2: 'Körper und Symmetrie untersuchen',
+}
+export const MATH_DEMAND_OPTIONS: { value: MathDemandMode; label: string }[] = [
+  { value: 'AB_I', label: 'AB I · Bekanntes anwenden' },
+  { value: 'AB_II', label: 'AB II · Zusammenhänge herstellen' },
+  { value: 'AB_III', label: 'AB III · Untersuchen und begründen' },
+  { value: 'mixed', label: 'Gemischt' },
+]
+
+export function parseMathDemandMode(value: unknown): MathDemandMode {
+  return MATH_DEMAND_OPTIONS.some(option => option.value === value) ? value as MathDemandMode : 'mixed'
+}
+

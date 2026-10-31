@@ -15,12 +15,23 @@ export interface RechenhausData {
   roof: number
   floors: RechenhausFloor[]
   prefix?: string
+  systematic?: boolean
+}
+
+function isCarryFreeDecomposition(left: number, right: number): boolean {
+  if (left + right <= 10) return true
+  if (left < 10 && right < 10) return false
+  const onesLeft = left % 10
+  const onesRight = right % 10
+  return (onesLeft + onesRight) < 10
 }
 
 export function generateConsistentRechenhaeuser(
   count: number,
   maxNumber: number = 20,
-  seedItems?: unknown[]
+  seedItems?: unknown[],
+  allowCarry: boolean = true,
+  systematicStart: boolean = false
 ): { items: RechenhausData[]; solutionItems: string[] } {
   const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']
   const items: RechenhausData[] = []
@@ -28,15 +39,27 @@ export function generateConsistentRechenhaeuser(
 
   // Schöne Dachzahlen für Klasse 1
   // Falls maxNumber <= 10: 10, 8, 7, 9, 6, 5
-  // Falls maxNumber > 10: 10, 20, 15, 12, 14, 16, 18
+  // Falls maxNumber > 10: 10, 20, 15, 12, 14, 16, 18 (bzw. ohne Übertrag: 15, 12, 14, 16, 18, 10)
   const defaultRoofs = maxNumber <= 10
     ? [10, 8, 7, 9, 6, 5]
-    : [10, 20, 12, 15, 14, 16, 18, 8]
+    : !allowCarry
+      ? [15, 12, 14, 16, 18, 10]
+      : [10, 20, 12, 15, 14, 16, 18, 8]
 
   const usedRoofs = new Set<number>()
 
   for (let i = 0; i < count; i++) {
     const prefix = `${letters[i] || i + 1})`
+    if (systematicStart && i === 0) {
+      const roof = Math.min(5, maxNumber)
+      const floors: RechenhausFloor[] = Array.from({ length: roof + 1 }, (_, left) => ({
+        left, right: roof - left, missing: 'right',
+      }))
+      items.push({ roof, floors, prefix, systematic: true })
+      solutionItems.push(`${prefix} Dach ${roof}: ${floors.map(f => `[${f.left} | ${f.right}]`).join(', ')}. Links immer 1 mehr, rechts immer 1 weniger. Die Summe bleibt ${roof}.`)
+      usedRoofs.add(roof)
+      continue
+    }
 
     // Dachzahl wählen
     let roof = 0
@@ -61,8 +84,22 @@ export function generateConsistentRechenhaeuser(
     }
     usedRoofs.add(roof)
 
+    // Alle gültigen Zerlegungskandidaten zwischen 1 und roof - 1 ermitteln
+    const allCandidates: number[] = []
+    for (let c = 1; c < roof; c++) {
+      if (!allowCarry) {
+        if (isCarryFreeDecomposition(c, roof - c)) {
+          allCandidates.push(c)
+        }
+      } else {
+        allCandidates.push(c)
+      }
+    }
+    const candidates = allCandidates.length > 0 ? allCandidates : [1]
+
     // Stockwerke generieren: 3 bis 4 Zerlegungen
-    const numFloors = roof <= 5 ? 3 : 4
+    const targetFloors = roof <= 5 ? 3 : 4
+    const numFloors = Math.min(targetFloors, candidates.length)
     const floors: RechenhausFloor[] = []
     const usedLeft = new Set<number>()
 
@@ -74,42 +111,18 @@ export function generateConsistentRechenhaeuser(
 
     for (let f = 0; f < numFloors; f++) {
       let left = -1
-      let attempts = 0
-      const maxLeft = Math.max(1, roof - 1)
 
-      while (attempts < 50) {
-        attempts++
-        // Erzeuge Zahl zwischen 1 und roof - 1
-        const candidateLeft = Math.floor(Math.random() * maxLeft) + 1
-        const candidateRight = roof - candidateLeft
+      // Noch unbenutzte Zerlegungszahlen
+      const unusedCandidates = candidates.filter((c) => !usedLeft.has(c))
+      const pool = unusedCandidates.length > 0 ? unusedCandidates : candidates
 
-        if (!usedLeft.has(candidateLeft)) {
-          // Vermeide direkt aufeinanderfolgende identische Paare (z. B. 4|6 und 6|4)
-          if (
-            f > 0 &&
-            (candidateLeft === prevLeft || candidateLeft === prevRight) &&
-            maxLeft > 2 &&
-            attempts < 30
-          ) {
-            continue
-          }
-          left = candidateLeft
-          break
-        }
-      }
-
-      if (left === -1) {
-        // Fallback: Erste noch freie Zahl zwischen 1 und roof - 1
-        for (let cand = 1; cand < roof; cand++) {
-          if (!usedLeft.has(cand)) {
-            left = cand
-            break
-          }
-        }
-        if (left === -1) {
-          left = Math.max(1, (f % (roof - 1)) + 1)
-        }
-      }
+      // Bevorzuge Kandidaten, die nicht direkt prevLeft oder prevRight wiederholen
+      const nonAdjacent = pool.filter(
+        (c) => c !== prevLeft && c !== prevRight
+      )
+      const finalPool = nonAdjacent.length > 0 ? nonAdjacent : pool
+      const randIdx = Math.floor(Math.random() * finalPool.length)
+      left = finalPool[randIdx]
 
       usedLeft.add(left)
       const right = roof - left

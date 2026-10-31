@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import DashboardShell from '@/components/dashboard/DashboardShell'
+import type { User } from '@supabase/supabase-js'
 
 export default async function DashboardLayout({
   children,
@@ -12,9 +13,21 @@ export default async function DashboardLayout({
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (!user) {
+  let effectiveUser = user
+  if (!effectiveUser && process.env.NODE_ENV === 'development') {
+    effectiveUser = {
+      id: 'dev-user-id',
+      email: 'dev@schul-assistent.local',
+      app_metadata: {},
+      user_metadata: { name: 'Entwickler' },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    } as unknown as User
+  }
+
+  if (!effectiveUser) {
     redirect('/login')
   }
 
-  return <DashboardShell user={user}>{children}</DashboardShell>
+  return <DashboardShell user={effectiveUser}>{children}</DashboardShell>
 }

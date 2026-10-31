@@ -1,0 +1,282 @@
+import React from 'react';
+
+export interface GrundschulLineaturProps {
+  width?: number | string;
+  height?: number;
+  vorlageText?: string;
+  solutionText?: string;
+  isSolution?: boolean;
+  showHouse?: boolean;
+  className?: string;
+  isBwMode?: boolean;
+  dotted?: boolean;
+  jahrgangsstufe?: 1 | 2 | 3 | 4;
+}
+
+/**
+ * GrundschulLineatur:
+ * Gestochen scharfe, didaktische Grundschul-Lineatur für Klasse 1 bis 4:
+ * - Klasse 1 & 2 (Lineatur 1 & 2): 4 Linien (Dach – Wohnzimmer – Keller 1:1:1) mit Orientierungshäuschen.
+ * - Klasse 3 (Lineatur 3): Zweizeiliges Liniensystem (Grundlinie + obere Begrenzungslinie, ca. 18-20px) ohne Haus.
+ * - Klasse 4 (Lineatur 4): Klassische einzeilige Schreiblinie mit freiem Raum darüber ohne Haus.
+ */
+export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
+  height,
+  vorlageText,
+  solutionText,
+  isSolution = false,
+  showHouse = true,
+  className = '',
+  isBwMode = false,
+  dotted = false,
+  jahrgangsstufe = 1,
+}) => {
+  // Standardhöhen je nach Jahrgangsstufe
+  const defaultHeight =
+    jahrgangsstufe === 4 ? 24 :
+    jahrgangsstufe === 3 ? 22 :
+    jahrgangsstufe === 2 ? 30 :
+    48; // Klasse 1: 48px (exakt 16px je Band Dach/Wohnzimmer/Keller 1:1:1, ca. 12.7 mm)
+  // Falls für Klasse 1 noch alte/zu kleine Werte übergeben werden, auf 48px anheben
+  const actualHeight =
+    typeof height === 'number' && height > 0
+      ? jahrgangsstufe === 1 && height < 48
+        ? 48
+        : height
+      : defaultHeight;
+
+  // Farben
+  const lineColor = '#9ca3af';
+  const baselineColor = '#1f2937';
+  const isKlasse3 = jahrgangsstufe === 3;
+  const isKlasse4 = jahrgangsstufe === 4;
+  const showHouseEffective = showHouse && !isKlasse3 && !isKlasse4;
+
+  const bandHeight = Math.floor(actualHeight / 3);
+  const yDachTop = 1;
+  const yWohnzimmerTop = bandHeight;
+  const yBaseline = isKlasse4 || isKlasse3 ? actualHeight - 2 : 2 * bandHeight;
+  const yKellerBottom = actualHeight - 1;
+
+  const houseWidth = 14;
+  const houseTotalWidth = houseWidth + 3;
+
+  const fontSize = isKlasse4 || isKlasse3
+    ? Math.max(13, Math.round(actualHeight * 0.72))
+    : Math.max(18, Math.round(bandHeight * 2.15));
+  const displayText = isSolution && solutionText ? solutionText : vorlageText;
+  const isGreenSolution = isSolution && (Boolean(solutionText) || Boolean(vorlageText));
+
+  return (
+    <div
+      className={`relative w-full flex items-center select-none ${className}`.trim()}
+      style={{ height: `${actualHeight}px`, minHeight: `${actualHeight}px` }}
+      role="img"
+      aria-label={`Grundschullineatur ${jahrgangsstufe}. Klasse${vorlageText ? `: ${vorlageText}` : ''}`}
+    >
+      {/* 1. Filigranes, dezentes Orientierungshäuschen am linken Rand (NUR Klasse 1 & 2) */}
+      {showHouseEffective && (
+        <svg
+          width={houseTotalWidth}
+          height={actualHeight}
+          viewBox={`0 0 ${houseTotalWidth} ${actualHeight}`}
+          className="flex-shrink-0 mr-1"
+          aria-hidden="true"
+        >
+          {/* Dach (y=1 bis y=bandHeight) */}
+          <polygon
+            points={`1.5,${yWohnzimmerTop} ${houseWidth / 2 + 0.5},${yDachTop + 0.5} ${houseWidth - 0.5},${yWohnzimmerTop}`}
+            fill={isBwMode ? '#f3f4f6' : '#fee2e2'}
+            stroke={isBwMode ? '#4b5563' : '#ef4444'}
+            strokeWidth="0.9"
+            strokeLinejoin="round"
+          />
+
+          {/* Wohnzimmer (y=bandHeight bis y=2*bandHeight) */}
+          <rect
+            x="1.5"
+            y={yWohnzimmerTop}
+            width={houseWidth - 2}
+            height={bandHeight}
+            fill={isBwMode ? '#ffffff' : '#fef9c3'}
+            stroke={isBwMode ? '#4b5563' : '#f59e0b'}
+            strokeWidth="0.9"
+          />
+          {/* Dezentes Wohnzimmer-Fenster */}
+          <rect
+            x={houseWidth / 2 - 2}
+            y={yWohnzimmerTop + bandHeight * 0.25}
+            width={5}
+            height={bandHeight * 0.5}
+            fill={isBwMode ? '#f3f4f6' : '#dbeafe'}
+            stroke={isBwMode ? '#6b7280' : '#3b82f6'}
+            strokeWidth="0.5"
+          />
+
+          {/* Keller (y=2*bandHeight bis y=actualHeight) */}
+          <rect
+            x="1.5"
+            y={yBaseline}
+            width={houseWidth - 2}
+            height={bandHeight}
+            fill={isBwMode ? '#e5e7eb' : '#f1f5f9'}
+            stroke={isBwMode ? '#4b5563' : '#64748b'}
+            strokeWidth="0.9"
+          />
+        </svg>
+      )}
+
+      {/* 2. Volle Breite Lineatur-Spalte */}
+      <div className="relative flex-1 h-full overflow-hidden">
+        {/* Lineatur-Linien je nach Jahrgangsstufe */}
+        <svg
+          className="grundschul-lineatur absolute inset-0 w-full h-full block pointer-events-none"
+          viewBox={`0 0 100 ${actualHeight}`}
+          preserveAspectRatio="none"
+        >
+          {isKlasse4 ? (
+            /* Lineatur 4: Einzeilige Schreiblinie */
+            <line
+              x1="0"
+              y1={yBaseline}
+              x2="100"
+              y2={yBaseline}
+              stroke={baselineColor}
+              strokeWidth={1.8}
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : isKlasse3 ? (
+            /* Lineatur 3: Zweizeilig (obere Begrenzungslinie + Grundlinie mit zartem Mittelband) */
+            <>
+              <rect
+                x="0"
+                y="2"
+                width="100"
+                height={actualHeight - 4}
+                fill={isBwMode ? '#f9fafb' : '#f0f9ff'}
+              />
+              <line
+                x1="0"
+                y1="2"
+                x2="100"
+                y2="2"
+                stroke={lineColor}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray={dotted ? '4 4' : undefined}
+              />
+              <line
+                x1="0"
+                y1={yBaseline}
+                x2="100"
+                y2={yBaseline}
+                stroke={baselineColor}
+                strokeWidth={1.8}
+                vectorEffect="non-scaling-stroke"
+              />
+            </>
+          ) : (
+            /* Lineatur 1 & 2: 4-Linien-System mit Dach, Wohnzimmer, Keller */
+            <>
+              {/* Wohnzimmer-Mittelband */}
+              <rect
+                x="0"
+                y={yWohnzimmerTop}
+                width="100"
+                height={bandHeight}
+                fill={isBwMode ? '#f3f4f6' : '#eff6ff'}
+              />
+
+              {/* Dach-Oberkante */}
+              <line
+                x1="0"
+                y1={yDachTop}
+                x2="100"
+                y2={yDachTop}
+                stroke={lineColor}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray={dotted ? '4 4' : undefined}
+              />
+
+              {/* Wohnzimmer-Oberkante */}
+              <line
+                x1="0"
+                y1={yWohnzimmerTop}
+                x2="100"
+                y2={yWohnzimmerTop}
+                stroke={lineColor}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray={dotted ? '4 4' : undefined}
+              />
+
+              {/* Grundlinie (Wohnzimmer-Unterkante) */}
+              <line
+                x1="0"
+                y1={yBaseline}
+                x2="100"
+                y2={yBaseline}
+                stroke={baselineColor}
+                strokeWidth={2}
+                vectorEffect="non-scaling-stroke"
+              />
+
+              {/* Keller-Unterkante */}
+              <line
+                x1="0"
+                y1={yKellerBottom}
+                x2="100"
+                y2={yKellerBottom}
+                stroke={lineColor}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray={dotted ? '4 4' : undefined}
+              />
+            </>
+          )}
+        </svg>
+
+        {/* 3. Schriftzug exakt auf der Grundlinie */}
+        {displayText && (
+          <svg
+            className="absolute inset-0 w-full h-full block pointer-events-none"
+            style={{ overflow: 'visible' }}
+          >
+            {isGreenSolution ? (
+              <text
+                x="8"
+                y={yBaseline}
+                fontFamily="'Century Gothic', 'Tw Cen MT', 'Nunito', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
+                fontSize={fontSize}
+                fontWeight="700"
+                letterSpacing="0.06em"
+                fill={isBwMode ? '#111827' : '#16a34a'}
+                dominantBaseline="alphabetic"
+              >
+                {displayText}
+              </text>
+            ) : (
+              <text
+                x="8"
+                y={yBaseline}
+                fontFamily="'Century Gothic', 'Tw Cen MT', 'Nunito', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
+                fontSize={fontSize}
+                fontWeight="600"
+                letterSpacing="0.08em"
+                fill={isBwMode ? '#9ca3af' : '#cbd5e1'}
+                stroke={isBwMode ? '#374151' : '#64748b'}
+                strokeWidth={isBwMode ? 0.6 : 0.8}
+                dominantBaseline="alphabetic"
+              >
+                {displayText}
+              </text>
+            )}
+          </svg>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default GrundschulLineatur;

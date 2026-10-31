@@ -1,6 +1,6 @@
-import { LEHRPLANPLUS_MATHE_DATENBANK } from '../lib/curriculum/lehrplanplus_mathe'
+import { LEHRPLANPLUS_MATHE_DATENBANK } from '../lib/curriculum/mathe/lehrplanplus_mathe'
 import { GRADE_TASK_TYPES } from '../components/dashboard/ToolDetailClient'
-import { generateUniversalMathArbeitsblatt, normalizeUniversalTaskType, getTopicConfig } from '../lib/generators/universalMathGenerator'
+import { generateUniversalMathArbeitsblatt, normalizeUniversalTaskType, getTopicConfig } from '../lib/generators/mathe/universalMathGenerator'
 
 console.log('=== VERIFYING GRADE 3 LEHRPLANPLUS IMPLEMENTATION ===\n')
 

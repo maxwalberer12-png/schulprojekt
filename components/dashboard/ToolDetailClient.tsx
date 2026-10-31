@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft, Clock, Sparkles, FileText, Mail, BookOpen, Layers,
@@ -11,17 +11,40 @@ import {
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import type { Tool, ToolInputField } from '@/types/tools'
+import type { Tool, ToolInputField, GeneratedTask, GeneratedWorksheet } from '@/types/tools'
+import { updateWorksheet } from '@/lib/worksheetUpdate'
+import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } from '@/lib/curriculum/mathe/mathDemand'
 import { getCategoryMeta } from '@/config/tools.config'
+import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
+import { parseTaskTypeSelection } from '@/lib/taskTypeSelection'
+import { BlankWorksheet, GeneratorWorkspaceStyles } from '@/components/GeneratorWorkspace'
 import ArbeitsblattPreview from '@/components/ArbeitsblattPreview'
-import { LEHRPLANPLUS_MATHE_DATENBANK, LehrplanEintrag } from '@/lib/curriculum/lehrplanplus_mathe'
-import { resolveLehrplanStandard } from '@/lib/curriculum/resolver'
+import type { LehrplanEintrag } from '@/lib/curriculum/mathe/lehrplanplus_mathe'
+import { MATHE_KEY_TO_LABEL, MATHE_LABEL_TO_KEY } from '@/lib/curriculum/mathe/mathTaskLabels'
+import { MATH_UI_TOPICS } from '@/lib/curriculum/mathe/mathUiTopics'
+import { resolveLehrplanStandard } from '@/lib/curriculum/mathe/resolver'
 import {
   generateUniversalMathArbeitsblatt,
   getTopicConfig,
+  maxZahlenmauerRows,
   normalizeUniversalTaskType,
-  TopicConfig,
-} from '@/lib/generators/universalMathGenerator'
+} from '@/lib/generators/mathe/universalMathGenerator'
+import {
+  LEHRPLAN_DEUTSCH_KLASSE_1,
+  LEHRPLAN_DEUTSCH_KLASSE_2,
+  LEHRPLAN_DEUTSCH_KLASSE_3,
+  LEHRPLAN_DEUTSCH_KLASSE_4,
+  findDeutschThema,
+  DEUTSCH_KEY_TO_LABEL_MAP,
+  DEUTSCH_TASK_TYPES_KLASSE_1,
+  DEUTSCH_TASK_TYPES_KLASSE_2,
+  DEUTSCH_TASK_TYPES_KLASSE_3,
+  DEUTSCH_TASK_TYPES_KLASSE_4,
+} from '@/lib/curriculum/deutsch/deutsch'
+import { generateDeutschArbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator1Klasse'
+import { generateDeutsch2Arbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator2Klasse'
+import { generateDeutsch3Arbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator3Klasse'
+import { generateDeutsch4Arbeitsblatt } from '@/lib/generators/deutsch/deutschGenerator4Klasse'
 
 export const GRADE_TASK_TYPES: Record<1 | 2 | 3 | 4, string[]> = {
   1: [
@@ -46,6 +69,8 @@ export const GRADE_TASK_TYPES: Record<1 | 2 | 3 | 4, string[]> = {
     'Kopfrechnen / Grundrechenarten',
     'Halbschriftliches Rechnen',
     'Malreihen & Division (Einmaleins)',
+    'Kernaufgaben (1x, 2x, 5x, 10x)',
+    'Quadratzahlen (1x1)',
     'Hundertertafel & Zahlenrätsel',
     'Geld mit Komma (€ & ct)',
     'Längen messen (cm & m)',
@@ -97,8 +122,10 @@ export const GRADE_TASK_TYPES: Record<1 | 2 | 3 | 4, string[]> = {
   ],
   4: [
     'Kopfrechnen / Grundrechenarten',
+    'Stellenwerttafel (M bis E)',
     'Schriftliche Addition & Subtraktion',
-    'Schriftliche Multiplikation & Division',
+    'Schriftliche Multiplikation (im Kästchenraster)',
+    'Schriftliche Division (im Kästchenraster)',
     'Runden & Stellenwerte',
     'Flächeninhalt & Umfang (Rechteck & Quadrat)',
     'Zahlenmauern',
@@ -113,285 +140,7 @@ export const GRADE_TASK_TYPES: Record<1 | 2 | 3 | 4, string[]> = {
   ],
 }
 
-export const MATHE_KEY_TO_LABEL: Record<string, string> = {
-  // Allgemeine / Übergreifende Keys
-  kopfrechnen: 'Kopfrechnen / Grundrechenarten',
-  kopfrechnen_k2: 'Kopfrechnen (ZR 100)',
-  sachaufgaben: 'Text-/Sachaufgaben (Rechengeschichten)',
-  sachaufgaben_k2: 'Text-/Sachaufgaben',
-  zahlenmauern: 'Zahlenmauern',
-  groesser_kleiner_gleich: 'Größer/Kleiner/Gleich (< > =)',
-  geld_vergleich_k2: 'Geldbeträge vergleichen (< > =)',
-  einheiten_umrechnen: 'Einheiten umrechnen',
-  nachbarzahlen: 'Nachbarzahlen & Zahlenstrahl',
-  nachbarzahlen_k2: 'Nachbarzahlen & Zahlenstrahl (ZR 100)',
-  tabellen: 'Tabellen & Diagramme',
-  rechendreiecke: 'Rechendreiecke',
-  rechenhaeuser: 'Rechenhäuser',
-  zwanzigerfeld: 'Zwanzigerfeld / Punktefeld',
-  schuettelboxen: 'Schüttelboxen (Zahlzerlegung)',
-  zehnerstopp: 'Zehnerstopp (Rechnen in 2 Schritten)',
-  aufgabenfamilien: 'Tausch- & Umkehraufgaben',
-  zahlenfolgen: 'Zahlenfolgen & Zahlen ordnen',
-  analogieaufgaben: 'Analogieaufgaben (Zwerg & Riese)',
-  verdoppeln_halbieren: 'Verdoppeln & Halbieren (Tabellen/Spiegel)',
-
-  // Klasse 1 Spezial-Sektionen
-  geld_zaehlen: 'Münzen & Scheine zählen',
-  geld_rechnen: 'Rechnen mit Geld (€ & ct)',
-  geld_vergleich: 'Geldbeträge vergleichen & Rückgeld',
-  uhrzeit_ablesen: 'Analoge Uhren ablesen (volle Stunden)',
-  uhrzeit_zeichnen: 'Stundenzeiger einzeichnen',
-  wochentage: 'Zeitspannen & Wochentage',
-  strichliste_ablesen: 'Strichlisten ablesen (5er-Bündel)',
-  strichliste_zeichnen: 'Strichlisten selbst zeichnen',
-  strichliste_zaehlen: 'Objekte zählen & Häufigkeitstabelle',
-  geometrie_formen_zaehlen: 'Grundformen erkennen & zählen',
-  geometrie_muster: 'Geometrische Musterreihen fortsetzen',
-  geometrie_punktgitter: 'Figuren & Spiegelbilder am Punktgitter',
-  raum_gitter_orientierung: '3x3-Gitter (links, rechts, oben, unten)',
-  raum_pfeile_zaehlen: 'Richtungspfeile zählen',
-  raum_gitter_zeichnen: 'Formen nach Anweisung zeichnen',
-
-  // Klasse 2 Spezial-Sektionen
-  hundertertafel: 'Hundertertafel & Zahlenkreuz',
-  hunderterfeld_punkte: 'Hunderterfeld (Punktefeld 10x10)',
-  zehnerstangen_einer: 'Zehnerstangen & Einerwürfel (Bündeln)',
-  stellenwert_ze: 'Stellenwerttafel (Z/E) & Ergänzen auf 100',
-  halbschriftlich: 'Halbschriftliches Rechnen (in Schritten)',
-  einmaleins_punktefeld: '1x1 Punktefelder (Plus- & Malaufgabe)',
-  einmaleins: 'Einmaleins-Reihen & Kopfrechnen',
-  division: 'Geteilt-Aufgaben (Division)',
-  division_rest: 'Division mit Rest (Einführung)',
-  einmaleins_umkehr: 'Tausch- & Umkehraufgaben (1x1)',
-  geometrie_koerper: 'Geometrische Körper (Steckbriefe: Ecken, Kanten, Flächen)',
-  achsensymmetrie: 'Achsensymmetrie (Spiegelbilder am Gitter)',
-  koerpernetze: 'Körpernetze & Würfelgebäude',
-  laengen_messen: 'Strecken mit dem Lineal messen (cm)',
-  laengen_umrechnen: 'Längen umrechnen (m & cm)',
-  laengen_vergleich: 'Längen vergleichen & berechnen',
-  geld_komma: 'Geldbeträge in Kommaschreibweise',
-  geld_rueckgeld: 'Rechnen mit Geld & Rückgeld (Kassenbon)',
-  uhrzeit_ablesen_k2: 'Uhrzeiten ablesen (Viertel, Halb, 5-Minuten)',
-  uhrzeit_zeichnen_k2: 'Zeiger einzeichnen (Stunde & Minute)',
-  zeitspannen_k2: 'Zeitspannen & Zeitdauer berechnen',
-  kalender_datum: 'Kalender & Datum lesen',
-  diagramm_k2: 'Säulendiagramm / Balkendiagramm ablesen',
-  tabelle_k2: 'Tabellen & Strichlisten auswerten',
-  kombinatorik_k2: 'Kombinatorik & Zufallsexperimente',
-
-  // Klasse 3 Spezial-Sektionen
-  stellenwert_hze: 'Stellenwerttafel (H | Z | E) & Zahlwörter',
-  dienes_tausender: 'Tausenderbuch & Hunderterplatten (Dienes)',
-  nachbarzahlen_k3: 'Nachbarzahlen (Vorgänger, Nachbarzehner, Nachbarhunderter)',
-  zahlenstrahl_1000: 'Zahlenstrahl bis 1.000',
-  runden_k3: 'Runden auf Zehner und Hunderter',
-  groesser_kleiner_ordnen_k3: 'Größer/Kleiner/Gleich & Zahlen ordnen',
-  halbschriftlich_k3: 'Halbschriftliche Addition & Subtraktion (ZR 1.000)',
-  kopfrechnen_k3: 'Kopfrechnen mit Hundertern & Zehnern',
-  zahlenmauern_k3: 'Zahlenmauern & Rechendreiecke (ZR 1.000)',
-  schriftlich_addition: 'Schriftliche Addition (im Kästchenraster)',
-  schriftlich_subtraktion: 'Schriftliche Subtraktion (im Kästchenraster)',
-  schriftlich_fehlende_ziffern: 'Fehlende Ziffern in schriftlichen Aufgaben',
-  ueberschlag_kontrolle: 'Überschlagsrechnung & Kontrolle',
-  zehner_einmaleins: 'Zehner-Einmaleins (z.B. 4 · 60, 240 : 6)',
-  halbschriftlich_multiplikation: 'Halbschriftliche Multiplikation (in Schritten)',
-  halbschriftlich_division: 'Halbschriftliche Division (mit und ohne Rest)',
-  wuerfelnetze: 'Würfelnetze & Quadernetze erkennen',
-  wuerfelgebaeude_bauplan: 'Würfelgebäude & Baupläne (Wie viele Würfel?)',
-  achsensymmetrie_k3: 'Achsensymmetrie (am Gitternetz)',
-  rechte_winkel_parallelen: 'Rechte Winkel & Parallele Linien',
-  laengen_umrechnen_k3: 'Einheiten umrechnen (mm, cm, m, km)',
-  laengen_komma_k3: 'Kommaschreibweise bei Längen (z.B. 1,45 m)',
-  rechnen_laengen: 'Rechnen mit Längen',
-  gewichte_umrechnen_k3: 'Gewichte umrechnen & bis 1 kg ergänzen (g, kg, t)',
-  waagen_ablesen: 'Waagen ablesen & Gewichte vergleichen',
-  messbecher_ablesen: 'Hohlmaße umrechnen & Messbecher ablesen (ml, l)',
-  zeitpunkt_zeitdauer: 'Zeitpunkt & Zeitdauer berechnen',
-  zeiteinheiten_k3: 'Zeiteinheiten umrechnen (s, min, h)',
-  geld_schriftlich: 'Schriftliches Rechnen mit Geldbeträgen (€ mit Komma)',
-  balkendiagramm_k3: 'Balken- & Säulendiagramme auswerten',
-  wahrscheinlichkeit_k3: 'Wahrscheinlichkeit (sicher, möglich, unmöglich)',
-  kombinatorik_baumdiagramm: 'Kombinatorik (Baumdiagramm / Möglichkeiten)',
-  sachaufgaben_k3: 'Text-/Sachaufgaben',
-
-  // Klasse 3 & 4
-  schriftlich: 'Schriftliche Addition & Subtraktion',
-  schriftlich_mult_div: 'Schriftliche Multiplikation & Division',
-  runden: 'Runden & Stellenwerte',
-  flaeche_umfang: 'Flächeninhalt & Umfang (Rechteck & Quadrat)',
-  gewichte_hohlmasse: 'Gewichte & Hohlmaße (g, kg, t / l, ml)',
-
-  // Klasse 4 Größen & Messen Spezial-Sektionen
-  laengen_komma_k4: 'Kommaschreibweise bei Längen (z.B. 2,35 m, 1,5 km)',
-  laengen_umrechnen_k4: 'Große Längeneinheiten umrechnen (km, m, dm, cm, mm)',
-  rechnen_laengen_k4: 'Rechnen mit Längen (mit Komma)',
-  gewichte_umrechnen_k4: 'Gewichte umrechnen (t, kg, g)',
-  bruchteile_groessen_k4: 'Bruchteile von Größen (z.B. ½ kg = 500 g, ¼ t = 250 kg)',
-  rechnen_gewichte_k4: 'Rechnen mit Gewichten (t, kg, g)',
-  sachaufgaben_k4: 'Text-/Sachaufgaben zu Größen',
-}
-
-export const MATHE_LABEL_TO_KEY: Record<string, string> = {
-  // Klasse 4 Größen & Messen Labels
-  'Kommaschreibweise bei Längen (z.B. 2,35 m, 1,5 km)': 'laengen_komma_k4',
-  'Große Längeneinheiten umrechnen (km, m, dm, cm, mm)': 'laengen_umrechnen_k4',
-  'Rechnen mit Längen (mit Komma)': 'rechnen_laengen_k4',
-  'Gewichte umrechnen (t, kg, g)': 'gewichte_umrechnen_k4',
-  'Bruchteile von Größen (z.B. ½ kg = 500 g, ¼ t = 250 kg)': 'bruchteile_groessen_k4',
-  'Rechnen mit Gewichten (t, kg, g)': 'rechnen_gewichte_k4',
-  'Text-/Sachaufgaben zu Größen': 'sachaufgaben_k4',
-
-  // Grundrechenarten & Kopfrechnen
-  'Kopfrechnen / Grundrechenarten': 'kopfrechnen',
-  'Kopfrechnen (ZR 100)': 'kopfrechnen_k2',
-  'Kopfrechnen mit Hundertern & Zehnern': 'kopfrechnen_k3',
-  'Kopfrechnen': 'kopfrechnen',
-  'Text-/Sachaufgaben (Frage, Rechnung, Antwort)': 'sachaufgaben',
-  'Text-/Sachaufgaben (Rechengeschichten)': 'sachaufgaben',
-  'Text-/Sachaufgaben': 'sachaufgaben_k3',
-  'Zahlenmauern': 'zahlenmauern',
-  'Zahlenmauern & Rechendreiecke (ZR 1.000)': 'zahlenmauern_k3',
-  'Größer/Kleiner/Gleich (< > =)': 'groesser_kleiner_gleich',
-  'Größer/Kleiner/Gleich & Zahlen ordnen': 'groesser_kleiner_ordnen_k3',
-  'Einheiten umrechnen': 'einheiten_umrechnen',
-  'Einheiten umrechnen (mm, cm, m, km)': 'laengen_umrechnen_k3',
-  'Nachbarzahlen & Zahlenstrahl': 'nachbarzahlen',
-  'Nachbarzahlen & Zahlenstrahl (ZR 100)': 'nachbarzahlen_k2',
-  'Nachbarzahlen (Vorgänger, Nachbarzehner, Nachbarhunderter)': 'nachbarzahlen_k3',
-  'Zahlenstrahl bis 1.000': 'zahlenstrahl_1000',
-  'Runden auf Zehner und Hunderter': 'runden_k3',
-  'Tabellen & Diagramme': 'tabellen',
-  'Rechendreiecke': 'rechendreiecke',
-  'Rechenhäuser': 'rechenhaeuser',
-  'Zwanzigerfeld / Punktefeld': 'zwanzigerfeld',
-  'Zwanzigerfeld': 'zwanzigerfeld',
-  'Punktefeld': 'zwanzigerfeld',
-  'Zehnerfeld': 'zwanzigerfeld',
-  'Tausch- & Umkehraufgaben': 'aufgabenfamilien',
-  'Tausch- & Umkehraufgaben (Aufgabenfamilien)': 'einmaleins_umkehr',
-  'Aufgabenfamilien': 'aufgabenfamilien',
-  'Schüttelboxen (Zahlzerlegung)': 'schuettelboxen',
-  'Schüttelboxen': 'schuettelboxen',
-  'Zehnerstopp (Rechnen in 2 Schritten)': 'zehnerstopp',
-  'Zehnerstopp': 'zehnerstopp',
-  'Zahlenfolgen & Zahlen ordnen': 'zahlenfolgen',
-  'Zahlenfolgen': 'zahlenfolgen',
-  'Analogieaufgaben (Zwerg & Riese)': 'analogieaufgaben',
-  'Analogieaufgaben': 'analogieaufgaben',
-  'Verdoppeln & Halbieren (Tabellen/Spiegel)': 'verdoppeln_halbieren',
-  'Verdoppeln & Halbieren': 'verdoppeln_halbieren',
-
-  // Klasse 3 Spezifika
-  'Stellenwerttafel (H | Z | E) & Zahlwörter': 'stellenwert_hze',
-  'Tausenderbuch & Hunderterplatten (Dienes)': 'dienes_tausender',
-  'Halbschriftliche Addition & Subtraktion (ZR 1.000)': 'halbschriftlich_k3',
-  'Schriftliche Addition (im Kästchenraster)': 'schriftlich_addition',
-  'Schriftliche Addition': 'schriftlich_addition',
-  'Schriftliche Subtraktion (im Kästchenraster)': 'schriftlich_subtraktion',
-  'Schriftliche Subtraktion': 'schriftlich_subtraktion',
-  'Fehlende Ziffern in schriftlichen Aufgaben': 'schriftlich_fehlende_ziffern',
-  'Fehlende Ziffern in schriftlichen Aufgaben (Kleckse)': 'schriftlich_fehlende_ziffern',
-  'Überschlagsrechnung & Kontrolle': 'ueberschlag_kontrolle',
-  'Zehner-Einmaleins (z.B. 4 · 60, 240 : 6)': 'zehner_einmaleins',
-  'Zehner-Einmaleins': 'zehner_einmaleins',
-  'Halbschriftliche Multiplikation (in Schritten)': 'halbschriftlich_multiplikation',
-  'Halbschriftliche Division (mit und ohne Rest)': 'halbschriftlich_division',
-  'Würfelnetze & Quadernetze erkennen': 'wuerfelnetze',
-  'Würfelgebäude & Baupläne (Wie viele Würfel?)': 'wuerfelgebaeude_bauplan',
-  'Würfelgebäude & Baupläne': 'wuerfelgebaeude_bauplan',
-  'Achsensymmetrie (am Gitternetz)': 'achsensymmetrie_k3',
-  'Rechte Winkel & Parallele Linien': 'rechte_winkel_parallelen',
-  'Kommaschreibweise bei Längen (z.B. 1,45 m)': 'laengen_komma_k3',
-  'Kommaschreibweise bei Längen': 'laengen_komma_k3',
-  'Rechnen mit Längen': 'rechnen_laengen',
-  'Gewichte umrechnen & bis 1 kg ergänzen (g, kg, t)': 'gewichte_umrechnen_k3',
-  'Waagen ablesen & Gewichte vergleichen': 'waagen_ablesen',
-  'Hohlmaße umrechnen & Messbecher ablesen (ml, l)': 'messbecher_ablesen',
-  'Zeitpunkt & Zeitdauer berechnen': 'zeitpunkt_zeitdauer',
-  'Zeiteinheiten umrechnen (s, min, h)': 'zeiteinheiten_k3',
-  'Schriftliches Rechnen mit Geldbeträgen (€ mit Komma)': 'geld_schriftlich',
-  'Balken- & Säulendiagramme auswerten': 'balkendiagramm_k3',
-  'Wahrscheinlichkeit (sicher, möglich, unmöglich)': 'wahrscheinlichkeit_k3',
-  'Kombinatorik (Baumdiagramm / Möglichkeiten)': 'kombinatorik_baumdiagramm',
-
-  // Klasse 1 Geometrie / Größen / Daten
-  'Münzen & Scheine zählen': 'geld_zaehlen',
-  'Rechnen mit Geld (€ & ct)': 'geld_rechnen',
-  'Geldbeträge vergleichen & Rückgeld': 'geld_vergleich',
-  'Analoge Uhren ablesen (volle Stunden)': 'uhrzeit_ablesen',
-  'Stundenzeiger einzeichnen': 'uhrzeit_zeichnen',
-  'Zeitspannen & Wochentage': 'wochentage',
-  'Strichlisten ablesen (5er-Bündel)': 'strichliste_ablesen',
-  'Strichlisten selbst zeichnen': 'strichliste_zeichnen',
-  'Objekte zählen & Häufigkeitstabelle': 'strichliste_zaehlen',
-  'Grundformen erkennen & zählen': 'geometrie_formen_zaehlen',
-  'Geometrische Musterreihen fortsetzen': 'geometrie_muster',
-  'Figuren & Spiegelbilder am Punktgitter': 'geometrie_punktgitter',
-  '3x3-Gitter (links, rechts, oben, unten)': 'raum_gitter_orientierung',
-  'Richtungspfeile zählen': 'raum_pfeile_zaehlen',
-  'Formen nach Anweisung zeichnen': 'raum_gitter_zeichnen',
-
-  // Klasse 2
-  'Hundertertafel & Zahlenkreuz': 'hundertertafel',
-  'Hundertertafel & Zahlenrätsel': 'hundertertafel',
-  'Hundertertafel': 'hundertertafel',
-  'Hunderterfeld (Punktefeld 10x10)': 'hunderterfeld_punkte',
-  'Hunderterfeld': 'hunderterfeld_punkte',
-  'Zehnerstangen & Einerwürfel (Bündeln)': 'zehnerstangen_einer',
-  'Stellenwerttafel (Z/E) & Ergänzen auf 100': 'stellenwert_ze',
-  'Stellenwerttafel (Z/E)': 'stellenwert_ze',
-  'Halbschriftliches Rechnen (in Schritten)': 'halbschriftlich',
-  'Halbschriftliches Rechnen': 'halbschriftlich',
-  'Halbschriftlich': 'halbschriftlich',
-  '1x1 Punktefelder (Plus- & Malaufgabe)': 'einmaleins_punktefeld',
-  'Einmaleins-Reihen & Kopfrechnen': 'einmaleins',
-  'Malreihen & Division (Einmaleins)': 'einmaleins',
-  'Malreihen & Division': 'einmaleins',
-  'Einmaleins': 'einmaleins',
-  'Geteilt-Aufgaben (Division)': 'division',
-  'Division mit Rest (Einführung)': 'division_rest',
-  'Division mit Rest': 'division_rest',
-  'Tausch- & Umkehraufgaben (1x1)': 'einmaleins_umkehr',
-  'Geometrische Körper (Steckbriefe: Ecken, Kanten, Flächen)': 'geometrie_koerper',
-  'Geometrische Körper (Steckbriefe)': 'geometrie_koerper',
-  'Geometrische Körper & Symmetrie': 'geometrie_koerper',
-  'Geometrische Körper': 'geometrie_koerper',
-  'Achsensymmetrie (Spiegelbilder am Gitter)': 'achsensymmetrie',
-  'Achsensymmetrie (Spiegelbilder zeichnen)': 'achsensymmetrie',
-  'Körpernetze & Würfelgebäude': 'koerpernetze',
-  'Körpernetze & Ansichten': 'koerpernetze',
-  'Strecken mit dem Lineal messen (cm)': 'laengen_messen',
-  'Längen messen (cm & m)': 'laengen_messen',
-  'Längen messen': 'laengen_messen',
-  'Längen umrechnen (m & cm)': 'laengen_umrechnen',
-  'Längen vergleichen & berechnen': 'laengen_vergleich',
-  'Geldbeträge in Kommaschreibweise': 'geld_komma',
-  'Geld mit Komma (€ & ct)': 'geld_komma',
-  'Geld mit Komma': 'geld_komma',
-  'Rechnen mit Geld & Rückgeld (Kassenbon)': 'geld_rueckgeld',
-  'Rechnen mit Geld & Rückgeld (bis 100 €)': 'geld_rueckgeld',
-  'Geldbeträge vergleichen (< > =)': 'geld_vergleich_k2',
-  'Uhrzeiten ablesen (Viertel, Halb, 5-Minuten)': 'uhrzeit_ablesen_k2',
-  'Uhrzeiten ablesen (Viertel, Halb, Minuten)': 'uhrzeit_ablesen_k2',
-  'Zeiger einzeichnen (Stunde & Minute)': 'uhrzeit_zeichnen_k2',
-  'Zeitspannen & Zeitdauer berechnen': 'zeitspannen_k2',
-  'Kalender & Datum lesen': 'kalender_datum',
-  'Kalender & Datum': 'kalender_datum',
-  'Säulendiagramm / Balkendiagramm ablesen': 'diagramm_k2',
-  'Tabellen & Strichlisten auswerten': 'tabelle_k2',
-  'Tabelle auswerten & ergänzen': 'tabelle_k2',
-  'Kombinatorik & Zufallsexperimente': 'kombinatorik_k2',
-  'Kombinatorik & Zufall': 'kombinatorik_k2',
-
-  // Klassen 3 & 4
-  'Schriftliche Addition & Subtraktion': 'schriftlich',
-  'Schriftliche Multiplikation & Division': 'schriftlich',
-  'Runden & Stellenwerte': 'runden',
-  'Flächeninhalt & Umfang (Rechteck & Quadrat)': 'flaeche_umfang',
-  'Gewichte & Hohlmaße (g, kg / l, ml)': 'gewichte_hohlmasse',
-  'Gewichte & Hohlmaße (g, kg, t / l, ml)': 'gewichte_hohlmasse',
-}
+export { MATHE_KEY_TO_LABEL, MATHE_LABEL_TO_KEY } from '@/lib/curriculum/mathe/mathTaskLabels'
 
 export function filterOrFallbackTaskTypes(
   selectedLabelsOrKeys: string[],
@@ -649,9 +398,10 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   const [formValues, setFormValues] = useState<Record<string, string>>({
     fach: 'Mathematik',
     klasse: '1. Klasse',
-    thema: 'Zahlenraum bis 10: Zahlzerlegung & Verliebte Zahlen',
+    thema: MATH_UI_TOPICS.find(topic => topic.klasse === 1)!.titel,
     seitenumfang: '1 DIN-A4-Seite (Kompakt)',
     diff_modus: 'Alle Niveaustufen auf einem Blatt (Stern-System)',
+    math_demand_mode: 'mixed',
     anzahl_aufgaben: '3',
     show_wortspeicher: 'false',
     show_rechenkaestchen: 'true',
@@ -661,69 +411,250 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     illustration_position: 'header',
     bild_motiv: '',
     bild_stil: 'vektor',
-    aufgabentypen: 'Zwanzigerfeld / Punktefeld, Tausch- & Umkehraufgaben, Schüttelboxen (Zahlzerlegung)',
+    aufgabentypen: 'Schüttelboxen (Zahlzerlegung), Rechenhäuser, Zwanzigerfeld / Punktefeld',
+    silbenschrift_aktiv: 'true',
+    use_lineatur: 'true',
   })
 
   const [taskCounts, setTaskCounts] = useState<Record<string, number>>({})
   const [output, setOutput] = useState<string>('')
+  const [worksheetVersion, setWorksheetVersion] = useState(0)
+  const worksheetCache = useRef({ context: '', tasks: new Map<string, GeneratedTask>() })
   const [illustrationUrl, setIllustrationUrl] = useState<string | null>(null)
   const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false)
+  const [illustrationError, setIllustrationError] = useState<string | null>(null)
+  const illustrationRequestRef = useRef<AbortController | null>(null)
+  const illustrationVersionRef = useRef(0)
+  useEffect(() => {
+    illustrationVersionRef.current++
+    illustrationRequestRef.current?.abort()
+    setIllustrationUrl(null)
+    setIllustrationError(null)
+    setIsGeneratingImage(false)
+    return () => { illustrationRequestRef.current?.abort() }
+  }, [formValues.fach, formValues.klasse, formValues.thema, formValues.bild_motiv, formValues.bild_stil])
+  useEffect(() => {
+    if (formValues.show_illustration === 'false') {
+      illustrationVersionRef.current++
+      illustrationRequestRef.current?.abort()
+      setIsGeneratingImage(false)
+      setIllustrationError(null)
+    }
+  }, [formValues.show_illustration])
   const [isGenerating, setIsGenerating] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [copied, setCopied] = useState<boolean>(false)
   const [viewMode, setViewMode] = useState<'worksheet' | 'markdown'>(isWorksheet ? 'worksheet' : 'markdown')
   const abortControllerRef = useRef<AbortController | null>(null)
 
-  // ── Live-Update / Reaktivität für Arbeitsblätter (Klassen 1 bis 4) ──
+  // ── Entwickler-Modus & Schnellauswahl aller Aufgabentypen ─────────
+  const isDev = process.env.NODE_ENV !== 'production'
+  const [isDevAllTypesActive, setIsDevAllTypesActive] = useState<boolean>(false)
+
   useEffect(() => {
-    if (!isWorksheet) return
-    const isMath = normalizeSubjectKey(formValues.fach) === 'Mathematik'
-    const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-    const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
-    if (!isMath) return
+    if (typeof window !== 'undefined' && isDev) {
+      ;(window as any).__setWorksheetOutput = (data: any) => {
+        const obj = typeof data === 'string' ? JSON.parse(data) : data
+        setOutput(JSON.stringify(obj, null, 2))
+        setLastGeneratedChips([])
+        setFormValues((prev) => ({
+          ...prev,
+          aufgabentypen: '',
+          thema: obj.titel || prev.thema,
+          seitenumfang: '2 Seiten (Ausführlich)',
+        }))
+        setHasGenerated(true)
+      }
 
-    const activeTypes = (formValues.aufgabentypen || '')
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean)
+      ;(window as any).__generateAuditWorksheet = ({
+        grade,
+        fach,
+        thema,
+        taskTypes,
+        taskCounts,
+        pageMode,
+        tasksPerLevel = 2,
+        demandMode,
+        wallRows,
+      }: {
+        grade: number
+        fach: string
+        thema: string
+        taskTypes?: string[]
+        taskCounts?: Record<string, number>
+        pageMode?: string
+        tasksPerLevel?: number
+        demandMode?: string
+        wallRows?: number
+      }) => {
+        ;(window as any).__isAuditMode = true
+        const isDeutsch = /deutsch/i.test(fach || '')
+        let generated: any = null
 
-    const curTasksPerLevel = parseInt((formValues.anzahl_aufgaben || '3').match(/\d+/)?.[0] || '3', 10)
+        if (isDeutsch) {
+          if (grade === 1) {
+            generated = generateDeutschArbeitsblatt({
+              thema,
+              selectedTaskTypes: taskTypes || [],
+              taskCounts,
+            })
+          } else if (grade === 2) {
+            generated = generateDeutsch2Arbeitsblatt({
+              thema,
+              selectedTaskTypes: taskTypes || [],
+              taskCounts,
+            })
+          } else if (grade === 3) {
+            generated = generateDeutsch3Arbeitsblatt({
+              thema,
+              selectedTaskTypes: taskTypes || [],
+              taskCounts,
+            })
+          } else {
+            generated = generateDeutsch4Arbeitsblatt({
+              thema,
+              selectedTaskTypes: taskTypes || [],
+              taskCounts,
+            })
+          }
+        } else {
+          // Standard: Mathematik (LehrplanPLUS 1–4)
+          const validGrade = (grade >= 1 && grade <= 4 ? grade : 1) as 1 | 2 | 3 | 4
+          generated = generateUniversalMathArbeitsblatt({
+            grade: validGrade,
+            thema,
+            demandMode: parseMathDemandMode(demandMode),
+            selectedTaskTypes: taskTypes,
+            tasksPerLevel,
+            taskCounts,
+            wallRows,
+          })
+        }
 
-    const generated = generateUniversalMathArbeitsblatt({
-      grade: normGrade,
-      thema: formValues.thema,
-      selectedTaskTypes: activeTypes,
-      tasksPerLevel: curTasksPerLevel,
-      taskCounts,
-    })
-    setOutput(JSON.stringify(generated, null, 2))
-  }, [
-    isWorksheet,
-    formValues.fach,
-    formValues.klasse,
-    formValues.thema,
-    formValues.aufgabentypen,
-    formValues.anzahl_aufgaben,
-    taskCounts,
-  ])
+        if (generated) {
+          ;(window as any).__setWorksheetOutput(generated)
+          // Audit the requested class and complete data, not stale UI defaults.
+          setTaskCounts(taskCounts || {})
+          setFormValues(prev => ({
+            ...prev,
+            klasse: String(grade),
+            fach,
+            thema,
+            anzahl_aufgaben: '',
+            math_demand_mode: parseMathDemandMode(demandMode),
+            seitenumfang: pageMode || '2 Seiten (Ausführlich)',
+          }))
+        }
+        return generated
+      }
+    }
+  }, [isDev])
+
+  // ── LehrplanPLUS-Berechnung & strikte aktive Chips ───────────────
+  const currentFach = formValues.fach || 'Mathematik'
+  const isMath = normalizeSubjectKey(currentFach) === 'Mathematik'
+  const isDeutsch = normalizeSubjectKey(currentFach) === 'Deutsch'
+  const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
+  const normGrade = Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4
+  const isDeutschKlasse1 = isDeutsch && normGrade === 1
+  const isDeutschKlasse2 = isDeutsch && normGrade === 2
+  const isDeutschKlasse3 = isDeutsch && normGrade === 3
+  const isDeutschKlasse4 = isDeutsch && normGrade === 4
+  const activeDeutschThema = isDeutschKlasse1
+    ? findDeutschThema(formValues.thema, 1) || LEHRPLAN_DEUTSCH_KLASSE_1[0]
+    : isDeutschKlasse2
+    ? findDeutschThema(formValues.thema, 2) || LEHRPLAN_DEUTSCH_KLASSE_2[0]
+    : isDeutschKlasse3
+    ? findDeutschThema(formValues.thema, 3) || LEHRPLAN_DEUTSCH_KLASSE_3[0]
+    : isDeutschKlasse4
+    ? findDeutschThema(formValues.thema, 4) || LEHRPLAN_DEUTSCH_KLASSE_4[0]
+    : null
+
+  const subjectCfg = getSubjectConfig(currentFach)
+  const topicCfg = isMath ? getTopicConfig(normGrade, formValues.thema) : null
+  const demandTaskType = topicCfg?.availableTaskTypes?.find(type => MATH_DEMAND_TASK_LABELS[type])
+  const demandBlockLabel = demandTaskType ? MATH_DEMAND_TASK_LABELS[demandTaskType] : undefined
+  const topicChips = topicCfg?.availableTaskTypes && topicCfg.availableTaskTypes.length > 0
+    ? topicCfg.availableTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
+    : GRADE_TASK_TYPES[normGrade]
+
+  const availableTaskTypes = useMemo(() => {
+    if (isDevAllTypesActive) {
+      if (isDeutschKlasse1) {
+        return DEUTSCH_TASK_TYPES_KLASSE_1.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
+      }
+      if (isDeutschKlasse2) {
+        return DEUTSCH_TASK_TYPES_KLASSE_2.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
+      }
+      if (isDeutschKlasse3) {
+        return DEUTSCH_TASK_TYPES_KLASSE_3.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
+      }
+      if (isDeutschKlasse4) {
+        return DEUTSCH_TASK_TYPES_KLASSE_4.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
+      }
+      if (isMath) {
+        return GRADE_TASK_TYPES[normGrade] || GRADE_TASK_TYPES[1]
+      }
+      return subjectCfg.taskTypes
+    }
+    return isMath
+      ? topicChips
+      : (isDeutschKlasse1 || isDeutschKlasse2 || isDeutschKlasse3 || isDeutschKlasse4) && activeDeutschThema
+      ? activeDeutschThema.erlaubteAufgabentypen.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
+      : subjectCfg.taskTypes
+  }, [isDevAllTypesActive, isDeutschKlasse1, isDeutschKlasse2, isDeutschKlasse3, isDeutschKlasse4, isMath, normGrade, topicChips, activeDeutschThema, subjectCfg.taskTypes])
+
+  const allowedTaskTypesSet = useMemo(() => new Set(availableTaskTypes), [availableTaskTypes])
+
+  const subjectActiveTypes = useMemo(() => {
+    return parseTaskTypeSelection(formValues.aufgabentypen || '', allowedTaskTypesSet)
+  }, [formValues.aufgabentypen, allowedTaskTypesSet])
+
+  // ── Generierungs-Status (Kein Dauer-Rerendering von Zufallszahlen) ──
+  const [hasGenerated, setHasGenerated] = useState<boolean>(false)
+  const [lastGeneratedChips, setLastGeneratedChips] = useState<string[] | null>(null)
+
+  // Erkennt, ob der Nutzer seit der letzten Generierung Chips verändert hat
+  const hasParamsChangedSinceLastGen = useMemo(() => {
+    if (!hasGenerated || !lastGeneratedChips) return false
+    if (isMath && worksheetCache.current.context && worksheetCache.current.context !== JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows])) return true
+    if (lastGeneratedChips.length !== subjectActiveTypes.length) return true
+    return lastGeneratedChips.some((chip, idx) => chip !== subjectActiveTypes[idx])
+  }, [hasGenerated, lastGeneratedChips, subjectActiveTypes, isMath, formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows])
 
   const Icon = ICON_MAP[tool.icon] ?? FileText
   const catMeta = getCategoryMeta(tool.category)
   const styles = CATEGORY_STYLES[tool.category] ?? CATEGORY_STYLES.verwaltung
 
   const handleChange = (fieldId: string, value: string) => {
+    if (fieldId === 'fach' || fieldId === 'klasse' || fieldId === 'thema') {
+      setIsDevAllTypesActive(false)
+    }
+
     if (fieldId === 'fach' && isWorksheet) {
+      setOutput('')
+      setHasGenerated(false)
+      setLastGeneratedChips(null)
+      setErrorMessage(null)
+
       const subjectKey = normalizeSubjectKey(value)
-      const isMath = subjectKey === 'Mathematik'
+      const isNewMath = subjectKey === 'Mathematik'
+      const isNewDeutsch = subjectKey === 'Deutsch'
       const cfg = SUBJECT_CONFIGS[subjectKey]
 
-      if (isMath) {
+      if (isNewMath) {
         const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
         const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
-        const gradeEntries = LEHRPLANPLUS_MATHE_DATENBANK.filter(e => e.klasse === normGrade)
+        const gradeEntries = MATH_UI_TOPICS.filter(e => e.klasse === normGrade)
         const defaultThema = gradeEntries[0]?.titel || 'Zahlenraum bis 10: Zahlzerlegung & Verliebte Zahlen'
         const topicCfg = getTopicConfig(normGrade, defaultThema)
         const defaultLabels = topicCfg.defaultTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
+
+        const initialCounts: Record<string, number> = {}
+        defaultLabels.forEach((lbl) => {
+          initialCounts[lbl] = 3
+        })
+        setTaskCounts(initialCounts)
 
         setFormValues((prev) => ({
           ...prev,
@@ -735,6 +666,40 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         }))
         return
       }
+
+      if (isNewDeutsch) {
+        const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
+        const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
+        const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : LEHRPLAN_DEUTSCH_KLASSE_1
+        const defaultThema = deThemen[0].label
+        const defaultLabels = deThemen[0].defaultSelectedTypes.map(
+          (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+        )
+
+        const initialCounts: Record<string, number> = {}
+        defaultLabels.forEach((lbl) => {
+          initialCounts[lbl] = lbl.includes('Lesetext') ? 1 : 3
+        })
+        setTaskCounts(initialCounts)
+
+        setFormValues((prev) => ({
+          ...prev,
+          fach: value,
+          thema: defaultThema,
+          aufgabentypen: defaultLabels.join(', '),
+          silbenschrift_aktiv: 'true',
+          use_lineatur: 'true',
+          show_wortspeicher: 'false',
+          show_rechenkaestchen: 'false',
+        }))
+        return
+      }
+
+      const fallbackCounts: Record<string, number> = {}
+      cfg.defaultTaskTypes.forEach((lbl) => {
+        fallbackCounts[lbl] = 3
+      })
+      setTaskCounts(fallbackCounts)
 
       setFormValues((prev) => ({
         ...prev,
@@ -748,39 +713,110 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     }
 
     if (fieldId === 'klasse' && isWorksheet) {
+      setOutput('')
+      setHasGenerated(false)
+      setLastGeneratedChips(null)
+      setErrorMessage(null)
+
       const parsedGrade = parseInt(value.match(/\d+/)?.[0] || '1', 10)
       const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
-      const gradeEntries = LEHRPLANPLUS_MATHE_DATENBANK.filter(e => e.klasse === normGrade)
       const isMath = normalizeSubjectKey(formValues.fach) === 'Mathematik'
+      const isDeutsch = normalizeSubjectKey(formValues.fach) === 'Deutsch'
 
-      const currentMatches = gradeEntries.some(e => e.titel === formValues.thema || e.id === formValues.thema)
-      const newThema = isMath
-        ? (currentMatches ? formValues.thema : (gradeEntries[0]?.titel || ''))
-        : formValues.thema
-
-      let newAufgabentypen = formValues.aufgabentypen || ''
       if (isMath) {
+        const gradeEntries = MATH_UI_TOPICS.filter(e => e.klasse === normGrade)
+        const currentMatches = gradeEntries.some(e => e.titel === formValues.thema || e.id === formValues.thema)
+        const newThema = currentMatches ? formValues.thema : (gradeEntries[0]?.titel || '')
         const topicCfg = getTopicConfig(normGrade, newThema)
         const defaultLabels = topicCfg.defaultTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
-        newAufgabentypen = defaultLabels.join(', ')
+
+        const initialCounts: Record<string, number> = {}
+        defaultLabels.forEach((lbl) => {
+          initialCounts[lbl] = 3
+        })
+        setTaskCounts(initialCounts)
+
+        setFormValues((prev) => ({
+          ...prev,
+          klasse: value,
+          thema: newThema,
+          aufgabentypen: defaultLabels.join(', '),
+        }))
+        return
+      }
+
+      if (isDeutsch) {
+        const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : LEHRPLAN_DEUTSCH_KLASSE_1
+        const defaultThema = deThemen[0].label
+        const defaultLabels = deThemen[0].defaultSelectedTypes.map(
+          (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+        )
+
+        const initialCounts: Record<string, number> = {}
+        defaultLabels.forEach((lbl) => {
+          initialCounts[lbl] = lbl.includes('Lesetext') ? 1 : 3
+        })
+        setTaskCounts(initialCounts)
+
+        setFormValues((prev) => ({
+          ...prev,
+          klasse: value,
+          thema: defaultThema,
+          aufgabentypen: defaultLabels.join(', '),
+          silbenschrift_aktiv: 'true',
+          use_lineatur: 'true',
+        }))
+        return
       }
 
       setFormValues((prev) => ({
         ...prev,
         klasse: value,
-        thema: newThema,
-        aufgabentypen: newAufgabentypen,
       }))
       return
     }
 
     if (fieldId === 'thema' && isWorksheet) {
+      setOutput('')
+      setHasGenerated(false)
+      setLastGeneratedChips(null)
+      setErrorMessage(null)
+
       const isMath = normalizeSubjectKey(formValues.fach) === 'Mathematik'
+      const isDeutsch = normalizeSubjectKey(formValues.fach) === 'Deutsch'
+      const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
+      const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
+
       if (isMath) {
-        const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-        const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
         const topicCfg = getTopicConfig(normGrade, value)
         const defaultLabels = topicCfg.defaultTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
+
+        const initialCounts: Record<string, number> = {}
+        defaultLabels.forEach((lbl) => {
+          initialCounts[lbl] = 3
+        })
+        setTaskCounts(initialCounts)
+
+        setFormValues((prev) => ({
+          ...prev,
+          thema: value,
+          aufgabentypen: defaultLabels.join(', '),
+        }))
+        return
+      }
+
+      if (isDeutsch && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4)) {
+        const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
+        const deThema = findDeutschThema(value, normGrade) || fallbackThema
+        const defaultLabels = deThema.defaultSelectedTypes.map(
+          (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+        )
+
+        const initialCounts: Record<string, number> = {}
+        defaultLabels.forEach((lbl) => {
+          initialCounts[lbl] = lbl.includes('Lesetext') ? 1 : 3
+        })
+        setTaskCounts(initialCounts)
 
         setFormValues((prev) => ({
           ...prev,
@@ -811,16 +847,38 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   // Umschalten von Aufgabentypen (Chips)
   const handleToggleTaskType = (type: string) => {
     const isMath = normalizeSubjectKey(formValues.fach) === 'Mathematik'
+    const isDeutsch = normalizeSubjectKey(formValues.fach) === 'Deutsch'
+    const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
+    const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
     let allowedTypes: Set<string>
 
-    if (isMath) {
-      const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-      const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
+    if (isDevAllTypesActive) {
+      if (isDeutsch && normGrade === 1) {
+        allowedTypes = new Set(DEUTSCH_TASK_TYPES_KLASSE_1.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      } else if (isDeutsch && normGrade === 2) {
+        allowedTypes = new Set(DEUTSCH_TASK_TYPES_KLASSE_2.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      } else if (isDeutsch && normGrade === 3) {
+        allowedTypes = new Set(DEUTSCH_TASK_TYPES_KLASSE_3.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      } else if (isDeutsch && normGrade === 4) {
+        allowedTypes = new Set(DEUTSCH_TASK_TYPES_KLASSE_4.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      } else if (isMath) {
+        allowedTypes = new Set(GRADE_TASK_TYPES[normGrade] || GRADE_TASK_TYPES[1])
+      } else {
+        allowedTypes = new Set(getSubjectConfig(formValues.fach).taskTypes)
+      }
+    } else if (isMath) {
       const topicCfg = getTopicConfig(normGrade, formValues.thema)
       const topicChips = topicCfg.availableTaskTypes && topicCfg.availableTaskTypes.length > 0
         ? topicCfg.availableTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
         : GRADE_TASK_TYPES[normGrade]
       allowedTypes = new Set(topicChips)
+    } else if (isDeutsch && (normGrade === 1 || normGrade === 3 || normGrade === 4)) {
+      const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
+      const deThema = findDeutschThema(formValues.thema, normGrade) || fallbackThema
+      const deChips = deThema.erlaubteAufgabentypen.map(
+        (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+      )
+      allowedTypes = new Set(deChips)
     } else {
       const subjectCfg = getSubjectConfig(formValues.fach)
       allowedTypes = new Set(subjectCfg.taskTypes)
@@ -828,10 +886,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 
     if (!allowedTypes.has(type)) return
 
-    const currentList = (formValues.aufgabentypen || '')
-      .split(',')
-      .map((t) => t.trim())
-      .filter((t) => allowedTypes.has(t))
+    const currentList = parseTaskTypeSelection(formValues.aufgabentypen || '', allowedTypes)
 
     let newList: string[]
     if (currentList.includes(type)) {
@@ -861,10 +916,14 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     }))
   }
 
+  const taskCountMaximum = (type: string) => normalizeSubjectKey(formValues.fach) === 'Mathematik'
+    ? getMathTaskMaxCount(Number.parseInt(formValues.klasse || '1', 10) || 1, MATHE_LABEL_TO_KEY[type] || normalizeUniversalTaskType(type), 'ui', formValues.thema)
+    : 6
+
   const handleUpdateTaskCount = (type: string, delta: number) => {
     setTaskCounts((prev) => {
       const cur = prev[type] ?? 3
-      const nextVal = Math.max(1, Math.min(cur + delta, 5))
+      const nextVal = Math.max(1, Math.min(cur + delta, taskCountMaximum(type)))
       return {
         ...prev,
         [type]: nextVal,
@@ -873,6 +932,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   }
 
   const isMathForValidation = normalizeSubjectKey(formValues.fach || 'Deutsch') === 'Mathematik'
+  const isDeutschForValidation = normalizeSubjectKey(formValues.fach || 'Deutsch') === 'Deutsch'
   const parsedGradeForValidation = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
   const normGradeForValidation = (Math.min(Math.max(parsedGradeForValidation, 1), 4) as 1 | 2 | 3 | 4)
   const topicCfgForValidation = isMathForValidation ? getTopicConfig(normGradeForValidation, formValues.thema) : null
@@ -880,14 +940,29 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     ? topicCfgForValidation.availableTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
     : GRADE_TASK_TYPES[normGradeForValidation]
 
-  const allowedTypesForValidation = isMathForValidation
+  const deThemaForValidation = isDeutschForValidation && (normGradeForValidation === 1 || normGradeForValidation === 2 || normGradeForValidation === 3 || normGradeForValidation === 4)
+    ? (findDeutschThema(formValues.thema, normGradeForValidation) || (normGradeForValidation === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGradeForValidation === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGradeForValidation === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]))
+    : null
+
+  const allowedTypesForValidation = isDevAllTypesActive
+    ? isDeutschForValidation && normGradeForValidation === 1
+      ? new Set(DEUTSCH_TASK_TYPES_KLASSE_1.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      : isDeutschForValidation && normGradeForValidation === 2
+      ? new Set(DEUTSCH_TASK_TYPES_KLASSE_2.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      : isDeutschForValidation && normGradeForValidation === 3
+      ? new Set(DEUTSCH_TASK_TYPES_KLASSE_3.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      : isDeutschForValidation && normGradeForValidation === 4
+      ? new Set(DEUTSCH_TASK_TYPES_KLASSE_4.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
+      : isMathForValidation
+      ? new Set(GRADE_TASK_TYPES[normGradeForValidation] || GRADE_TASK_TYPES[1])
+      : new Set(getSubjectConfig(formValues.fach || 'Deutsch').taskTypes)
+    : isMathForValidation
     ? new Set(topicChipsForValidation)
+    : deThemaForValidation
+    ? new Set(deThemaForValidation.erlaubteAufgabentypen.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
     : new Set(getSubjectConfig(formValues.fach || 'Deutsch').taskTypes)
 
-  const currentSelectedTaskTypes = (formValues.aufgabentypen || '')
-    .split(',')
-    .map((t) => t.trim())
-    .filter((t) => allowedTypesForValidation.has(t))
+  const currentSelectedTaskTypes = parseTaskTypeSelection(formValues.aufgabentypen || '', allowedTypesForValidation)
 
   const isFormValid = (() => {
     // 1. Jahrgangsstufe (klasse) ist ein striktes Pflichtfeld (1. bis 4. Klasse)
@@ -903,16 +978,23 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       .every((f) => (formValues[f.id] ?? '').trim() !== '')
   })()
 
-  // ── Illustration generieren (FLUX & automatische Transparenz) ──────
+  // ── Illustration generieren (lokaler Bilddienst) ──────
   const generateIllustration = async (customThema?: string, customPosition?: string) => {
-    if (!isWorksheet || formValues.show_illustration === 'false') return
+    if (!isWorksheet) return
+    illustrationRequestRef.current?.abort()
+    const controller = new AbortController()
+    illustrationRequestRef.current = controller
+    const version = ++illustrationVersionRef.current
     const thema =
       customThema || formValues.thema || formValues.titel || formValues.fach || 'Grundschulunterricht'
     setIsGeneratingImage(true)
+    setIllustrationError(null)
+    setIllustrationUrl(null)
     try {
       const res = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           thema,
           fach: formValues.fach,
@@ -921,44 +1003,285 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
           stil: formValues.bild_stil || 'vektor',
         }),
       })
-      if (!res.ok) {
-        throw new Error('Bildgenerierung fehlgeschlagen')
-      }
       const data = await res.json()
-      if (data.imageUrl) {
+      if (!res.ok) {
+        throw new Error(data.error || 'Das Bild konnte nicht erstellt werden. Bitte versuche es erneut.')
+      }
+      if (typeof data.imageUrl !== 'string' || !data.imageUrl.startsWith('data:image/')) {
+        throw new Error('Der Bilddienst hat kein gültiges Bild zurückgegeben.')
+      }
+      if (version === illustrationVersionRef.current && !controller.signal.aborted) {
         setIllustrationUrl(data.imageUrl)
       }
     } catch (err) {
-      console.warn('Illustration konnte nicht generiert werden:', err)
+      if (version === illustrationVersionRef.current && !controller.signal.aborted) {
+        setIllustrationError(err instanceof Error ? err.message : 'Das Bild konnte nicht geladen werden.')
+      }
     } finally {
-      setIsGeneratingImage(false)
+      if (version === illustrationVersionRef.current) setIsGeneratingImage(false)
     }
   }
 
-  // ── Streaming-Generierung ─────────────────────────────────────────
-  const handleGenerate = async () => {
-    if (!isFormValid || isGenerating) return
+  // ── Entwickler-Schnellansicht ("Master-Preview" Button im Dev-Mode) ──
+  const handleDevLoadAllTaskTypes = () => {
+    if (!isWorksheet) return
 
     setErrorMessage(null)
-    setOutput('')
+    setIsGenerating(false)
+    setIsDevAllTypesActive(true)
+
+    if (isDeutsch && normGrade === 1) {
+      const allLabels = DEUTSCH_TASK_TYPES_KLASSE_1.map(
+        (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+      )
+      const counts: Record<string, number> = {}
+      allLabels.forEach((lbl) => {
+        counts[lbl] = 2
+      })
+      setTaskCounts(counts)
+      setFormValues((prev) => ({
+        ...prev,
+        seitenumfang: '2 Seiten (Ausführlich)',
+        aufgabentypen: allLabels.join(', '),
+      }))
+      setLastGeneratedChips(allLabels)
+
+      // Sofort komplett durchgenerieren
+      const generated = generateDeutschArbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_1[0].label,
+        selectedTaskTypes: allLabels,
+        taskCounts: counts,
+      })
+      setOutput(JSON.stringify(generated, null, 2))
+      setHasGenerated(true)
+      return
+    }
+
+    if (isDeutsch && normGrade === 2) {
+      const allLabels = DEUTSCH_TASK_TYPES_KLASSE_2.map(
+        (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+      )
+      const counts: Record<string, number> = {}
+      allLabels.forEach((lbl) => {
+        counts[lbl] = 2
+      })
+      setTaskCounts(counts)
+      setFormValues((prev) => ({
+        ...prev,
+        seitenumfang: '2 Seiten (Ausführlich)',
+        aufgabentypen: allLabels.join(', '),
+      }))
+      setLastGeneratedChips(allLabels)
+
+      // Sofort komplett durchgenerieren
+      const generated = generateDeutsch2Arbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_2[0].label,
+        selectedTaskTypes: allLabels,
+        taskCounts: counts,
+      })
+      setOutput(JSON.stringify(generated, null, 2))
+      setHasGenerated(true)
+      return
+    }
+
+    if (isDeutsch && normGrade === 3) {
+      const allLabels = DEUTSCH_TASK_TYPES_KLASSE_3.map(
+        (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+      )
+      const counts: Record<string, number> = {}
+      allLabels.forEach((lbl) => {
+        counts[lbl] = lbl.includes('Lesetext') ? 1 : 2
+      })
+      setTaskCounts(counts)
+      setFormValues((prev) => ({
+        ...prev,
+        seitenumfang: '2 Seiten (Ausführlich)',
+        aufgabentypen: allLabels.join(', '),
+      }))
+      setLastGeneratedChips(allLabels)
+
+      // Sofort komplett durchgenerieren
+      const generated = generateDeutsch3Arbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_3[0].label,
+        selectedTaskTypes: allLabels,
+        taskCounts: counts,
+      })
+      setOutput(JSON.stringify(generated, null, 2))
+      setHasGenerated(true)
+      return
+    }
+
+    if (isDeutsch && normGrade === 4) {
+      const allLabels = DEUTSCH_TASK_TYPES_KLASSE_4.map(
+        (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
+      )
+      const counts: Record<string, number> = {}
+      allLabels.forEach((lbl) => {
+        counts[lbl] = lbl.includes('Lesetext') ? 1 : 2
+      })
+      setTaskCounts(counts)
+      setFormValues((prev) => ({
+        ...prev,
+        seitenumfang: '2 Seiten (Ausführlich)',
+        aufgabentypen: allLabels.join(', '),
+      }))
+      setLastGeneratedChips(allLabels)
+
+      // Sofort komplett durchgenerieren
+      const generated = generateDeutsch4Arbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_4[0].label,
+        selectedTaskTypes: allLabels,
+        taskCounts: counts,
+      })
+      setOutput(JSON.stringify(generated, null, 2))
+      setHasGenerated(true)
+      return
+    }
+
+    if (isMath) {
+      const allLabels = GRADE_TASK_TYPES[normGrade] || GRADE_TASK_TYPES[1]
+      const counts: Record<string, number> = {}
+      allLabels.forEach((lbl) => {
+        counts[lbl] = 2
+      })
+      setTaskCounts(counts)
+      setFormValues((prev) => ({
+        ...prev,
+        seitenumfang: '2 Seiten (Ausführlich)',
+        aufgabentypen: allLabels.join(', '),
+      }))
+      setLastGeneratedChips(allLabels)
+
+      // Sofort komplett durchgenerieren mit neutralem Titel für die Prüfübersicht
+      const devTitle = normGrade === 1
+        ? 'Mathe Klasse 1 – Prüfübersicht der Aufgabentypen'
+        : `Mathe Klasse ${normGrade} – Prüfübersicht der Aufgabentypen`
+      const generated = generateUniversalMathArbeitsblatt({
+        grade: normGrade,
+        thema: formValues.thema,
+        selectedTaskTypes: allLabels,
+        tasksPerLevel: 2,
+        taskCounts: counts,
+      })
+      generated.titel = devTitle
+      setOutput(JSON.stringify(generated, null, 2))
+      setHasGenerated(true)
+      return
+    }
+
+    const allLabels = subjectCfg.taskTypes
+    const counts: Record<string, number> = {}
+    allLabels.forEach((lbl) => {
+      counts[lbl] = 2
+    })
+    setTaskCounts(counts)
+    setFormValues((prev) => ({
+      ...prev,
+      seitenumfang: '2 Seiten (Ausführlich)',
+      aufgabentypen: allLabels.join(', '),
+    }))
+  }
+
+  // ── Generierung (Strikter Button-Trigger) ─────────────────────────
+  const handleGenerate = async (restart = false, live = false) => {
+    if (live && !(isWorksheet && (isMath || isDeutsch))) return
+    if (live && !isFormValid) { setOutput(''); setHasGenerated(false); return }
+    if (!isFormValid || isGenerating) return
+    if (restart && !window.confirm('Die bisherigen Aufgaben und Bildzuordnungen werden ersetzt. Komplett neu generieren?')) return
+
+    const context = JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows])
+    if (restart || worksheetCache.current.context !== context) {
+      worksheetCache.current = { context, tasks: new Map() }
+    }
+    if (restart) setWorksheetVersion(value => value + 1)
+    const publishWorksheet = (generated: GeneratedWorksheet) => {
+      setOutput(JSON.stringify(updateWorksheet(generated, worksheetCache.current.tasks), null, 2))
+    }
+
+    setErrorMessage(null)
     setIsGenerating(true)
 
+    const finalSelectedTaskTypes = [...subjectActiveTypes]
+    setLastGeneratedChips(finalSelectedTaskTypes)
+
     // Parallel die passende Schulbuch-Illustration generieren
-    if (isWorksheet && formValues.show_illustration !== 'false') {
+    if (!live && isWorksheet && formValues.show_illustration !== 'false' && (!output || restart || !illustrationUrl)) {
       generateIllustration()
     }
 
-    const isMath = normalizeSubjectKey(formValues.fach) === 'Mathematik'
-    const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-    const normGrade = Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4
-    const aktivesThema = isMath ? resolveLehrplanStandard(normGrade, formValues.thema) : null
+    // 1. Für Mathematik-Arbeitsblätter: Sofortige deterministische Generierung ohne Latenz
+    if (isMath && isWorksheet) {
+      const curTasksPerLevel = parseInt((formValues.anzahl_aufgaben || '3').match(/\d+/)?.[0] || '3', 10)
+      const generated = generateUniversalMathArbeitsblatt({
+        grade: normGrade,
+        thema: formValues.thema,
+        selectedTaskTypes: finalSelectedTaskTypes,
+        tasksPerLevel: curTasksPerLevel,
+        taskCounts,
+        wallRows: Number(formValues.wall_rows || 3),
+        demandMode: parseMathDemandMode(formValues.math_demand_mode),
+      })
+      publishWorksheet(generated)
+      setIsGenerating(false)
+      setHasGenerated(true)
+      return
+    }
 
-    const activeSelectedTaskTypes = (formValues.aufgabentypen || '')
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean)
+    // 1b. Für Deutsch-Arbeitsblätter (1. Klasse): Sofortige deterministische Generierung ohne Latenz
+    if (isDeutsch && isWorksheet && normGrade === 1) {
+      const generated = generateDeutschArbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_1[0].label,
+        selectedTaskTypes: finalSelectedTaskTypes,
+        taskCounts,
+      })
+      publishWorksheet(generated)
+      setIsGenerating(false)
+      setHasGenerated(true)
+      return
+    }
 
-    const finalSelectedTaskTypes = [...activeSelectedTaskTypes]
+    // 1b-2. Für Deutsch-Arbeitsblätter (2. Klasse): Sofortige deterministische Generierung ohne Latenz
+    if (isDeutsch && isWorksheet && normGrade === 2) {
+      const generated = generateDeutsch2Arbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_2[0].label,
+        selectedTaskTypes: finalSelectedTaskTypes,
+        taskCounts,
+      })
+      publishWorksheet(generated)
+      setIsGenerating(false)
+      setHasGenerated(true)
+      return
+    }
+
+    // 1c. Für Deutsch-Arbeitsblätter (3. Klasse): Sofortige deterministische Generierung ohne Latenz
+    if (isDeutsch && isWorksheet && normGrade === 3) {
+      const generated = generateDeutsch3Arbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_3[0].label,
+        selectedTaskTypes: finalSelectedTaskTypes,
+        taskCounts,
+      })
+      publishWorksheet(generated)
+      setIsGenerating(false)
+      setHasGenerated(true)
+      return
+    }
+
+    // 1d. Für Deutsch-Arbeitsblätter (4. Klasse): Sofortige deterministische Generierung ohne Latenz
+    if (isDeutsch && isWorksheet && normGrade === 4) {
+      const generated = generateDeutsch4Arbeitsblatt({
+        thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_4[0].label,
+        selectedTaskTypes: finalSelectedTaskTypes,
+        taskCounts,
+      })
+      publishWorksheet(generated)
+      setIsGenerating(false)
+      setHasGenerated(true)
+      return
+    }
+
+    // 2. Für andere Tools: Server-Streaming-Generierung
+    setHasGenerated(true)
+    setOutput('')
 
     const effectiveFields: Record<string, string> = {
       ...formValues,
@@ -1043,6 +1366,18 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   }
 
   // ── In die Zwischenablage kopieren ────────────────────────────────
+  const liveSettings = JSON.stringify([formValues, taskCounts, subjectActiveTypes])
+  const previousLiveSettings = useRef(liveSettings)
+  const liveGenerateRef = useRef(handleGenerate)
+  liveGenerateRef.current = handleGenerate
+  useEffect(() => {
+    if (previousLiveSettings.current === liveSettings) return
+    previousLiveSettings.current = liveSettings
+    if (!isWorksheet) return
+    const timer = setTimeout(() => void liveGenerateRef.current(false, true), 220)
+    return () => clearTimeout(timer)
+  }, [liveSettings, isWorksheet])
+
   const handleCopy = async () => {
     if (!output) return
     try {
@@ -1063,7 +1398,8 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   const charCount = output.length
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className={isWorksheet ? "generator-workspace" : "max-w-6xl mx-auto"}>
+      {isWorksheet && <GeneratorWorkspaceStyles />}
       {/* Zurück-Link */}
       <div className="no-print mb-6">
         <Link
@@ -1100,10 +1436,10 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       </div>
 
       {/* ── Zwei-Spalten-Layout ──────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="generator-columns grid grid-cols-1 lg:grid-cols-5 gap-6">
 
         {/* Linke Spalte – Formular (2/5) */}
-        <div className="no-print lg:col-span-2">
+        <div className="generator-settings no-print lg:col-span-2">
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             {/* Formular-Header */}
             <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
@@ -1114,6 +1450,21 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                 </p>
               </div>
             </div>
+
+            {/* Dev Mode Schnellansicht / Master-Preview */}
+            {isDev && isWorksheet && (
+              <div className="px-6 py-2.5 bg-amber-50/90 border-b border-amber-200/80">
+                <button
+                  type="button"
+                  onClick={handleDevLoadAllTaskTypes}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white shadow-xs transition-colors cursor-pointer"
+                  title="Aktiviert alle verfügbaren Aufgabentypen des Fachs und generiert sofort die Vorschau"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>⚡ Alle Aufgabentypen des Fachs laden (Test-Ansicht)</span>
+                </button>
+              </div>
+            )}
 
             {/* Felder */}
             <div className="p-6 space-y-5">
@@ -1163,7 +1514,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                               "Größen und Messen",
                               "Daten und Zufall"
                             ] as const
-                            const klassenEintraege = LEHRPLANPLUS_MATHE_DATENBANK.filter(e => e.klasse === normGrade)
+                            const klassenEintraege = MATH_UI_TOPICS.filter(e => e.klasse === normGrade)
 
                             return bereiche.map((bereich) => {
                               const eintraege = klassenEintraege.filter(e => e.bereich === bereich)
@@ -1183,10 +1534,10 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                         <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                       </div>
 
-                      {/* Info-Badge mit amtlicher LehrplanPLUS-Kompetenz */}
+                      {/* Info-Badge zum ausgewählten Mathematik-Schwerpunkt */}
                       {(() => {
                         const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-                        const eintrag = resolveLehrplanStandard(parsedGrade, formValues.thema)
+                        const eintrag = MATH_UI_TOPICS.find(topic => topic.klasse === parsedGrade && topic.titel === formValues.thema) || resolveLehrplanStandard(parsedGrade, formValues.thema)
                         if (!eintrag) return null
                         return (
                           <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
@@ -1201,6 +1552,50 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                             </div>
                             <p className="text-blue-950/80 leading-relaxed italic">
                               &bdquo;{eintrag.kompetenzText}&ldquo;
+                            </p>
+                          </div>
+                        )
+                      })()}
+                    </div>
+                  ) : field.id === 'thema' && isWorksheet && normalizeSubjectKey(formValues.fach) === 'Deutsch' && (normGrade === 1 || normGrade === 3 || normGrade === 4) ? (
+                    <div className="space-y-2">
+                      <div className="relative">
+                        <select
+                          id={field.id}
+                          disabled={isGenerating}
+                          value={formValues[field.id] ?? ''}
+                          onChange={(e) => handleChange(field.id, e.target.value)}
+                          required={field.required}
+                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
+                        >
+                          <option value="" disabled>Lehrplan-Thema (Deutsch {normGrade}. Klasse) auswählen...</option>
+                          {(normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : LEHRPLAN_DEUTSCH_KLASSE_1).map((e) => (
+                            <option key={e.id} value={e.label}>
+                              {e.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                      </div>
+
+                      {/* Info-Badge mit amtlicher LehrplanPLUS-Kompetenz für Deutsch */}
+                      {(() => {
+                        const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
+                        const eintrag = findDeutschThema(formValues.thema, normGrade) || fallbackThema
+                        if (!eintrag) return null
+                        return (
+                          <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
+                            <div className="flex items-center justify-between gap-1.5 font-semibold text-blue-800">
+                              <span className="flex items-center gap-1.5">
+                                <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                                LehrplanPLUS Bayern · {eintrag.bereich}
+                              </span>
+                              <span className="bg-blue-100/80 text-blue-800 px-2 py-0.5 rounded text-[11px] font-semibold">
+                                {normGrade}. Klasse
+                              </span>
+                            </div>
+                            <p className="text-blue-950/80 leading-relaxed italic">
+                              &bdquo;{eintrag.kompetenzZitat}&ldquo;
                             </p>
                           </div>
                         )
@@ -1335,7 +1730,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                               }
                             `}
                           >
-                            {opt}
+                            {currentFach === 'Mathematik' && opt === '2 Seiten (Ausführlich)' ? 'Mehrere DIN-A4-Seiten' : opt}
                           </button>
                         )
                       })}
@@ -1343,7 +1738,18 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                   </div>
 
                   {/* 2. Differenzierungs-Modus */}
-                  <div>
+                  {isMath ? <div className="space-y-2">
+                    <p className="text-xs text-gray-600">Anforderungsbereiche beschreiben die Denkaufgabe, unabhängig von Schwierigkeit und Hilfen.</p>
+                    {demandBlockLabel ? <>
+                      <label htmlFor="math-demand-mode" className="block text-xs font-medium text-gray-700">Anforderungsbereich für „{demandBlockLabel}“</label>
+                      <select id="math-demand-mode" value={formValues.math_demand_mode || 'mixed'}
+                        onChange={event => handleChange('math_demand_mode', event.target.value)}
+                        className="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm">
+                        {MATH_DEMAND_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                      <p className="text-xs text-gray-600">Aktiviere dazu unten den Aufgabenblock „{demandBlockLabel}“. Die Auswahl gilt nur für diesen Block. Gemischt enthält ab 3 Aufgaben alle drei Bereiche; bei 1 oder 2 Aufgaben AB I bzw. AB I und II.</p>
+                    </> : <p className="text-xs text-gray-600">Für dieses Thema ist noch kein eigener Untersuchungsblock mit AB-Auswahl verfügbar.</p>}
+                  </div> : <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1.5">
                       Differenzierungs-Modus:
                     </label>
@@ -1372,32 +1778,10 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                         )
                       })}
                     </div>
-                  </div>
+                  </div>}
 
                   {/* 3. Aufgabentypen (Fachabhängige Auswahl-Chips) */}
                   {(() => {
-                    const currentFach = formValues.fach || 'Mathematik'
-                    const isMath = normalizeSubjectKey(currentFach) === 'Mathematik'
-                    const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-                    const normGrade = Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4
-                    const aktivesThema = isMath ? resolveLehrplanStandard(normGrade, formValues.thema) : null
-
-                    const subjectCfg = getSubjectConfig(currentFach)
-                    const validTaskTypes = new Set(subjectCfg.taskTypes)
-                    const topicCfg = isMath ? getTopicConfig(normGrade, formValues.thema) : null
-                    const topicChips = topicCfg?.availableTaskTypes && topicCfg.availableTaskTypes.length > 0
-                      ? topicCfg.availableTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
-                      : GRADE_TASK_TYPES[normGrade]
-                    const availableTaskTypes = isMath
-                      ? topicChips
-                      : subjectCfg.taskTypes
-
-                    const allowedTaskTypesSet = new Set(availableTaskTypes)
-                    const subjectActiveTypes = (formValues.aufgabentypen || '')
-                      .split(',')
-                      .map((t) => t.trim())
-                      .filter((t) => allowedTaskTypesSet.has(t))
-
                     return (
                       <div>
                         <div className="flex items-center justify-between mb-1.5 flex-wrap gap-1">
@@ -1415,10 +1799,18 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                             </span>
                           </div>
                         </div>
+                        {isMath && subjectActiveTypes.some(type => /zahlenmauer/i.test(type)) && topicCfg && (
+                          <label className="block mb-2 text-xs font-medium text-gray-700" htmlFor="wall-rows">
+                            Steine in der untersten Reihe
+                            <select id="wall-rows" className="ml-2 rounded border border-gray-300 bg-white px-2 py-1" value={Math.min(Number(formValues.wall_rows || 3), maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry))} onChange={event => handleChange('wall_rows', event.target.value)}>
+                              {Array.from({ length: maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry) - 2 }, (_, i) => <option key={i + 3} value={i + 3}>{i + 3} Steine</option>)}
+                            </select>
+                          </label>
+                        )}
                         <div className="flex flex-wrap gap-1.5">
                           {availableTaskTypes.map((type) => {
                             const isActive = subjectActiveTypes.includes(type)
-                            const currentCount = taskCounts[type] ?? 3
+                            const currentCount = Math.min(taskCounts[type] ?? 3, taskCountMaximum(type))
 
                             if (isActive) {
                               return (
@@ -1448,21 +1840,33 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                                     >
                                       −
                                     </button>
-                                    <span
-                                      className="text-[11px] font-bold font-mono px-1 min-w-[14px] text-center select-none"
-                                      title={`Aktuell ${currentCount} Aufgabe(n) für diesen Typ (1 bis 5)`}
-                                    >
-                                      {currentCount}
-                                    </span>
+                                    {normalizeSubjectKey(formValues.fach) === 'Mathematik' ? (
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        max={taskCountMaximum(type)}
+                                        step={1}
+                                        value={currentCount}
+                                        aria-label={`Anzahl ${type}`}
+                                        title={`1 bis ${taskCountMaximum(type)} Aufgaben`}
+                                        className="w-12 rounded border border-blue-400 bg-blue-800 px-1 text-center text-xs font-bold text-white"
+                                        onChange={event => {
+                                          const value = Number(event.target.value)
+                                          if (Number.isInteger(value) && value >= 1) setTaskCounts(prev => ({ ...prev, [type]: Math.min(value, taskCountMaximum(type)) }))
+                                        }}
+                                      />
+                                    ) : (
+                                      <span className="text-[11px] font-bold font-mono px-1 min-w-[14px] text-center select-none">{currentCount}</span>
+                                    )}
                                     <button
                                       type="button"
                                       onClick={(e) => {
                                         e.stopPropagation()
                                         handleUpdateTaskCount(type, 1)
                                       }}
-                                      disabled={currentCount >= 5}
+                                      disabled={currentCount >= taskCountMaximum(type)}
                                       className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-800 disabled:opacity-30 disabled:cursor-not-allowed text-[11px] font-bold leading-none select-none cursor-pointer"
-                                      title="1 Aufgabe mehr (Max: 5)"
+                                      title={`1 Aufgabe mehr (Max: ${taskCountMaximum(type)})`}
                                     >
                                       +
                                     </button>
@@ -1506,6 +1910,45 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                           Kariertes Rechenkästchen-Feld anzeigen
                         </span>
                       </label>
+                    ) : isDeutsch && (normGrade === 1 || normGrade === 3 || normGrade === 4) ? (
+                      <>
+                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={formValues.silbenschrift_aktiv !== 'false'}
+                            onChange={(e) =>
+                              handleChange(
+                                'silbenschrift_aktiv',
+                                e.target.checked ? 'true' : 'false'
+                              )
+                            }
+                            className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                          />
+                          <span className="text-gray-700 font-medium">
+                            Zweifarbige Silbenschrift (Blau/Rot)
+                          </span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={formValues.use_lineatur !== 'false'}
+                            onChange={(e) =>
+                              handleChange(
+                                'use_lineatur',
+                                e.target.checked ? 'true' : 'false'
+                              )
+                            }
+                            className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                          />
+                          <span className="text-gray-700 font-medium">
+                            {normGrade === 4
+                              ? 'Schreiblinien: Lineatur 4. Klasse (einzeilig)'
+                              : normGrade === 3
+                              ? 'Schreiblinien: Lineatur 3. Klasse (zweizeilig)'
+                              : 'Schreiblinien: Lineatur 1. Klasse (mit Häuschen)'}
+                          </span>
+                        </label>
+                      </>
                     ) : (
                       <label className="flex items-center gap-2 cursor-pointer select-none">
                         <input
@@ -1576,6 +2019,12 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                           <span className="text-xs font-medium text-gray-700">Bild aktivieren</span>
                         </label>
                       </div>
+
+                      {illustrationError && (
+                        <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">
+                          {illustrationError}
+                        </p>
+                      )}
 
                       {formValues.show_illustration !== 'false' && (
                         <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3 text-xs">
@@ -1688,7 +2137,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
               ) : (
                 <button
                   type="button"
-                  onClick={handleGenerate}
+                  onClick={() => void handleGenerate()}
                   disabled={!isFormValid || isGenerating}
                   className={`
                     w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-semibold text-sm transition-all
@@ -1704,7 +2153,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       ? 'Arbeitsblatt wird generiert...'
                       : isWorksheet
                       ? output
-                        ? 'Arbeitsblatt neu generieren'
+                        ? 'Arbeitsblatt aktualisieren'
                         : 'Arbeitsblatt generieren'
                       : output
                       ? 'Erneut generieren'
@@ -1723,6 +2172,13 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     : 'Bitte alle Pflichtfelder ausfüllen.'}
                 </p>
               )}
+              {isWorksheet && output && !isGenerating && <div className="mt-2 space-y-2">
+                <p className="text-xs text-gray-600">Aktualisieren behält bestehende Aufgaben und Bilder bei und ergänzt weitere Aufgaben.</p>
+                <button type="button" onClick={() => void handleGenerate(true)} disabled={!isFormValid}
+                  className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+                  Komplett neu generieren
+                </button>
+              </div>}
             </div>
           </div>
 
@@ -1739,7 +2195,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         </div>
 
         {/* Rechte Spalte – Output (3/5) */}
-        <div className="lg:col-span-3">
+        <div className="generator-output lg:col-span-3">
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden min-h-[550px] flex flex-col">
             {/* Output-Header */}
             <div className="no-print px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex flex-wrap items-center justify-between gap-4">
@@ -1856,16 +2312,35 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
               </div>
             )}
 
-            {/* Output-Inhalt */}
-            {output || isGenerating ? (
+            {/* Output-Inhalt: Streng an hasGenerated gekoppelt */}
+            {hasGenerated && (output || isGenerating) ? (
               viewMode === 'worksheet' ? (
                 /* ── ARBEITSBLATT-ANSICHT (DIN A4) ──────────────── */
-                <div className="flex-1 flex flex-col">
+                <div className="flex-1 min-h-0 flex flex-col">
+                  {hasParamsChangedSinceLastGen && !(isMath || isDeutsch) && (
+                    <div className="no-print bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between gap-3 text-xs text-amber-900 animate-fadeIn">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                        <span><strong>Parameter geändert:</strong> Die aktuellen Aufgaben bleiben stabil. Klicke auf &bdquo;Arbeitsblatt aktualisieren&ldquo;, um das Blatt mit den geänderten Einstellungen zu erstellen.</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleGenerate()}
+                        disabled={isGenerating}
+                        className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-colors cursor-pointer flex-shrink-0"
+                      >
+                        Arbeitsblatt aktualisieren
+                      </button>
+                    </div>
+                  )}
                   <ArbeitsblattPreview
+                    worksheetVersion={worksheetVersion}
                     rawContent={output}
                     toolName={tool.name}
                     formValues={formValues}
                     taskCounts={taskCounts}
+                    selectedTaskTypes={lastGeneratedChips || subjectActiveTypes}
+                    onSwitchToMultiPage={() => handleChange('seitenumfang', '2 Seiten (Ausführlich)')}
                     isGenerating={isGenerating}
                     illustrationUrl={illustrationUrl}
                     isGeneratingImage={isGeneratingImage}
@@ -1888,21 +2363,38 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                   </div>
                 </div>
               )
-            ) : !errorMessage ? (
-              /* Platzhalter wenn noch kein Text generiert wurde */
-              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                <div className="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center mb-5">
-                  <Wand2 className="w-9 h-9 text-blue-400" />
+            ) : isWorksheet && !errorMessage ? <BlankWorksheet /> : !errorMessage ? (
+              /* Platzhalter wenn noch nicht auf "Generieren" geklickt wurde */
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-slate-50/50">
+                <div className="w-20 h-20 bg-blue-100/70 text-blue-600 rounded-2xl flex items-center justify-center mb-5 shadow-xs">
+                  <Wand2 className="w-9 h-9 text-blue-600" />
                 </div>
-                <h3 className="text-base font-semibold text-gray-800 mb-2">
+                <h3 className="text-base font-bold text-gray-800 mb-2">
                   Bereit zur Generierung
                 </h3>
-                <p className="text-sm text-gray-400 max-w-xs leading-relaxed">
-                  Fülle die Felder links aus und klicke auf &bdquo;KI-Text generieren&ldquo;. Der Text wird live als druckfertiges DIN-A4-Arbeitsblatt formatiert.
+                <p className="text-sm text-gray-500 max-w-md leading-relaxed mb-6">
+                  Wähle links die Jahrgangsstufe, das Lehrplanthema und die gewünschten Aufgabentypen aus.
+                  Klicke anschließend auf <strong>&bdquo;Arbeitsblatt generieren&ldquo;</strong>, um das druckfertige DIN-A4-Arbeitsblatt mit stabilen Zufallszahlen zu erstellen.
                 </p>
-                <div className="mt-6 flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-full text-xs text-blue-700 font-medium">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-500" />
-                  <span>Druckfertiges A4-Layout mit Schreiblinien & Niveaustufen</span>
+                <button
+                  type="button"
+                  onClick={() => void handleGenerate()}
+                  disabled={!isFormValid || isGenerating}
+                  className={`
+                    inline-flex items-center gap-2.5 px-6 py-3 rounded-xl font-semibold text-sm transition-all
+                    ${isFormValid && !isGenerating
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow active:scale-[0.98] cursor-pointer'
+                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    }
+                  `}
+                >
+                  <Wand2 className="w-4 h-4" />
+                  <span>Jetzt Arbeitsblatt generieren</span>
+                  <Sparkles className="w-4 h-4 opacity-75" />
+                </button>
+                <div className="mt-6 flex items-center gap-2 px-3.5 py-1.5 bg-blue-50 border border-blue-100 rounded-full text-xs text-blue-700 font-medium">
+                  <Sparkles className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+                  <span>100 % deterministische Zufallszahlen & SVG-Grafiken (LehrplanPLUS Bayern)</span>
                 </div>
               </div>
             ) : null}
@@ -1913,3 +2405,4 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     </div>
   )
 }
+

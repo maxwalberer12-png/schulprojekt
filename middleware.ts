@@ -38,6 +38,9 @@ export async function middleware(request: NextRequest) {
 
   // Geschützte Routen: /dashboard und alle Unterseiten
   if (pathname.startsWith('/dashboard') && !user) {
+    if (process.env.NODE_ENV === 'development') {
+      return supabaseResponse
+    }
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)

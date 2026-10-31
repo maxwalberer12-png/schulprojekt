@@ -6,7 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "qa:batch": "python scripts/prepare_latest_qa.py",
+    "qa:check": "python scripts/qa_auto.py --check",
+    "qa:auto": "python scripts/qa_auto.py --run",
+    "qa:auto:test": "python -m unittest discover -s tests -p test_qa_auto.py",
+    "qa:a4": "npm run qa:a4:catalog",
+    "qa:quantities": "node tests/math_task_quantities.test.cjs",
+    "qa:a4:catalog": "node tests/math_task_quantities.test.cjs && node scripts/check_math_a4_catalog.mjs",
+    "images:start": "node scripts/start_moss_service.mjs",
+    "images:check": "node scripts/check_moss_render.mjs",
+    "qa:math": "node scripts/check_math.cjs"
   },
   "dependencies": {
     "@ai-sdk/mistral": "^4.0.59",
