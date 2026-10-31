@@ -1,0 +1,281 @@
+# SWARM – sequenzieller Masterplan
+
+Jeder Task startet in einem frischen Hermes-Prozess auf `swarm/auto-dev`. `[STANDARD]` = Sol 6.1 mit Argon-Fallback; `[COMPLEX]` = Argon 4 mit Sol-Fallback. Implementierung via `delegate_task` mit fest konfiguriertem Flash. Kein Task ist vorab erledigt.
+
+## Arbeitsvertrag
+
+Reihenfolge strikt einhalten. `Files:` enthält maximal drei erlaubte Projektdateien; zusätzlich darf **nur der aktuelle Status** in diesem Dokument von `[TODO]` auf `[DONE]` wechseln. Kein Umordnen, keine neue Aufgabe, kein pauschales Abhaken. Wenn mehr Dateien nötig sind, anhalten und Planänderung anfordern. Vorhandene Implementierungen gezielt verbessern; keine Doppelstrukturen. Neue Fachdateien brauchen Integrationstasks, bevor eine Funktion als über die UI verfügbar gilt.
+
+Für jeden Task: Architektur/Design/Projektregeln lesen → relevante Fachquellen prüfen → Typen/Logik planen → Flash mit Test-first-Implementierung beauftragen → Ergebnis selbst prüfen → `npx tsc --noEmit`, den genannten Verify-Befehl und `git diff --check` erfolgreich ausführen → Diff inhaltlich prüfen → aktuellen Task `[DONE]` setzen → nur freigegebene Dateien mit TASK-ID committen. Kein `git add .`, kein Reset/Clean, keine Supabase-/Auth-/Middleware-/Env-Änderung. Keine Tests abschwächen und keine stillen Netz-/Kostenabhängigkeiten hinzufügen.
+
+Jede Fachprüfung muss Aufgaben UND Lösungen unabhängig validieren, Grenzen testen und bei offenen Antworten Kriterien prüfen. Offizielle Kompetenzbezüge im Testheader oder Fachindex dokumentieren. LehrplanPLUS nutzt Doppeljahrgänge; Klassenverteilung nicht als offizielle jährliche Pflicht ausgeben. 100 % korrekte Lösungen sind Akzeptanzziel, kein durch das Setup bewiesener Zustand. Browser-/PDF-Abnahme ist ausdrücklich von Logiktests getrennt.
+
+# Block 1 – UI, Split-Screen, Druck
+
+## TASK-001 [TODO] [STANDARD] Ruhige Shell-Tokens im bestehenden Workspace
+Files: `components/GeneratorWorkspace.tsx`, `tests/generator_workspace_shell.test.cjs`, `faecher/README.md`
+Verify: `node tests/generator_workspace_shell.test.cjs`
+Scope: Ausschließlich Shell-Flächen auf stone-50/zinc-100, neutrale Rahmen und klaren Tastaturfokus abstimmen. Bestehendes 280–340px-Split-Layout, mobile Stapelung, unabhängiges Scrollen, A4-Maße und Druckverhalten unverändert lassen. Keine Toolbar/Generatorlogik ändern. Test zuerst: tatsächliche React-SSR-Ausgabe von BlankWorksheet und Styles prüfen (JSX-Style im Test korrekt behandeln), neutrale Tokens, Grid und Print-Vertrag absichern. Kein reiner Dateiexistenztest. Fachindex um tatsächlichen Prüfungsumfang und offene Browserabnahme ergänzen.
+
+## TASK-002 [TODO] [COMPLEX] Smart Defaults und erweiterte Einstellungen
+Files: `components/dashboard/ToolDetailClient.tsx`, `tests/generator_settings.test.cjs`, `faecher/README.md`
+Verify: `node tests/generator_settings.test.cjs`
+Scope: Maximal vier primäre Entscheidungsgruppen; restliche Optionen in tastaturbedienbare Accordions. Klassen-/Themenwechsel, aktive Chips und lokale Mengen erhalten. Keine Generator-Ausgabe, APIs oder Auth verändern. Tests prüfen Default-Auswahl, Accordion-Semantik und keine versteckten Pflichtaktionen.
+
+## TASK-003 [TODO] [STANDARD] Direkter Schüler-/Lösungsumschalter
+Files: `components/ArbeitsblattToolbar.tsx`, `tests/worksheet_toolbar.test.cjs`, `faecher/README.md`
+Verify: `node tests/worksheet_toolbar.test.cjs`
+Scope: Schülerblatt/Lösungsblatt sichtbar und semantisch eindeutig; Tastatur, aria-pressed oder tabs, Druckauswahl separat. Beide Modi mit identischen Aufgaben-IDs und stabiler Seitenwahl testen.
+
+## TASK-004 [TODO] [COMPLEX] A4-Print-CSS konsolidieren
+Files: `components/ArbeitsblattPrintStyles.tsx`, `tests/worksheet_print_contract.test.cjs`, `faecher/README.md`
+Verify: `node tests/worksheet_print_contract.test.cjs`
+Scope: A4-Ränder und Seitenfläche ohne Doppelmargen, keine Preview-Transforms oder App-Bedienflächen beim Druck, eindeutige Breaks. Bestehende Maße nicht unbelegt ersetzen. CSS-Rendervertrag für Schüler/Lösung/beide und Mehrseiten testen; tatsächliche PDF-Abnahme folgt TASK-007.
+
+## TASK-005 [TODO] [COMPLEX] Überfüllung und stabile Seitenzuordnung
+Files: `lib/mathWorksheetPagination.ts`, `tests/math_pagination.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_pagination.test.cjs`
+Scope: Vorhandene Pagination gezielt auf Aufgabenverlust, stabile IDs und unteilbare Überhöhe prüfen; konkreten Fehler mit Test reproduzieren und beheben. Kein stilles Weglassen/Schrumpfen. Kein Neuschreiben funktionierender Logik ohne Befund.
+
+## TASK-006 [TODO] [STANDARD] Pädagogisches Wording und zugängliche Meldungen
+Files: `components/ArbeitsblattPreview.tsx`, `tests/worksheet_wording.test.cjs`, `faecher/README.md`
+Verify: `node tests/worksheet_wording.test.cjs`
+Scope: Technische Diagnosetexte in hilfreiche Lehrkraft-Sprache überführen, Zahlenraum/Zehnerübergang/Lineatur verwenden, Status-/Fehlermeldungen zugänglich machen. Aufgabeninhalt und Pagination unangetastet lassen.
+
+## TASK-007 [TODO] [COMPLEX] Browser- und PDF-Abnahme der gemeinsamen Shell
+Files: `scripts/check_generator_workspace.mjs`, `tests/worksheet_print_geometry.test.cjs`, `faecher/README.md`
+Verify: `node scripts/check_generator_workspace.mjs`
+Scope: Bestehenden echten Browsercheck um Tastatur, Umschalter und S/W-Print erweitern. Desktop/mobile, leeres Blatt, Mengenwechsel, mehrere Seiten, PDF-A4-MediaBox und keine Überläufe prüfen. Kein Auth-Bypass und keine fingierten Browserbelege. Falls Infrastruktur blockiert: offen lassen. Geometrieprüfer separat testen.
+
+# Block 2 – Mathematik Klassen 1–4
+
+## TASK-008 [TODO] [COMPLEX] Lehrplanmatrix und fachliche Themen-Grenzen
+Files: `lib/curriculum/mathe/mathTopicRoutes.ts`, `tests/math_curriculum_boundaries.test.cjs`, `faecher/mathe/LEHRPLAN_ABGLEICH.md`
+Verify: `node tests/math_curriculum_boundaries.test.cjs`
+Scope: Aktuelle offizielle Kompetenzbereiche 1/2 und 3/4 gegen bestehenden Abgleich prüfen; nur belegte Lücken korrigieren. Sichtbare Chips gehören zum Thema; Nutzerwahl darf nicht überschrieben werden. Keine Vollabdeckung ohne Belege behaupten.
+
+## TASK-009 [TODO] [STANDARD] Klasse 1 Zahlzerlegung und Nullfälle
+Files: `lib/generators/mathe/zerlegungAnforderungsbereiche.ts`, `tests/m1_01_zerlegung.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/m1_01_zerlegung.test.cjs`
+Scope: Zahlenräume 10/20, Nullzerlegung, Vollständigkeit, Umkehrung und unabhängige Summenprüfung über viele Varianten; vorhandenen Stand erhalten und nur nachgewiesene Fehler beheben.
+
+## TASK-010 [TODO] [COMPLEX] Klasse 1 Addition/Subtraktion und Zehnerübergang
+Files: `lib/generators/mathe/universalMathGenerator.ts`, `tests/math_generator_invariants.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_generator_invariants.test.cjs`
+Scope: Grenzen 0/1/10/20, mit/ohne Übergang, nichtnegative Ergebnisse, exakte Nutzerauswahl und unabhängige Lösungen prüfen. Kein Reparieren durch Entfernen schwieriger Testfälle.
+
+## TASK-011 [TODO] [STANDARD] Klasse 1 Verdoppeln/Halbieren
+Files: `lib/generators/mathe/doubleHalfReasoning.ts`, `tests/math_double_half_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_double_half_reasoning.test.cjs`
+Scope: Gerade Halbierungen, sichtbare Darstellungen und AB I–III fachlich testen. Offene Antworten über Kriterien validieren.
+
+## TASK-012 [TODO] [COMPLEX] Klasse 2 Stellenwerte und Zahlenfolgen
+Files: `lib/generators/mathe/numberSequenceReasoning.ts`, `tests/math_sequence_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_sequence_reasoning.test.cjs`
+Scope: ZR100, Randzahlen, Nachbarn und eindeutige Folgenregeln; Lösungen unabhängig ableiten, unzulässige Mehrdeutigkeit vermeiden.
+
+## TASK-013 [TODO] [COMPLEX] Klasse 2 Einmaleins und Division
+Files: `lib/generators/mathe/multiplicationReasoning.ts`, `tests/math_multiplication_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_multiplication_reasoning.test.cjs`
+Scope: Kern-/Umkehr-/Tauschaufgaben, Restbedingungen und Division durch Null ausschließen; Produkte und Restgleichung unabhängig prüfen.
+
+## TASK-014 [TODO] [STANDARD] Klasse 2 Geld und Dezimalkomma
+Files: `lib/generators/mathe/money100Reasoning.ts`, `tests/math_money100_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_money100_reasoning.test.cjs`
+Scope: Ganze Cent intern, €-Schreibweise, Rückgeld und Gleichbeträge unabhängig prüfen; keine Fließkomma-Rundungsfehler.
+
+## TASK-015 [TODO] [COMPLEX] Klasse 3 schriftliches Rechnen
+Files: `lib/generators/mathe/written1000Reasoning.ts`, `tests/math_written1000_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_written1000_reasoning.test.cjs`
+Scope: Überträge, Entbündeln, fehlende Ziffern, Probe und obere Zahl größer unterer Zahl; Rechenweg und Ergebnis unabhängig prüfen.
+
+## TASK-016 [TODO] [STANDARD] Klasse 3 Geometrie und Messaufgaben
+Files: `lib/generators/mathe/geometry3Reasoning.ts`, `tests/math_geometry3_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_geometry3_reasoning.test.cjs`
+Scope: Symmetrie, Netze und Lagebeziehungen fachlich prüfen; Antworten und offene Konstruktionen mit nachvollziehbaren Kriterien. Physische Maßprüfung nicht durch Logiktest ersetzen.
+
+## TASK-017 [TODO] [COMPLEX] Klasse 4 Zahlenraum bis Million
+Files: `lib/generators/mathe/orientationMillionReasoning.ts`, `tests/math_orientation_million_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_orientation_million_reasoning.test.cjs`
+Scope: Stellenwert, Rundungsgrenzen und Nachbarn inklusive 0/1.000.000; kein Überschreiten des ausgewählten Zahlenraums.
+
+## TASK-018 [TODO] [COMPLEX] Klasse 4 Multiplikation
+Files: `lib/generators/mathe/multiplication4Reasoning.ts`, `tests/math_multiplication4_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_multiplication4_reasoning.test.cjs`
+Scope: Teilprodukte, Stellenverschiebung, Nullziffern und Überschlag mit unabhängiger Rechnung prüfen.
+
+## TASK-019 [TODO] [COMPLEX] Klasse 4 Division und Restprobe
+Files: `lib/generators/mathe/division4Reasoning.ts`, `tests/math_division4_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_division4_reasoning.test.cjs`
+Scope: Dividend = Divisor × Quotient + Rest, 0 ≤ Rest < Divisor; Rechenweg, Nullen im Quotienten und Zehnerdivisoren unabhängig testen.
+
+## TASK-020 [TODO] [STANDARD] Klasse 4 mehrschrittige Sachaufgaben
+Files: `lib/generators/mathe/wordProblem4Reasoning.ts`, `tests/math_word_problem4_reasoning.test.cjs`, `faecher/mathe/README.md`
+Verify: `node tests/math_word_problem4_reasoning.test.cjs`
+Scope: Einheiten, plausible Größen, unabhängige Antwortsätze und notwendige Zwischenschritte testen; keine zufällige unlösbare Geschichte.
+
+## TASK-021 [TODO] [COMPLEX] Mathe-Gesamtabnahme und Lösungsschlüssel
+Files: `scripts/check_math.cjs`, `tests/math_applied_correctness.test.cjs`, `MATHE_FERTIGSTELLUNG.md`
+Verify: `npm run qa:math`
+Scope: Alle vier Klassen, Größen/Zeit/Daten/Geometrie und arithmetische Lösungen gegen unabhängige Orakel prüfen. Vorhandene Fachtests vollständig ausführen. Befundliste/Restlücken statt pauschaler 100%-Behauptung; fachfremde Dateien nicht ändern.
+
+# Block 3 – Deutsch Klassen 1–4
+
+## TASK-022 [TODO] [STANDARD] Lineatur 1–4 mit Schreibraum
+Files: `components/deutsch/GrundschulLineatur.tsx`, `tests/deutsch_lineatur.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch_lineatur.test.cjs`
+Scope: Lineaturtypen 1–4, Ober-/Mittel-/Unterlängen, S/W-Linien und Zeilenhöhe explizit testen; geeignete Größen dokumentieren. Keine externen Schriften.
+
+## TASK-023 [TODO] [COMPLEX] Deutsch 1 Silben und Lautzuordnung
+Files: `lib/generators/deutsch/deutschGenerator1Klasse.ts`, `tests/deutsch1_silben.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch1_silben.test.cjs`
+Scope: Vorhandenen Generator gegen offizielle Kompetenzen 1/2 prüfen, eindeutige Silben/Anlaute, altersgerechte Wörter und korrektes Lösungsblatt. Mehrdeutige Wörter gezielt behandeln.
+
+## TASK-024 [TODO] [STANDARD] Deutsch 1 Abschreibtexte rendern
+Files: `components/deutsch/AbschreibUebungSection.tsx`, `tests/deutsch_abschreiben.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch_abschreiben.test.cjs`
+Scope: Kurze Vorlage plus genügend freie Schreibzeilen, Umlaute, lange Wörter, Lineaturwahl und kein abgeschnittener Text. Bestehenden Renderer verwenden.
+
+## TASK-025 [TODO] [COMPLEX] Deutsch 2 Silbentrennung und Rechtschreibung
+Files: `lib/generators/deutsch/deutschGenerator2Klasse.ts`, `tests/deutsch2_rechtschreibung.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch2_rechtschreibung.test.cjs`
+Scope: Trennstellen, Groß-/Kleinschreibung und Wortbausteine mit geprüftem Wortmaterial, eindeutigen Aufgaben und unabhängigen Erwartungslösungen.
+
+## TASK-026 [TODO] [STANDARD] Deutsch 2 Wortarten-Darstellung
+Files: `components/deutsch/klasse2/NomenVerbAdjektiv2Section.tsx`, `tests/deutsch2_wortarten_render.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch2_wortarten_render.test.cjs`
+Scope: Nomen/Verb/Adjektiv im Kontext, keine ausschließlich farbliche Codierung; Schülerblatt verrät keine Klassifikation, Lösung vollständig.
+
+## TASK-027 [TODO] [COMPLEX] Deutsch 3 Satzglieder und Umstellprobe
+Files: `lib/generators/deutsch/deutschGenerator3Klasse.ts`, `tests/deutsch3_satzglieder.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch3_satzglieder.test.cjs`
+Scope: Subjekt/Prädikat, zulässige Umstellungen, Satzgrenzen und Varianten; Satzglieder nicht durch naive Wortposition raten. Offizielle 3/4-Kompetenzen belegen.
+
+## TASK-028 [TODO] [STANDARD] Deutsch 3 Satzglied-Renderer
+Files: `components/deutsch/klasse3/Umstellprobe3Section.tsx`, `tests/deutsch3_umstellprobe_render.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch3_umstellprobe_render.test.cjs`
+Scope: Zusammengehörige Wortgruppen erkennbar, ausreichender Schreibraum, Lösungskriterien für mehrere richtige Sätze.
+
+## TASK-029 [TODO] [COMPLEX] Deutsch 4 Rechtschreibstrategien
+Files: `lib/generators/deutsch/deutschGenerator4Klasse.ts`, `tests/deutsch4_rechtschreibung.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch4_rechtschreibung.test.cjs`
+Scope: Verlängern/Ableiten, Wortstamm, das/dass und Zeitformen nur mit klaren Kontexten und geprüften Lösungen. Keine ungültigen Aufgaben durch zufällige Wortersetzung.
+
+## TASK-030 [TODO] [STANDARD] Deutsch 4 Satz- und Wortartendruck
+Files: `components/deutsch/klasse4/DasOderDassSection.tsx`, `tests/deutsch4_dasdass_render.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch4_dasdass_render.test.cjs`
+Scope: Lückenkontext und Lösungsdarstellung, Nummerierung und Schreibraum sichern. Keine Antworten in sichtbaren Schüler-Markern.
+
+## TASK-031 [TODO] [COMPLEX] Deutsch-Normalweg integrieren und lokal prüfen
+Files: `components/dashboard/ToolDetailClient.tsx`, `tests/deutsch_ui_routing.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node tests/deutsch_ui_routing.test.cjs`
+Scope: Bestehende lokalen Generatoren/Lineatur 1–4 über Klassen-/Themen-/Chipwahl erreichbar; Mischungen und Aufgabenmengen bleiben erhalten. Nur Deutsch-Zweig ändern, andere Fächer regressionsprüfen.
+
+## TASK-032 [TODO] [COMPLEX] Deutsch Browser-/PDF-Abnahme
+Files: `scripts/check_deutsch_a4.mjs`, `tests/deutsch_a4_contract.test.cjs`, `faecher/deutsch/README.md`
+Verify: `node scripts/check_deutsch_a4.mjs`
+Scope: Echte Browser- und PDF-Prüfung Klassen1–4, alle Lineaturen, Silben/Abschreiben/Wortarten/Satzglieder/Rechtschreibung, beide Ansichten und Überfüllung. Reale Artefakte ignoriert speichern, repräsentative Seiten ansehen. Fehlende Browserinfrastruktur nicht durch Erfolg vortäuschen.
+
+# Block 4 – HSU Klassen 1–4
+
+## TASK-033 [TODO] [COMPLEX] HSU-Kompetenzen und typisierter Aufgabenvertrag
+Files: `lib/curriculum/sachunterricht/hsu.ts`, `tests/hsu_curriculum.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_curriculum.test.cjs`
+Scope: Offizielle Bereiche Demokratie/Gesellschaft, Körper/Gesundheit, Natur/Umwelt, Zeit/Wandel, Raum/Mobilität, Technik/Kultur der Doppeljahrgänge belegen; klare Typen für Zuordnung, Beschriftung, Quiz und Zeitstrahl samt Lösungskriterien. Keine personenbezogenen Daten.
+
+## TASK-034 [TODO] [STANDARD] HSU 1/2 Zuordnungen
+Files: `lib/generators/sachunterricht/zuordnung.ts`, `tests/hsu_zuordnung.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_zuordnung.test.cjs`
+Scope: Eindeutige Kategorien und kindgerechte begrenzte Datenbank für Natur/Alltag; stabile IDs, unabhängiger Lösungsschlüssel und keine doppeldeutigen Kategorien.
+
+## TASK-035 [TODO] [STANDARD] HSU Zuordnungsrenderer
+Files: `components/sachunterricht/ZuordnungSection.tsx`, `tests/hsu_zuordnung_render.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_zuordnung_render.test.cjs`
+Scope: Lesbare Zuordnungsflächen, Platz für Linien/Antworten, keine rein farbliche Lösung, SSR-Schüler/Lösung mit vollständigen IDs.
+
+## TASK-036 [TODO] [COMPLEX] HSU 1–4 Beschriftungsaufgaben
+Files: `lib/generators/sachunterricht/beschriftung.ts`, `tests/hsu_beschriftung.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_beschriftung.test.cjs`
+Scope: Quellengeprüfte einfache Körper-/Pflanzen-/Umweltbegriffe, lokale Diagrammkoordinaten und eindeutige Begriffszuordnung. Komplexität nach Lernziel statt Fachwortlänge.
+
+## TASK-037 [TODO] [STANDARD] HSU Beschriftungsrenderer
+Files: `components/sachunterricht/BeschriftungSection.tsx`, `tests/hsu_beschriftung_render.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_beschriftung_render.test.cjs`
+Scope: Eigene lokale SVGs, lesbare Führungslinien ohne Überschneidung und genügend Schreibraum. Alle SVG-Labels/Alternativen und Lösungseinträge prüfen.
+
+## TASK-038 [TODO] [COMPLEX] HSU 3/4 Quiz und Zeitstrahl
+Files: `lib/generators/sachunterricht/quizZeitstrahl.ts`, `tests/hsu_quiz_zeitstrahl.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_quiz_zeitstrahl.test.cjs`
+Scope: Sachlich belegte Quizfragen ohne Fangfragen, zeitliche Reihenfolge und Skala; Distraktoren tatsächlich falsch, Varianten nicht beliebig. Keine gefährlichen Versuche oder wechselnden politischen Fakten ohne Stand/Quelle.
+
+## TASK-039 [TODO] [STANDARD] HSU Quiz-/Zeitstrahlrenderer
+Files: `components/sachunterricht/QuizZeitstrahlSection.tsx`, `tests/hsu_quiz_zeitstrahl_render.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_quiz_zeitstrahl_render.test.cjs`
+Scope: Antwortkästchen und Zeitstrahletiketten in S/W, platzgerechte Schüler-/Lösungsdarstellung. Zeitabstände nicht irreführend zeichnen.
+
+## TASK-040 [TODO] [COMPLEX] HSU in die lokale Fachauswahl integrieren
+Files: `components/dashboard/ToolDetailClient.tsx`, `tests/hsu_ui_routing.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_ui_routing.test.cjs`
+Scope: HSU-Klassen-/Themenauswahl und lokale strukturierte Generatoren aus TASK033–039 anbinden. Kein Auth-/API-/Supabase-Eingriff. Sichtbare Auswahl, Mengen und Offline-Fähigkeit testen.
+
+## TASK-041 [TODO] [COMPLEX] HSU an gemeinsame Vorschau anbinden
+Files: `components/ArbeitsblattPreview.tsx`, `tests/hsu_preview.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node tests/hsu_preview.test.cjs`
+Scope: Neue lokale Renderer anhand strukturierter Typen dispatchen, Schüler/Lösung und Seitenumbruch integrieren; keine neue inkompatible Vorschau. Mathe/Deutsch-Regressionen testen.
+
+## TASK-042 [TODO] [COMPLEX] HSU Browser-/Print-Abnahme
+Files: `scripts/check_hsu_a4.mjs`, `tests/hsu_print_contract.test.cjs`, `faecher/sachunterricht/README.md`
+Verify: `node scripts/check_hsu_a4.mjs`
+Scope: Alle vier Aufgabentypen und Klassen1–4 im echten UI plus PDF prüfen, Fakten-/Kompetenzbelege und offene Grenzen festhalten. Keine Vollabdeckung durch bloß vier Beispiele behaupten.
+
+# Block 5 – Englisch Klassen 3/4 und Rätsel
+
+## TASK-043 [TODO] [COMPLEX] Englisch-Kompetenzen und kuratierter Wortschatz
+Files: `lib/curriculum/englisch/englisch.ts`, `tests/englisch_curriculum.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/englisch_curriculum.test.cjs`
+Scope: Offiziellen Fachlehrplan3/4 zweistündig belegen; alltagsnahe Themen und konsistente britische Variante, klare Matching-Aufgabentypen und geprüfte Übersetzungen. Keine automatische Übersetzung als alleiniger Fachbeleg.
+
+## TASK-044 [TODO] [STANDARD] Vocabulary-Matching-Generator
+Files: `lib/generators/englisch/vocabularyMatching.ts`, `tests/englisch_matching.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/englisch_matching.test.cjs`
+Scope: Eindeutige Wort-Bedeutungs-Paare, kontrollierte Mischung ohne Verraten der Reihenfolge, stabile IDs und unabhängig geprüfte Lösungen.
+
+## TASK-045 [TODO] [STANDARD] Matching-Renderer
+Files: `components/englisch/VocabularyMatchingSection.tsx`, `tests/englisch_matching_render.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/englisch_matching_render.test.cjs`
+Scope: Sprachkennzeichnung, lesbare Zuordnung, eigener Antwortplatz, vollständige S/W-Lösungsdarstellung ohne externe Bilder/Fonts.
+
+## TASK-046 [TODO] [COMPLEX] Suchsel-Engine
+Files: `lib/generators/raetsel/suchsel.ts`, `tests/raetsel_suchsel.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/raetsel_suchsel.test.cjs`
+Scope: Wortplatzierung, erlaubte Richtungen, Umlaute/Sprachalphabet, Überlappung nur bei gleichem Buchstaben, begrenzte Versuche und explizite Fehlermeldung bei unlösbarer Menge. Alle Lösungskoordinaten unabhängig prüfen.
+
+## TASK-047 [TODO] [COMPLEX] Kreuzworträtsel-Engine
+Files: `lib/generators/raetsel/kreuzwort.ts`, `tests/raetsel_kreuzwort.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/raetsel_kreuzwort.test.cjs`
+Scope: Konsistente Kreuzungen, Nummerierung, keine unzulässigen Nachbarwörter, alle Hinweise erreichbar, begrenzter deterministischer Suchlauf mit klarer Unlösbarkeitsdiagnose. Umlaute/ß dokumentiert behandeln.
+
+## TASK-048 [TODO] [STANDARD] Rätsel-Renderer mit Lösungsmarkierung
+Files: `components/raetsel/RaetselSection.tsx`, `tests/raetsel_render.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/raetsel_render.test.cjs`
+Scope: Druckbare quadratische Zellen und Nummern, Hinweise/Schreibraum, Schüler-/Lösungsdarstellung ausschließlich aus geprüften Koordinaten; S/W-Markierung nicht nur farblich.
+
+## TASK-049 [TODO] [COMPLEX] Englisch und Rätsel lokal integrieren
+Files: `components/dashboard/ToolDetailClient.tsx`, `tests/englisch_raetsel_ui.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/englisch_raetsel_ui.test.cjs`
+Scope: Englisch3/4 sowie geeignete Deutsch-/Englisch-Rätsel über Fach-/Themenauswahl lokal generieren; brauchbare Defaults, Mengen/Unlösbarkeit und keine API-Kosten. Bestehende Fächer erhalten.
+
+## TASK-050 [TODO] [COMPLEX] Englisch und Rätsel an Vorschau anbinden
+Files: `components/ArbeitsblattPreview.tsx`, `tests/englisch_raetsel_preview.test.cjs`, `faecher/englisch/README.md`
+Verify: `node tests/englisch_raetsel_preview.test.cjs`
+Scope: Matching- und Rätselrenderer integrieren; Typen sauber eingrenzen statt any-Kaskade, alle Aufgaben/Lösungen/Seiten erhalten. Andere Fächer regressionsprüfen.
+
+## TASK-051 [TODO] [COMPLEX] Englisch-/Rätsel-Browser- und PDF-Abnahme
+Files: `scripts/check_englisch_raetsel_a4.mjs`, `tests/englisch_raetsel_print.test.cjs`, `faecher/englisch/README.md`
+Verify: `node scripts/check_englisch_raetsel_a4.mjs`
+Scope: Englische Klassen3/4, Matching/Suchsel/Kreuzwort über echten UI-Weg und reale PDFs; schwierige Wörter, Grenzgrößen und beide Ansichten. Keine abgeschnittenen Rätsel; Lösungskoordinaten im PDF sichtbar korrekt.
+
+## TASK-052 [TODO] [COMPLEX] Fächerübergreifende Abschlussmatrix ohne falsche Freigaben
+Files: `scripts/check_swarm_acceptance.mjs`, `tests/swarm_acceptance.test.cjs`, `faecher/README.md`
+Verify: `node scripts/check_swarm_acceptance.mjs`
+Scope: Bestehende Fach-/UI-/Print-Checks sequenziell ausführen, Ergebnisstand/Commit und konkrete Fälle dokumentieren; keine Teständerungen zum Erzwingen von Grün. Getrennte Aussagen für technische Funktion, fachliche Stichprobe und vollständige Kompetenzabdeckung. Offene manuelle PDF-/Fachabnahmen klar ausweisen.

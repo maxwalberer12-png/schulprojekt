@@ -39,3 +39,8 @@ next-env.d.ts
 /scratch/
 /output/
 /.local-image-service/
+
+# Autonomous swarm runtime (logs/prompts/locks are not source)
+/.swarm/
+__pycache__/
+*.pyc
