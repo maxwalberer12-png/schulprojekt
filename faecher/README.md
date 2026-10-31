@@ -53,3 +53,12 @@ Gemeinsame Generator-Oberfläche (30.10.2026 / TASK-001): `components/GeneratorW
   - Auf dem Bildschirm inaktive Mehrseiten (`[data-screen-hidden="true"]`) werden im Druck normal in den Fluss integriert (`position: static !important; visibility: visible !important`).
 * **Testabdeckung**: `tests/worksheet_print_contract.test.cjs` prüft SSR/CSS-Regeln sowie echte Headless-Chrome-CDP-Print-Emulation (`Emulation.setEmulatedMedia: print`) für alle drei Modi und Eigenschaften.
 * **Hinweis**: Die tatsächliche visuelle PDF-/MediaBox-Endabnahme folgt in TASK-007.
+
+### Stand Lehrer-Diagnostik & Barrierefreie Wording-Klarheit (TASK-006)
+* **Lehrkraftgerechte Diagnostik**: Technische Begriffe wie `Einblatt-Budget`, `Überhoher Einzelblock`, `Netto-Seitenhöhe` oder `JSON geparst` wurden im sichtbaren UI der Druck- und Layoutvorschau durch verständliche, pädagogisch sinnvolle Hinweise ersetzt (z. B. konkrete Handlungsoptionen zur Wahl von Mehrblatt oder Anpassung von Rechenkästchen/Zahlenraum/Aufgabenmenge).
+* **Diagnostik-Integrität**: Bestehende technische Datenattribute bleiben erhalten; ergänzende Attribute halten rohe Diagnosen außerhalb des sichtbaren und vorgelesenen Meldungstextes. Unbekannte Diagnosemeldungen erhalten einen allgemeinen Hinweis ohne Übernahme interner Kennungen.
+* **Pädagogische Begriffe**: Hinweise zu Zahlenraum, Zehnerübergang und Lineatur verwenden diese Bezeichnungen, ohne Aufgabeninhalte umzuschreiben.
+* **Barrierefreie Status- und Live-Regionen**: Druckhinweise, Seitenanzahlanzeigen und Fallback-Mitteilungen sind mit zugänglicher Semantik (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`, `role="navigation"` für Seitennavigation) ausgestattet.
+* **Aufgaben- & Pagination-Integrität**: Originalinhalte, Aufgaben-IDs, Aufgabeninstruktionen, Lösungsstrukturen sowie die genaue Seitenaufteilung (Pagination) bleiben über alle Modi (Schülerblatt/Lösungsblatt) hinweg exakt unverändert.
+* **Testabdeckung**: `tests/worksheet_wording.test.cjs` verifiziert die React-Renderer-Ausgabe, Wording-Übersetzungen, Barrierefreiheitsattribute und Aufgabenintegrität.
+* **Offene Browser-/PDF-Grenzen**: Die endgültige visuelle PDF-Ausgabe mit Druckdialog-Abnahme und Pixelvermessung im Chrome-Druck bleibt TASK-007 vorbehalten.

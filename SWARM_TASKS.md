@@ -37,7 +37,7 @@ Files: `lib/mathWorksheetPagination.ts`, `tests/math_pagination.test.cjs`, `faec
 Verify: `node tests/math_pagination.test.cjs`
 Scope: Vorhandene Pagination gezielt auf Aufgabenverlust, stabile IDs und unteilbare Überhöhe prüfen; konkreten Fehler mit Test reproduzieren und beheben. Kein stilles Weglassen/Schrumpfen. Kein Neuschreiben funktionierender Logik ohne Befund.
 
-## TASK-006 [TODO] [STANDARD] Pädagogisches Wording und zugängliche Meldungen
+## TASK-006 [DONE] [STANDARD] Pädagogisches Wording und zugängliche Meldungen
 Files: `components/ArbeitsblattPreview.tsx`, `tests/worksheet_wording.test.cjs`, `faecher/README.md`
 Verify: `node tests/worksheet_wording.test.cjs`
 Scope: Technische Diagnosetexte in hilfreiche Lehrkraft-Sprache überführen, Zahlenraum/Zehnerübergang/Lineatur verwenden, Status-/Fehlermeldungen zugänglich machen. Aufgabeninhalt und Pagination unangetastet lassen.

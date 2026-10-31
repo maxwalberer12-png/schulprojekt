@@ -6,6 +6,7 @@ import { renderMathTask } from './mathe/MathTaskDispatcher'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
 import { TaskIllustrationPanel } from '@/components/TaskIllustrations'
 import { isScaleExemptMathTask, getMathTaskGridCols, MATH_A4_INNER_WIDTH_PX } from '@/lib/mathWorksheetPagination'
+import { MATHE_KEY_TO_LABEL } from '@/lib/curriculum/mathe/mathTaskLabels'
 import type { ArbeitsblattPreviewProps } from './ArbeitsblattPreviewTypes'
 import { useArbeitsblattPreview } from './useArbeitsblattPreview'
 import { ArbeitsblattPrintStyles } from './ArbeitsblattPrintStyles'
@@ -18,6 +19,54 @@ export * from "./mathe/items/GeometrieItems"
 export * from "./mathe/items/SachaufgabenItems"
 export * from "./mathe/items/AnschauungItems"
 export * from "./mathe/items/Klasse34Items"
+
+export function formatOversizedTaskLabel(task: { taskId: string; type?: string; title?: string }, index: number): string {
+  const cleanTitle = task.title?.trim()
+  if (cleanTitle && !cleanTitle.toLowerCase().startsWith('aufgabe') && !cleanTitle.includes('_')) {
+    return cleanTitle
+  }
+  if (task.type && MATHE_KEY_TO_LABEL[task.type]) {
+    return MATHE_KEY_TO_LABEL[task.type]
+  }
+  return `Aufgabenbereich ${index + 1}`
+}
+
+export function formatTeacherPrintDiagnostic(error: string): string {
+  const trimmed = error.trim()
+  if (trimmed.includes('Einblatt-Budget überschritten') || trimmed.includes('Inhalt benötigt')) {
+    const match = trimmed.match(/benötigt\s+(\d+)\s+Seiten/)
+    const pages = match ? match[1] : 'mehrere'
+    return `Der Umfang passt nicht auf eine Seite (benötigt ${pages} Seiten). Wähle Mehrblatt oder passe die Aufgabenmenge an.`
+  }
+  if (trimmed.includes('Mehrblatt wählen oder Aufgaben reduzieren')) {
+    return 'Für diese Aufgabenmenge reicht eine Seite nicht aus. Wähle Mehrblatt oder reduziere die Aufgabenmenge.'
+  }
+  if (/Zahlenraum/i.test(trimmed)) {
+    return 'Bitte prüfe, ob der gewählte Zahlenraum zur Aufgabenart passt, und erstelle das Blatt erneut.'
+  }
+  if (/Zehnerübergang/i.test(trimmed)) {
+    return 'Bitte prüfe die Einstellung zum Zehnerübergang und erstelle das Blatt erneut.'
+  }
+  if (/Lineatur/i.test(trimmed)) {
+    return 'Bitte prüfe die gewählte Lineatur für den Schreibauftrag und erstelle das Blatt erneut.'
+  }
+  if (trimmed.startsWith('Überhohe Aufgaben:') || trimmed.includes('höher als eine A4-Seite')) {
+    return 'Einzelne Aufgabenblöcke sind zu lang für eine einzelne Seite. Reduziere Zeilen oder Kästchen.'
+  }
+  if (trimmed.includes('Seitenberechnung läuft')) {
+    return 'Seitenaufteilung wird berechnet...'
+  }
+  if (trimmed.includes('Seitenberechnung fehlgeschlagen')) {
+    return 'Die Seitenaufteilung konnte nicht automatisch berechnet werden. Bitte Aufgabenmenge prüfen.'
+  }
+  if (trimmed.includes('Seitenanzahl überschritten')) {
+    return 'Die gewählte Seitenzahl reicht für diese Aufgabenmenge nicht aus. Bitte Aufgaben reduzieren oder Mehrblatt wählen.'
+  }
+  if (trimmed.includes('Seitenumbruch-Integrität')) {
+    return 'Die Aufgaben konnten nicht vollständig und eindeutig auf die Seiten verteilt werden. Bitte erstelle das Blatt erneut.'
+  }
+  return 'Hinweis zur Seitenaufteilung: Bitte prüfe Umfang und Platzbedarf vor dem Druck.'
+}
 
 export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
  const preview = useArbeitsblattPreview(props)
@@ -32,28 +81,40 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
       <ArbeitsblattToolbar {...preview} />
 
       {/* ── Scrollbarer Bereich mit DIN-A4-Darstellung ───────────── */}
-      <div className="no-print flex items-center justify-center gap-2 p-1 text-xs">
+      <div className="no-print flex items-center justify-center gap-2 p-1 text-xs" role="navigation" aria-label="Seitennavigation">
         <button type="button" aria-label="Vorherige Seite" disabled={currentPage === 0} onClick={() => setActivePage(currentPage - 1)}>Zurück</button>
-        <span>Seite {currentPage + 1} von {pages.length}</span>
+        <span role="status" aria-live="polite" aria-atomic="true">Seite {currentPage + 1} von {pages.length}</span>
         <button type="button" aria-label="Nächste Seite" disabled={currentPage >= pages.length - 1} onClick={() => setActivePage(currentPage + 1)}>Weiter</button>
       </div>
 
         {isMathSheet && mathPrintCheck.errors.length > 0 && (
-          <div role="status" className="no-print w-full max-w-[794px] rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-            Druck noch nicht möglich: {Array.from(new Set(mathPrintCheck.errors)).join(' · ')}
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-math-raw-diagnostics={Array.from(new Set(mathPrintCheck.errors)).join(' · ')}
+            className="no-print w-full max-w-[794px] rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+          >
+            <span className="font-semibold">Druck noch nicht möglich: </span>
+            <span>{Array.from(new Set(mathPrintCheck.errors.map(formatTeacherPrintDiagnostic))).join(' · ')}</span>
           </div>
         )}
         {isMathSheet && mathLayout?.singlePageOverflow && (
           <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
             data-math-single-page-overflow="true"
+            data-math-budget-overflow="true"
+            data-math-diagnostic="Einblatt-Budget überschritten"
             className="no-print w-full max-w-[794px] rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-3 shadow-xs"
           >
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">Einblatt-Budget überschritten: </span>
+                <span className="font-bold">Platz auf einer Seite überschritten: </span>
                 <span>
-                  Die Auswahl passt derzeit nicht auf eine DIN-A4-Seite. Die Vorschau zeigt alle Aufgaben auf {totalPagesCount} Seiten. Wähle Mehrblatt oder reduziere die Aufgabenmenge, um den Druck freizugeben.
+                  Die Aufgaben passen nicht vollständig auf eine DIN-A4-Seite (benötigt {totalPagesCount} Seiten). Wähle Mehrblatt oder reduziere die Aufgabenmenge, um den Druck freizugeben.
                 </span>
               </div>
             </div>
@@ -70,14 +131,19 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
         )}
         {isMathSheet && (mathLayout?.oversizedTasks?.length ?? 0) > 0 && (
           <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
             data-math-oversized-warning="true"
+            data-math-oversized-raw-ids={mathLayout!.oversizedTasks.map((o) => o.taskId).join(',')}
+            data-math-oversized-raw-types={mathLayout!.oversizedTasks.map((o) => o.type || '').join(',')}
             className="no-print w-full max-w-[794px] rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-xs text-rose-900 flex items-start gap-2 shadow-xs"
           >
             <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold">Überhoher Einzelblock erkannt: </span>
+              <span className="font-bold">Aufgabenblock benötigt viel Platz: </span>
               <span>
-                Mindestens ein unteilbarer Aufgabenblock ({mathLayout!.oversizedTasks.map((o) => o.title || o.type || `Aufgabe ${o.taskId}`).join(', ')}) überschreitet die nutzbare Netto-Seitenhöhe einer einzelnen DIN-A4-Seite und wird ungekürzt dargestellt. Verkleinere gegebenenfalls die Rechenkästchen im Bereich „Rechenkästchen hinzufügen“.
+                Mindestens ein zusammenhängender Aufgabenblock ({mathLayout!.oversizedTasks.map(formatOversizedTaskLabel).join(', ')}) benötigt mehr Platz als auf einer Einzelseite zur Verfügung steht und wird ungekürzt dargestellt. Verkleinere gegebenenfalls die Rechenkästchen oder passe den Umfang an.
               </span>
             </div>
           </div>
@@ -233,10 +299,10 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                   {(() => {
                     if (!isSubsequentPage && parsed.isFallback && parsed.rawFallback) {
                       return (
-                        <div className="border border-amber-300 bg-amber-50/60 rounded-xl p-4 font-sans text-sm text-gray-800 whitespace-pre-wrap leading-relaxed shadow-xs">
+                        <div role="status" aria-live="polite" className="border border-amber-300 bg-amber-50/60 rounded-xl p-4 font-sans text-sm text-gray-800 whitespace-pre-wrap leading-relaxed shadow-xs">
                           <div className="flex items-center gap-2 text-xs font-bold text-amber-900 mb-2">
                             <AlertCircle className="w-4 h-4 text-amber-600" />
-                            <span>Hinweis zur Rohausgabe (Konnte nicht als JSON geparst werden):</span>
+                            <span>Hinweis zur Textansicht (Inhalt wird ungekürzt als Lesetext dargestellt):</span>
                           </div>
                           {parsed.rawFallback}
                         </div>
