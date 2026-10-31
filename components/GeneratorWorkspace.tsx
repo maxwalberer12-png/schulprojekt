@@ -11,7 +11,7 @@ export function BlankWorksheet() {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  return <div ref={ref} className="blank-worksheet flex-1 min-h-0 flex items-center justify-center bg-slate-100 p-4">
+  return <div ref={ref} className="blank-worksheet flex-1 min-h-0 flex items-center justify-center bg-stone-50 p-4">
     <div aria-label="Leeres DIN-A4-Blatt" data-blank-a4 style={{width: 794 * scale, height: 1122 * scale}} className="bg-white shadow-lg shrink-0" />
   </div>
 }
@@ -28,7 +28,8 @@ export function GeneratorWorkspaceStyles() {
       .generator-output > div { flex: 1; min-height: 0 !important; }
       .generator-output > div > .no-print:first-child { display: none; }
       .worksheet-viewport { position: relative; }
-      .preview-extras { position: absolute; top: 4px; right: 8px; z-index: 5; max-width: 95%; background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; font-size: 12px; }
+      .generator-workspace :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+      .preview-extras { position: absolute; top: 4px; right: 8px; z-index: 5; max-width: 95%; background: white; border: 1px solid #e4e4e7; border-radius: 6px; padding: 4px; font-size: 12px; }
       .preview-extras[open] { max-height: 90%; overflow: auto; }
       #arbeitsblatt-print-area { position: relative; }
       #arbeitsblatt-print-area .arbeitsblatt-page[data-screen-hidden="true"] { position: absolute !important; top: 0; left: 0; visibility: hidden; pointer-events: none; }
