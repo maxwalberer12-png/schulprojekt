@@ -1019,7 +1019,6 @@ function renderPreview(data, formValues, solution = false) {
   });
 
   const pagesDefault = paginateMathTasks(m1ZerlegungDefault.tasks, { isTwoPageMode: false });
-  console.log('DEBUG pagesDefault:', JSON.stringify(pagesDefault.map(p => p.map(t => ({ type: t.type, items: t.items ? t.items.length : 0 })))));
   assert.equal(pagesDefault.length, 2, 'Standard-Zerlegungsblatt (3 Typen à 6) nutzt 2 Seiten');
   assertConcreteZerlegungIntegrity(m1ZerlegungDefault.tasks, pagesDefault, 'K1-Zerlegung-default');
 
@@ -1056,4 +1055,91 @@ console.log('PASS: math_pagination.test.cjs');
  assert.deepEqual(pages.map(p=>p.map(t=>t.id)),[[1,2,3],[4]])
  assert.deepEqual(pages[1][0].items,tasks[3].items)
  assert.deepEqual(pages[1][0].solutionItems,['A','B','C'])
+}
+
+// TASK-005 Tests: inspectMathWorksheetLayout oversizedTasks detection
+{
+  const { inspectMathWorksheetLayout } = require('../lib/mathWorksheetPagination.ts');
+  // Multi-item task (e.g. 2 items) where DOM measurement of chunk or single row exceeds budget
+  const multiItemTask = {
+    id: 't_oversized_multi',
+    type: 'sachaufgaben',
+    title: 'Riesige Sachaufgabe',
+    instruction: 'Lies genau.',
+    items: ['Aufgabe A mit sehr viel Text', 'Aufgabe B mit sehr viel Text'],
+    solutionItems: ['Lösung A', 'Lösung B'],
+  };
+  const snapshot = {
+    tasks: {
+      't_oversized_multi': {
+        taskId: 't_oversized_multi',
+        totalHeightPx: 1200,
+        headerHeightPx: 100,
+        bodyHeightPx: 1100,
+        itemCount: 2,
+        gridCols: 1,
+        itemHeightsByPrefixPx: {},
+      },
+    },
+  };
+  const layout = inspectMathWorksheetLayout([multiItemTask], { isTwoPageMode: false, page1Budget: 900, subsequentBudget: 900 }, snapshot);
+  assert.equal(layout.oversizedTasks.length, 1, 'oversizedTasks muss auch bei items.length > 1 erkannt werden');
+  assert.equal(layout.oversizedTasks[0].taskId, 't_oversized_multi');
+  assert.equal(layout.oversizedTasks[0].measuredHeightPx, 1200);
+  assert.equal(layout.singlePageOverflow, true, 'singlePageOverflow muss true sein');
+  assert.equal(typeof layout.oversizedTasks[0].scaleExempt, 'boolean', 'scaleExempt muss boolean sein');
+}
+
+// TASK-005 Tests: verifyMathPaginationIntegrity checking duplicates/missing IDs & non-contiguous/unlabeled chunks
+{
+  const { verifyMathPaginationIntegrity } = require('../lib/mathWorksheetPagination.ts');
+
+  // 1) Duplicate task IDs in originalTasks
+  const dupOriginals = [
+    { id: 'task1', type: 'plus', title: 'Plus 1', items: [1, 2] },
+    { id: 'task1', type: 'plus', title: 'Plus 2', items: [3, 4] },
+  ];
+  const resDup = verifyMathPaginationIntegrity(dupOriginals, [dupOriginals]);
+  assert.equal(resDup.valid, false, 'Doppelte Task-IDs in originalTasks müssen als ungültig erkannt werden');
+  assert(resDup.mismatches.some(m => m.includes('Duplicate or missing task id')), 'Fehlermeldung für Duplicate or missing task id erwartet');
+
+  // 2) Missing / empty task ID in originalTasks
+  const missingIdOriginals = [
+    { id: '', type: 'plus', title: 'Plus', items: [1, 2] },
+  ];
+  const resMissing = verifyMathPaginationIntegrity(missingIdOriginals, [missingIdOriginals]);
+  assert.equal(resMissing.valid, false, 'Leere/fehlende Task-ID muss als ungültig erkannt werden');
+  assert(resMissing.mismatches.some(m => m.includes('Duplicate or missing task id')), 'Fehlermeldung für fehlende ID erwartet');
+
+  // 3) Non-contiguous chunks across pages
+  const validOriginals = [
+    { id: 't1', type: 'plus', title: 'Plus 1', items: [1, 2] },
+    { id: 't2', type: 'minus', title: 'Minus 2', items: [3, 4] },
+  ];
+  const nonContiguousPages = [
+    [{ id: 't1', type: 'plus', title: 'Plus 1', items: [1] }],
+    [{ id: 't2', type: 'minus', title: 'Minus 2', items: [3, 4] }],
+    [{ id: 't1', type: 'plus', title: 'Plus 1 (Fortsetzung)', items: [2] }],
+  ];
+  const resNonContig = verifyMathPaginationIntegrity(validOriginals, nonContiguousPages);
+  assert.equal(resNonContig.valid, false, 'Nicht zusammenhängende Chunks müssen als ungültig erkannt werden');
+  assert(resNonContig.mismatches.some(m => m.toLowerCase().includes('contiguous') || m.toLowerCase().includes('non-contiguous') || m.includes('t1')), 'Fehlermeldung für nicht-zusammenhängenden Chunk');
+
+  // 4) Continuation chunk missing (Fortsetzung) in title
+  const unlabeledContinuationPages = [
+    [{ id: 't1', type: 'plus', title: 'Plus 1', items: [1] }],
+    [{ id: 't1', type: 'plus', title: 'Plus 1', items: [2] }, { id: 't2', type: 'minus', title: 'Minus 2', items: [3, 4] }],
+  ];
+  const resUnlabeled = verifyMathPaginationIntegrity(validOriginals, unlabeledContinuationPages);
+  assert.equal(resUnlabeled.valid, false, 'Fortsetzungs-Chunk ohne (Fortsetzung) im Titel muss ungültig sein');
+  assert(resUnlabeled.mismatches.some(m => m.includes('(Fortsetzung)')), 'Fehlermeldung für fehlendes (Fortsetzung)');
+
+  // 5) Valid split continuation
+  const validSplitPages = [
+    [{ id: 't1', type: 'plus', title: 'Plus 1', items: [1] }],
+    [{ id: 't1', type: 'plus', title: 'Plus 1 (Fortsetzung)', items: [2] }, { id: 't2', type: 'minus', title: 'Minus 2', items: [3, 4] }],
+  ];
+  const resValid = verifyMathPaginationIntegrity(validOriginals, validSplitPages);
+  assert.equal(resValid.valid, true, 'Valide Teilung mit (Fortsetzung) muss integer und valide sein');
+  assert.equal(resValid.mismatches.length, 0);
 }

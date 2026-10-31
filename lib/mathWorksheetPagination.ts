@@ -799,7 +799,10 @@ function findFittingItemCount(
 ): number {
   const items = Array.isArray(task.items) ? task.items : []
   const total = items.length
-  if (total <= 1) return total
+  if (total <= 1) {
+    const singleH = estimateMathTaskHeight(task, 1)
+    return singleH <= availableBudget ? total : (allowSingleItemFallback ? 1 : 0)
+  }
 
   let maxFitting = 0
   for (let k = 1; k < total; k++) {
@@ -1050,12 +1053,21 @@ export function paginateMathTasks(
     let isContinuation = false
 
     // Fall 2a: Aktuelle Seite hat bereits Inhalt. Prüfe, ob Teilaufgaben noch auf die Seite passen,
-    // um den verfügbaren Platz auf der Seite immer optimal auszunutzen.
+    // um den verfügbaren Platz auf der Seite optimal auszunutzen.
     if (currentPage.length > 0 && canSplitTask) {
       const remainingBudgetOnPage = budget - currentHeight - gap
       const fitCount = findFittingItemCount(remainingTask, remainingBudgetOnPage, false)
 
-      if (fitCount > 0) {
+      let shouldSplitInFall2a = fitCount > 0
+      if (shouldSplitInFall2a && i === allTasks.length - 1 && taskH <= SUBSEQUENT_BUDGET) {
+        const remSlice = createTaskSlice(remainingTask, fitCount, remainingTask.items.length, true)
+        const remH = estimateMathTaskHeight(remSlice)
+        if (currentHeight >= MIN_PAGE_HEIGHT && remH < Math.min(MIN_PAGE_HEIGHT, 440)) {
+          shouldSplitInFall2a = false
+        }
+      }
+
+      if (shouldSplitInFall2a) {
         const firstPart = createTaskSlice(remainingTask, 0, fitCount, false)
         currentPage.push(firstPart)
         resultPages.push(currentPage)
@@ -1093,7 +1105,11 @@ export function paginateMathTasks(
       estimateMathTaskHeight(remainingTask) > getBudget()
     ) {
       const pageBudget = getBudget()
-      const fitCount = findFittingItemCount(remainingTask, pageBudget, true)
+      const fitCount = findFittingItemCount(remainingTask, pageBudget, false)
+      if (fitCount === 0) {
+        // Even a single item/row cannot fit within budget — cannot split further
+        break
+      }
       const safeCount = Math.max(1, Math.min(fitCount, remainingTask.items.length - 1))
 
       const chunk = createTaskSlice(remainingTask, 0, safeCount, isContinuation)
@@ -1402,7 +1418,10 @@ function findFittingItemCountWithSnapshot(
 ): number {
   const items = Array.isArray(task.items) ? task.items : []
   const total = items.length
-  if (total <= 1) return total
+  if (total <= 1) {
+    const singleH = measureMathTaskHeightWithSnapshot(task, snapshot, 1, compactionStage)
+    return singleH <= availableBudget ? total : (allowSingleItemFallback ? 1 : 0)
+  }
 
   let maxFitting = 0
   for (let k = 1; k < total; k++) {
@@ -1677,7 +1696,21 @@ export function reflowMathPagesFromMeasurements(
         compactionStage
       )
 
-      if (fitCount > 0) {
+      let shouldSplitInFall2a = fitCount > 0
+      if (shouldSplitInFall2a && i === allTasks.length - 1 && taskH <= SUBSEQUENT_BUDGET) {
+        const remSlice = createTaskSlice(remainingTask, fitCount, remainingTask.items.length, true)
+        const remH = measureMathTaskHeightWithSnapshot(
+          remSlice,
+          snapshot,
+          undefined,
+          compactionStage
+        )
+        if (currentHeight >= MIN_PAGE_HEIGHT && remH < Math.min(MIN_PAGE_HEIGHT, 440)) {
+          shouldSplitInFall2a = false
+        }
+      }
+
+      if (shouldSplitInFall2a) {
         const firstPart = createTaskSlice(remainingTask, 0, fitCount, false)
         currentPage.push(firstPart)
         resultPages.push(currentPage)
@@ -1721,10 +1754,14 @@ export function reflowMathPagesFromMeasurements(
       const fitCount = findFittingItemCountWithSnapshot(
         remainingTask,
         pageBudget,
-        true,
+        false,
         snapshot,
         compactionStage
       )
+      if (fitCount === 0) {
+        // Even a single item/row cannot fit within budget — cannot split further
+        break
+      }
       const safeCount = Math.max(1, Math.min(fitCount, remainingTask.items.length - 1))
 
       const chunk = createTaskSlice(remainingTask, 0, safeCount, isContinuation)
@@ -1822,8 +1859,16 @@ export function verifyMathPaginationIntegrity(
   const origItemsByTask = new Map<string, unknown[]>()
   const origSolutionsByTask = new Map<string, unknown[]>()
 
+  const seenOrigIds = new Set<string>()
   for (const t of originalTasks || []) {
     const id = String(t.id ?? '')
+    if (!t.id || id.trim() === '') {
+      mismatches.push(`Duplicate or missing task id: ${id}`)
+    } else if (seenOrigIds.has(id)) {
+      mismatches.push(`Duplicate or missing task id: ${id}`)
+    } else {
+      seenOrigIds.add(id)
+    }
     if (!expectedTaskIds.includes(id)) {
       expectedTaskIds.push(id)
     }
@@ -1840,10 +1885,33 @@ export function verifyMathPaginationIntegrity(
 
   const pagedItemsByTask = new Map<string, unknown[]>()
   const pagedSolutionsByTask = new Map<string, unknown[]>()
+  let lastSeenChunkId: string | null = null
+  const completedChunkIds = new Set<string>()
+  const seenChunkIdCount = new Map<string, number>()
 
   for (const page of pages || []) {
     for (const chunk of page || []) {
       const id = String(chunk.id ?? '')
+      const chunkCount = (seenChunkIdCount.get(id) || 0) + 1
+      seenChunkIdCount.set(id, chunkCount)
+
+      if (lastSeenChunkId !== null && lastSeenChunkId !== id) {
+        completedChunkIds.add(lastSeenChunkId)
+      }
+      if (completedChunkIds.has(id)) {
+        mismatches.push(`Non-contiguous task chunk sequence for task id: ${id}`)
+      }
+      lastSeenChunkId = id
+
+      if (chunkCount > 1) {
+        const chunkTitle = chunk.title || ''
+        if (!chunkTitle.includes('(Fortsetzung)')) {
+          mismatches.push(
+            `Continuation chunk for task ${id} missing (Fortsetzung) in title: ${chunkTitle}`
+          )
+        }
+      }
+
       if (!actualTaskIds.includes(id)) {
         actualTaskIds.push(id)
       }
@@ -1917,10 +1985,18 @@ export function verifyMathPaginationIntegrity(
  */
 export function inspectMathWorksheetLayout(
   allTasks: GeneratedTask[],
-  options: MathPaginationOptions = {},
-  snapshot?: MathDomMeasurementSnapshot | null
+  options: MathPaginationOptions | MathDomMeasurementSnapshot | null | undefined = {},
+  snapshotParam?: MathDomMeasurementSnapshot | null
 ): MathPaginationLayoutResult {
-  const isTwoPageMode = Boolean(options.isTwoPageMode)
+  let optionsObj: MathPaginationOptions = {}
+  let snapshot: MathDomMeasurementSnapshot | null | undefined = snapshotParam
+  if (options && ('tasks' in options || 'printableHeightPx' in options || 'page1ChromeHeightPx' in options)) {
+    snapshot = options as MathDomMeasurementSnapshot
+    optionsObj = (snapshotParam as MathPaginationOptions) || {}
+  } else if (options) {
+    optionsObj = options as MathPaginationOptions
+  }
+  const isTwoPageMode = Boolean(optionsObj.isTwoPageMode)
   const usedDomMeasurements =
     Boolean(snapshot?.tasks && Object.keys(snapshot.tasks).length > 0) ||
     Boolean(
@@ -1931,7 +2007,7 @@ export function inspectMathWorksheetLayout(
     )
 
   let chosenStage: MathCompactionStage = 0
-  let chosenPages = reflowMathPagesFromMeasurements(allTasks, snapshot, options, 0)
+  let chosenPages = reflowMathPagesFromMeasurements(allTasks, snapshot, optionsObj, 0)
 
   if (usedDomMeasurements && !isTwoPageMode && chosenPages.length > 1) {
     // Im Einblatt-Modus begrenzte Abstands-Kompaktierung (Stufe 1..2) prüfen,
@@ -1940,7 +2016,7 @@ export function inspectMathWorksheetLayout(
       const candidatePages = reflowMathPagesFromMeasurements(
         allTasks,
         snapshot,
-        options,
+        optionsObj,
         candidateStage
       )
       if (candidatePages.length === 1) {
@@ -1955,30 +2031,70 @@ export function inspectMathWorksheetLayout(
     page1Budget: page1BudgetPx,
     subsequentBudget: subsequentBudgetPx,
     taskGap: taskGapPx,
-  } = resolveMathBudgetsFromSnapshot(snapshot, options, chosenStage)
+  } = resolveMathBudgetsFromSnapshot(snapshot, optionsObj, chosenStage)
 
   const pageHeightsPx = chosenPages.map((page) =>
     measureMathPageHeightWithSnapshot(page, snapshot, chosenStage)
   )
 
   const oversizedTasks: OversizedMathTaskInfo[] = []
+  const recordedOversizedIds = new Set<string>()
+  const maxPageBudget = Math.max(page1BudgetPx, subsequentBudgetPx)
+
+  for (const origTask of allTasks || []) {
+    const origTaskId = String(origTask.id ?? '')
+    const measuredH = measureMathTaskHeightWithSnapshot(
+      origTask,
+      snapshot,
+      undefined,
+      chosenStage
+    )
+    const isIndivisible =
+      isCompositeSingleMathTask(origTask) ||
+      !Array.isArray(origTask.items) ||
+      origTask.items.length <= 1
+    const cannotFitAny =
+      isIndivisible ||
+      findFittingItemCountWithSnapshot(origTask, maxPageBudget, false, snapshot, chosenStage) === 0
+
+    if (measuredH > maxPageBudget && (cannotFitAny || !isTwoPageMode)) {
+      recordedOversizedIds.add(origTaskId)
+      oversizedTasks.push({
+        taskId: origTaskId,
+        title: origTask.title || '',
+        type: origTask.type || '',
+        measuredHeightPx: measuredH,
+        budgetPx: maxPageBudget,
+        scaleExempt: isScaleExemptMathTask(origTask),
+      })
+    }
+  }
+
   for (let pIdx = 0; pIdx < chosenPages.length; pIdx++) {
     const pageBudget = pIdx === 0 ? page1BudgetPx : subsequentBudgetPx
     for (const task of chosenPages[pIdx]) {
-      const isIndivisible =
-        isCompositeSingleMathTask(task) ||
-        !Array.isArray(task.items) ||
-        task.items.length <= 1
+      const taskId = String(task.id ?? '')
+      if (recordedOversizedIds.has(taskId)) {
+        continue
+      }
       const measuredH = measureMathTaskHeightWithSnapshot(
         task,
         snapshot,
         undefined,
         chosenStage
       )
+      const isIndivisible =
+        isCompositeSingleMathTask(task) ||
+        !Array.isArray(task.items) ||
+        task.items.length <= 1
       const maxAllowed = Math.max(pageBudget, subsequentBudgetPx)
-      if (isIndivisible && measuredH > maxAllowed) {
+      const cannotFitAny =
+        isIndivisible ||
+        findFittingItemCountWithSnapshot(task, maxAllowed, false, snapshot, chosenStage) === 0
+      if (measuredH > maxAllowed && (cannotFitAny || chosenPages.length === 1)) {
+        recordedOversizedIds.add(taskId)
         oversizedTasks.push({
-          taskId: String(task.id ?? ''),
+          taskId,
           title: task.title || '',
           type: task.type || '',
           measuredHeightPx: measuredH,

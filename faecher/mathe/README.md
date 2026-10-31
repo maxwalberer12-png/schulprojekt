@@ -36,5 +36,12 @@ Einmaleins-Kernaufgaben und Division/Umkehrung/Rest ebenfalls ergänzt (`multipl
 
 Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.test.cjs`): 2.400 Varianten, beide Ansichten, vier UI-Modi, fünf A4-Browserfälle, Typprüfung/Lint und repräsentative PDF-Seiten bestanden. Aktuelle Mengenprüfung: 144 Thema-Typ-Paare, 5.940 Blätter/72.952 Einträge. Weiter mit Längen, Zeit, Geometrie, Daten, Sachaufgaben in Klasse 2. Klassen 3–4 und Gesamtlehrplanabgleich offen.
 
+## Automatische Validierung & Paginierungs-Integrität (TASK-005)
+- Mathematische Konsistenzprüfung vor dem Rendern
+- Überlappungs- und Überlauf-Erkennung (`inspectMathWorksheetLayout` mit Erkennung von `oversizedTasks` auch bei mehrteiligen Blöcken, die das Seitenbudget überschreiten)
+- Paginierungs- und Rebalancing-Logik (ausgewogene Aufteilung statt asymmetrischem Fall-2a-Split des letzten Blocks; saubere 2-Seiten-Verteilung bei Zerlegungsblättern)
+- Integritätsprüfung (`verifyMathPaginationIntegrity`): Eindeutige, lückenlose Task-IDs, Schutz vor Duplikaten, kontinuierliche Chunks und `(Fortsetzung)`-Prüfung
+- Automatischer Re-Roll bei ungültigen Aufgaben; Fehler-Logging und Diagnose im Dev-Modus
+
 
 

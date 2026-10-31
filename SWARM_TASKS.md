@@ -32,7 +32,7 @@ Files: `components/ArbeitsblattPrintStyles.tsx`, `tests/worksheet_print_contract
 Verify: `node tests/worksheet_print_contract.test.cjs`
 Scope: A4-Ränder und Seitenfläche ohne Doppelmargen, keine Preview-Transforms oder App-Bedienflächen beim Druck, eindeutige Breaks. Bestehende Maße nicht unbelegt ersetzen. CSS-Rendervertrag für Schüler/Lösung/beide und Mehrseiten testen; tatsächliche PDF-Abnahme folgt TASK-007.
 
-## TASK-005 [TODO] [COMPLEX] Überfüllung und stabile Seitenzuordnung
+## TASK-005 [DONE] [COMPLEX] Überfüllung und stabile Seitenzuordnung
 Files: `lib/mathWorksheetPagination.ts`, `tests/math_pagination.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_pagination.test.cjs`
 Scope: Vorhandene Pagination gezielt auf Aufgabenverlust, stabile IDs und unteilbare Überhöhe prüfen; konkreten Fehler mit Test reproduzieren und beheben. Kein stilles Weglassen/Schrumpfen. Kein Neuschreiben funktionierender Logik ohne Befund.
