@@ -217,6 +217,97 @@ export function ArbeitsblattPrintStyles() {
             box-shadow: none !important;
             background: transparent !important;
           }
+          /* Isolate the worksheet from fixed-height/overflow-hidden app ancestors. */
+          body:has(#arbeitsblatt-print-area) *:has(#arbeitsblatt-print-area) {
+            display: block !important;
+            position: static !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: none !important;
+          }
+          body:has(#arbeitsblatt-print-area) *:not(#arbeitsblatt-print-area):not(#arbeitsblatt-print-area *):not(:has(#arbeitsblatt-print-area)) {
+            display: none !important;
+          }
+          /* Scoped B/W print styles for TASK-007A */
+          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page,
+          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page * {
+            color: #000000 !important;
+            border-color: #222222 !important;
+          }
+          /* SVG artwork keeps its fill/stroke distinctions; only hue is removed. */
+          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page svg {
+            filter: grayscale(1);
+          }
+          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page svg text {
+            fill: #000000 !important;
+          }
+          /* Neutralize tinted UI grays without erasing light/dark task fills. */
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-50"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-50"] { background-color: #fafafa !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-100"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-100"] { background-color: #f5f5f5 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-200"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-200"] { background-color: #e5e5e5 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-300"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-300"] { background-color: #d4d4d4 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-400"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-400"] { background-color: #a3a3a3 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-500"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-500"] { background-color: #737373 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-600"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-600"] { background-color: #525252 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-700"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-700"] { background-color: #404040 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-800"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-800"] { background-color: #262626 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-900"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-900"] { background-color: #171717 !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-950"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-950"] { background-color: #0a0a0a !important; }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-emerald-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-blue-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-green-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-teal-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-cyan-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-indigo-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-purple-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-violet-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-amber-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-yellow-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-red-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-orange-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-pink-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-rose-"] {
+            background-color: #ffffff !important;
+          }
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-emerald-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-blue-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-green-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-teal-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-cyan-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-indigo-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-purple-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-violet-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-amber-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-yellow-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-red-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-orange-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-pink-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-rose-"],
+          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-slate-"] {
+            border-color: #000000 !important;
+          }
+          #arbeitsblatt-print-area[data-color-mode="bw"] .task-illustration {
+            filter: grayscale(100%) !important;
+            -webkit-filter: grayscale(100%) !important;
+          }
         }
       `}</style>
   )

@@ -176,6 +176,7 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
               id="arbeitsblatt-print-area"
               ref={printAreaRef}
               data-preview-scale={zoomScale}
+              data-color-mode={colorMode}
           data-math-sheet={isMathSheet ? 'true' : undefined}
           data-math-print-ready={isMathSheet ? String(mathPrintCheck.ready && mathPrintCheck.errors.length === 0) : undefined}
           data-math-layout-errors={isMathSheet ? JSON.stringify(mathPrintCheck.errors) : undefined}

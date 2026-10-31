@@ -42,7 +42,7 @@ Files: `components/ArbeitsblattPreview.tsx`, `tests/worksheet_wording.test.cjs`,
 Verify: `node tests/worksheet_wording.test.cjs`
 Scope: Technische Diagnosetexte in hilfreiche Lehrkraft-Sprache überführen, Zahlenraum/Zehnerübergang/Lineatur verwenden, Status-/Fehlermeldungen zugänglich machen. Aufgabeninhalt und Pagination unangetastet lassen.
 
-## TASK-007A [TODO] [STANDARD] Reparatur: kopierfester S/W-Druck
+## TASK-007A [DONE] [STANDARD] Reparatur: kopierfester S/W-Druck
 Files: `components/ArbeitsblattPrintStyles.tsx`, `components/ArbeitsblattPreview.tsx`, `tests/worksheet_bw_print.test.cjs`
 Verify: `node tests/worksheet_bw_print.test.cjs`
 Scope: Vom Nutzer ausdrücklich genehmigter Reparaturtask vor TASK-007. Reproduziere im echten Browser die farbigen sichtbaren Lösungsblatt-Stile trotz aktivem S/W-Modus und Print-Media. Korrigiere Farben/Kontraste innerhalb des Arbeitsblatt-Druckbereichs und isoliere dessen Druckfluss von festen Höhen/Overflow der App-Shell (reproduzierte leere Anfangsseite und abgeschnittene PDF-Inhalte); Farbausgabe und Bildschirm-App-Shell erhalten. Dunkle Schrift, kopierbare Linien und unterscheidbare SVG-Füllungen; keine universelle schwarze SVG-Füllung, die Figuren zerstört. A4-Maße, Messstrecken, Pagination und Aufgaben-/Lösungsdaten unverändert lassen. Test-first mit echtem DOM/Print, Schüler/Lösung/beide, sowie Farbausgabe-Regression. Dokumentation nur für tatsächlich bestandene Prüfungen. Kein Supabase-/Auth-Eingriff.
