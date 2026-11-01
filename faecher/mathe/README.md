@@ -55,5 +55,13 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - Exakte Erhaltung der Nutzerauswahl (`selectedTaskTypes`) bei frei kombinierten Aufgabentypen inklusive fortlaufender Nummerierung
 - Verifikation von 20.500+ arithmetischen Invarianten, nichtnegativen Ergebnissen und unabhängiger Lösungsprüfung (`tests/math_generator_invariants.test.cjs`)
 
+## Klasse 1 Verdoppeln und Halbieren (TASK-011)
+- LehrplanPLUS-Kompetenzerwartung (Doppeljahrgang 1/2, Lernbereich 1.2): Verdoppeln von Zahlen bis 10 und Halbieren gerader Zahlen bis 20
+- Gerade Halbierungen: Strikte Invarianzprüfung aller Halbierungsaufgaben auf geradzahlige Dividenden ($2n \pmod 2 = 0$) im ZR 20 und ganzzahlige Hälften ($n \in [0, 10]$)
+- Sichtbare Darstellungen: Gleichungszerlegung in zwei gleiche Teile ($n + n = 2n$) in AB I sowie garantierter Arbeits- und Zeichenraum in AB II ($\ge 96\text{px}$) und AB III ($\ge 128\text{px}$)
+- Anforderungsbereiche AB I–III fachlich abgesichert: Routine-Berechnungen (AB I), Umkehraufgaben / Fast-Verdopplungen / Fehlersuche (AB II) sowie Vermutungsprüfung mit Beispiel- und Kausalnachweis (AB III)
+- Kriterienprüfung für offene Antworten: Unabhängige Validierung der didaktischen Musterlösungen auf mathematische Exaktheit, kausale Richtungserklärung und Akzeptanz alternativer Ausdrucksformen (Zeichnungen, Materialhandlungen, mündliche Erklärungen)
+- Testabdeckung: 18.400 generierte Items, alle 5 didaktischen Varianten, 4 Claim-Kombinationen, SSR-Prüfung in Farbe und S/W (`tests/math_double_half_reasoning.test.cjs`)
+
 
 
