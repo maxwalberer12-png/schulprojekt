@@ -41,7 +41,7 @@ Offizielle Einstiegspfade (vor Fachumsetzung erneut prüfen):
 
 ## Runner-Betrieb
 
-`swarm-runner.sh` startet den Python-Standardbibliothek-Runner. Jeder Versuch startet einen neuen Hermes-CLI-Prozess ohne Resume. Sowohl `[STANDARD]` als auch `[COMPLEX]` laufen während des `openai-codex`-Cooldowns über Argon (`gemini-4-argon`, `antigravity`). Flash (`gemini-3.8-flash`, `antigravity`) ist über die aktive Hermes-Delegationsconfig als Coder festgelegt. Ein CLI-Modelloverride braucht den korrekten Provider.
+`swarm-runner.sh` startet den Python-Standardbibliothek-Runner. Jeder Versuch startet einen neuen Hermes-CLI-Prozess ohne Resume. Während des `openai-codex`-Cooldowns startet jede Pipeline primär mit Argon (`gemini-4-argon`, `antigravity`) und wechselt bei Quota-/Limit-Fehlern automatisch auf Claude 5.5 (`[COMPLEX]`: `claude-opus-5-5-high` → `claude-sonnet-5-5-high`; `[STANDARD]`: `claude-sonnet-5-5-high` → `claude-opus-5-5-high`, jeweils über `antigravity`). Flash (`gemini-3.8-flash`, `antigravity`) ist über die aktive Hermes-Delegationsconfig als Coder festgelegt. Ein CLI-Modelloverride braucht den korrekten Provider.
 
 Laufzeitdaten/Logs liegen in `.swarm/`, nicht im Commit. Sperre, Timeout, begrenzte Fehlversuche und Cooldown verhindern Doppelstarts und heiße Endlosschleifen. STOP-Datei `.swarm/STOP` beendet den Lauf zwischen Versuchen. Nach unvollständigen Änderungen wird nichts automatisch gelöscht oder zurückgesetzt; der Runner hält zur sicheren Wiederaufnahme an. Ein OS-Neustart startet den Runner nicht automatisch: dies ist ein überwachter Prozessworkflow, kein Versprechen von Unsterblichkeit.
 

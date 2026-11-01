@@ -199,12 +199,21 @@ def parse_tasks(content: str) -> List[Task]:
 
 
 def get_model_pipeline(complexity: str) -> List[Tuple[str, str]]:
-    """All complexities currently route to gemini-4-argon via antigravity
-    while gpt-6.1-sol (openai-codex) is on usage limit cooldown.
+    """COMPLEX: gemini-4-argon then claude-opus-5-5-high then claude-sonnet-5-5-high via antigravity.
+    STANDARD: gemini-4-argon then claude-sonnet-5-5-high then claude-opus-5-5-high via antigravity.
     """
-    return [
-        ("gemini-4-argon", "antigravity"),
-    ]
+    if complexity.upper() == "COMPLEX":
+        return [
+            ("gemini-4-argon", "antigravity"),
+            ("claude-opus-5-5-high", "antigravity"),
+            ("claude-sonnet-5-5-high", "antigravity"),
+        ]
+    else:
+        return [
+            ("gemini-4-argon", "antigravity"),
+            ("claude-sonnet-5-5-high", "antigravity"),
+            ("claude-opus-5-5-high", "antigravity"),
+        ]
 
 
 def parse_verify_command(cmd_str: str, repo_root: Path) -> List[str]:

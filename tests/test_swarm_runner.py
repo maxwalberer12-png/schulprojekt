@@ -89,12 +89,16 @@ class TestModelPipeline(unittest.TestCase):
         pipeline = runner.get_model_pipeline("COMPLEX")
         self.assertEqual(pipeline, [
             ("gemini-4-argon", "antigravity"),
+            ("claude-opus-5-5-high", "antigravity"),
+            ("claude-sonnet-5-5-high", "antigravity"),
         ])
 
     def test_standard_model_routing(self):
         pipeline = runner.get_model_pipeline("STANDARD")
         self.assertEqual(pipeline, [
             ("gemini-4-argon", "antigravity"),
+            ("claude-sonnet-5-5-high", "antigravity"),
+            ("claude-opus-5-5-high", "antigravity"),
         ])
 
 
@@ -532,7 +536,7 @@ class TestSafetyRegressions(unittest.TestCase):
             swarm = runner.SwarmRunner(root, cooldown=0, max_failures=2)
             with patch.object(runner, 'run_git', return_value=MagicMock(stdout='swarm/auto-dev\n')), patch.object(runner, 'check_git_clean', return_value=(True, [])), patch.object(swarm, 'execute_hermes_run', return_value=(1, '', 'quota exhausted', False)) as execute:
                 self.assertEqual(swarm.run(), 1)
-                self.assertEqual([c.args[0].id for c in execute.call_args_list], ['TASK-001'] * 2)
+                self.assertEqual([c.args[0].id for c in execute.call_args_list], ['TASK-001'] * 6)
 
     def test_plan_deletion_is_rejected(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as tmp:
