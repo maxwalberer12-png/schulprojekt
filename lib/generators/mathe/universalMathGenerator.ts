@@ -972,14 +972,25 @@ function generateScaledKopfrechnenTask(
       } else {
         // ZR 20
         if (!allowCarry) {
-          // ohne Zehnerübergang: z. B. 12 + 3, 17 - 4
+          // ohne Zehnerübergang: z. B. 12 + 3, 17 - 4, Randfälle 0, 10, 20
+          if (i % 6 === 2 || i % 6 === 5) {
+            const n = Math.floor(Math.random() * 11) + 10 // 10..20
+            const zeroCase = i % 6 === 2
+              ? (Math.random() < 0.5 ? `${n} + 0` : `0 + ${n}`)
+              : `${n} - 0`
+            const result = n
+            items.push(`${prefix} ${zeroCase} = ___`)
+            solutionItems.push(`${prefix} ${zeroCase} = ${result}`)
+            continue
+          }
           if (isPlus) {
-            const a = Math.floor(Math.random() * 7) + 11 // 11..17
-            const b = Math.floor(Math.random() * (19 - a)) + 1
+            const a = Math.floor(Math.random() * 9) + 10 // 10..18
+            const maxB = 10 - (a % 10)
+            const b = Math.floor(Math.random() * maxB) + 1
             items.push(`${prefix} ${a} + ${b} = ___`)
             solutionItems.push(`${prefix} ${a} + ${b} = ${a + b}`)
           } else {
-            const a = Math.floor(Math.random() * 8) + 12 // 12..19
+            const a = Math.floor(Math.random() * 10) + 11 // 11..20
             const maxSub = a - 10
             const b = Math.floor(Math.random() * maxSub) + 1
             items.push(`${prefix} ${a} - ${b} = ___`)
@@ -988,10 +999,10 @@ function generateScaledKopfrechnenTask(
         } else {
           // mit Zehnerübergang: z. B. 8 + 5 = 13, 14 - 7 = 7
           if (isPlus) {
-            // Addition mit Zehnerübergang: Summe strikt in [11, 20]
-            const a = Math.floor(Math.random() * 5) + 6 // 6..10
+            // Addition mit Zehnerübergang: einstellige Summanden in [2, 9], Summe strikt in [11, 18]
+            const a = Math.floor(Math.random() * 8) + 2 // 2..9
             const minB = 11 - a // garantiert Zehnerübergang (Summe >= 11)
-            const maxB = 20 - a // garantiert Summe <= 20
+            const maxB = 9 // einstellige Zahl
             const b = Math.floor(Math.random() * (maxB - minB + 1)) + minB
             items.push(`${prefix} ${a} + ${b} = ___`)
             solutionItems.push(`${prefix} ${a} + ${b} = ${a + b}`)
@@ -1737,6 +1748,7 @@ export function generateUniversalTaskWithConfig(
       task = generateAufgabenfamilienTask({
         maxNumber: grade === 1 || maxNumber <= 20 ? maxNumber : 100,
         count,
+        withoutTransition: !allowCarry,
       })
       break
     }

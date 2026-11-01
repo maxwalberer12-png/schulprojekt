@@ -32,7 +32,64 @@ try {
   for(const task of sheet.tasks) for(const item of task.items||[]) {
    items++;
    assert(!/NaN|undefined|\[object Object\]/.test(JSON.stringify(item)),topic.id);
+   if(typeof item==='string') {
+    const sol=task.solutionItems?.[task.items.indexOf(item)]||'';
+    const eqMatch=item.match(/^([a-z]\))\s*(\d+)\s*([+\-·*:])\s*(\d+)\s*=\s*___$/);
+    if(eqMatch) {
+     const prefix=eqMatch[1], num1=+eqMatch[2], op=eqMatch[3], num2=+eqMatch[4];
+     const expected=op==='+'?num1+num2:op==='-'?num1-num2:op==='*'||op==='·'?num1*num2:Math.floor(num1/num2);
+     assert(expected>=0,`Result must be non-negative: ${item}`);
+     eq(sol,`${prefix} ${num1} ${op} ${num2} = ${expected}`,`Independent solution: ${item}`);
+     if(topic.grade===1) {
+      if(topic.id.includes('zr10')) {
+       assert(num1<=10&&num2<=10&&expected<=10,`ZR10 boundary violated: ${item}`);
+      } else if(topic.id.includes('zr20')) {
+       assert(num1<=20&&num2<=20&&expected<=20,`ZR20 boundary violated: ${item}`);
+       if(topic.id==='k1_zr20_ohne_uebergang') {
+        if(op==='+') assert((num1%10)+(num2%10)<=10,`Zehnerübergang in +: ${item}`);
+        if(op==='-') assert(num1>=10?num2<=(num1-10):num1>=num2,`Zehnerübergang in -: ${item}`);
+       } else if(topic.id==='k1_zr20_mit_uebergang'&&task.type==='kopfrechnen') {
+        if(op==='+') assert(expected>10,`Missing Zehnerübergang in +: ${item}`);
+        if(op==='-') assert(num1>10&&expected<10,`Missing Zehnerübergang in -: ${item}`);
+       }
+      }
+     }
+    }
+    const cmpMatch=item.match(/^([a-z]\))\s*([\d.]+)\s*\[\s*\?\s*\]\s*([\d.]+)$/);
+    if(cmpMatch) {
+     const n1=+cmpMatch[2].replace(/\./g,''), n2=+cmpMatch[3].replace(/\./g,'');
+     const expectedSign=n1<n2?'<':n1>n2?'>':'=';
+     assert(sol.includes(expectedSign),`Comparison solution: ${item}`);
+    }
+    const nbMatch=item.match(/^([a-z]\))\s*___\s*,\s*(\d+)\s*,\s*___$/);
+    if(nbMatch) {
+     const n=+nbMatch[2];
+     assert(sol.includes(`${n-1} , ${n} , ${n+1}`),`Neighbor solution: ${item}`);
+    }
+    continue;
+   }
    if(!item||typeof item!=='object')continue;
+   if(task.type==='analogieaufgaben') {
+    const zSol=item.isPlus?item.a+item.b:item.a-item.b;
+    const rSol=item.isPlus?item.a+10+item.b:item.a+10-item.b;
+    eq(item.zwergSolText,`Zwerg: ${item.a} ${item.isPlus?'+':'-'} ${item.b} = ${zSol}`,'analogie zwerg');
+    eq(item.rieseSolText,`Riese: ${item.a+10} ${item.isPlus?'+':'-'} ${item.b} = ${rSol}`,'analogie riese');
+    assert(zSol>=0&&rSol>=0,'analogie non-negative');
+    assert(rSol<=20,'analogie ZR20');
+   }
+   if(task.type==='zehnerstopp') {
+    assert(item.result>=0&&item.result<=20,'zehnerstopp in ZR20');
+    eq(item.step1Missing+item.step2Missing,item.num2,'zehnerstopp step sum');
+    if(item.op==='+') {
+     eq(item.num1+item.step1Missing,10,'zehnerstopp + to 10');
+     eq(10+item.step2Missing,item.result,'zehnerstopp + to result');
+     assert(item.result>10,'zehnerstopp + result > 10');
+    } else {
+     eq(item.num1-item.step1Missing,10,'zehnerstopp - to 10');
+     eq(10-item.step2Missing,item.result,'zehnerstopp - to result');
+     assert(item.result<10,'zehnerstopp - result < 10');
+    }
+   }
    if(task.type==='aufgabenfamilien') {
     eq(item.sum,item.a+item.b,'fact-family sum');
     assert(item.a>=0&&item.b>=0&&item.sum<=(topic.id.startsWith('k1_zr10_')?10:20),'fact-family number range');
@@ -69,6 +126,50 @@ try {
     if(m)eq(step.res,m[2]==='+'?+m[1]+ +m[3]:m[2]==='·'?+m[1]* +m[3]:+m[1]- +m[3],'intermediate calculation');
    }
   }
+ }
+
+ // TASK-010: Boundary coverage 0/1/10/20, non-negative results, exact user selection
+ const seen10=new Set();
+ for(let r=0;r<100;r++){
+  const s=generateUniversalMathArbeitsblatt({grade:1,thema:'k1_zr10_plusminus',selectedTaskTypes:['kopfrechnen'],tasksPerLevel:6});
+  for(const it of s.tasks[0].items){
+   const m=it.match(/(\d+)\s*([+\-])\s*(\d+)\s*=/);
+   assert(m); const a=+m[1], op=m[2], b=+m[3], res=op==='+'?a+b:a-b;
+   assert(res>=0&&res<=10); assert(a<=10&&b<=10);
+   seen10.add(a); seen10.add(b); seen10.add(res);
+  }
+ }
+ assert(seen10.has(0)&&seen10.has(1)&&seen10.has(10), 'ZR10 boundaries 0, 1, 10 must appear');
+ checked += 3;
+
+ const seen20=new Set();
+ for(let r=0;r<100;r++){
+  const s=generateUniversalMathArbeitsblatt({grade:1,thema:'k1_zr20_ohne_uebergang',selectedTaskTypes:['kopfrechnen'],tasksPerLevel:6});
+  for(const it of s.tasks[0].items){
+   const m=it.match(/(\d+)\s*([+\-])\s*(\d+)\s*=/);
+   assert(m); const a=+m[1], op=m[2], b=+m[3], res=op==='+'?a+b:a-b;
+   assert(res>=0&&res<=20); assert(a<=20&&b<=20);
+   if(op==='+') assert((a%10)+(b%10)<=10, 'No carry in +: '+it);
+   if(op==='-') assert(a>=10?b<=(a-10):a>=b, 'No carry in -: '+it);
+   seen20.add(a); seen20.add(b); seen20.add(res);
+  }
+ }
+ assert(seen20.has(0)&&seen20.has(1)&&seen20.has(10)&&seen20.has(20), 'ZR20 boundaries 0, 1, 10, 20 must appear');
+ checked += 4;
+
+ const testSelections=[
+  ['kopfrechnen'],
+  ['nachbarzahlen','kopfrechnen'],
+  ['aufgabenfamilien','groesser_kleiner_gleich'],
+  ['analogieaufgaben','zahlenmauern'],
+  ['zehnerstopp','rechendreiecke','aufgabenfamilien']
+ ];
+ for(const sel of testSelections){
+  const thema = sel.includes('zehnerstopp') ? 'k1_zr20_mit_uebergang' : sel.includes('analogieaufgaben') ? 'k1_zr20_ohne_uebergang' : 'k1_zr10_plusminus';
+  const s=generateUniversalMathArbeitsblatt({grade:1,thema,selectedTaskTypes:sel,tasksPerLevel:4});
+  assert.deepEqual(s.tasks.map(t=>t.type), sel, 'Exact selection order preserved');
+  assert(s.tasks.every((t,idx)=>t.id===idx+1), 'Consecutive task IDs');
+  checked += sel.length + 1;
  }
 }finally{Math.random=originalRandom;}
 console.log(`PASS: ${items} generated items, ${checked} independent arithmetic/representation invariants; 46 existing topics, 40 variants each. No curriculum/layout acceptance implied.`);

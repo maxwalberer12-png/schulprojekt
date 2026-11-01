@@ -48,5 +48,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - Anforderungsbereiche AB I–III mit systematischer Vollständigkeit aller Zerlegungspaare und Summeninvarianz beim Plättchentausch
 - Schrittzerlegungen im ZR 20 (Zehnerstopp zur 10 bei Addition und Subtraktion) über deterministische Generatoren abgesichert (`tests/m1_01_zerlegung.test.cjs`)
 
+## Klasse 1 Addition/Subtraktion und Zehnerübergang (TASK-010)
+- Vollständige Randwert-Abdeckung für Grenzen 0, 1, 10 und 20 im ZR 10 und ZR 20
+- Strikte Trennung von Rechnen ohne Zehnerübergang (kein Überschreiten/Unterschreiten des Zehners; Subtraktion bleibt im Einerabzug) und Rechnen mit Zehnerübergang (Zehnerstopp und einstellige Summanden über 10)
+- Aufgabenfamilien berücksichtigen den Übergangsmodus (`withoutTransition: !allowCarry`)
+- Exakte Erhaltung der Nutzerauswahl (`selectedTaskTypes`) bei frei kombinierten Aufgabentypen inklusive fortlaufender Nummerierung
+- Verifikation von 20.500+ arithmetischen Invarianten, nichtnegativen Ergebnissen und unabhängiger Lösungsprüfung (`tests/math_generator_invariants.test.cjs`)
+
 
 
