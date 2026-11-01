@@ -43,5 +43,10 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - Integritätsprüfung (`verifyMathPaginationIntegrity`): Eindeutige, lückenlose Task-IDs, Schutz vor Duplikaten, kontinuierliche Chunks und `(Fortsetzung)`-Prüfung
 - Automatischer Re-Roll bei ungültigen Aufgaben; Fehler-Logging und Diagnose im Dev-Modus
 
+## Zahlzerlegung und Nullfälle (TASK-009)
+- Zahlzerlegungen im ZR 10 und ZR 20 inkl. expliziter Nullfälle (0 + n / n + 0)
+- Anforderungsbereiche AB I–III mit systematischer Vollständigkeit aller Zerlegungspaare und Summeninvarianz beim Plättchentausch
+- Schrittzerlegungen im ZR 20 (Zehnerstopp zur 10 bei Addition und Subtraktion) über deterministische Generatoren abgesichert (`tests/m1_01_zerlegung.test.cjs`)
+
 
 
