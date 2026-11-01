@@ -7,8 +7,7 @@ const {generateEinmaleinsTask}=require('../lib/generators/mathe/klasse2Generator
 const {computeWrittenDivisionSteps}=require('../lib/generators/mathe/grade34Generator.ts')
 const React=require('react'),{renderToStaticMarkup:render}=require('react-dom/server')
 const {parseEinmaleinsItemData,EinmaleinsCard}=require('../components/ArbeitsblattPreview.tsx')
-const {MATH_TOPIC_ROUTES,resolveMathTopicRoute}=require('../lib/curriculum/mathe/mathTopicRoutes.ts')
-const {TASK_TYPES_KLASSE_1_2,TASK_TYPES_KLASSE_3_4}=require('../lib/curriculum/mathe/mathTaskLabels.ts')
+const {MATH_TOPIC_ROUTES,resolveMathTopicRoute,TASK_TYPES_KLASSE_1_2,TASK_TYPES_KLASSE_3_4}=require('../lib/curriculum/mathe/mathTopicRoutes.ts')
 const originalRandom=Math.random,divisors=new Set(),restDivisors=new Set(),factors=new Set()
 let checked=0
 try {
@@ -86,15 +85,64 @@ for (const line of lines) {
 const m12Sections = Object.keys(m12Source.anchors)
 const m34Sections = Object.keys(m34Source.anchors)
 
+// Split lehrplanMd into M1/2 and M3/4 units using '## ' headings
+const mdSections = lehrplanMd.split(/^## /m)
+const m12Parts = []
+const m34Parts = []
+for (const sec of mdSections) {
+  const firstLine = sec.split('\n')[0].trim()
+  if (firstLine.endsWith('M1/2')) {
+    m12Parts.push(sec)
+  } else if (firstLine.endsWith('M3/4')) {
+    m34Parts.push(sec)
+  }
+}
+
+const m12Text = m12Parts.join('\n')
+const m34Text = m34Parts.join('\n')
+assert(m12Text.length > 0, 'LEHRPLAN_ABGLEICH.md must contain non-empty M1/2 unit sections')
+assert(m34Text.length > 0, 'LEHRPLAN_ABGLEICH.md must contain non-empty M3/4 unit sections')
+
 for (const secId of m12Sections) {
-  const statusPattern = new RegExp('\\|\\s*' + secId.replace('.', '\\.') + '(?:\\/\\d+)?\\s*\\|\\s*(Belegt[^\\|]*|Teilweise[^\\|]*|Offen[^\\|]*)\\|', 'i')
-  assert(statusPattern.test(lehrplanMd), 'M1/2 competency section ' + secId + ' must appear in LEHRPLAN_ABGLEICH.md with explicit status (Belegt/Teilweise/Offen)')
+  const escaped = secId.replace(/\./g, '\\.')
+  const pat = new RegExp('^\\|\\s*' + escaped + '(?:/\\d+)?(?:\\s[^|]*)?\\|\\s*(Belegt|Teilweise|Offen)', 'm')
+  assert(pat.test(m12Text), 'M1/2 competency section ' + secId + ' must appear in LEHRPLAN_ABGLEICH.md with explicit status (Belegt/Teilweise/Offen)')
 }
 
 for (const secId of m34Sections) {
-  const statusPattern = new RegExp('\\|\\s*' + secId.replace('.', '\\.') + '(?:\\/\\d+)?\\s*\\|\\s*(Belegt[^\\|]*|Teilweise[^\\|]*|Offen[^\\|]*)\\|', 'i')
-  assert(statusPattern.test(lehrplanMd), 'M3/4 competency section ' + secId + ' must appear in LEHRPLAN_ABGLEICH.md with explicit status (Belegt/Teilweise/Offen)')
+  const escaped = secId.replace(/\./g, '\\.')
+  const pat = new RegExp('^\\|\\s*' + escaped + '(?:/\\d+)?(?:\\s[^|]*)?\\|\\s*(Belegt|Teilweise|Offen)', 'm')
+  assert(pat.test(m34Text), 'M3/4 competency section ' + secId + ' must appear in LEHRPLAN_ABGLEICH.md with explicit status (Belegt/Teilweise/Offen)')
 }
+
+const m12MissingPoints = []
+for (const row of m12Source.rows) {
+  const pt = row.section + '/' + row.number
+  const escaped = pt.replace(/\./g, '\\.')
+  const pat = new RegExp('^\\|\\s*' + escaped + '(?:\\s[^|]*)?\\|\\s*(Belegt|Teilweise|Offen)', 'm')
+  if (!pat.test(m12Text)) {
+    m12MissingPoints.push(pt)
+  }
+}
+
+const m34MissingPoints = []
+for (const row of m34Source.rows) {
+  const pt = row.section + '/' + row.number
+  const escaped = pt.replace(/\./g, '\\.')
+  const pat = new RegExp('^\\|\\s*' + escaped + '(?:\\s[^|]*)?\\|\\s*(Belegt|Teilweise|Offen)', 'm')
+  if (!pat.test(m34Text)) {
+    m34MissingPoints.push(pt)
+  }
+}
+
+assert(
+  m12MissingPoints.length === 0,
+  'M1/2 competency points missing from LEHRPLAN_ABGLEICH.md with explicit status: ' + m12MissingPoints.join(', ')
+)
+assert(
+  m34MissingPoints.length === 0,
+  'M3/4 competency points missing from LEHRPLAN_ABGLEICH.md with explicit status: ' + m34MissingPoints.join(', ')
+)
 
 // (b) For every route in MATH_TOPIC_ROUTES
 const k12TypeSet = new Set(TASK_TYPES_KLASSE_1_2.map(t => t.id))

@@ -3,7 +3,9 @@
  */
 import { LEHRPLANPLUS_MATHE_DATENBANK } from './lehrplanplus_mathe'
 import { LEHRPLAN_MATHE } from './mathe'
+import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 
+export interface MathTaskTypeEntry { id: string; label: string }
 export interface MathTopicRoute { id: string; grade: number; title: string; types: string[]; defaultSelectedTypes?: string[] }
 export const MATH_TOPIC_ROUTES: MathTopicRoute[] = [
   {
@@ -510,6 +512,14 @@ export const MATH_TOPIC_ROUTES: MathTopicRoute[] = [
   ...[1,2,3,4].map(grade => ({ id: `k${grade}_zahlenraetsel`, grade, title: `Zahlenrätsel (bis ${[0,'20','100','1.000','1.000.000'][grade]})`, types: ['kopfrechnen', 'zahlenraetsel'], defaultSelectedTypes: ['zahlenraetsel'] })),
   { id: 'k1_zr10_zahlenraetsel', grade: 1, title: 'Zahlenrätsel (bis 10)', types: ['kopfrechnen', 'zahlenraetsel'], defaultSelectedTypes: ['zahlenraetsel'] },
 ]
+
+export const TASK_TYPES_KLASSE_1_2: MathTaskTypeEntry[] = Array.from(
+  new Set(MATH_TOPIC_ROUTES.filter(r => r.grade <= 2).flatMap(r => r.types))
+).map(id => ({ id, label: MATHE_KEY_TO_LABEL[id] || id }))
+
+export const TASK_TYPES_KLASSE_3_4: MathTaskTypeEntry[] = Array.from(
+  new Set(MATH_TOPIC_ROUTES.filter(r => r.grade >= 3).flatMap(r => r.types))
+).map(id => ({ id, label: MATHE_KEY_TO_LABEL[id] || id }))
 
 const normalize = (value: string) => value.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
 
