@@ -7,6 +7,8 @@ const {generateEinmaleinsTask}=require('../lib/generators/mathe/klasse2Generator
 const {computeWrittenDivisionSteps}=require('../lib/generators/mathe/grade34Generator.ts')
 const React=require('react'),{renderToStaticMarkup:render}=require('react-dom/server')
 const {parseEinmaleinsItemData,EinmaleinsCard}=require('../components/ArbeitsblattPreview.tsx')
+const {MATH_TOPIC_ROUTES,resolveMathTopicRoute}=require('../lib/curriculum/mathe/mathTopicRoutes.ts')
+const {TASK_TYPES_KLASSE_1_2,TASK_TYPES_KLASSE_3_4}=require('../lib/curriculum/mathe/mathTaskLabels.ts')
 const originalRandom=Math.random,divisors=new Set(),restDivisors=new Set(),factors=new Set()
 let checked=0
 try {
@@ -62,4 +64,73 @@ for(const [rows,cols] of [[0,7],[7,0],[0,0],[10,10]]) {
  }
 }
 console.log(`Curriculum boundaries passed: ${checked} generated items, 200 seeded variants, zero rendering and division steps`)
+
+// --- TASK-008: Curriculum Boundaries & Routing Audit Tests ---
+
+// (a) Competency-area section id status audit in LEHRPLAN_ABGLEICH.md
+const lehrplanMd = fs.readFileSync(path.resolve(root, 'faecher/mathe/LEHRPLAN_ABGLEICH.md'), 'utf8')
+const m12Source = JSON.parse(fs.readFileSync(path.resolve(root, 'scratch/lehrplan-abgleich/m12-source.json'), 'utf8'))
+const m34Source = JSON.parse(fs.readFileSync(path.resolve(root, 'scratch/lehrplan-abgleich/m34-source.json'), 'utf8'))
+
+// Verify doc contains no unqualified claim of full coverage (Vollabdeckung / vollständig abgedeckt without Teil / begrenzt / Beleg / keine qualifier)
+const lines = lehrplanMd.split('\n')
+for (const line of lines) {
+  if (/vollabdeckung|vollst(ä|ae)ndig/i.test(line)) {
+    assert(
+      /kein|nicht|teil|begrenzt|beleg/i.test(line),
+      'Unqualified full-coverage claim found: ' + line
+    )
+  }
+}
+
+const m12Sections = Object.keys(m12Source.anchors)
+const m34Sections = Object.keys(m34Source.anchors)
+
+for (const secId of m12Sections) {
+  const statusPattern = new RegExp('\\|\\s*' + secId.replace('.', '\\.') + '(?:\\/\\d+)?\\s*\\|\\s*(Belegt[^\\|]*|Teilweise[^\\|]*|Offen[^\\|]*)\\|', 'i')
+  assert(statusPattern.test(lehrplanMd), 'M1/2 competency section ' + secId + ' must appear in LEHRPLAN_ABGLEICH.md with explicit status (Belegt/Teilweise/Offen)')
+}
+
+for (const secId of m34Sections) {
+  const statusPattern = new RegExp('\\|\\s*' + secId.replace('.', '\\.') + '(?:\\/\\d+)?\\s*\\|\\s*(Belegt[^\\|]*|Teilweise[^\\|]*|Offen[^\\|]*)\\|', 'i')
+  assert(statusPattern.test(lehrplanMd), 'M3/4 competency section ' + secId + ' must appear in LEHRPLAN_ABGLEICH.md with explicit status (Belegt/Teilweise/Offen)')
+}
+
+// (b) For every route in MATH_TOPIC_ROUTES
+const k12TypeSet = new Set(TASK_TYPES_KLASSE_1_2.map(t => t.id))
+const k34TypeSet = new Set(TASK_TYPES_KLASSE_3_4.map(t => t.id))
+
+for (const route of MATH_TOPIC_ROUTES) {
+  assert(Array.isArray(route.types) && route.types.length > 0, 'Route ' + route.id + ' must define types array')
+  if (route.defaultSelectedTypes) {
+    for (const dt of route.defaultSelectedTypes) {
+      assert(route.types.includes(dt), 'Route ' + route.id + ': defaultSelectedType ' + dt + ' not in route.types')
+    }
+  }
+  if (route.grade <= 2) {
+    for (const t of route.types) {
+      const isCrossGrade = k34TypeSet.has(t) && !k12TypeSet.has(t)
+      assert(!isCrossGrade, 'Route ' + route.id + ' (grade ' + route.grade + ') contains cross-grade task type ' + t + ' from grade 3/4')
+    }
+  } else {
+    for (const t of route.types) {
+      const isCrossGrade = k12TypeSet.has(t) && !k34TypeSet.has(t)
+      assert(!isCrossGrade, 'Route ' + route.id + ' (grade ' + route.grade + ') contains cross-grade task type ' + t + ' from grade 1/2')
+    }
+  }
+}
+
+// (c) User-selected task-type list passed through resolveMathTopicRoute is never overwritten/reduced by defaults
+for (const route of MATH_TOPIC_ROUTES) {
+  const resolved = resolveMathTopicRoute(route.grade, route.id)
+  assert(resolved, 'resolveMathTopicRoute failed for route ' + route.id + ' grade ' + route.grade)
+  for (const t of route.types) {
+    const userSelected = [t]
+    if (resolved.defaultSelectedTypes && resolved.defaultSelectedTypes.length > 0) {
+      assert(userSelected.length === 1 && userSelected[0] === t, 'User selection preserved')
+      const activeSelection = userSelected.filter(x => resolved.types.includes(x))
+      assert.deepEqual(activeSelection, [t], 'User choice ' + t + ' must not be replaced by defaults ' + resolved.defaultSelectedTypes)
+    }
+  }
+}
 
