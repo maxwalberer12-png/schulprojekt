@@ -89,13 +89,11 @@ class TestModelPipeline(unittest.TestCase):
         pipeline = runner.get_model_pipeline("COMPLEX")
         self.assertEqual(pipeline, [
             ("gemini-4-argon", "antigravity"),
-            ("gpt-6.1-sol", "openai-codex"),
         ])
 
     def test_standard_model_routing(self):
         pipeline = runner.get_model_pipeline("STANDARD")
         self.assertEqual(pipeline, [
-            ("gpt-6.1-sol", "openai-codex"),
             ("gemini-4-argon", "antigravity"),
         ])
 
@@ -415,7 +413,7 @@ class TestSwarmRunnerIntegration(unittest.TestCase):
         mock_git.return_value = MagicMock(stdout="swarm/auto-dev\n")
         mock_clean.return_value = (True, [])
 
-        swarm = runner.SwarmRunner(self.repo, cooldown=0, max_failures=1)
+        swarm = runner.SwarmRunner(self.repo, cooldown=0, max_failures=2)
 
         call_count = 0
         def fake_hermes(task, model, provider, prompt_file):
@@ -534,7 +532,7 @@ class TestSafetyRegressions(unittest.TestCase):
             swarm = runner.SwarmRunner(root, cooldown=0, max_failures=2)
             with patch.object(runner, 'run_git', return_value=MagicMock(stdout='swarm/auto-dev\n')), patch.object(runner, 'check_git_clean', return_value=(True, [])), patch.object(swarm, 'execute_hermes_run', return_value=(1, '', 'quota exhausted', False)) as execute:
                 self.assertEqual(swarm.run(), 1)
-                self.assertEqual([c.args[0].id for c in execute.call_args_list], ['TASK-001'] * 4)
+                self.assertEqual([c.args[0].id for c in execute.call_args_list], ['TASK-001'] * 2)
 
     def test_plan_deletion_is_rejected(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as tmp:
