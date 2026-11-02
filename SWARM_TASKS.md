@@ -131,7 +131,7 @@ Scope: Alle vier Klassen, Größen/Zeit/Daten/Geometrie und arithmetische Lösun
 
 # Block 3 – Deutsch Klassen 1–4
 
-## TASK-022 [TODO] [STANDARD] Lineatur 1–4 mit Schreibraum
+## TASK-022 [DONE] [STANDARD] Lineatur 1–4 mit Schreibraum
 Files: `components/deutsch/GrundschulLineatur.tsx`, `tests/deutsch_lineatur.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch_lineatur.test.cjs`
 Scope: Lineaturtypen 1–4, Ober-/Mittel-/Unterlängen, S/W-Linien und Zeilenhöhe explizit testen; geeignete Größen dokumentieren. Keine externen Schriften.
