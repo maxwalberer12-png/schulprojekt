@@ -41,4 +41,5 @@ Stand: Block 3 Bearbeitung gestartet. Lineatur und fachdidaktische Komponenten w
 - Silbentrennung (`generateSilbentrennung2Task`): Trennung nach Sprechsilben am Zeilenende mit `-`, geprüfte mehrsilbige Nomen/Verben/Adjektive, Lösungstext mit Zeilenumbruchmarkierung
 - Wortbausteine (`generateWortbausteine2Task`): Morphologische Zerlegung und Synthese (Vorsilben vor-, um-, an-, ab-, ein-; Nachsilben -ig, -lich, -en) mit exakter Invarianz `vorsilbe + stamm + nachsilbe = ergebnis`
 - Groß-/Kleinschreibung (`generateGrossKleinschreibung2Task`): Didaktische Fehlersätze mit systematischer Korrektur von Satzanfängen und Nomen in Lineatur 2
-- SSR-Prüfung: Schüler- und Lösungsblätter vollständig in Farbe und S/W getestet (`tests/deutsch2_rechtschreibung.test.cjs`).
+- Lineatur & SSR: Automatische Einbindung der `GrundschulLineatur` (Klasse 2, Höhe 30px); fehlerfreies SSR-Rendering in Farbe und Schwarz-Weiß ohne Schrift-Spoiling
+- Testabdeckung: `tests/deutsch2_rechtschreibung.test.cjs` und `tests/deutsch2_morph_silben.test.cjs`.
