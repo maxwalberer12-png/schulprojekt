@@ -47,6 +47,14 @@ Gemeinsame Generator-Oberfläche (30.10.2026 / TASK-001): `components/GeneratorW
 
 Der bestehende CDP-Test bedient Mehrblatt jetzt erst nach React-Hydration und prüft den ausgewählten Zustand. Zuvor wurde der Klick vor Anbindung des Event-Handlers ignoriert; der Test generierte im Einblatt-Modus und wartete trotz Überfüllungsmeldung auf Druckfreigabe. Keine Produktlogik oder Mengenassertion wurde abgeschwächt. SSR-/CSS-Vertrag und echte CDP-Druckprüfungen für Schüler, Lösung und beide bestehen nach der Korrektur.
 
+### Erneute Abnahme TASK-002 – Smart Defaults und erweiterte Einstellungen
+
+- Vorhandene Produktionshandler für Fach-/Klassen-/Themenwechsel und lokale Mengen selbst gelesen. Keine Produktänderung ohne reproduzierten Defekt vorgenommen.
+- Frischer normaler Browserweg: vier primäre Gruppen, zwei zunächst geschlossene Einstellungs-Accordions, keine Pflichtfelder darin; Generieren anfangs aktiviert und außerhalb der Accordions. Beide Accordions per echter Leertaste geöffnet und geschlossen.
+- Acht tatsächliche Fach-/Klassenkombinationen (Mathematik und Deutsch, Klassen 1–4) durch UI-Change-Events geprüft: gültiges Thema und nichtleere aktivierte Auswahl mit positiven lokalen Mengen. Themenwechsel innerhalb Mathe 1 ebenfalls geprüft. Hinzufügen eines Chips bewahrt die zuvor erhöhte Menge eines bestehenden Chips und startet den neuen Chip mit 3.
+- SSR-Test präzisiert: geschlossene Accordions unabhängig von Attributreihenfolge; Generieren muss wirklich außerhalb der Accordions liegen. Die Gegenprobe verschiebt denselben Button in ein geschlossenes Accordion und muss mit unverändertem Soll fehlschlagen. Registry-Tests prüfen Default-Daten, nicht selbst den React-Zustandswechsel; dafür gilt der gesonderte Live-Nachweis.
+- Messbeleg: `C:/Users/maxwa/AppData/Local/hermes/cache/scratch/task002-live-transitions.json`. Fachliche Ausgabequalität und spätere PDF-Abnahme sind keine Freigabe durch diese Einstellungstask. Unabhängiges Abschlussreview ohne Blocker bestanden; Verify, Shell-Regression, Typecheck und Diff-Check erfolgreich. Nächster Einstieg: TASK-003.
+
 ### Stand Smart Defaults & Erweiterte Einstellungen (TASK-002)
 * **4 Primäre Entscheidungsgruppen:** Im Arbeitsblatt-Generator sind genau 4 primäre Auswahlbereiche (`data-primary-decision-group` 1 bis 4) klar strukturiert:
   1. Fach & Jahrgangsstufe (Kompakt im 2-Spalten-Grid)
