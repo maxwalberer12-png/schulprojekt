@@ -208,6 +208,8 @@ async function runIntegrationHarness() {
     const cdp = new CDPClient(ws)
     await cdp.send('Page.enable')
     await cdp.send('Runtime.enable')
+    const cpuRate = Number(process.env.TOOLBAR_TEST_CPU_RATE || 1)
+    if (cpuRate > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate })
 
     const baseUrl = getAuditBaseUrl()
     const wait = async (expr) => {
@@ -215,7 +217,8 @@ async function runIntegrationHarness() {
         if (await cdp.eval(expr)) return
         await sleep(200)
       }
-      throw Error('Timeout ' + expr)
+      const diagnostic = await cdp.eval(`(() => {const k=document.getElementById('klasse');return {url:location.href,grade:k?.value,hydrated:!!k && Object.keys(k).some(key=>key.startsWith('__reactProps$') && typeof k[key]?.onChange==='function'),blank:!!document.querySelector('[data-blank-a4]'),statuses:[...document.querySelectorAll('[role="status"],[role="alert"]')].map(e=>e.textContent),actions:[...document.querySelectorAll('.generator-settings button')].filter(b=>/generier|aktualisier/i.test(b.textContent)).map(b=>({text:b.textContent,disabled:b.disabled})),body:document.body.innerText.slice(-1000)}})()`)
+      throw Error('Timeout ' + expr + '\n' + JSON.stringify(diagnostic))
     }
     const click = async (label) => {
       assert(await cdp.eval(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)});if(!b||b.disabled)return false;b.click();return true})()`), label)
@@ -232,6 +235,9 @@ async function runIntegrationHarness() {
     await wait('!!document.querySelector("[data-blank-a4]")')
     await sleep(500)
 
+    const gradeHydration = `(() => {const k=document.getElementById('klasse');return !!k && Object.keys(k).some(key=>key.startsWith('__reactProps$') && typeof k[key]?.onChange==='function')})()`
+    console.log('Grade handler ready before interaction:', await cdp.eval(gradeHydration))
+    await wait(gradeHydration)
     await select('klasse', '1. Klasse')
     await wait('!!document.querySelector("#arbeitsblatt-print-area")')
     await wait('document.querySelector("#arbeitsblatt-print-area").dataset.mathPrintReady==="true"')
@@ -265,7 +271,7 @@ async function runIntegrationHarness() {
         return blocks.map(b => ({
           id: b.dataset.taskId || b.getAttribute('data-task-id'),
           count: b.dataset.taskItemCount || b.getAttribute('data-task-item-count'),
-          text: b.textContent.trim().slice(0, 60)
+          text: b.textContent.trim()
         }));
       })()`)
     }
@@ -273,6 +279,7 @@ async function runIntegrationHarness() {
     const studentPage2Tasks = await getVisibleTaskDetails()
     assert(studentPage2Tasks.length > 0, 'Page 2 must contain rendered task blocks in student mode')
     assert(studentPage2Tasks.every(task => task.id), 'Rendered task IDs must be present, not null')
+    assert(studentPage2Tasks.every(task => Number.isInteger(Number(task.count)) && Number(task.count) > 0), 'Actual item counts must be present and positive')
 
     // Check exact button aria-pressed in DOM before toggle
     const getToolbarButtonsState = async () => {
@@ -325,6 +332,7 @@ async function runIntegrationHarness() {
     assert.equal(studentPage2Tasks.length, solutionPage2Tasks.length, 'Task block count on page 2 must be identical in solution mode')
     for (let i = 0; i < studentPage2Tasks.length; i++) {
       assert.equal(studentPage2Tasks[i].id, solutionPage2Tasks[i].id, `Task ID on page 2 block ${i} must be identical between modes`)
+      assert.equal(studentPage2Tasks[i].count, solutionPage2Tasks[i].count, `Item quantity on page 2 block ${i} must be identical between modes`)
     }
 
     // Toggle back solution -> student via native keyboard Space/Enter
@@ -346,6 +354,8 @@ async function runIntegrationHarness() {
       return visible ? visible.dataset.mathPageIndex : null;
     })()`)
     assert.equal(pageAfterBackToggle, '2', 'Page selection must remain on non-first page (Page 2) after toggling back to student')
+    const studentPage2Again = await getVisibleTaskDetails()
+    assert.deepEqual(studentPage2Again, studentPage2Tasks, 'Returning to pupil mode must preserve exact page task content, order and quantities')
 
     // Test printBoth toggle independent state
     const checkboxChecked = await cdp.eval(`(() => {

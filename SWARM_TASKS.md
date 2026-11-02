@@ -30,7 +30,7 @@ Files: `components/dashboard/ToolDetailClient.tsx`, `tests/generator_settings.te
 Verify: `node tests/generator_settings.test.cjs`
 Scope: Maximal vier primäre Entscheidungsgruppen; restliche Optionen in tastaturbedienbare Accordions. Klassen-/Themenwechsel, aktive Chips und lokale Mengen erhalten. Keine Generator-Ausgabe, APIs oder Auth verändern. Tests prüfen Default-Auswahl, Accordion-Semantik und keine versteckten Pflichtaktionen.
 
-## TASK-003 [TODO] [STANDARD] Direkter Schüler-/Lösungsumschalter
+## TASK-003 [DONE] [STANDARD] Direkter Schüler-/Lösungsumschalter
 Files: `components/ArbeitsblattToolbar.tsx`, `tests/worksheet_toolbar.test.cjs`, `faecher/README.md`
 Verify: `node tests/worksheet_toolbar.test.cjs`
 Scope: Schülerblatt/Lösungsblatt sichtbar und semantisch eindeutig; Tastatur, aria-pressed oder tabs, Druckauswahl separat. Beide Modi mit identischen Aufgaben-IDs und stabiler Seitenwahl testen.
