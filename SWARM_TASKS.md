@@ -1,10 +1,10 @@
 # SWARM – sequenzieller Masterplan
 
-Arbeitsmodell für die erneute Abnahme: Sol 6.1 orchestriert und prüft selbst; Gemini 3.8 Flash bearbeitet eng begrenzte Teilaufgaben derselben aktuellen Task. Die Kennzeichnungen `[STANDARD]` / `[COMPLEX]` beschreiben den Schwierigkeitsgrad, keine automatische Argon-Freigabe. Vorhandene Implementierungen bleiben erhalten. Kein Task ist für diesen Abnahmelauf vorab erledigt.
+Arbeitsmodell für die erneute Abnahme: Sol 6.1 orchestriert und prüft selbst; Gemini 3.8 Flash bearbeitet eng begrenzte Teilaufgaben derselben aktuellen Task. Die Kennzeichnungen `[STANDARD]` / `[COMPLEX]` beschreiben den Schwierigkeitsgrad, keine automatische Argon-Freigabe. Vorhandene Implementierungen bleiben erhalten. Die erneute strenge Einzelabnahme beginnt bei TASK-008; TASK-001 bis TASK-007 einschließlich Reparaturtasks behalten ihren bestehenden Abschluss.
 
 ## Erneute sequenzielle Abnahme auf Nutzerauftrag
 
-Alle bisherigen Erledigt-Markierungen sind zurückgenommen. Vorhandener Code und historische Prüfbelege bleiben erhalten, gelten aber nicht als erneute Freigabe. Start bei TASK-001; genau eine Task gleichzeitig. Keine späteren Tasks parallel implementieren oder abnehmen.
+Korrektur nach Nutzerhinweis: Der Neustart ab TASK-001 war eine zu weitgehende Auslegung. TASK-001 bis TASK-007 einschließlich TASK-007A/B waren bereits abgeschlossen; ihre bestehenden Erledigt-Markierungen werden wiederhergestellt, ohne eine neue Vollprüfung zu behaupten. TASK-001 bis TASK-004 wurden zusätzlich erneut geprüft. Die unnötige Wiederholungsprüfung von TASK-005 wurde ohne Dateiänderungen gestoppt. Fortsetzung bei TASK-008, danach strikt eine Task gleichzeitig. Keine späteren Tasks parallel implementieren oder abnehmen.
 
 `DONE` bedeutet: alle ausdrücklich genannten Anforderungen der aktuellen Task erfüllt, aussagekräftige Tests erfolgreich, erforderliche Browser-/PDF-Belege vorhanden, Sol-Prüfung abgeschlossen und Änderungen gezielt committet. Ein grüner Teiltest oder eine Gemini-Selbstauskunft genügt nicht. Fehlende Nachweise oder offene Defekte innerhalb der Task verhindern `DONE` und den Wechsel zur nächsten Task. Spätere Integrationsaufgaben bleiben ausdrücklich offen; die Abnahme einer Shell-Task ist keine Fachfreigabe.
 
@@ -40,27 +40,27 @@ Files: `components/ArbeitsblattPrintStyles.tsx`, `tests/worksheet_print_contract
 Verify: `node tests/worksheet_print_contract.test.cjs`
 Scope: A4-Ränder und Seitenfläche ohne Doppelmargen, keine Preview-Transforms oder App-Bedienflächen beim Druck, eindeutige Breaks. Bestehende Maße nicht unbelegt ersetzen. CSS-Rendervertrag für Schüler/Lösung/beide und Mehrseiten testen; tatsächliche PDF-Abnahme folgt TASK-007.
 
-## TASK-005 [TODO] [COMPLEX] Überfüllung und stabile Seitenzuordnung
+## TASK-005 [DONE] [COMPLEX] Überfüllung und stabile Seitenzuordnung
 Files: `lib/mathWorksheetPagination.ts`, `tests/math_pagination.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_pagination.test.cjs`
 Scope: Vorhandene Pagination gezielt auf Aufgabenverlust, stabile IDs und unteilbare Überhöhe prüfen; konkreten Fehler mit Test reproduzieren und beheben. Kein stilles Weglassen/Schrumpfen. Kein Neuschreiben funktionierender Logik ohne Befund.
 
-## TASK-006 [TODO] [STANDARD] Pädagogisches Wording und zugängliche Meldungen
+## TASK-006 [DONE] [STANDARD] Pädagogisches Wording und zugängliche Meldungen
 Files: `components/ArbeitsblattPreview.tsx`, `tests/worksheet_wording.test.cjs`, `faecher/README.md`
 Verify: `node tests/worksheet_wording.test.cjs`
 Scope: Technische Diagnosetexte in hilfreiche Lehrkraft-Sprache überführen, Zahlenraum/Zehnerübergang/Lineatur verwenden, Status-/Fehlermeldungen zugänglich machen. Aufgabeninhalt und Pagination unangetastet lassen.
 
-## TASK-007A [TODO] [STANDARD] Reparatur: kopierfester S/W-Druck
+## TASK-007A [DONE] [STANDARD] Reparatur: kopierfester S/W-Druck
 Files: `components/ArbeitsblattPrintStyles.tsx`, `components/ArbeitsblattPreview.tsx`, `tests/worksheet_bw_print.test.cjs`
 Verify: `node tests/worksheet_bw_print.test.cjs`
 Scope: Vom Nutzer ausdrücklich genehmigter Reparaturtask vor TASK-007. Reproduziere im echten Browser die farbigen sichtbaren Lösungsblatt-Stile trotz aktivem S/W-Modus und Print-Media. Korrigiere Farben/Kontraste innerhalb des Arbeitsblatt-Druckbereichs und isoliere dessen Druckfluss von festen Höhen/Overflow der App-Shell (reproduzierte leere Anfangsseite und abgeschnittene PDF-Inhalte); Farbausgabe und Bildschirm-App-Shell erhalten. Dunkle Schrift, kopierbare Linien und unterscheidbare SVG-Füllungen; keine universelle schwarze SVG-Füllung, die Figuren zerstört. A4-Maße, Messstrecken, Pagination und Aufgaben-/Lösungsdaten unverändert lassen. Test-first mit echtem DOM/Print, Schüler/Lösung/beide, sowie Farbausgabe-Regression. Dokumentation nur für tatsächlich bestandene Prüfungen. Kein Supabase-/Auth-Eingriff.
 
-## TASK-007B [TODO] [STANDARD] Reparatur: Druck-Vertragstest nach Hydration bedienen
+## TASK-007B [DONE] [STANDARD] Reparatur: Druck-Vertragstest nach Hydration bedienen
 Files: `tests/worksheet_print_contract.test.cjs`, `faecher/README.md`
 Verify: `node tests/worksheet_print_contract.test.cjs`
 Scope: Der vorhandene Test klickt Mehrblatt vor React-Hydration; danach wird irrtümlich im Einblatt-Modus generiert und der Test wartet vergeblich auf Druckfreigabe. Vor UI-Aktionen auf tatsächlich gebundene Event-Handler warten und den ausgewählten Mehrblatt-Modus belegen. Keine Produktlogik, Aufgabenmengen, Prüfassertionen oder Auth ändern. Reale bestehende SSR-/CDP-Druckprüfungen müssen bestehen; Diagnose und Grenzen ehrlich dokumentieren.
 
-## TASK-007 [TODO] [COMPLEX] Browser- und PDF-Abnahme der gemeinsamen Shell
+## TASK-007 [DONE] [COMPLEX] Browser- und PDF-Abnahme der gemeinsamen Shell
 Files: `scripts/check_generator_workspace.mjs`, `tests/worksheet_print_geometry.test.cjs`, `faecher/README.md`
 Verify: `node scripts/check_generator_workspace.mjs`
 Scope: Bestehenden echten Browsercheck um Tastatur, Umschalter und S/W-Print erweitern. Desktop/mobile, leeres Blatt, Mengenwechsel, mehrere Seiten, PDF-A4-MediaBox und keine Überläufe prüfen. Kein Auth-Bypass und keine fingierten Browserbelege. Falls Infrastruktur blockiert: offen lassen. Geometrieprüfer separat testen.
