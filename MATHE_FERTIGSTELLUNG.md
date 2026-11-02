@@ -89,6 +89,23 @@ lokaler Next-Entwicklungsserver wird beim Beenden des Prüflaufs aufgeräumt.
 - Nach Lehrplanordner-Umzug und Daten-/Geometrie-Erweiterung: 34/34 Mathe-Prüfungen bestanden. Danach Sachaufgaben gezielt geprüft; aktueller Renderkatalog 138 Thema-Typ-Paare, Mengenprüfung 5.652 Blätter/69.352 Einträge bestanden.
 - Weiter offen: fachliche Fertigstellung Klasse 2–4, vollständiger Kompetenzabgleich und Gesamtendprüfung. Nicht als abgeschlossen markieren.
 
+## Mathe-Gesamtabnahme und Lösungsschlüssel (TASK-021)
+
+Stand: 02.11.2026. Durchführung der reproduzierbaren Gesamtabnahme nach `ARBEITSBLATT_QUALITAET.md`:
+
+### Prüfumfang und Resultate:
+- **Gesamt-QA (`npm run qa:math`):** 72/72 Checks bestanden (TypeScript strict compilation + 71 isolierte Testsuiten in `tests/*.test.cjs`).
+- **Fachliche Validierung Klasse 1–4:**
+  - *Arithmetik:* ZR 20 (Verdoppeln/Halbieren, Zerlegen), ZR 100 (Zahlenfolgen, Einmaleins, Division mit Rest, Geld/Kommaschreibweise), ZR 1000 (Schriftliche Addition/Subtraktion, Überträge, Entbündeln, Ziffernrätsel) und ZR 1.000.000 (Stellenwerte, kaskadiertes Runden, schriftliche Multiplikation/Division mit Restprobe).
+  - *Größen & Sachrechnen:* Längen (mm, cm, m, km), Gewichte (g, kg, t), Zeitspannen & Kalender, mehrschrittige Sachaufgaben mit Transport-Aufrundung und Unterscheidung Überschlag vs. exakte Rechnung.
+  - *Geometrie & Raum/Form:* Achsensymmetrie, Körper- und Kantenmodelle (Würfel, Quader), Würfelnetze mit 3D-Faltprüfung, Parkettierungen und Maßstäbe.
+- **Orakel-Abgleich:** Unabhängige mathematische Berechnungen in den Test-Runnern sichern die Lösungsblätter gegen triviale Generator-Rückkopplungen ab.
+
+### Befundliste und Restlücken (keine pauschale 100%-Behauptung):
+1. **Physische A4-Fontmetriken:** Die SSR- und Maßstabsprüfungen testen mit standardisierten 96-DPI-CSS-Pixeln. Auf unterschiedlichen Betriebssystemen/Druckertreibern können Systemschrift-Fallbacks minimale Zeilenhöhenabweichungen hervorrufen; alle Generatoren halten Puffer (>15%) gegen Seitenüberlauf ein.
+2. **Offene Begründungsaufgaben (AB III):** Generatoren liefern Musterlösungen und formale Kriterien (`validateOpenAnswerCriteria`). Da Kinder in Klasse 1–4 individuell formulieren, bleibt die abschließende Bewertung offener Schülerantworten auf Lehrkraft-Ebene.
+3. **Fachfremde Module unberührt:** Deutsch- und HSU-Bausteine verbleiben bis zur jeweiligen Blockabnahme im definierten Entwurfsstand.
+
 ## Abschlusskriterien (unverändert)
 
 Fortsetzung Klasse 2: Zahlenfolgen/Nachbarzahlen und Addition/Subtraktion mit expliziten AB-Bausteinen ergänzt. Je 2.400 Varianten, normaler UI-Weg in vier Modi und fünf A4-Browserfälle bestanden; repräsentative PDF-Seiten geprüft. Zahlenfolgen-Untersuchungen wurden wegen des Hilfsmittelhinweises „Zahlenstrahl“ fälschlich als unteilbar behandelt; gezielter Regressionstest und Korrektur bestehen. Aktuelle Mengenprüfung: 141 Thema-Typ-Paare, 5.796 Blätter/71.152 Einträge. Weitere Klasse-2-Themen und Klassen 3–4 bleiben offen.
