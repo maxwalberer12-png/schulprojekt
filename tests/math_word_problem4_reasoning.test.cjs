@@ -36,6 +36,8 @@ function verify(task, mode) {
    assert.equal(result,first*costs[0]);assert.equal(second,next*costs[1]);assert.deepEqual(answers,[euro(result),euro(second)])
   } else if(item.variant==='busRemainder') {assert.equal(result,Math.ceil(a/b));assert.deepEqual(answers,[String(result),String(result*b-a)]);assert((result-1)*b<a&&result*b>=a)}
   else if(item.variant==='allPicnicPlans') {
+   assert(packs.length >= 2, `Didactic failure: allPicnicPlans must yield >= 2 plans to optimize, got ${packs.length}`);
+   assert(packs.length <= 6, `Writing-space budget: at most 6 picnic plans, got ${packs.length}`);
    const expected=[];for(let x=0;x<=a;x++)for(let y=0;y<=a;y++)if(x*b+y*c===a)expected.push([x,y])
    assert.deepEqual(packs,expected);assert.equal(result,Math.min(...expected.map(([x,y])=>x*costs[0]+y*costs[1])))
    expected.forEach(([x,y])=>assert(item.solution.includes(`(${x} klein; ${y} groß): ${euro(x*costs[0]+y*costs[1])} €`)))

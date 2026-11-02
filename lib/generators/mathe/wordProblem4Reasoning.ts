@@ -55,7 +55,15 @@ export function generateWordProblem4Reasoning(count: number, mode: MathDemandMod
       item.lines = [['Überschlag (ca. €):', blank(money(approx1 + approx2))], ['Exaktes Wechselgeld (€):', blank(money(change))]]
       item.solution = `Frage 1 (Reicht das Geld?): Hier genügt ein Überschlag: ca. ${money(approx1)} € + ${money(approx2)} € = ${money(approx1 + approx2)} € < 50,00 €. Das Geld reicht sicher. Frage 2 (Wechselgeld): Hier muss exakt auf den Cent gerechnet werden: 50,00 € − (${money(price1)} € + ${money(price2)} €) = 50,00 € − ${money(exactSum)} € = ${money(change)} €. Begründung: Überschläge dienen der schnellen Orientierung und Machbarkeit; Bezahlung und Rückgeld verlangen genaue Cent-Beträge. Andere plausible Rundungen mit korrekter Rechnung und Begründung gelten.`
     } else if (slot % 3 === 0) {
-      const small = rand(2, 4), large = small + rand(1, 3), total = rand(2, 5) * small + rand(1, 3) * large
+      const small = rand(2, 4), large = small + rand(1, 3)
+      const validTotals: number[] = []
+      for (let t = 2 * large; t <= 10 * large; t++) {
+        let count = 0
+        for (let x = 0; x * small <= t; x++) if ((t - x * small) % large === 0) count++
+        // Bound the comparison workload; physical handwriting fit needs print review.
+        if (count >= 2 && count <= 6) validTotals.push(t)
+      }
+      const total = validTotals[Math.floor(Math.random() * validTotals.length)]
       const priceA = rand(5, 9) * 20, priceB = rand(8, 14) * 20, packs: number[][] = []
       for (let x = 0; x <= Math.floor(total / small); x++) for (let y = 0; y <= Math.floor(total / large); y++) if (x * small + y * large === total) packs.push([x, y])
       const costs = packs.map(([x, y]) => x * priceA + y * priceB), best = Math.min(...costs)
