@@ -286,20 +286,7 @@ async function runIntegrationChecks() {
     await sleep(500)
     // 4. Wait for multi-page worksheet print area and print readiness
     await wait('!!document.querySelector("#arbeitsblatt-print-area")')
-    // Ensure multi-page output is present (if needed, use __generateAuditWorksheet)
-    await cdp.eval(`(() => {
-      if (document.querySelectorAll('[data-math-view=student]').length <= 1) {
-        if (typeof window.__generateAuditWorksheet === 'function') {
-          window.__generateAuditWorksheet({
-            grade: 1,
-            fach: 'Mathematik',
-            thema: 'Zahlenraum bis 20: Plus und Minus (ohne Zehnerübergang)',
-            pageMode: '2 Seiten (Ausführlich)',
-            tasksPerLevel: 6
-          });
-        }
-      }
-    })()`)
+    // Require the normal UI path to produce the multi-page sheet; no audit-helper fallback.
     await wait('document.querySelector("#arbeitsblatt-print-area").dataset.mathPrintReady==="true"')
     await wait('document.querySelectorAll("[data-math-view=student]").length>1')
 
@@ -329,6 +316,9 @@ async function runIntegrationChecks() {
             paddingLeft: style.paddingLeft,
             marginTop: style.marginTop,
             marginBottom: style.marginBottom,
+            marginLeft: style.marginLeft,
+            marginRight: style.marginRight,
+            borderWidths: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
             borderRadius: style.borderRadius,
             boxShadow: style.boxShadow,
             breakBefore: style.breakBefore || style.pageBreakBefore,
@@ -374,6 +364,13 @@ async function runIntegrationChecks() {
     await cdp.send('Emulation.setEmulatedMedia', { media: 'print' })
     await sleep(300)
 
+    const assertPaperSurface = pages => pages.filter(p => p.display !== 'none').forEach(p => {
+      assert.equal(p.marginLeft, '0px', 'No extra left paper margin')
+      assert.equal(p.marginRight, '0px', 'No extra right paper margin')
+      assert.deepEqual(p.borderWidths, ['0px', '0px', '0px', '0px'], 'No printed paper border adding dimensions')
+    })
+    const assertContinuationBreaks = pages => pages.slice(1).forEach(p => assert.equal(p.breakBefore, 'page', 'Every continuation requires a computed page break'))
+
     // Check MODE 1: Student only (viewTab = 'student', printBoth = false)
     console.log('Verifying Mode 1: Student only in @media print...')
     const shell1 = await getShellPrintStates()
@@ -384,6 +381,7 @@ async function runIntegrationChecks() {
     assert.equal(shell1.printAreaBoxShadow, 'none', '#arbeitsblatt-print-area box-shadow must be none in print')
 
     const pagesMode1 = await getPagePrintStates()
+    assertPaperSurface(pagesMode1)
     const studentPages1 = pagesMode1.filter(p => p.view === 'student')
     const solutionPages1 = pagesMode1.filter(p => p.view === 'solution')
 
@@ -407,7 +405,15 @@ async function runIntegrationChecks() {
       assert.equal(p.height, 1040, 'Math sheet height in print must be 1040px')
     }
     assert(studentPages1[0].breakBefore === 'auto' || studentPages1[0].breakBefore === '', 'First student page must not break before')
-    assert(studentPages1[1].breakBefore === 'page' || studentPages1[1].classes.includes('print-page-break'), 'Second student page must break before')
+    assertContinuationBreaks(studentPages1)
+
+    // Negative probe: preserve the class but disable the actual browser page break.
+    await cdp.eval(`(() => {const p=[...document.querySelectorAll('#arbeitsblatt-print-area .arbeitsblatt-page:not(.math-measure-only)')].filter(p=>p.dataset.mathView==='student')[1];p.style.setProperty('break-before','auto','important');p.style.setProperty('page-break-before','auto','important')})()`)
+    const brokenBreaks = (await getPagePrintStates()).filter(p => p.view === 'student')
+    assert.equal(brokenBreaks[1].breakBefore, 'auto', 'Mutation must change the computed browser break')
+    assert.throws(() => assertContinuationBreaks(brokenBreaks), /computed page break/, 'A CSS class alone must not pass the break contract')
+    await cdp.eval(`(() => {const p=[...document.querySelectorAll('#arbeitsblatt-print-area .arbeitsblatt-page:not(.math-measure-only)')].filter(p=>p.dataset.mathView==='student')[1];p.style.removeProperty('break-before');p.style.removeProperty('page-break-before')})()`)
+    assertContinuationBreaks((await getPagePrintStates()).filter(p => p.view === 'student'))
 
     for (const p of solutionPages1) {
       assert.equal(p.display, 'none', 'In student mode, all solution pages must be display: none in print')
@@ -429,6 +435,7 @@ async function runIntegrationChecks() {
     await sleep(300)
 
     const pagesMode2 = await getPagePrintStates()
+    assertPaperSurface(pagesMode2)
     const studentPages2 = pagesMode2.filter(p => p.view === 'student')
     const solutionPages2 = pagesMode2.filter(p => p.view === 'solution')
 
@@ -452,7 +459,7 @@ async function runIntegrationChecks() {
       assert.equal(p.height, 1040, 'Solution page height must be 1040px')
     }
     assert(solutionPages2[0].breakBefore === 'auto' || solutionPages2[0].breakBefore === '', 'First solution page must not break before in solution-only mode')
-    assert(solutionPages2[1].breakBefore === 'page' || solutionPages2[1].classes.includes('print-page-break'), 'Second solution page must break before')
+    assertContinuationBreaks(solutionPages2)
 
     // Check MODE 3: Both (printBoth = true)
     console.log('Verifying Mode 3: Both (printBoth = true) in @media print...')
@@ -467,6 +474,7 @@ async function runIntegrationChecks() {
     await sleep(300)
 
     const pagesMode3 = await getPagePrintStates()
+    assertPaperSurface(pagesMode3)
     const studentPages3 = pagesMode3.filter(p => p.view === 'student')
     const solutionPages3 = pagesMode3.filter(p => p.view === 'solution')
 
@@ -490,9 +498,8 @@ async function runIntegrationChecks() {
     }
 
     assert(studentPages3[0].breakBefore === 'auto' || studentPages3[0].breakBefore === '', 'First student page has no break before')
-    assert(studentPages3[1].breakBefore === 'page' || studentPages3[1].classes.includes('print-page-break'), 'Second student page must break before')
-    assert(solutionPages3[0].breakBefore === 'page' || solutionPages3[0].classes.includes('print-page-break'), 'First solution page must break before in printBoth mode')
-    assert(solutionPages3[1].breakBefore === 'page' || solutionPages3[1].classes.includes('print-page-break'), 'Second solution page must break before in printBoth mode')
+    assertContinuationBreaks(studentPages3)
+    solutionPages3.forEach(p => assert.equal(p.breakBefore, 'page', 'Every solution page must have a computed page break in combined print'))
 
     console.log('Part 2 Headless Chrome integration checks passed successfully.')
   } finally {
