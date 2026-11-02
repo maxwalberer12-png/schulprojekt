@@ -63,5 +63,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - Kriterienprüfung für offene Antworten: Unabhängige Validierung der didaktischen Musterlösungen auf mathematische Exaktheit, kausale Richtungserklärung und Akzeptanz alternativer Ausdrucksformen (Zeichnungen, Materialhandlungen, mündliche Erklärungen)
 - Testabdeckung: 18.400 generierte Items, alle 5 didaktischen Varianten, 4 Claim-Kombinationen, SSR-Prüfung in Farbe und S/W (`tests/math_double_half_reasoning.test.cjs`)
 
+## Klasse 2 Stellenwerte und Zahlenfolgen (TASK-012)
+- LehrplanPLUS-Bezug: Zahlenraum bis 100, strukturierte Orientierung an Zahlenstrahl und Hundertertafel
+- Randzahlen & Nachbarn: Exakte Invarianz für Grenzen 0 und 100 sowie Vorgänger/Nachfolger im gesamten ZR 100
+- Zahlenfolgen & Fehlersuche: Schrittweiten 2, 5, 10 vorwärts und rückwärts; systematische Erkennung und Korrektur von Folgefehlern an isolierten Positionen
+- AB I–III fachlich abgesichert: Routine-Ergänzungen (AB I), arithmetische Begründung der Parität ($2n + (2m+1) = 2(n+m)+1$) (AB II) sowie offene Folgenregeln mit multipler Fortsetzung und erschöpfender Zielzahlsuche (AB III)
+- Testabdeckung: 2.400 Items, 7 didaktische Varianten, SSR-Prüfung in Farbe und S/W (`tests/math_sequence_reasoning.test.cjs`)
+
 
 

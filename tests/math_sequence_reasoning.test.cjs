@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 1: Zahlen und Operationen (Klasse 2)
+// 1.1 Zahlen strukturieren und Zahlbeziehungen verstehen:
+// "Die Schülerinnen und Schüler orientieren sich im Zahlenraum bis 100, erfassen Nachbarbeziehungen und setzen Zahlenfolgen fort."
+//
+// TASK-012 Prüfumfang:
+// - ZR100 & Randzahlen: Vollständige Randwertprüfung (Grenzen 0 und 100) bei Vorgänger/Nachfolger.
+// - Eindeutige Folgenregeln & Fehlersuche: Vorwärts-/Rückwärtsschritte (2, 5, 10), Einzelpositionskorrektur.
+// - Anforderungsbereiche AB I–III: Nachbarzahlen/Folgen (AB I), Fehlererkennung & Paritätsbegründung gerade+ungerade (AB II), alternative Bildungsregeln & vollständige Zielzahlsuche (AB III).
+// - Unabhängige Lösungsprüfung und SSR-Verifikation in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }

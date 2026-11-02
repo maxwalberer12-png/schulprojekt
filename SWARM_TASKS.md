@@ -79,7 +79,7 @@ Files: `lib/generators/mathe/doubleHalfReasoning.ts`, `tests/math_double_half_re
 Verify: `node tests/math_double_half_reasoning.test.cjs`
 Scope: Gerade Halbierungen, sichtbare Darstellungen und AB I–III fachlich testen. Offene Antworten über Kriterien validieren.
 
-## TASK-012 [TODO] [COMPLEX] Klasse 2 Stellenwerte und Zahlenfolgen
+## TASK-012 [DONE] [COMPLEX] Klasse 2 Stellenwerte und Zahlenfolgen
 Files: `lib/generators/mathe/numberSequenceReasoning.ts`, `tests/math_sequence_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_sequence_reasoning.test.cjs`
 Scope: ZR100, Randzahlen, Nachbarn und eindeutige Folgenregeln; Lösungen unabhängig ableiten, unzulässige Mehrdeutigkeit vermeiden.
