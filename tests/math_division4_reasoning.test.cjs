@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 1: Zahlen und Operationen (Klasse 4)
+// 1.2 Schriftliche Rechenverfahren verstehen und anwenden:
+// "Die Schülerinnen und Schüler führen schriftliche Divisionen auch mit Rest und Zwischennullen im Quotienten sicher aus, überprüfen Ergebnisse mit der Multiplikationsprobe und wenden die Restbedingung an."
+//
+// TASK-019 Prüfumfang:
+// - Division & Restprobe: Exakte Invarianz a = d * q + r, Restbedingung 0 <= r < d, Multiplikationsprobe q * d + r = a.
+// - Nullen im Quotienten & Zehnerdivisoren: Erhaltung von Zwischennullen (Teildividend < Divisor) und Zehnerteiler (d = 10).
+// - Anforderungsbereiche AB I–III: Schriftliche Division mit/ohne Rest (AB I), Null- und Restfehleranalyse (AB II), vollständige Dividenden- und Divisorensuche mit Restbedingung (AB III).
+// - Unabhängige Quotienten- und Restberechnung; SSR in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }

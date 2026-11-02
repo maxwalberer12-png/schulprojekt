@@ -112,5 +112,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Schriftliches Rechenverfahren mit Überträgen (AB I), Stellenwertverschiebung und Grenzen des Überschlags (AB II) sowie erschöpfende Suche aller Faktoren mit gegebener Quersumme und algebraischer Invarianz ($+9a$ je Schritt) (AB III)
 - Testabdeckung: 2.592 Items, 5 didaktische Varianten, SSR-Rendering in Farbe und S/W (`tests/math_multiplication4_reasoning.test.cjs`)
 
+## Klasse 4 Division und Restprobe (TASK-019)
+- LehrplanPLUS-Bezug: Schriftliche Division ein- und zweistelliger Divisoren (inkl. Zehnerteiler 10), Division mit Rest, Nullen im Quotienten und mathematische Restprobe
+- Grundgleichung der Division: Strikte Invarianz $\text{Dividend} = \text{Divisor} \cdot \text{Quotient} + \text{Rest}$ mit universeller Schranke $0 \le \text{Rest} < \text{Divisor}$
+- Fehlermodellierung: Präzise didaktische Behandlung ausgelassener Zwischennullen im Quotienten sowie fehlerhafter Proben mit übermäßigem Rest ($\text{Rest} \ge \text{Divisor}$)
+- AB I–III fachlich abgesichert: Standardverfahren mit Rest und Zehnerteilern (AB I), Fehlerwiderlegung über Multiplikationsproben (AB II) sowie erschöpfende Suche aller passenden Dividenden ($d$ Möglichkeiten je Quotient) und Divisoren (AB III)
+- Testabdeckung: 2.592 Items, 6 didaktische Varianten, SSR-Rendering in Farbe und S/W (`tests/math_division4_reasoning.test.cjs`)
+
 
 
