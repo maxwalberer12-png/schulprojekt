@@ -20,7 +20,7 @@ Jede Fachprüfung muss Aufgaben UND Lösungen unabhängig validieren, Grenzen te
 
 # Block 1 – UI, Split-Screen, Druck
 
-## TASK-001 [TODO] [STANDARD] Ruhige Shell-Tokens im bestehenden Workspace
+## TASK-001 [DONE] [STANDARD] Ruhige Shell-Tokens im bestehenden Workspace
 Files: `components/GeneratorWorkspace.tsx`, `tests/generator_workspace_shell.test.cjs`, `faecher/README.md`
 Verify: `node tests/generator_workspace_shell.test.cjs`
 Scope: Ausschließlich Shell-Flächen auf stone-50/zinc-100, neutrale Rahmen und klaren Tastaturfokus abstimmen. Bestehendes 280–340px-Split-Layout, mobile Stapelung, unabhängiges Scrollen, A4-Maße und Druckverhalten unverändert lassen. Keine Toolbar/Generatorlogik ändern. Test zuerst: tatsächliche React-SSR-Ausgabe von BlankWorksheet und Styles prüfen (JSX-Style im Test korrekt behandeln), neutrale Tokens, Grid und Print-Vertrag absichern. Kein reiner Dateiexistenztest. Fachindex um tatsächlichen Prüfungsumfang und offene Browserabnahme ergänzen.

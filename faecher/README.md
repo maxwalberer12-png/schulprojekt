@@ -17,6 +17,15 @@ Ablauf: Fachindex → konkretes Thema → benötigter Generator/Renderer/Test �
 
 Gemeinsame Generator-Oberfläche (30.10.2026 / TASK-001): `components/GeneratorWorkspace.tsx`, `ToolDetailClient.tsx` und Vorschau-Hook. Leeres A4 beim Einstieg, ResizeObserver-Ganzseitenansicht, unabhängig scrollende Einstellungen, lokale Live-Aktualisierung mit Aufgaben-Cache und Einzelseiten-Navigation. Einstieg zur UI-Prüfung: `node scripts/check_generator_workspace.mjs`; genaue Ergebnisse und Grenzen: `scratch/generator-ui-report.md`. Fachliche Generatoren und Druckmaße wurden in dieser UI-Einheit nicht verändert.
 
+### Erneute Abnahme TASK-001 – sequenzieller Prüflauf
+
+- Vorhandenen Code und SSR-Test selbst geprüft; kein nachgewiesener Produktionsfehler im Task-Umfang, daher keine unnötige Neuentwicklung.
+- Frischer normaler Browserweg `/dashboard/tool/aufgaben-differenziert`, Viewports 1440×900, 1280×720 und 390×844: Desktop-Einstellungsspalte jeweils 340 px; mobil eine 366-px-Spalte mit Vorschau unter den Einstellungen. Kein horizontaler Dokumentüberlauf.
+- Tatsächliches unabhängiges Scrollen geprüft: Einstellungen um 323 / 503 / 850 px gescrollt, Blattposition jeweils unverändert (Delta 0/0). Neutraler Hintergrund `rgb(250, 250, 249)`, weißes Papier; A4-Seitenverhältnis 794:1122 innerhalb 0,001 erhalten.
+- Echter Tab-Tastendruck: fokussiertes Select innerhalb der Shell erfüllt `:focus-visible`; berechnete blaue Kontur 2 px, Abstand 2 px. Mobile Ansicht visuell geprüft.
+- Print-Media: Shell, Spalten und Ausgabe berechnet `display: block`, `overflow: visible`; zusätzlich bestehender SSR-/CSS-Printvertrag geprüft. Dies ist keine physische PDF-Abnahme: diese gehört zum ausdrücklich getrennten TASK-007.
+- Messbeleg: `C:/Users/maxwa/AppData/Local/hermes/cache/scratch/task001-shell-measurements.json`. Unabhängiges Abschlussreview ohne Blocker bestanden; abschließender SSR-Test, Typecheck und Diff-Check erfolgreich. TASK-001 ist im beschriebenen Shell-Umfang abgenommen. Nächster Einstieg: TASK-002, keine vorgezogene Freigabe späterer Tasks.
+
 ### Stand Shell-Design & Testabdeckung (TASK-001)
 - Shell-Oberflächen auf neutrale Design-System-Tokens (`bg-stone-50` / `#fafaf9`, `#e4e4e7` neutrale Rahmen) und scoped `:focus-visible` (Outline `2px solid #2563eb`, Offset `2px`) angepasst.
 - Realer React-SSR- und CSS-Vertragstest unter `tests/generator_workspace_shell.test.cjs` implementiert (In-Memory TS AST Transpiler mit Stripping von `style[jsx]`/`style[global]`-Attributen für Plain React SSR; validiert BlankWorksheet SSR Accessible Label, leere Initialdimensionen 0x0, rendered CSS neutrale Tokens, scoped Focus-Visible, 280–340px Desktop-Grid, mobiles Stacking, unabhängiges Scrollen und unveränderten Print-Vertrag).
