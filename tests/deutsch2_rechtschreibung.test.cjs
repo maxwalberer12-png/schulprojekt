@@ -79,26 +79,133 @@ for (let i = 0; i < 50; i++) {
   }
 }
 
-// 5. SSR-Rendering Silbentrennung2Section
+// 5. SSR-Rendering Silbentrennung2Section (deterministische Fixture, Scoped Content, Farbe & S/W, Schüler & Lösung)
 {
-  const task = generateSilbentrennung2Task(3)
-  const htmlColor = render(React.createElement(Silbentrennung2Section, { items: task.items, isSolution: false, isBwMode: false }))
-  const htmlBw = render(React.createElement(Silbentrennung2Section, { items: task.items, isSolution: false, isBwMode: true }))
-  const htmlSol = render(React.createElement(Silbentrennung2Section, { items: task.items, isSolution: true, isBwMode: false }))
-  assert(htmlColor.includes('Silben') && htmlColor.includes('svg'), 'Silbentrennung gerendert')
-  assert(!htmlBw.includes('undefined'), 'Kein undefined in S/W')
-  assert(htmlSol.includes(task.items[0].getrennt) || htmlSol.includes('#16a34a') || htmlSol.includes('dominantBaseline'), 'Lösungsanzeige auf Lineatur')
+  // Unabhängige Fixture mit deterministischen Vorgaben
+  const fixtures = [
+    { id: 'st2-fix-1', wort: 'Fenster', getrennt: 'Fens-ter', silbenAnzahl: 2 },
+    { id: 'st2-fix-2', wort: 'Banane', getrennt: 'Ba-na-ne', silbenAnzahl: 3 }
+  ]
+  const expectedSolutions = ['Fens-ter', 'Ba-na-ne']
+
+  for (const isBwMode of [false, true]) {
+    // Schüleransicht: Wort vorgegeben, Lineatur leer (solutionText=""), keine Trennungsstriche in Lineatur
+    const htmlPupil = render(React.createElement(Silbentrennung2Section, { items: fixtures, isSolution: false, isBwMode }))
+    assert(!htmlPupil.includes('undefined'), `Kein undefined im Schülerblatt (isBwMode=${isBwMode})`)
+    assert(!htmlPupil.includes('@import'), 'Keine externen Webfonts')
+    assert(htmlPupil.includes('Fens') && htmlPupil.includes('ter'), 'Silben von Fenster müssen im Schülerblatt gerendert sein')
+    assert(htmlPupil.includes('Ba') && htmlPupil.includes('na') && htmlPupil.includes('ne'), 'Silben von Banane müssen im Schülerblatt gerendert sein')
+    assert(htmlPupil.includes('2 Silben') && htmlPupil.includes('3 Silben'), 'Silbenanzahl-Labels müssen gerendert sein')
+    // Schüler-Lineatur darf die getrennten Silben nicht enthalten
+    assert(!htmlPupil.includes('Fens-ter') && !htmlPupil.includes('Ba-na-ne'), 'Schüler-Lineatur darf keine Lösungstexte enthalten')
+
+    // Lösungsansicht: Exakte getrennte Wörter auf der Lineatur
+    const htmlSol = render(React.createElement(Silbentrennung2Section, { items: fixtures, isSolution: true, isBwMode }))
+    assert(!htmlSol.includes('undefined'), `Kein undefined im Lösungsblatt (isBwMode=${isBwMode})`)
+    for (let idx = 0; idx < fixtures.length; idx++) {
+      const exp = expectedSolutions[idx]
+      assert(htmlSol.includes(`>${exp}</text>`), `Lösungsblatt muss auf Lineatur exakt '${exp}' mit Bindestrich rendern`)
+    }
+
+    if (!isBwMode) {
+      assert(htmlSol.includes('fill="#16a34a"'), 'Farbmodus muss grüne Lösungsschrift rendern')
+    } else {
+      assert(htmlSol.includes('fill="#111827"'), 'S/W-Modus muss dunkle Lösungsschrift rendern')
+    }
+  }
+
+  // Negativ-Probe: Falscher oder ungetrennter String wird detektiert
+  const solHtml = render(React.createElement(Silbentrennung2Section, { items: fixtures, isSolution: true, isBwMode: false }))
+  const verifyLineaturSolution = (html, text) => {
+    assert(html.includes(`>${text}</text>`), `Lineatur muss Lösung '${text}' enthalten`)
+  }
+  verifyLineaturSolution(solHtml, 'Fens-ter')
+  assert.throws(() => {
+    verifyLineaturSolution(solHtml.replace('>Fens-ter</text>', '>Fenster</text>'), 'Fens-ter')
+  }, /Lineatur muss Lösung 'Fens-ter' enthalten/, 'Negative Probe: Fehlen des Bindestrichs muss fehlschlagen')
 }
 
-// 6. SSR-Rendering Wortbausteine & Gross-/Kleinschreibung
+// 6. SSR-Rendering Wortbausteine & Gross-/Kleinschreibung (deterministische Fixture, Scoped Content, Farbe & S/W, Schüler & Lösung)
 {
-  const wbTask = generateWortbausteine2Task(3)
-  const htmlWb = render(React.createElement(Wortbausteine2Section, { items: wbTask.items, isSolution: false, isBwMode: true }))
-  assert(htmlWb.includes('Wortstamm') || htmlWb.includes('stamm') || htmlWb.includes('span') || htmlWb.includes('+'), 'Wortbausteine gerendert')
+  // 6a. Wortbausteine Fixture
+  const wbFixtures = [
+    { id: 'wb-fix-1', stamm: 'spiel', vorsilbe: 'vor', nachsilbe: 'en', ergebnis: 'vorspielen' },
+    { id: 'wb-fix-2', stamm: 'les', vorsilbe: '', nachsilbe: 'bar', ergebnis: 'lesbar' }
+  ]
+  const expectedWbResults = ['vorspielen', 'lesbar']
 
-  const gkTask = generateGrossKleinschreibung2Task(2)
-  const htmlGk = render(React.createElement(GrossKleinschreibung2Section, { items: gkTask.items, isSolution: false, isBwMode: true }))
-  assert(htmlGk.includes('fehler') || htmlGk.includes('svg') || htmlGk.includes('Lineatur') || htmlGk.includes('a)'), 'Groß-/Kleinschreibung gerendert')
+  for (const isBwMode of [false, true]) {
+    const htmlPupil = render(React.createElement(Wortbausteine2Section, { items: wbFixtures, isSolution: false, isBwMode }))
+    assert(!htmlPupil.includes('undefined'), `Kein undefined im WB-Schülerblatt (isBwMode=${isBwMode})`)
+    assert(!htmlPupil.includes('@import'), 'Keine externen Webfonts')
+    // Schülerblatt zeigt Bausteine (+) und (=), aber Lineatur ist leer
+    assert(htmlPupil.includes('+') && htmlPupil.includes('='), 'Baustein-Operatoren müssen gerendert sein')
+    assert(htmlPupil.includes('spiel') && htmlPupil.includes('les'), 'Stamm muss gerendert sein')
+    assert(!htmlPupil.includes('vorspielen') && !htmlPupil.includes('lesbar'), 'Schüler-Lineatur darf kein Ergebniswort enthalten')
+
+    const htmlSol = render(React.createElement(Wortbausteine2Section, { items: wbFixtures, isSolution: true, isBwMode }))
+    assert(!htmlSol.includes('undefined'), `Kein undefined im WB-Lösungsblatt (isBwMode=${isBwMode})`)
+    for (let idx = 0; idx < wbFixtures.length; idx++) {
+      const exp = expectedWbResults[idx]
+      assert(htmlSol.includes(`>${exp}</text>`), `Lösungsblatt muss für Wortbausteine exakt '${exp}' auf Lineatur rendern`)
+    }
+    if (!isBwMode) {
+      assert(htmlSol.includes('fill="#16a34a"'), 'Farbmodus WB grüne Schrift')
+    } else {
+      assert(htmlSol.includes('fill="#111827"'), 'S/W-Modus WB dunkle Schrift')
+    }
+  }
+
+  // Negative Probe Wortbausteine
+  const wbSolHtml = render(React.createElement(Wortbausteine2Section, { items: wbFixtures, isSolution: true, isBwMode: false }))
+  const verifyWb = (html, text) => assert(html.includes(`>${text}</text>`), `Wortbaustein-Lösung '${text}' fehlt`)
+  verifyWb(wbSolHtml, 'vorspielen')
+  assert.throws(() => {
+    verifyWb(wbSolHtml.replace('>vorspielen</text>', '>nachspielen</text>'), 'vorspielen')
+  }, /Wortbaustein-Lösung 'vorspielen' fehlt/, 'Negative Probe: Falsche Morphemkombination muss fehlschlagen')
+
+  // 6b. Groß-/Kleinschreibung Fixture
+  const gkFixtures = [
+    { id: 'gk-fix-1', satz: 'Der Hund bellt laut.', fehlerSatz: 'der hund bellt laut.', fehlerWort: 'der / hund' },
+    { id: 'gk-fix-2', satz: 'Die Katze trinkt Milch.', fehlerSatz: 'die katze trinkt milch.', fehlerWort: 'die / katze / milch' }
+  ]
+  const expectedGkSatz = ['Der Hund bellt laut.', 'Die Katze trinkt Milch.']
+  const expectedGkWords = ['der / hund', 'die / katze / milch']
+
+  for (const isBwMode of [false, true]) {
+    const htmlPupil = render(React.createElement(GrossKleinschreibung2Section, { items: gkFixtures, isSolution: false, isBwMode }))
+    assert(!htmlPupil.includes('undefined'), `Kein undefined im GK-Schülerblatt (isBwMode=${isBwMode})`)
+    assert(!htmlPupil.includes('@import'), 'Keine externen Webfonts')
+    assert(htmlPupil.includes('der hund bellt laut.'), 'Schülerblatt muss Fehlersatz enthalten')
+    assert(htmlPupil.includes('Finde die kleingeschriebenen Wörter und korrigiere sie:'), 'Schüler-Instruktionslabel')
+    assert(!htmlPupil.includes('Groß: der / hund'), 'Schülerblatt darf keine Lösungs-Wortliste enthalten')
+    assert(!htmlPupil.includes('Der Hund bellt laut.'), 'Schüler-Lineatur darf nicht gelöst sein')
+
+    const htmlSol = render(React.createElement(GrossKleinschreibung2Section, { items: gkFixtures, isSolution: true, isBwMode }))
+    assert(!htmlSol.includes('undefined'), `Kein undefined im GK-Lösungsblatt (isBwMode=${isBwMode})`)
+    for (let idx = 0; idx < gkFixtures.length; idx++) {
+      const expSatz = expectedGkSatz[idx]
+      const expWort = expectedGkWords[idx]
+      // Header zeigt exakt korrigierte Wörter
+      assert(htmlSol.includes(`Groß: ${expWort}`), `Lösungs-Header muss 'Groß: ${expWort}' enthalten`)
+      // Lineatur zeigt vollständigen korrigierten Satz
+      assert(htmlSol.includes(`>${expSatz}</text>`), `Lineatur muss gelösten Satz '${expSatz}' enthalten`)
+    }
+    if (!isBwMode) {
+      assert(htmlSol.includes('fill="#16a34a"'), 'Farbmodus GK grüne Lineaturschrift')
+      assert(htmlSol.includes('text-emerald-700'), 'Farbmodus GK Lösungs-Header Styling')
+    } else {
+      assert(htmlSol.includes('fill="#111827"'), 'S/W-Modus GK dunkle Lineaturschrift')
+    }
+  }
+
+  // Negative Probe Groß-/Kleinschreibung
+  const gkSolHtml = render(React.createElement(GrossKleinschreibung2Section, { items: gkFixtures, isSolution: true, isBwMode: false }))
+  const verifyGk = (html, text) => assert(html.includes(`>${text}</text>`), `GK-Lösungssatz '${text}' fehlt`)
+  verifyGk(gkSolHtml, 'Der Hund bellt laut.')
+  assert.throws(() => {
+    verifyGk(gkSolHtml.replace('>Der Hund bellt laut.</text>', '>der hund bellt laut.</text>'), 'Der Hund bellt laut.')
+  }, /GK-Lösungssatz 'Der Hund bellt laut.' fehlt/, 'Negative Probe: Unkorrigierter Satz auf Lineatur muss fehlschlagen')
 }
 
 console.log('PASS deutsch2_rechtschreibung: Silbentrennung, Wortbausteine, Groß-/Kleinschreibung und SSR-Renderer validiert')
