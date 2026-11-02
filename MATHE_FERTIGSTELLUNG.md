@@ -95,6 +95,8 @@ Stand: 02.11.2026. Durchführung der reproduzierbaren Gesamtabnahme nach `ARBEIT
 
 ### Prüfumfang und Resultate:
 - **Gesamt-QA (`npm run qa:math`):** 72/72 Checks bestanden (TypeScript strict compilation + 71 isolierte Testsuiten in `tests/*.test.cjs`).
+- **Transparente Runner-Scope-Abgrenzung:** Der Runner `scripts/check_math.cjs` weist nun explizit alle 17 ausgeschlossenen Testsuiten (Deutsch-Module, generische Workspace-/Settings-Tests sowie zustandsbehaftete Browser-/CDP-Drucktests wie `worksheet_bw_print.test.cjs`) aus, um Klarheit über den reinen Offline-Mathe-Prüfkern ohne verborgene Netzwerk-/Serverabhängigkeiten zu gewährleisten.
+- **Härtung Didaktik & Optimierungsaufgaben (TASK-020):** In `wordProblem4Reasoning.ts` (Variante `allPicnicPlans`) wurde ein didaktischer Mangel behoben, bei dem zufällige Gesamtmengen oft nur eine einzige gültige Kombination ergaben und die Optimierungsaufgabe entwerteten. Neue Suchraumprüfung garantiert mindestens zwei vergleichbare Kombinationen; Regressionstest in `tests/math_word_problem4_reasoning.test.cjs` gesichert.
 - **Fachliche Validierung Klasse 1–4:**
   - *Arithmetik:* ZR 20 (Verdoppeln/Halbieren, Zerlegen), ZR 100 (Zahlenfolgen, Einmaleins, Division mit Rest, Geld/Kommaschreibweise), ZR 1000 (Schriftliche Addition/Subtraktion, Überträge, Entbündeln, Ziffernrätsel) und ZR 1.000.000 (Stellenwerte, kaskadiertes Runden, schriftliche Multiplikation/Division mit Restprobe).
   - *Größen & Sachrechnen:* Längen (mm, cm, m, km), Gewichte (g, kg, t), Zeitspannen & Kalender, mehrschrittige Sachaufgaben mit Transport-Aufrundung und Unterscheidung Überschlag vs. exakte Rechnung.

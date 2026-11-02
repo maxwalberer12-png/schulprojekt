@@ -10,6 +10,13 @@ fs.mkdirSync(reportDir, { recursive: true });
 const files = fs.readdirSync(path.join(root, 'tests')).filter(name =>
   /^(math_|achsensymmetrie|diagramm|geld|halbschriftlich|laengen|m[134]_|runden|tabelle|uhrzeit|verdoppeln).*\.test\.cjs$/.test(name)
 ).sort();
+
+// Explicit scope reporting for QA clarity (TASK-021):
+// Excluded suites (worksheet UI/browser contract tests or subject-specific other domains)
+const allCjsTests = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.cjs')).sort();
+const excludedTests = allCjsTests.filter(name => !files.includes(name));
+console.log(`[qa:math] Discovered ${files.length} fast math core suites (isolated offline execution).`);
+console.log(`[qa:math] Excluded ${excludedTests.length} tests outside math core / requiring browser or UI lifecycle:\n  ` + excludedTests.map(t => `- ${t}`).join('\n  '));
 const checks = [
   ['TypeScript', [path.join(root, 'node_modules/typescript/bin/tsc'), '--noEmit']],
   ...files.map(name => [name, [path.join(root, 'tests', name)]]),
