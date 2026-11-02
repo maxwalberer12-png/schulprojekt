@@ -77,5 +77,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Routine-Multiplikation/-Division inkl. Nullfaktor (AB I), Ableitungsbegründungen mit Punktefeld/Zeichnung & Fehleranalyse (AB II) sowie vollständige Faktorisierung und proportionale Invarianzprüfung (AB III)
 - Testabdeckung: 4.800 Items über Multiplikation und Division, SSR-Prüfung in Farbe und S/W (`tests/math_multiplication_reasoning.test.cjs`)
 
+## Klasse 2 Geld und Dezimalkomma (TASK-014)
+- LehrplanPLUS-Bezug: Größenbereich Geldwerte (Euro und Cent), Kommaschreibweise, Einkaufssituationen und Rückgeldberechnung
+- Integer-Cent-Invarianz: Alle internen Rechenoperationen erfolgen verlustfrei in ganzzahligen Cent (keine IEEE-754 Fließkomma-Rundungsfehler)
+- Kommaschreibweise & Stellenwerte: Korrekte Formatierung zweistelliger Nachkommastellen inklusive führender Null bei Einer-Cent ($3{,}05\,\text{€}$ statt $3{,}5\,\text{€}$)
+- AB I–III fachlich abgesichert: Notation und Betragsordnung (AB I), Rückgeldberechnung mit Ergänzungsprobe und Fehlersuche (AB II) sowie vollständige Warenkorb-Kombinatorik und Abstandsinvarianz bei additiver Verschiebung (AB III)
+- Testabdeckung: 2.400 Items, 7 didaktische Varianten, SSR-Prüfung in Farbe und S/W (`tests/math_money100_reasoning.test.cjs`)
+
 
 

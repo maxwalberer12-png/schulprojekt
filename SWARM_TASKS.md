@@ -89,7 +89,7 @@ Files: `lib/generators/mathe/multiplicationReasoning.ts`, `tests/math_multiplica
 Verify: `node tests/math_multiplication_reasoning.test.cjs`
 Scope: Kern-/Umkehr-/Tauschaufgaben, Restbedingungen und Division durch Null ausschließen; Produkte und Restgleichung unabhängig prüfen.
 
-## TASK-014 [TODO] [STANDARD] Klasse 2 Geld und Dezimalkomma
+## TASK-014 [DONE] [STANDARD] Klasse 2 Geld und Dezimalkomma
 Files: `lib/generators/mathe/money100Reasoning.ts`, `tests/math_money100_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_money100_reasoning.test.cjs`
 Scope: Ganze Cent intern, €-Schreibweise, Rückgeld und Gleichbeträge unabhängig prüfen; keine Fließkomma-Rundungsfehler.

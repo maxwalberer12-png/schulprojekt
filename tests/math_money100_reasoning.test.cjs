@@ -1,3 +1,14 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 2: Größen und Messen (Klasse 2)
+// 2.1 Geldwerte erschließen und anwenden:
+// "Die Schülerinnen und Schüler verwenden die Einheiten € und ct, wechseln Beträge, nutzen Kommaschreibweise und berechnen Rückgeld sachgerecht."
+//
+// TASK-014 Prüfumfang:
+// - Ganze Cent intern: Berechnungen ohne Gleitkomma-Rundungsfehler (integer cents).
+// - Kommaschreibweise: Formatierung X,YY € mit führender Null bei einstelligen Centbeträgen.
+// - Rückgeld & Gleichbeträge: Bezahlt - Preis = Rückgeld, 100 ct = 1,00 €, Invarianz bei Betragserhöhung.
+// - Anforderungsbereiche AB I–III: Notation/Größenvergleich (AB I), Rückgeld/Stellenfehler/Einheitenvergleich (AB II), vollständige Warenkörbe & Rückgeldinvarianz (AB III).
+// - Unabhängige Cent- und Gleichungsprüfung; SSR in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }
