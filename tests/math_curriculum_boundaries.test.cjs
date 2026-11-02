@@ -168,6 +168,40 @@ for (const route of MATH_TOPIC_ROUTES) {
   }
 }
 
+// Test-owned explicit fixture mapping of documented route chip aliases to actual generator task.type.
+// For all other chips (148/157), expected task.type === chip.
+const ROUTE_CHIP_TO_GENERATOR_TYPE_EXCEPTIONS = Object.freeze({
+  // Grade 1 exceptions:
+  // 'geometrie_muster' routes to pattern continuation task generator producing 'geometrie_muster_fortsetzen'
+  geometrie_muster: 'geometrie_muster_fortsetzen',
+  // Grade 1 word problem chip routes to primary grade story problems ('rechengeschichten')
+  sachaufgaben: 'rechengeschichten',
+
+  // Grade 2 exceptions:
+  // Grade 2 mental arithmetic chip dispatches to shared generator task type 'kopfrechnen'
+  kopfrechnen_k2: 'kopfrechnen',
+  // Grade 2 money comparison chip dispatches to shared generator task type 'geld_vergleich'
+  geld_vergleich_k2: 'geld_vergleich',
+  // Grade 2 word problem chip routes to primary grade story problems ('rechengeschichten')
+  sachaufgaben_k2: 'rechengeschichten',
+
+  // Grade 3 exceptions:
+  // Grade 3 axial symmetry chip dispatches to shared geometry generator task type 'achsensymmetrie'
+  achsensymmetrie_k3: 'achsensymmetrie',
+  // Grade 3 word problem chip routes to story problems ('rechengeschichten')
+  sachaufgaben_k3: 'rechengeschichten',
+
+  // Grade 4 exceptions:
+  // Grade 4 written multiplication chip dispatches to standard written arithmetic generator ('schriftlich')
+  schriftlich_multiplikation: 'schriftlich',
+  // Grade 4 written division chip dispatches to standard written arithmetic generator ('schriftlich')
+  schriftlich_division: 'schriftlich',
+})
+
+function getExpectedTaskTypeForRouteChip(chip) {
+  return ROUTE_CHIP_TO_GENERATOR_TYPE_EXCEPTIONS[chip] ?? chip
+}
+
 // (c) User-selected task-type list passed to generateUniversalMathArbeitsblatt
 // is never overwritten/reduced by defaults, preserving explicit singletons, multi-selections,
 // and requested order.
@@ -178,6 +212,8 @@ for (const route of MATH_TOPIC_ROUTES) {
   const defaults = topicConfig.defaultTaskTypes || []
 
   // 1. Singleton selection verification: exactly 1 section generated; does not collapse to multi-item defaults
+  // Strict identity assertion using independent test-owned fixture mapping
+  const routeSingletons = new Map()
   for (const t of route.types) {
     const sheet = generateUniversalMathArbeitsblatt({
       grade: route.grade,
@@ -189,12 +225,28 @@ for (const route of MATH_TOPIC_ROUTES) {
       Array.isArray(sheet.tasks) && sheet.tasks.length === 1,
       'Route ' + route.id + ' with singleton [' + t + '] must generate exactly 1 task section, got ' + (sheet.tasks ? sheet.tasks.length : 0)
     )
+    const generatedTask = sheet.tasks[0]
+    const expectedType = getExpectedTaskTypeForRouteChip(t)
+    assert.equal(
+      generatedTask.type,
+      expectedType,
+      'Route ' + route.id + ' singleton [' + t + '] must generate task.type ' + expectedType + ', got ' + generatedTask.type
+    )
+    routeSingletons.set(t, { type: generatedTask.type, title: generatedTask.title })
     if (defaults.length > 1) {
       assert(
         sheet.tasks.length < defaults.length,
         'Route ' + route.id + ' singleton selection must not be replaced by multi-type defaults (' + defaults.join(',') + ')'
       )
     }
+  }
+
+  // Distinctness check across distinct route types: no two distinct types produce identical (type, title) signature
+  const signatures = new Set()
+  for (const [t, info] of routeSingletons.entries()) {
+    const sig = info.type + '::' + info.title
+    assert(!signatures.has(sig), 'Route ' + route.id + ' distinct type ' + t + ' produced collided task signature ' + sig)
+    signatures.add(sig)
   }
 
   // 2. Multi-selection & reversed order: selection order preserved across sections
@@ -225,6 +277,19 @@ for (const route of MATH_TOPIC_ROUTES) {
       reverseSelection.length,
       'Reverse selection length mismatch for route ' + route.id
     )
+
+    // Hardening: Verify forward and reverse sheets match each requested task type's expected identity independently
+    for (let i = 0; i < forwardSelection.length; i++) {
+      const expectedFwd = routeSingletons.get(forwardSelection[i])
+      const actualFwd = forwardSheet.tasks[i]
+      assert.equal(actualFwd.type, expectedFwd.type, 'Forward task[' + i + '] type mismatch for route ' + route.id)
+      assert.equal(actualFwd.title, expectedFwd.title, 'Forward task[' + i + '] title mismatch for route ' + route.id)
+
+      const expectedRev = routeSingletons.get(reverseSelection[i])
+      const actualRev = reverseSheet.tasks[i]
+      assert.equal(actualRev.type, expectedRev.type, 'Reverse task[' + i + '] type mismatch for route ' + route.id)
+      assert.equal(actualRev.title, expectedRev.title, 'Reverse task[' + i + '] title mismatch for route ' + route.id)
+    }
 
     const forwardTitles = forwardSheet.tasks.map(task => task.title)
     const reverseTitles = reverseSheet.tasks.map(task => task.title)
