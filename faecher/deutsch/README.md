@@ -35,3 +35,10 @@ Stand: Block 3 Bearbeitung gestartet. Lineatur und fachdidaktische Komponenten w
   - Vollständige Unterstützung von Umlauten (ä, ö, ü, ß) und langen Sätzen
   - Strikte Trennung von Schüleransicht (leere Schreibzeilen) und Lösungsansicht (grüne Musterbeschriftung auf der Grundlinie)
 - Testabdeckung: `tests/deutsch_abschreiben.test.cjs`.
+
+## Deutsch Klasse 2: Silbentrennung und Rechtschreibung (TASK-025)
+- LehrplanPLUS-Bezug: Sprache und Sprachgebrauch untersuchen Klasse 2 (Sprechsilben als Trennhilfe, Wortbausteine und Wortstamm, Groß- und Kleinschreibung)
+- Silbentrennung (`generateSilbentrennung2Task`): Trennung nach Sprechsilben am Zeilenende mit `-`, geprüfte mehrsilbige Nomen/Verben/Adjektive, Lösungstext mit Zeilenumbruchmarkierung
+- Wortbausteine (`generateWortbausteine2Task`): Morphologische Zerlegung und Synthese (Vorsilben vor-, um-, an-, ab-, ein-; Nachsilben -ig, -lich, -en) mit exakter Invarianz `vorsilbe + stamm + nachsilbe = ergebnis`
+- Groß-/Kleinschreibung (`generateGrossKleinschreibung2Task`): Didaktische Fehlersätze mit systematischer Korrektur von Satzanfängen und Nomen in Lineatur 2
+- SSR-Prüfung: Schüler- und Lösungsblätter vollständig in Farbe und S/W getestet (`tests/deutsch2_rechtschreibung.test.cjs`).

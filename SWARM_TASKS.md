@@ -146,7 +146,7 @@ Files: `components/deutsch/AbschreibUebungSection.tsx`, `tests/deutsch_abschreib
 Verify: `node tests/deutsch_abschreiben.test.cjs`
 Scope: Kurze Vorlage plus genügend freie Schreibzeilen, Umlaute, lange Wörter, Lineaturwahl und kein abgeschnittener Text. Bestehenden Renderer verwenden.
 
-## TASK-025 [TODO] [COMPLEX] Deutsch 2 Silbentrennung und Rechtschreibung
+## TASK-025 [DONE] [COMPLEX] Deutsch 2 Silbentrennung und Rechtschreibung
 Files: `lib/generators/deutsch/deutschGenerator2Klasse.ts`, `tests/deutsch2_rechtschreibung.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch2_rechtschreibung.test.cjs`
 Scope: Trennstellen, Groß-/Kleinschreibung und Wortbausteine mit geprüftem Wortmaterial, eindeutigen Aufgaben und unabhängigen Erwartungslösungen.

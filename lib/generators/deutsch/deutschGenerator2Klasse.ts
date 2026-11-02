@@ -203,12 +203,18 @@ export function generateWortbausteine2Task(count = 3, topic?: string): Generated
     ergebnis: b.ergebnis,
   }))
 
+  const solutionItems = items.map((it) => ({
+    id: it.id,
+    ergebnis: it.ergebnis,
+  }))
+
   return {
     id: 1,
     type: 'wortbausteine_k2',
     title: 'Wortbausteine zusammensetzen',
     instruction: 'Füge die Bausteine (Vorsilbe, Wortstamm, Nachsilbe) zu einem neuen Wort zusammen:',
     items,
+    solutionItems,
   }
 }
 
@@ -244,12 +250,19 @@ export function generateGrossKleinschreibung2Task(count = 2, topic?: string): Ge
     fehlerWort: s.fehlerWort,
   }))
 
+  const solutionItems = items.map((it) => ({
+    id: it.id,
+    korrigierterSatz: it.satz,
+    fehlerWort: it.fehlerWort,
+  }))
+
   return {
     id: 1,
     type: 'gross_kleinschreibung_k2',
     title: 'Groß- und Kleinschreibung',
     instruction: 'In diesem Satz sind Wörter kleingeschrieben worden! Schreibe den Satz fehlerfrei in die Lineatur:',
     items,
+    solutionItems,
   }
 }
 
@@ -370,12 +383,20 @@ export function generateSilbentrennung2Task(count = 3, topic?: string): Generate
     silbenAnzahl: w.silben.length,
   }))
 
+  const solutionItems = items.map((it) => ({
+    id: it.id,
+    wort: it.wort,
+    getrennt: it.getrennt,
+    silbenAnzahl: it.silbenAnzahl,
+  }))
+
   return {
     id: 1,
     type: 'silbentrennung_k2',
     title: 'Wörter in Silben trennen',
     instruction: 'Trenne die Wörter mit einem Trennstrich am Zeilenende nach Sprechsilben:',
     items,
+    solutionItems,
   }
 }
 
