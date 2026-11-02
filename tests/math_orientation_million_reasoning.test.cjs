@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 1: Zahlen und Operationen (Klasse 4)
+// 1.1 Zahlen strukturieren und Zahlbeziehungen verstehen:
+// "Die Schülerinnen und Schüler orientieren sich im Zahlenraum bis 1.000.000, lesen und schreiben große Zahlen stellenwertgerecht, runden sachangemessen und bestimmen Nachbarzahlen."
+//
+// TASK-017 Prüfumfang:
+// - Stellenwerte & Zahlenstrahl: M, HT, ZT, T, H, Z, E; Zahlenstrahl mit 10 äquidistanten Intervallen im ZR 1.000.000.
+// - Rundungsgrenzen & Nachbarn: Direkte vs. schrittweise Rundungsfehler (kaskadiertes Runden), untere/obere T- und ZT-Nachbarn, Nachfolgerübertrag kaskadiert bis 1.000.000.
+// - Anforderungsbereiche AB I–III: Stellenwerttafel/Zahlwörter/Zahlenstrahl (AB I), Rundungsfehler/Bündelungsbegründung/Schätzsammlung (AB II), Permutation aller Ziffernzahlen & Rundungsintervalle (AB III).
+// - Unabhängige Zahlableitungen und Formatierungsprüfung (deutsche Tausendertrennung); SSR in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }

@@ -98,5 +98,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Bauplannavigation und Maßstabsvergrößerung/-verkleinerung (AB I), haptische Modelle und Parkettierungsregeln (AB II) sowie Bandornamente und offene Würfelturm-Untersuchungen (AB III)
 - Testabdeckung: 2.592 Items, 14 didaktische Varianten, SVG- und SSR-Rendering in Farbe und S/W (`tests/math_geometry3_reasoning.test.cjs`)
 
+## Klasse 4 Zahlenraum bis Million (TASK-017)
+- LehrplanPLUS-Bezug: Zahlenraum bis 1.000.000, Stellenwertsystem (M, HT, ZT, T, H, Z, E), Zahlenstrahl, Nachbarzahlen, Bündelung und Rundungsregeln
+- Stellenwerte & Randzahlen: Exakte Invarianz für Grenzwerte bis 1.000.000; kaskadierende Stellenüberträge ($999.999 + 1 = 1.000.000$)
+- Rundungsanalyse: Mathematisch-didaktische Unterscheidung zwischen direktem Runden auf HT und fehlerhaftem kaskadiertem Runden über Tausender
+- AB I–III fachlich abgesichert: Stellenwertzerlegung, Zahlwörter und Zahlenstrahl-Interpolation (AB I), Bündelungsnachweise und reale Mengenschätzung (AB II) sowie vollständige Ziffernpermutation ($3! = 6$ Zahlen) und exakte Rundungsintervalle (AB III)
+- Testabdeckung: 2.592 Items, 8 didaktische Varianten, SSR-Rendering in Farbe und S/W (`tests/math_orientation_million_reasoning.test.cjs`)
+
 
 
