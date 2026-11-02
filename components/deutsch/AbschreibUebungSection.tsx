@@ -11,6 +11,8 @@ export interface AbschreibUebungSectionProps {
   silbenschriftAktiv?: boolean
   useLineatur?: boolean
   className?: string
+  jahrgangsstufe?: 1 | 2 | 3 | 4
+  extraZeilen?: number
 }
 
 function parseAbschreibItem(raw: unknown, index: number): AbschreibUebungItemData {
@@ -60,6 +62,8 @@ export const AbschreibUebungSection: React.FC<AbschreibUebungSectionProps> = ({
   isBwMode = false,
   silbenschriftAktiv = true,
   className = '',
+  jahrgangsstufe = 1,
+  extraZeilen = 0,
 }) => {
   const parsedItems = items.map((raw, idx) => parseAbschreibItem(raw, idx))
   if (parsedItems.length === 0) return null
@@ -92,7 +96,7 @@ export const AbschreibUebungSection: React.FC<AbschreibUebungSectionProps> = ({
               </div>
 
               {/* Vorlage: SilbenText frei auf dem Blatt (OHNE innere Box) */}
-              <div className="text-base sm:text-lg font-bold text-slate-900 leading-snug my-1">
+              <div className="text-base sm:text-lg font-bold text-slate-900 leading-snug my-1 break-words">
                 <SilbenText
                   text={item.vorlageSatz}
                   silbenschriftAktiv={silbenschriftAktiv}
@@ -101,15 +105,26 @@ export const AbschreibUebungSection: React.FC<AbschreibUebungSectionProps> = ({
                 />
               </div>
 
-              {/* Ungerahmte Grundschullineatur (Höhe 38px) */}
-              <div className="mt-1.5">
+              {/* Ungerahmte Grundschullineatur */}
+              <div className="mt-1.5 flex flex-col gap-1.5">
                 <GrundschulLineatur
-                  height={38}
+                  height={jahrgangsstufe === 1 ? 40 : 30}
                   solutionText={item.vorlageSatz}
                   isSolution={isSolution}
-                  showHouse={true}
+                  jahrgangsstufe={jahrgangsstufe}
+                  showHouse={jahrgangsstufe <= 2}
                   isBwMode={isBwMode}
                 />
+                {extraZeilen > 0 && Array.from({ length: extraZeilen }).map((_, lineIdx) => (
+                  <GrundschulLineatur
+                    key={`extra-line-${lineIdx}`}
+                    height={jahrgangsstufe === 1 ? 40 : 30}
+                    isSolution={false}
+                    jahrgangsstufe={jahrgangsstufe}
+                    showHouse={jahrgangsstufe <= 2}
+                    isBwMode={isBwMode}
+                  />
+                ))}
               </div>
             </div>
           )

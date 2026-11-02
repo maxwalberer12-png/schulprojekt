@@ -26,3 +26,12 @@ Stand: Block 3 Bearbeitung gestartet. Lineatur und fachdidaktische Komponenten w
   - `generateAnlauteTask`: Gezielte Hör- und Lautschulung mit 4 distinkten Optionen (1 Ziel-Anlaut, 3 Distraktoren), Ausschluss von Zufalls-Dubletten
 - SSR-Prüfung: Schüler- und Lösungsblätter fehlerfrei in Farbe und Schwarz-Weiß (`isBwMode`), vollständige Entkopplung von externen Webfonts
 - Testabdeckung: `tests/deutsch1_silben.test.cjs`.
+
+## Deutsch Klasse 1: Abschreibtexte rendern (TASK-024)
+- LehrplanPLUS-Bezug: Texte verfassen und Sprache untersuchen Klasse 1/2 (Richtiges Abschreiben, Wortgrenzen, Satzzeichen, Schreibmotorik)
+- Renderer `AbschreibUebungSection`:
+  - Vorlagensätze in Silbenschrift (zweifarbig rot/blau im Farbmodus bzw. fett/normal im S/W-Modus) ohne Box-Clipping (`break-words`)
+  - Nahtlose Anbindung der `GrundschulLineatur` mit konfigurierbarer Jahrgangsstufe (1–4) und optionalen Zusatzzeilen (`extraZeilen`) für Kinder mit größerer Schrift
+  - Vollständige Unterstützung von Umlauten (ä, ö, ü, ß) und langen Sätzen
+  - Strikte Trennung von Schüleransicht (leere Schreibzeilen) und Lösungsansicht (grüne Musterbeschriftung auf der Grundlinie)
+- Testabdeckung: `tests/deutsch_abschreiben.test.cjs`.
