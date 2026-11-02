@@ -77,7 +77,7 @@ Files: `lib/generators/mathe/zerlegungAnforderungsbereiche.ts`, `tests/m1_01_zer
 Verify: `node tests/m1_01_zerlegung.test.cjs`
 Scope: Zahlenräume 10/20, Nullzerlegung, Vollständigkeit, Umkehrung und unabhängige Summenprüfung über viele Varianten; vorhandenen Stand erhalten und nur nachgewiesene Fehler beheben.
 
-## TASK-010 [TODO] [COMPLEX] Klasse 1 Addition/Subtraktion und Zehnerübergang
+## TASK-010 [DONE] [COMPLEX] Klasse 1 Addition/Subtraktion und Zehnerübergang
 Files: `lib/generators/mathe/universalMathGenerator.ts`, `tests/math_generator_invariants.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_generator_invariants.test.cjs`
 Scope: Grenzen 0/1/10/20, mit/ohne Übergang, nichtnegative Ergebnisse, exakte Nutzerauswahl und unabhängige Lösungen prüfen. Kein Reparieren durch Entfernen schwieriger Testfälle.

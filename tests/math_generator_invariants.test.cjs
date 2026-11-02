@@ -6,7 +6,7 @@ require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f
 const assert=require('node:assert/strict');
 const {MATH_TOPIC_ROUTES}=require('../lib/curriculum/mathe/mathTopicRoutes.ts');
 const {generateUniversalMathArbeitsblatt}=require('../lib/generators/mathe/universalMathGenerator.ts');
-let seed=22991, checked=0, items=0;
+let seed=22991, checked=0, items=0, broadSweepChecked=0, targetedItems=0, targetedAssertions=0;
 const originalRandom=Math.random;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const eq=(actual,expected,label)=>{checked++;assert.equal(actual,expected,label)};
@@ -128,34 +128,143 @@ try {
   }
  }
 
- // TASK-010: Boundary coverage 0/1/10/20, non-negative results, exact user selection
- const seen10=new Set();
- for(let r=0;r<100;r++){
-  const s=generateUniversalMathArbeitsblatt({grade:1,thema:'k1_zr10_plusminus',selectedTaskTypes:['kopfrechnen'],tasksPerLevel:6});
-  for(const it of s.tasks[0].items){
-   const m=it.match(/(\d+)\s*([+\-])\s*(\d+)\s*=/);
-   assert(m); const a=+m[1], op=m[2], b=+m[3], res=op==='+'?a+b:a-b;
-   assert(res>=0&&res<=10); assert(a<=10&&b<=10);
-   seen10.add(a); seen10.add(b); seen10.add(res);
-  }
- }
- assert(seen10.has(0)&&seen10.has(1)&&seen10.has(10), 'ZR10 boundaries 0, 1, 10 must appear');
- checked += 3;
+ broadSweepChecked = checked;
 
- const seen20=new Set();
- for(let r=0;r<100;r++){
-  const s=generateUniversalMathArbeitsblatt({grade:1,thema:'k1_zr20_ohne_uebergang',selectedTaskTypes:['kopfrechnen'],tasksPerLevel:6});
-  for(const it of s.tasks[0].items){
-   const m=it.match(/(\d+)\s*([+\-])\s*(\d+)\s*=/);
-   assert(m); const a=+m[1], op=m[2], b=+m[3], res=op==='+'?a+b:a-b;
-   assert(res>=0&&res<=20); assert(a<=20&&b<=20);
-   if(op==='+') assert((a%10)+(b%10)<=10, 'No carry in +: '+it);
-   if(op==='-') assert(a>=10?b<=(a-10):a>=b, 'No carry in -: '+it);
-   seen20.add(a); seen20.add(b); seen20.add(res);
+ function assertTargetTask(task, thema, stats) {
+  assert(task && Array.isArray(task.items) && Array.isArray(task.solutionItems), 'Task structure valid');
+  assert(task.items.length === task.solutionItems.length, 'Task items match solutionItems length');
+  assert(task.items.length > 0, 'Task items non-empty');
+  targetedAssertions += 3;
+
+  for(let i=0; i<task.items.length; i++) {
+   targetedItems++;
+   const item = task.items[i];
+   const sol = task.solutionItems[i];
+   assert(typeof item === 'string', 'Item must be string');
+   assert(typeof sol === 'string', 'Solution must be string');
+   targetedAssertions += 2;
+
+   const m = item.match(/^([a-z]\))\s*(\d+)\s*([+\-])\s*(\d+)\s*=\s*___$/);
+   assert(m, `Strict item format [prefix a op b = ___]: ${item}`);
+   const prefix = m[1], a = +m[2], op = m[3], b = +m[4];
+   const expected = op === '+' ? a + b : a - b;
+   assert(expected >= 0, `Result non-negative: ${item}`);
+   assert(sol === `${prefix} ${a} ${op} ${b} = ${expected}`, `Exact paired solution: ${sol}`);
+   targetedAssertions += 3;
+
+   if(stats) {
+    stats.observedOps.add(op);
+    stats.seenNumbers.add(a);
+    stats.seenNumbers.add(b);
+    stats.seenNumbers.add(expected);
+    stats.seenResults.add(expected);
+   }
+
+   if(thema === 'k1_zr10_plusminus') {
+    assert(a <= 10 && b <= 10 && expected <= 10, `ZR10 bounds [<=10]: ${item}`);
+    targetedAssertions++;
+   } else if(thema === 'k1_zr20_ohne_uebergang') {
+    assert(a <= 20 && b <= 20 && expected <= 20, `ZR20 bounds [<=20]: ${item}`);
+    if(op === '+') assert((a % 10) + (b % 10) <= 10, `No carry in +: ${item}`);
+    if(op === '-') assert(a >= 10 ? b <= (a - 10) : a >= b, `No carry in -: ${item}`);
+    targetedAssertions += 2;
+   } else if(thema === 'k1_zr20_mit_uebergang') {
+    assert(a <= 20 && b <= 20 && expected <= 20, `ZR20 bounds [<=20]: ${item}`);
+    if(op === '+') assert(expected > 10 && a < 10 && b < 10, `Mit Übergang + strictly crossing: ${item}`);
+    if(op === '-') assert(a > 10 && expected < 10 && b < 10, `Mit Übergang - strictly crossing: ${item}`);
+    targetedAssertions += 2;
+   } else {
+    assert.fail(`Unknown thema: ${thema}`);
+   }
   }
  }
- assert(seen20.has(0)&&seen20.has(1)&&seen20.has(10)&&seen20.has(20), 'ZR20 boundaries 0, 1, 10, 20 must appear');
- checked += 4;
+
+ // TASK-010: Targeted Grade 1 Kopfrechnen verification across 100 deterministic runs per topic
+ const stats10 = { observedOps: new Set(), seenNumbers: new Set(), seenResults: new Set() };
+ for(let r=0; r<100; r++) {
+  const s = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr10_plusminus', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+  assertTargetTask(s.tasks[0], 'k1_zr10_plusminus', stats10);
+ }
+ assert(stats10.observedOps.has('+') && stats10.observedOps.has('-'), 'ZR10 must exercise both + and -');
+ assert(stats10.seenNumbers.has(0) && stats10.seenNumbers.has(1) && stats10.seenNumbers.has(10), 'ZR10 boundaries 0, 1, 10 must appear');
+ targetedAssertions += 2;
+
+ const stats20Ohne = { observedOps: new Set(), seenNumbers: new Set(), seenResults: new Set() };
+ for(let r=0; r<100; r++) {
+  const s = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_ohne_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+  assertTargetTask(s.tasks[0], 'k1_zr20_ohne_uebergang', stats20Ohne);
+ }
+ assert(stats20Ohne.observedOps.has('+') && stats20Ohne.observedOps.has('-'), 'ZR20 ohne Übergang must exercise both + and -');
+ assert(stats20Ohne.seenNumbers.has(0) && stats20Ohne.seenNumbers.has(1) && stats20Ohne.seenNumbers.has(10) && stats20Ohne.seenNumbers.has(20), 'ZR20 ohne Übergang boundaries 0, 1, 10, 20 must appear');
+ targetedAssertions += 2;
+
+ const stats20Mit = { observedOps: new Set(), seenNumbers: new Set(), seenResults: new Set() };
+ for(let r=0; r<100; r++) {
+  const s = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_mit_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+  assertTargetTask(s.tasks[0], 'k1_zr20_mit_uebergang', stats20Mit);
+ }
+ assert(stats20Mit.observedOps.has('+') && stats20Mit.observedOps.has('-'), 'ZR20 mit Übergang must exercise both + and -');
+ assert(stats20Mit.seenResults.has(2) && stats20Mit.seenResults.has(18), 'ZR20 mit Übergang crossing boundary results 2 and 18 must appear');
+ targetedAssertions += 2;
+
+ // Negative probes on real task copies using the SAME validator
+ const realSheetOhne = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_ohne_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+ const prodTaskOhne = realSheetOhne.tasks[0];
+ assertTargetTask(prodTaskOhne, 'k1_zr20_ohne_uebergang');
+
+ const realSheetMit = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_mit_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+ const prodTaskMit = realSheetMit.tasks[0];
+ assertTargetTask(prodTaskMit, 'k1_zr20_mit_uebergang');
+
+ // 1. Corrupt answer on production task copy -> must reject
+ const taskCorrupted = JSON.parse(JSON.stringify(prodTaskMit));
+ const originalSol = taskCorrupted.solutionItems[0];
+ taskCorrupted.solutionItems[0] = taskCorrupted.solutionItems[0].replace(/=\s*\d+$/, '= 999');
+ assert.notEqual(taskCorrupted.solutionItems[0], originalSol, 'Mutation must change data');
+ assert.throws(() => assertTargetTask(taskCorrupted, 'k1_zr20_mit_uebergang'), /Exact paired solution|Result non-negative/);
+ targetedAssertions += 2;
+
+ // 2. Remove answer / solution mismatch on production task copy -> must reject
+ const taskMissingAnswer = JSON.parse(JSON.stringify(prodTaskMit));
+ const originalItemsLen = taskMissingAnswer.solutionItems.length;
+ taskMissingAnswer.solutionItems.pop();
+ assert.notEqual(taskMissingAnswer.solutionItems.length, originalItemsLen, 'Mutation must change data');
+ assert.throws(() => assertTargetTask(taskMissingAnswer, 'k1_zr20_mit_uebergang'), /Task items match solutionItems length/);
+ targetedAssertions += 2;
+
+ // 3. Replace real items with 15-3 and 6+2 keeping their correct answers in mit_uebergang -> must reject genuine carry check
+ const taskMitDisguisedSub = JSON.parse(JSON.stringify(prodTaskMit));
+ const origSubItem = taskMitDisguisedSub.items[0];
+ taskMitDisguisedSub.items[0] = 'a) 15 - 3 = ___';
+ taskMitDisguisedSub.solutionItems[0] = 'a) 15 - 3 = 12';
+ assert.notEqual(taskMitDisguisedSub.items[0], origSubItem, 'Mutation must change data');
+ assert.throws(() => assertTargetTask(taskMitDisguisedSub, 'k1_zr20_mit_uebergang'), /Mit Übergang - strictly crossing/);
+ targetedAssertions += 2;
+
+ const taskMitDisguisedAdd = JSON.parse(JSON.stringify(prodTaskMit));
+ const origAddItem = taskMitDisguisedAdd.items[0];
+ taskMitDisguisedAdd.items[0] = 'a) 6 + 2 = ___';
+ taskMitDisguisedAdd.solutionItems[0] = 'a) 6 + 2 = 8';
+ assert.notEqual(taskMitDisguisedAdd.items[0], origAddItem, 'Mutation must change data');
+ assert.throws(() => assertTargetTask(taskMitDisguisedAdd, 'k1_zr20_mit_uebergang'), /Mit Übergang \+ strictly crossing/);
+ targetedAssertions += 2;
+
+ // 4. Mutate actual noCarry task to 17-8 and 9+2, both still in ZR20 -> reject the transition itself
+ const taskOhneMutatedSub = JSON.parse(JSON.stringify(prodTaskOhne));
+ const origOhneSub = taskOhneMutatedSub.items[0];
+ taskOhneMutatedSub.items[0] = 'a) 17 - 8 = ___';
+ taskOhneMutatedSub.solutionItems[0] = 'a) 17 - 8 = 9';
+ assert.notEqual(taskOhneMutatedSub.items[0], origOhneSub, 'Mutation must change data');
+ assert.throws(() => assertTargetTask(taskOhneMutatedSub, 'k1_zr20_ohne_uebergang'), /No carry in -/);
+ targetedAssertions += 2;
+
+ const taskOhneMutatedAdd = JSON.parse(JSON.stringify(prodTaskOhne));
+ const origOhneAdd = taskOhneMutatedAdd.items[0];
+ taskOhneMutatedAdd.items[0] = 'a) 9 + 2 = ___';
+ taskOhneMutatedAdd.solutionItems[0] = 'a) 9 + 2 = 11';
+ assert.notEqual(taskOhneMutatedAdd.items[0], origOhneAdd, 'Mutation must change data');
+ assert.throws(() => assertTargetTask(taskOhneMutatedAdd, 'k1_zr20_ohne_uebergang'), /No carry in \+/);
+ targetedAssertions += 2;
 
  const testSelections=[
   ['kopfrechnen'],
@@ -172,4 +281,4 @@ try {
   checked += sel.length + 1;
  }
 }finally{Math.random=originalRandom;}
-console.log(`PASS: ${items} generated items, ${checked} independent arithmetic/representation invariants; 46 existing topics, 40 variants each. No curriculum/layout acceptance implied.`);
+console.log(`PASS: Broad-sweep: ${items} generated items, ${broadSweepChecked} checked invariants across ${MATH_TOPIC_ROUTES.length} existing topics (40 variants each). Targeted Grade 1 Kopfrechnen: ${targetedItems} item validations including mutation attempts; 100 deterministic runs per topic + negative probes (${targetedAssertions} explicitly counted successful checks). No curriculum/layout acceptance implied.`);
