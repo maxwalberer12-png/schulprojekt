@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 1: Zahlen und Operationen (Klasse 4)
+// 1.2 Schriftliche Rechenverfahren verstehen und anwenden:
+// "Die Schülerinnen und Schüler multiplizieren mehrstellige Zahlen schriftlich, verstehen die Zerlegung in Teilprodukte nach dem Distributivgesetz und begründen Stellenwertverschiebungen."
+//
+// TASK-018 Prüfumfang:
+// - Teilprodukte & Nullziffern: Zerlegung in Zehner- und Einerteilprodukte (inkl. Einer = 0), Überträge stellenweise abgesichert.
+// - Stellenwertverschiebung: Erkennung und Analyse des Stellenwertfehlers (Zehner als Einer addiert -> Differenz genau 9 * a * tens).
+// - Anforderungsbereiche AB I–III: Ein-/mehrstellige schriftliche Multiplikation (AB I), Stellenwertfehler & Überschlagskontrolle (AB II), vollständige Ziffernsummen-Faktorsuche mit Produktinvarianz (+9a) (AB III).
+// - Unabhängige Produkt- und Summenberechnung; SSR in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }

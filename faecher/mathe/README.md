@@ -105,5 +105,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Stellenwertzerlegung, Zahlwörter und Zahlenstrahl-Interpolation (AB I), Bündelungsnachweise und reale Mengenschätzung (AB II) sowie vollständige Ziffernpermutation ($3! = 6$ Zahlen) und exakte Rundungsintervalle (AB III)
 - Testabdeckung: 2.592 Items, 8 didaktische Varianten, SSR-Rendering in Farbe und S/W (`tests/math_orientation_million_reasoning.test.cjs`)
 
+## Klasse 4 Multiplikation (TASK-018)
+- LehrplanPLUS-Bezug: Schriftliche Multiplikation mit ein- und mehrstelligen Faktoren, Distributivgesetz, Stellenwertverschiebung und Überschlag
+- Teilprodukte & Nullstellen: Explizite Zerlegung in Zehner- und Einerprodukte ($a \cdot (10t + u) = a \cdot 10t + a \cdot u$), saubere Behandlung von Null-Einern ($u = 0$)
+- Stellenwert-Fehleranalyse: Präzise didaktische Modellierung des typischen Fehlers (vergessene Zehnerverschiebung erzeugt ein um $9 \cdot a \cdot t$ zu kleines Resultat)
+- AB I–III fachlich abgesichert: Schriftliches Rechenverfahren mit Überträgen (AB I), Stellenwertverschiebung und Grenzen des Überschlags (AB II) sowie erschöpfende Suche aller Faktoren mit gegebener Quersumme und algebraischer Invarianz ($+9a$ je Schritt) (AB III)
+- Testabdeckung: 2.592 Items, 5 didaktische Varianten, SSR-Rendering in Farbe und S/W (`tests/math_multiplication4_reasoning.test.cjs`)
+
 
 
