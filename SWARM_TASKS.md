@@ -84,7 +84,7 @@ Files: `lib/generators/mathe/numberSequenceReasoning.ts`, `tests/math_sequence_r
 Verify: `node tests/math_sequence_reasoning.test.cjs`
 Scope: ZR100, Randzahlen, Nachbarn und eindeutige Folgenregeln; Lösungen unabhängig ableiten, unzulässige Mehrdeutigkeit vermeiden.
 
-## TASK-013 [TODO] [COMPLEX] Klasse 2 Einmaleins und Division
+## TASK-013 [DONE] [COMPLEX] Klasse 2 Einmaleins und Division
 Files: `lib/generators/mathe/multiplicationReasoning.ts`, `tests/math_multiplication_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_multiplication_reasoning.test.cjs`
 Scope: Kern-/Umkehr-/Tauschaufgaben, Restbedingungen und Division durch Null ausschließen; Produkte und Restgleichung unabhängig prüfen.

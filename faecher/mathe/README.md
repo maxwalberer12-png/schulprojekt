@@ -70,5 +70,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Routine-Ergänzungen (AB I), arithmetische Begründung der Parität ($2n + (2m+1) = 2(n+m)+1$) (AB II) sowie offene Folgenregeln mit multipler Fortsetzung und erschöpfender Zielzahlsuche (AB III)
 - Testabdeckung: 2.400 Items, 7 didaktische Varianten, SSR-Prüfung in Farbe und S/W (`tests/math_sequence_reasoning.test.cjs`)
 
+## Klasse 2 Einmaleins und Division (TASK-013)
+- LehrplanPLUS-Bezug: Kernaufgaben (1, 2, 5, 10), Ableitungsstrategien (Schrittweise, Nachbar-/Quadrataufgaben), Division als Umkehrung und mit Rest
+- Kern- und Tauschaufgaben: Systematische Absicherung der Kernreihen; Ableitung abgeleiteter Reihen (3, 4, 6, 7, 8, 9) ohne Neuzählen
+- Division & Restbedingungen: Strikter Ausschluss einer Division durch 0; bei Division mit Rest gilt stets $0 < \text{Rest} < \text{Divisor}$ und exakte Invarianz $\text{Dividend} = \text{Divisor} \cdot \text{Quotient} + \text{Rest}$
+- AB I–III fachlich abgesichert: Routine-Multiplikation/-Division inkl. Nullfaktor (AB I), Ableitungsbegründungen mit Punktefeld/Zeichnung & Fehleranalyse (AB II) sowie vollständige Faktorisierung und proportionale Invarianzprüfung (AB III)
+- Testabdeckung: 4.800 Items über Multiplikation und Division, SSR-Prüfung in Farbe und S/W (`tests/math_multiplication_reasoning.test.cjs`)
+
 
 

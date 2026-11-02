@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 1: Zahlen und Operationen (Klasse 2)
+// 1.3 Multiplikation und Division verstehen und anwenden:
+// "Die Schülerinnen und Schüler nutzen Kernaufgaben (mit 1, 2, 5, 10) und Quadratzahlaufgaben zum Ableiten weiterer Aufgaben, verstehen Umkehrungen und führen Divisionen mit und ohne Rest durch."
+//
+// TASK-013 Prüfumfang:
+// - Kern-/Umkehr-/Tauschaufgaben: 2er-, 5er-, 10er-Reihen und Ableitung nicht-Kernaufgaben (+/- Gruppen, Quadrate).
+// - Division & Rest: Ausschluss Division durch Null, Restbedingung 0 < Rest < Divisor, Dividend = Divisor * Quotient + Rest.
+// - Anforderungsbereiche AB I–III: Grundrechenarten/Nullprodukt (AB I), Ableitungen/Fehlersuche/Rest (AB II), alle Aufgaben mit Zielwert & Verdopplungsregeln (AB III).
+// - Unabhängige Lösungs- und Gleichungsprüfung; SSR in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }
