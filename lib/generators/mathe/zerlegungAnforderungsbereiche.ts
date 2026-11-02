@@ -33,7 +33,10 @@ export function generateDecompositionInvestigation(count: number, mode: MathDema
     if (level === 'AB_I') {
       solutionItems.push(`${left} + ${right} = ${total}`)
     } else if (level === 'AB_II') {
-      solutionItems.push(`${left + change!} + ${right - change!} = ${total}. Links kommen ${change} dazu, rechts gehen ${change} weg. Es werden nur Plättchen von rechts nach links verschoben, keine hinzugefügt oder weggenommen. Deshalb bleibt die Summe gleich. Auch eine passende Zeichnung oder mündliche Erklärung gilt.`)
+      const movement = change === 1
+        ? 'Links kommt 1 Plättchen dazu, rechts geht 1 Plättchen weg.'
+        : `Links kommen ${change} Plättchen dazu, rechts gehen ${change} Plättchen weg.`
+      solutionItems.push(`${left + change!} + ${right - change!} = ${total}. ${movement} Es werden nur Plättchen von rechts nach links verschoben, keine hinzugefügt oder weggenommen. Deshalb bleibt die Summe gleich. Auch eine passende Zeichnung oder mündliche Erklärung gilt.`)
     } else {
       const pairs = Array.from({ length: total + 1 }, (_, a) => `${a} + ${total - a} = ${total}`)
       solutionItems.push(`Eine mögliche Reihenfolge: ${pairs.join('; ')}. Vollständig sind ${total + 1} verschiedene Paare einschließlich der Null. Begründung: Links werden alle Zahlen von 0 bis ${total} einmal verwendet; rechts ist jeweils die Ergänzung. Andere Reihenfolgen, Zeichnungen und passende mündliche Begründungen gelten ebenfalls.`)

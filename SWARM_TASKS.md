@@ -72,7 +72,7 @@ Files: `lib/curriculum/mathe/mathTopicRoutes.ts`, `tests/math_curriculum_boundar
 Verify: `node tests/math_curriculum_boundaries.test.cjs`
 Scope: Aktuelle offizielle Kompetenzbereiche 1/2 und 3/4 gegen bestehenden Abgleich prüfen; nur belegte Lücken korrigieren. Sichtbare Chips gehören zum Thema; Nutzerwahl darf nicht überschrieben werden. Keine Vollabdeckung ohne Belege behaupten.
 
-## TASK-009 [TODO] [STANDARD] Klasse 1 Zahlzerlegung und Nullfälle
+## TASK-009 [DONE] [STANDARD] Klasse 1 Zahlzerlegung und Nullfälle
 Files: `lib/generators/mathe/zerlegungAnforderungsbereiche.ts`, `tests/m1_01_zerlegung.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/m1_01_zerlegung.test.cjs`
 Scope: Zahlenräume 10/20, Nullzerlegung, Vollständigkeit, Umkehrung und unabhängige Summenprüfung über viele Varianten; vorhandenen Stand erhalten und nur nachgewiesene Fehler beheben.

@@ -44,9 +44,13 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - Automatischer Re-Roll bei ungültigen Aufgaben; Fehler-Logging und Diagnose im Dev-Modus
 
 ## Zahlzerlegung und Nullfälle (TASK-009)
-- Zahlzerlegungen im ZR 10 und ZR 20 inkl. expliziter Nullfälle (0 + n / n + 0)
-- Anforderungsbereiche AB I–III mit systematischer Vollständigkeit aller Zerlegungspaare und Summeninvarianz beim Plättchentausch
-- Schrittzerlegungen im ZR 20 (Zehnerstopp zur 10 bei Addition und Subtraktion) über deterministische Generatoren abgesichert (`tests/m1_01_zerlegung.test.cjs`)
+- Erneute Einzelprüfung: echte Generatorausgaben für Rechenhaus-Dachzahlen 3/5/10/20 und Parsererhalt; vollständige Paare des systematischen Hauses einschließlich beider Nullfälle. Schüttelbox-Punktzahlen für alle linken Anzahlen 0–10 auf Schüler- und Lösungsseite geprüft.
+- Der Untersuchungsbaustein erzeugt bewusst Gesamtzahlen 3–7, nicht jede Gesamtzahl bis 20. Alle fünf Gesamtzahlen, beide Verschiebungen 1/2 und Nullsummanden treten im deterministischen Test tatsächlich auf. Alle Lösungen werden unabhängig nachgerechnet; Vollständigkeit wird als exakte Paarmenge geprüft, ohne pädagogisch gültige andere Reihenfolgen auszuschließen.
+- Ein zunächst vom Worker ergänzter Scheintest, der nur eine selbst erzeugte Orakelliste für 0/1/10/20 prüfte, wurde vor Abnahme entfernt und durch Aufrufe des wirklichen Generators ersetzt. Doppelte Punktzähltests wurden nicht übernommen. Dieselbe Vollständigkeitsassertion erkennt eine gelöschte sowie eine verfälschte Gleichung.
+- Konkreter Sprachfehler in AB II mit rotem Regressionstest reproduziert und behoben: „Links kommt 1 Plättchen … / rechts geht 1 Plättchen …“, bei zwei Plättchen korrekt im Plural. Rechenlogik unverändert.
+- Eigene Prüfungen: `node tests/m1_01_zerlegung.test.cjs`, angrenzend `node tests/math_demand_areas.test.cjs`, Typecheck und Diff-Check bestanden. Zufallsüberschreibung wird auch bei Testfehlern zurückgesetzt. Schrittzerlegungen im ZR20 prüfen beide Rechenschritte unabhängig.
+- Echter normaler UI-Weg für AB I, II, III und gemischt auf Schüler-/Lösungsseite geprüft; bei gemischt mit drei Einträgen alle drei Bereiche vorhanden. Repräsentative Ansichten selbst betrachtet, keine Lösungserklärung im Schülerblatt. Im berechneten Drucklayout zwei freie Zeichenfelder mit jeweils 96 px und kein Überlauf des gemischten Beispiels; keine pauschale Papierdrucker-/Mengenfreigabe daraus ableiten.
+- Live-Belege: `C:/Users/maxwa/AppData/Local/hermes/cache/scratch/task009-live-demand-modes.json` und `task009-live-mixed-print-geometry.json`. Unabhängiges Abschlussreview ohne Blocker bestanden; TASK-009 ist im beschriebenen Umfang abgenommen. Nächster Einstieg TASK-010.
 
 ## Klasse 1 Addition/Subtraktion und Zehnerübergang (TASK-010)
 - Vollständige Randwert-Abdeckung für Grenzen 0, 1, 10 und 20 im ZR 10 und ZR 20

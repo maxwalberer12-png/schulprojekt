@@ -1,7 +1,15 @@
 const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript')
 const assert=require('node:assert/strict'),resolve=Module._resolveFilename
 Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?path.join(__dirname,'..',name.slice(2)):name,...args)}
-for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,f)
+for (const ext of ['.ts', '.tsx']) require.extensions[ext] = (m, f) => m._compile(ts.transpileModule(fs.readFileSync(f, 'utf8'), {
+  fileName: f,
+  transformers: { before: [context => source => {
+    const visit = node => ts.isJsxAttribute(node) && ['jsx', 'global'].includes(node.name.getText(source))
+      ? undefined : ts.visitEachChild(node, visit, context)
+    return ts.visitNode(source, visit)
+  }] },
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2020 }
+}).outputText, f)
 const React=require('react'),{renderToStaticMarkup:render}=require('react-dom/server')
 const {generateUniversalMathArbeitsblatt}=require('../lib/generators/mathe/universalMathGenerator.ts')
 const {generateDecompositionInvestigation}=require('../lib/generators/mathe/zerlegungAnforderungsbereiche.ts')
@@ -49,7 +57,17 @@ assert.equal(wallFields.length,1)
 assert(wallFields.every(m=>Number(m[0].match(/height="([\d.]+)"/)[1])>=24),'Wall digit fields need at least 24 CSS-px of writing height')
 
 // TASK-009: Verify decomposition investigation across AB I-III, zero decompositions, completeness, and ZR20 step decompositions
+// 1. Rigorous oracle check across 100 seeds with distinct AB modes
+function verifyCompletePairs(solution, total) {
+  const actual = [...solution.matchAll(/(\d+) \+ (\d+) = (\d+)/g)]
+    .map(match => match.slice(1).map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const expected = Array.from({ length: total + 1 }, (_, left) => [left, total - left, total])
+  assert.deepEqual(actual, expected, 'Every decomposition must occur exactly once with the correct sum, independent of listing order')
+}
+try {
 let seenZero = false
+const seenTotals = new Set()
+const seenChanges = new Set()
 for (let run = 1; run <= 100; run++) {
   let seed = run
   Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
@@ -60,23 +78,60 @@ for (let run = 1; run <= 100; run++) {
     for (const [idx, item] of task.items.entries()) {
       assert.equal(item.left + item.right, item.total, 'Left + right must equal total')
       assert(item.left >= 0 && item.right >= 0 && item.total <= 10, 'Numbers must be in valid range')
+      seenTotals.add(item.total)
       if (item.left === 0 || item.right === 0) seenZero = true
+      if (item.level === 'AB_I') {
+        assert.equal(task.solutionItems[idx], `${item.left} + ${item.right} = ${item.total}`, 'AB I solution must match direct addition')
+      }
       if (item.level === 'AB_II') {
         assert(item.change >= 1 && item.change <= 2, 'Change must be 1 or 2')
+        seenChanges.add(item.change)
+        assert(item.right >= item.change, 'Shifted counters cannot exceed available right pile')
         assert.equal(item.left + item.change + (item.right - item.change), item.total, 'Sum invariance must hold')
+        const expectedStart = `${item.left + item.change} + ${item.right - item.change} = ${item.total}.`
+        assert(task.solutionItems[idx].startsWith(expectedStart), 'AB II solution must display transformed equation')
+        const movement = item.change === 1
+          ? 'Links kommt 1 Plättchen dazu, rechts geht 1 Plättchen weg.'
+          : 'Links kommen 2 Plättchen dazu, rechts gehen 2 Plättchen weg.'
+        assert(task.solutionItems[idx].includes(movement), 'Explanation must use singular/plural matching the number of counters')
       }
       if (item.level === 'AB_III') {
-        const pairs = [...task.solutionItems[idx].matchAll(/(\d+) \+ (\d+) = (\d+)/g)]
-        assert.equal(pairs.length, item.total + 1, 'All total + 1 pairs must be listed')
-        assert.equal(new Set(pairs.map(p => p[1])).size, item.total + 1, 'All first summands must be unique')
-        for (const pair of pairs) {
-          assert.equal(Number(pair[1]) + Number(pair[2]), item.total)
-        }
+        verifyCompletePairs(task.solutionItems[idx], item.total)
+        assert(task.solutionItems[idx].includes('Andere Reihenfolgen'), 'Correct alternative pupil orderings must remain explicitly accepted')
       }
     }
   }
 }
 assert(seenZero, 'Zero decomposition cases (Nullfälle) must occur in generated variants')
+assert.deepEqual([...seenChanges].sort(), [1, 2], 'Both 1 and 2 counter shifts must occur in AB II')
+assert.deepEqual([...seenTotals].sort((a, b) => a - b), [3, 4, 5, 6, 7], 'All target totals in the documented investigation range must actually occur')
+const probe = generateDecompositionInvestigation(1, 'AB_III')
+const probeSolution = probe.solutionItems[0], probeTotal = probe.items[0].total
+verifyCompletePairs(probeSolution, probeTotal)
+for (const replacement of ['', '99 + 99 = 99']) {
+  const corrupted = probeSolution.replace(/\d+ \+ \d+ = \d+/, replacement)
+  assert.notEqual(corrupted, probeSolution, 'Negative probe must change actual generated solution text')
+  assert.throws(() => verifyCompletePairs(corrupted, probeTotal), /Every decomposition/, 'Missing or incorrect pair must fail the same completeness assertion')
+}
+
+// 2. Actual production boundary cases, not assertions about a locally built oracle.
+// Totals 0/1 are not generated by the investigation's documented 3..7 scope;
+// zero/one summands are already exercised through the real ShakeBoxSVG above.
+for (const roof of [3, 5, 10, 20]) {
+  const task = generateConsistentRechenhaeuser(1, roof, [{ roof }], true, false)
+  const house = task.items[0]
+  assert.equal(house.roof, roof, 'Seeded boundary roof must survive the real generator')
+  assert(house.floors.length > 0, 'Boundary house must contain real exercise rows')
+  for (const floor of house.floors) {
+    assert.equal(floor.left + floor.right, roof, 'Independently recompute each generated row')
+    assert(floor.left >= 0 && floor.right >= 0 && floor.left <= roof && floor.right <= roof)
+  }
+  assert.deepEqual(parseRechenhausData(house).floors, house.floors, 'Renderer parser must preserve boundary answers')
+}
+const systematic = generateConsistentRechenhaeuser(1, 10, undefined, true, true).items[0]
+assert.deepEqual(systematic.floors.map(({ left, right }) => [left, right]),
+  Array.from({ length: systematic.roof + 1 }, (_, left) => [left, systematic.roof - left]),
+  'Real systematic house must enumerate every pair including both zero cases')
 
 // ZR20 Zehnerstopp step decompositions
 for (let run = 1; run <= 50; run++) {
@@ -97,5 +152,7 @@ for (let run = 1; run <= 50; run++) {
     }
   }
 }
+
+} finally { Math.random = originalRandom }
 
 console.log('PASS M1-01: complete systematic decompositions incl. zero; 0..10 partner pools; visible dot counts; exploratory student prompt without solution')
