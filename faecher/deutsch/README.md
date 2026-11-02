@@ -17,3 +17,12 @@ Stand: Block 3 Bearbeitung gestartet. Lineatur und fachdidaktische Komponenten w
   - Lineatur 4 (Klasse 4): Klassische 1-Linien-Schreiblinie (24px Höhe) ohne Haus.
 - Druck- und Farbmodi: Vollständige S/W-Unterstützung (`isBwMode`) mit kontrastreichen Graustufen; keine externen Schriftarten (Google Fonts o.ä.) eingebunden; Vorlagen- und Lösungsanzeige direkt auf der Grundlinie (`dominantBaseline="alphabetic"`).
 - Testabdeckung: `tests/deutsch_lineatur.test.cjs`.
+
+## Deutsch Klasse 1: Silben und Lautzuordnung (TASK-023)
+- LehrplanPLUS-Bezug: Sprechen und Zuhören (Phonologische Bewusstheit) und Schriftspracherwerb Klasse 1/2 (Silben schwingen, Laut-Buchstaben-Zuordnung)
+- Wortschatz-Integrität: Eindeutige Silbenzerlegung und konsistente Anlaute für den Grundwortschatz `DEUTSCH_WORTLISTE_KLASSE_1`; jedes Wort besitzt gültigen Artikel und geprüfte Vokale/Silben
+- Aufgabengeneratoren:
+  - `generateSilbenboegenTask`: Rhythmische Silbenanalyse, Ausbalancierung nach 1-, 2- und 3-Silbern, getrennte Lösung mit Mittelpunkt (` · `) und genaue Silbenzählung
+  - `generateAnlauteTask`: Gezielte Hör- und Lautschulung mit 4 distinkten Optionen (1 Ziel-Anlaut, 3 Distraktoren), Ausschluss von Zufalls-Dubletten
+- SSR-Prüfung: Schüler- und Lösungsblätter fehlerfrei in Farbe und Schwarz-Weiß (`isBwMode`), vollständige Entkopplung von externen Webfonts
+- Testabdeckung: `tests/deutsch1_silben.test.cjs`.
