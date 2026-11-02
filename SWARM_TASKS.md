@@ -67,7 +67,7 @@ Scope: Bestehenden echten Browsercheck um Tastatur, Umschalter und S/W-Print erw
 
 # Block 2 – Mathematik Klassen 1–4
 
-## TASK-008 [TODO] [COMPLEX] Lehrplanmatrix und fachliche Themen-Grenzen
+## TASK-008 [DONE] [COMPLEX] Lehrplanmatrix und fachliche Themen-Grenzen
 Files: `lib/curriculum/mathe/mathTopicRoutes.ts`, `tests/math_curriculum_boundaries.test.cjs`, `faecher/mathe/LEHRPLAN_ABGLEICH.md`
 Verify: `node tests/math_curriculum_boundaries.test.cjs`
 Scope: Aktuelle offizielle Kompetenzbereiche 1/2 und 3/4 gegen bestehenden Abgleich prüfen; nur belegte Lücken korrigieren. Sichtbare Chips gehören zum Thema; Nutzerwahl darf nicht überschrieben werden. Keine Vollabdeckung ohne Belege behaupten.

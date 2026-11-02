@@ -2,6 +2,15 @@
 
 Stand: 29.10.2026. Laufende Prüfung, keine Gesamtfreigabe.
 
+## Erneute Einzelabnahme TASK-008
+
+- Beide offiziellen Fachlehrpläne erneut im echten Browser geöffnet: Doppeljahrgänge M1/2 und M3/4, jeweils vier Lernbereiche und 13 Unterabschnitte. Die 55 beziehungsweise 54 Kompetenztexte wurden aus den offiziellen Listen extrahiert und nach Vereinheitlichung von Leerraum gegen die zwischengespeicherten Quellen verglichen: 109 Schlüssel und Texte stimmen überein. Die Punktnummern bleiben lokale Zählhilfen, keine offiziellen Einzelkennungen.
+- Alle **52** aktuell vorhandenen Themenrouten im echten Generator durch Fach-/Klassen-/Themenwahl durchlaufen. Die sichtbaren aktiven und inaktiven Chips stimmen je Route exakt mit der vorgesehenen Themenliste überein (52/52). Keine bloße Prüfung lokaler Arrays als Ersatz für den UI-Nachweis.
+- Explizite Nutzerauswahl live geprüft: Klasse 2 nur „Quadratzahlen“ erzeugt genau den gewählten Abschnitt; anschließendes Hinzufügen von „Kernaufgaben“ erzeugt genau diese beiden Abschnitte in Auswahlreihenfolge, ohne Rückkehr zu Default-Sektionen. Vor Messung wurde die Browserseite in den Vordergrund gebracht; Druckfreigabe und echte DOM-Messung waren erreicht. Hintergrundtabs sind kein geeigneter Beleg für fertige Layoutmessung.
+- Der vorhandene Generator-/Routingtest prüft weiterhin Einzel-, Mehrfach- und umgekehrte Auswahl mit unabhängigen Alias-Erwartungen. Neu wird die vollständige verfügbare Chipmenge jeder Route strikt mit deren erlaubten Typen verglichen. Keine Generatoränderung oder doppelte Implementierung nötig.
+- Belege in `C:/Users/maxwa/AppData/Local/hermes/cache/scratch/`: `task008-official-competencies.json`, `task008-live-chip-results.json`, `task008-live-selection.json`. Eigener Verify-/Typecheck-/Diff-Lauf und unabhängiges Abschlussreview ohne Blocker bestanden. TASK-008 ist im definierten Matrix-/Routingumfang abgenommen; nächster Einstieg TASK-009.
+- **Abnahmegrenze:** Eine korrekte und ehrliche Lehrplanmatrix ist keine Behauptung, sämtliche Kompetenzen bereits vollständig umzusetzen. Bestehende Status Teilweise/Offen und die folgenden fachlichen Restaufträge bleiben erhalten. Keine offiziellen jährlichen Pflichtinhalte aus der projektinternen Klassenverteilung ableiten.
+
 ## Quellen und Verfahren
 
 - [Offizieller Fachlehrplan M1/2](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/1/mathematik), abgerufen am 28.10.2026.

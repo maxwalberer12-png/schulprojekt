@@ -211,6 +211,17 @@ for (const route of MATH_TOPIC_ROUTES) {
   const topicConfig = getTopicConfig(route.grade, route.id)
   const defaults = topicConfig.defaultTaskTypes || []
 
+  // Assert all available UI chips for this route belong strictly to route.types (no foreign/bleed chips)
+  assert(
+    topicConfig.availableTaskTypes && topicConfig.availableTaskTypes.length > 0,
+    'Route ' + route.id + ' must have non-empty availableTaskTypes'
+  )
+  assert.deepEqual(
+    [...topicConfig.availableTaskTypes].sort(),
+    [...route.types].sort(),
+    'Available task chips for route ' + route.id + ' must strictly match route.types'
+  )
+
   // 1. Singleton selection verification: exactly 1 section generated; does not collapse to multi-item defaults
   // Strict identity assertion using independent test-owned fixture mapping
   const routeSingletons = new Map()
