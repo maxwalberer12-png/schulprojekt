@@ -119,7 +119,7 @@ Files: `lib/generators/mathe/division4Reasoning.ts`, `tests/math_division4_reaso
 Verify: `node tests/math_division4_reasoning.test.cjs`
 Scope: Dividend = Divisor × Quotient + Rest, 0 ≤ Rest < Divisor; Rechenweg, Nullen im Quotienten und Zehnerdivisoren unabhängig testen.
 
-## TASK-020 [TODO] [STANDARD] Klasse 4 mehrschrittige Sachaufgaben
+## TASK-020 [DONE] [STANDARD] Klasse 4 mehrschrittige Sachaufgaben
 Files: `lib/generators/mathe/wordProblem4Reasoning.ts`, `tests/math_word_problem4_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_word_problem4_reasoning.test.cjs`
 Scope: Einheiten, plausible Größen, unabhängige Antwortsätze und notwendige Zwischenschritte testen; keine zufällige unlösbare Geschichte.

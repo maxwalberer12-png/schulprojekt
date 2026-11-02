@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 3/4: Größen und Messen / Sachbezogene Mathematik (Klasse 4)
+// 3.3 Sachprobleme erschließen und lösen:
+// "Die Schülerinnen und Schüler modellieren mehrschrittige Sachsituationen, wählen zwischen Überschlag und exakter Rechnung begründet aus, erkennen fehlende Angaben und reflektieren Restbedeutungen im Kontext."
+//
+// TASK-020 Prüfumfang:
+// - Mehrschrittige Rechnungen & Einheiten: Geldwerte (€/Cent), Zeitpunkte (Uhrzeit, min, Bruchteile 1/4 h), Packungsvergleiche mit Stücküberschuss.
+// - Modellierung & Restkontext: Bus-Aufrundung bei Personenbeförderung (Rest erfordert weiteren Bus), Erkennung unvollständiger Aufgabenstellungen.
+// - Anforderungsbereiche AB I–III: Standardausflug/Fahrtzeit (AB I), Packungsvergleich/Fehlende Info/Busrest/Überschlag vs. Exakt (AB II), Picknick-Kombinatorik & Bezugsgrößenschätzung (AB III).
+// - Unabhängige Rechen- und Antwortsatzvalidierung; SSR in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }

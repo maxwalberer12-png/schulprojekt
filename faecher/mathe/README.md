@@ -119,5 +119,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Standardverfahren mit Rest und Zehnerteilern (AB I), Fehlerwiderlegung über Multiplikationsproben (AB II) sowie erschöpfende Suche aller passenden Dividenden ($d$ Möglichkeiten je Quotient) und Divisoren (AB III)
 - Testabdeckung: 2.592 Items, 6 didaktische Varianten, SSR-Rendering in Farbe und S/W (`tests/math_division4_reasoning.test.cjs`)
 
+## Klasse 4 mehrschrittige Sachaufgaben (TASK-020)
+- LehrplanPLUS-Bezug: Modellieren und Sachrechnen in Klasse 4, mehrschrittige Sachaufgaben mit Geld und Zeit, begründete Wahl zwischen exakter Rechnung und Überschlag
+- Modellierung & Kontextsensitivität: Realistische Sachkontexte mit Einheitenprüfung; Erkennen fehlender Angaben; aufrundende Division bei Transportproblemen (Personenrest erzwingt zusätzlichen Bus)
+- Exakt vs. Überschlag: Didaktisch begründete Trennung von Machbarkeitsprüfung (Überschlag) und exakter Zahlungsabwicklung (Centgenauigkeit)
+- AB I–III fachlich abgesichert: Mehrschrittige Gesamtkosten und Zeitdauern mit Bruchteilen von Stunden (AB I), Packungsvergleiche und Restreflexion (AB II) sowie vollständige lineare Kombinationen für optimale Packungszusammenstellungen und Bezugsgrößenschätzungen (AB III)
+- Testabdeckung: 2.592 Items, 9 didaktische Varianten, SSR-Rendering in Farbe und S/W (`tests/math_word_problem4_reasoning.test.cjs`)
+
 
 
