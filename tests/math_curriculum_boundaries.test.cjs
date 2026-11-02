@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),Module=require('node:modul
 const assert=require('node:assert/strict'),root=path.resolve(__dirname,'..'),resolve=Module._resolveFilename
 Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?path.join(root,name.slice(2)):name,...args)}
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,f)
-const {generateUniversalMathArbeitsblatt}=require('../lib/generators/mathe/universalMathGenerator.ts')
+const {generateUniversalMathArbeitsblatt,getTopicConfig}=require('../lib/generators/mathe/universalMathGenerator.ts')
 const {generateEinmaleinsTask}=require('../lib/generators/mathe/klasse2Generator.ts')
 const {computeWrittenDivisionSteps}=require('../lib/generators/mathe/grade34Generator.ts')
 const React=require('react'),{renderToStaticMarkup:render}=require('react-dom/server')
@@ -168,17 +168,71 @@ for (const route of MATH_TOPIC_ROUTES) {
   }
 }
 
-// (c) User-selected task-type list passed through resolveMathTopicRoute is never overwritten/reduced by defaults
+// (c) User-selected task-type list passed to generateUniversalMathArbeitsblatt
+// is never overwritten/reduced by defaults, preserving explicit singletons, multi-selections,
+// and requested order.
 for (const route of MATH_TOPIC_ROUTES) {
   const resolved = resolveMathTopicRoute(route.grade, route.id)
   assert(resolved, 'resolveMathTopicRoute failed for route ' + route.id + ' grade ' + route.grade)
+  const topicConfig = getTopicConfig(route.grade, route.id)
+  const defaults = topicConfig.defaultTaskTypes || []
+
+  // 1. Singleton selection verification: exactly 1 section generated; does not collapse to multi-item defaults
   for (const t of route.types) {
-    const userSelected = [t]
-    if (resolved.defaultSelectedTypes && resolved.defaultSelectedTypes.length > 0) {
-      assert(userSelected.length === 1 && userSelected[0] === t, 'User selection preserved')
-      const activeSelection = userSelected.filter(x => resolved.types.includes(x))
-      assert.deepEqual(activeSelection, [t], 'User choice ' + t + ' must not be replaced by defaults ' + resolved.defaultSelectedTypes)
+    const sheet = generateUniversalMathArbeitsblatt({
+      grade: route.grade,
+      thema: route.id,
+      selectedTaskTypes: [t],
+      tasksPerLevel: 2,
+    })
+    assert(
+      Array.isArray(sheet.tasks) && sheet.tasks.length === 1,
+      'Route ' + route.id + ' with singleton [' + t + '] must generate exactly 1 task section, got ' + (sheet.tasks ? sheet.tasks.length : 0)
+    )
+    if (defaults.length > 1) {
+      assert(
+        sheet.tasks.length < defaults.length,
+        'Route ' + route.id + ' singleton selection must not be replaced by multi-type defaults (' + defaults.join(',') + ')'
+      )
     }
+  }
+
+  // 2. Multi-selection & reversed order: selection order preserved across sections
+  if (route.types.length >= 2) {
+    const forwardSelection = route.types.slice(0, Math.min(3, route.types.length))
+    const reverseSelection = [...forwardSelection].reverse()
+
+    const forwardSheet = generateUniversalMathArbeitsblatt({
+      grade: route.grade,
+      thema: route.id,
+      selectedTaskTypes: forwardSelection,
+      tasksPerLevel: 2,
+    })
+    const reverseSheet = generateUniversalMathArbeitsblatt({
+      grade: route.grade,
+      thema: route.id,
+      selectedTaskTypes: reverseSelection,
+      tasksPerLevel: 2,
+    })
+
+    assert.equal(
+      forwardSheet.tasks.length,
+      forwardSelection.length,
+      'Forward selection length mismatch for route ' + route.id
+    )
+    assert.equal(
+      reverseSheet.tasks.length,
+      reverseSelection.length,
+      'Reverse selection length mismatch for route ' + route.id
+    )
+
+    const forwardTitles = forwardSheet.tasks.map(task => task.title)
+    const reverseTitles = reverseSheet.tasks.map(task => task.title)
+    assert.deepEqual(
+      reverseTitles,
+      [...forwardTitles].reverse(),
+      'Reversed selection must preserve inverse task order without default reordering for route ' + route.id
+    )
   }
 }
 
