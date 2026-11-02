@@ -94,7 +94,7 @@ Files: `lib/generators/mathe/money100Reasoning.ts`, `tests/math_money100_reasoni
 Verify: `node tests/math_money100_reasoning.test.cjs`
 Scope: Ganze Cent intern, €-Schreibweise, Rückgeld und Gleichbeträge unabhängig prüfen; keine Fließkomma-Rundungsfehler.
 
-## TASK-015 [TODO] [COMPLEX] Klasse 3 schriftliches Rechnen
+## TASK-015 [DONE] [COMPLEX] Klasse 3 schriftliches Rechnen
 Files: `lib/generators/mathe/written1000Reasoning.ts`, `tests/math_written1000_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_written1000_reasoning.test.cjs`
 Scope: Überträge, Entbündeln, fehlende Ziffern, Probe und obere Zahl größer unterer Zahl; Rechenweg und Ergebnis unabhängig prüfen.

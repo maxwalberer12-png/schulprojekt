@@ -84,5 +84,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Notation und Betragsordnung (AB I), Rückgeldberechnung mit Ergänzungsprobe und Fehlersuche (AB II) sowie vollständige Warenkorb-Kombinatorik und Abstandsinvarianz bei additiver Verschiebung (AB III)
 - Testabdeckung: 2.400 Items, 7 didaktische Varianten, SSR-Prüfung in Farbe und S/W (`tests/math_money100_reasoning.test.cjs`)
 
+## Klasse 3 schriftliches Rechnen (TASK-015)
+- LehrplanPLUS-Bezug: Schriftliche Addition und Subtraktion im Zahlenraum bis 1000, Stellenwertverständnis, Überträge, Entbündeln und Ziffernrätsel
+- Übertrags- und Entbündelungslogik: Strikte Invarianz für stellenweise Addition mit Z- und H-Übertrag sowie Entbündelung über die Nullstelle ($H \to 9Z + 10E$)
+- Überschlagsanalyse & Probe: Kontrolle durch Umkehroperation (Subtraktionsprobe); didaktische Absicherung, dass der Hunderter-Überschlag keine Feinunterschiede um 1 garantiert
+- AB I–III fachlich abgesichert: Rechenverfahren und Entbündelung (AB I), Fehleranalyse bei vergessenen Überträgen und Überschlagsschranken (AB II) sowie vollständige Ermittlung aller passenden Ziffernpaare bei Platzhalteraufgaben (AB III)
+- Testabdeckung: 2.592 Items, 5 didaktische Varianten, alle 10 Zielziffern erschöpfend geprüft, SSR-Rendering in Farbe und S/W (`tests/math_written1000_reasoning.test.cjs`)
+
 
 

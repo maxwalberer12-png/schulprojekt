@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 1: Zahlen und Operationen (Klasse 3)
+// 1.2 Schriftliche Rechenverfahren verstehen und anwenden:
+// "Die Schülerinnen und Schüler führen schriftliche Additionen mit Überträgen und schriftliche Subtraktionen mit Entbündeln verständig aus, nutzen Überschlag und Umkehroperation zur Kontrolle und lösen Ziffernrätsel."
+//
+// TASK-015 Prüfumfang:
+// - Überträge & Entbündeln: Einer- und Zehnerüberträge, stufenweises Entbündeln über die Null (Hunderter -> Zehner -> Einer).
+// - Fehlende Ziffern & Umkehrprobe: Ziffernpaare (□, △) erschöpfend geprüft für Summen mit/ohne Übertrag, Additionskontrolle durch Subtraktion.
+// - Anforderungsbereiche AB I–III: Routine-Übertrag/Entbündeln (AB I), Übertragsfehleranalyse & Grenzen des Überschlags (AB II), vollständige Ziffernpaarsuche & Begründung (AB III).
+// - Unabhängige Rechenweg- und Ergebnisprüfung; SSR-Messung und Farbmodi.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }
