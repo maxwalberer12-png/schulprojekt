@@ -66,25 +66,123 @@ for (let i = 0; i < 50; i++) {
   }
 }
 
-// 4. SSR-Rendering Silbenbögen (Farbe, S/W, Schüler, Lösung)
+// 4. SSR-Rendering Silbenbögen (deterministische Fixture, Scoped Content, Farbe & S/W, Schüler & Lösung)
 {
-  const sampleTask = generateSilbenboegenTask(4)
-  const htmlColor = render(React.createElement(SilbenboegenSection, { items: sampleTask.items, isSolution: false, isBwMode: false }))
-  const htmlBw = render(React.createElement(SilbenboegenSection, { items: sampleTask.items, isSolution: false, isBwMode: true }))
-  const htmlSol = render(React.createElement(SilbenboegenSection, { items: sampleTask.items, isSolution: true, isBwMode: false }))
-  assert(htmlColor.includes('silbenboegen') || htmlColor.includes('svg') || htmlColor.includes('item'), 'HTML gerendert')
-  assert(!htmlBw.includes('undefined') && !htmlColor.includes('undefined'), 'Kein undefined im Render')
-  assert(!htmlColor.includes('@import') && !htmlColor.includes('fonts.googleapis.com'), 'Keine externen Webfonts')
+  // Unabhängige Fixtures mit hartkodierten Soll-Werten
+  const fixtures = [
+    { id: 'sb-fix-1', wort: 'Löwe', silben: ['Lö', 'we'], silbenAnzahl: 2, iconKey: 'lion', zeigeBoegen: true },
+    { id: 'sb-fix-2', wort: 'Banane', silben: ['Ba', 'na', 'ne'], silbenAnzahl: 3, iconKey: 'banana', zeigeBoegen: true }
+  ]
+  const expectedCounts = ['2', '3']
+
+  for (const isBwMode of [false, true]) {
+    // Schüleransicht: Kästchen leer (text-transparent), keine Lösungsbögen, Zeichenfläche vorhanden
+    const htmlPupil = render(React.createElement(SilbenboegenSection, { items: fixtures, isSolution: false, isBwMode }))
+    assert(!htmlPupil.includes('undefined'), `Kein undefined im Schülerblatt (isBwMode=${isBwMode})`)
+    assert(!htmlPupil.includes('@import'), 'Keine externen Webfonts')
+    assert(htmlPupil.includes('aria-label="Zeichenfläche für Silbenbögen"'), 'Schüler-Zeichenfläche muss gerendert werden')
+    assert(!htmlPupil.includes('aria-label="Silbenbogen'), 'Schülerblatt darf KEINE Lösungsbögen enthalten')
+    // Kästchen enthält text-transparent und keine Zahlenwerte
+    assert(htmlPupil.includes('text-transparent'), 'Schüler-Kästchen muss transparent/leer sein')
+    assert(!htmlPupil.includes('>2<') && !htmlPupil.includes('>3<'), 'Schülerblatt darf keine Lösungszahlen enthalten')
+
+    // Lösungsansicht: Exakte Silbenbogenanzahl, gerenderte Silbenzahlen in Kästchen, farbspezifische Stile
+    const htmlSol = render(React.createElement(SilbenboegenSection, { items: fixtures, isSolution: true, isBwMode }))
+    assert(!htmlSol.includes('undefined'), `Kein undefined im Lösungsblatt (isBwMode=${isBwMode})`)
+    assert(!htmlSol.includes('aria-label="Zeichenfläche für Silbenbögen"'), 'Lösungsansicht darf keine leere Schüler-Zeichenfläche enthalten')
+
+    // Exact Scoped Content Prüfung pro Fixture
+    for (let idx = 0; idx < fixtures.length; idx++) {
+      const fix = fixtures[idx]
+      const expCount = expectedCounts[idx]
+      const singleSol = render(React.createElement(SilbenboegenSection, { items: [fix], isSolution: true, isBwMode }))
+      assert(singleSol.includes(`>${expCount}</div>`), `Silbenzahl muss zum einzelnen Wort ${fix.wort} gehören`)
+      assert.equal((singleSol.match(/aria-label="Silbenbogen \d+"/g) || []).length, Number(expCount), `Exakte Bogenanzahl für ${fix.wort}`)
+      // Kästchen mit exakter Silbenanzahl
+      assert(htmlSol.includes(`>${expCount}</div>`), `Lösung muss exakt Silbenzahl ${expCount} für ${fix.wort} im Kästchen enthalten`)
+      // Silbenbögen SVG-Pfade prüfen
+      for (let sIdx = 0; sIdx < fix.silben.length; sIdx++) {
+        assert(htmlSol.includes(`aria-label="Silbenbogen ${sIdx + 1}"`), `Silbenbogen ${sIdx + 1} für ${fix.wort} muss gerendert sein`)
+      }
+    }
+
+    if (!isBwMode) {
+      assert(htmlSol.includes('stroke="#16a34a"'), 'Farbmodus muss grüne Silbenbögen rendern')
+      assert(htmlSol.includes('border-green-600 bg-green-50 text-green-800'), 'Farbmodus Lösungsbadge Styling')
+    } else {
+      assert(htmlSol.includes('stroke="#111827"'), 'S/W-Modus muss dunkle Silbenbögen rendern')
+      assert(htmlSol.includes('border-gray-900 bg-white text-black'), 'S/W-Modus Lösungsbadge Styling')
+    }
+  }
+
+  // Negativ-Probe: Verfälschte Silbenanzahl oder entfernter Bogen wird detektiert
+  const testAssertCatches = (html, expCount) => {
+    assert(html.includes(`>${expCount}</div>`), `Erwarte Silbenzahl ${expCount}`)
+  }
+  const validSol = render(React.createElement(SilbenboegenSection, { items: fixtures, isSolution: true, isBwMode: false }))
+  testAssertCatches(validSol, '2')
+  assert.throws(() => {
+    // Probe mit korrumpierter Erwartung bzw. fehlender Zahl
+    testAssertCatches(validSol.replace('>2</div>', '>99</div>'), '2')
+  }, /Erwarte Silbenzahl 2/, 'Negative Probe: Unpassende Zahl muss fehlschlagen')
 }
 
-// 5. SSR-Rendering Anlaute (Farbe, S/W, Schüler, Lösung)
+// 5. SSR-Rendering Anlaute (deterministische Fixture, Scoped Selection, Farbe & S/W, Schüler & Lösung)
 {
-  const sampleTask = generateAnlauteTask(4)
-  const htmlColor = render(React.createElement(AnlauteSection, { items: sampleTask.items, isSolution: false, isBwMode: false }))
-  const htmlBw = render(React.createElement(AnlauteSection, { items: sampleTask.items, isSolution: false, isBwMode: true }))
-  const htmlSol = render(React.createElement(AnlauteSection, { items: sampleTask.items, isSolution: true, isBwMode: false }))
-  assert(!htmlBw.includes('undefined') && !htmlColor.includes('undefined'), 'Kein undefined im Render')
-  assert(!htmlColor.includes('@import'), 'Keine externen Webfonts')
+  // Unabhängige Fixtures
+  const fixtures = [
+    { id: 'anl-fix-1', wort: 'Affe', anlaut: 'A', optionen: ['A', 'M', 'L', 'O'], iconKey: 'monkey', restWort: 'ffe' },
+    { id: 'anl-fix-2', wort: 'Sonne', anlaut: 'S', optionen: ['B', 'S', 'T', 'K'], iconKey: 'sun', restWort: 'onne' }
+  ]
+  const expectedSolutions = ['Affe', 'Sonne']
+  const expectedSelectedAnlaute = ['A', 'S']
+
+  for (const isBwMode of [false, true]) {
+    // Schüleransicht: Keine selektierten Anlaute (keine bg-green-500 bzw. bg-gray-900 mit weißer Schrift)
+    const htmlPupil = render(React.createElement(AnlauteSection, { items: fixtures, isSolution: false, isBwMode, useLineatur: false }))
+    assert(!htmlPupil.includes('undefined'), `Kein undefined im Schülerblatt (isBwMode=${isBwMode})`)
+    assert(!htmlPupil.includes('@import'), 'Keine externen Webfonts')
+    assert(!htmlPupil.includes('bg-green-500 text-white'), 'Schülerblatt darf keine grün hervorgehobenen Anlaute enthalten')
+    assert(!htmlPupil.includes('bg-gray-900 text-white'), 'Schülerblatt darf keine S/W-hervorgehobenen Anlaute enthalten')
+    assert(htmlPupil.includes('Schreibzeile:'), 'Schreibzeile muss im Schülerblatt vorhanden sein')
+    assert(!htmlPupil.includes('>Affe</span>'), 'Schreibzeile darf im Schülerblatt nicht gelöst sein')
+
+    // Lösungsansicht
+    const htmlSol = render(React.createElement(AnlauteSection, { items: fixtures, isSolution: true, isBwMode, useLineatur: false }))
+    assert(!htmlSol.includes('undefined'), `Kein undefined im Lösungsblatt (isBwMode=${isBwMode})`)
+
+    for (let idx = 0; idx < fixtures.length; idx++) {
+      const fix = fixtures[idx]
+      const expWort = expectedSolutions[idx]
+      const expAnl = expectedSelectedAnlaute[idx]
+      const singleSol = render(React.createElement(AnlauteSection, { items: [fix], isSolution: true, isBwMode, useLineatur: false }))
+      const selected = [...singleSol.matchAll(/<div class="[^"]*bg-(?:green-500|gray-900) text-white[^"]*">([^<]*)<\/div>/g)].map(match => match[1])
+      assert.deepEqual(selected, [expAnl], `Nur der richtige Anlaut für ${expWort} darf markiert sein`)
+      const singlePupil = render(React.createElement(AnlauteSection, { items: [fix], isSolution: false, isBwMode, useLineatur: false }))
+      assert(!singlePupil.includes(`>${expWort}</span>`), `Schreibzeile für ${expWort} bleibt ungelöst`)
+      // Vollständiges Lösungswort muss gerendert sein
+      assert(htmlSol.includes(`>${expWort}</span>`), `Lösungswort ${expWort} muss in Schreibzeile gerendert sein`)
+      assert(htmlSol.includes(`(${expWort})`), `Lösungshinweis (${expWort}) muss angezeigt werden`)
+    }
+
+    if (!isBwMode) {
+      assert(htmlSol.includes('border-green-600 bg-green-500 text-white'), 'Farbmodus markiert Zielanlaut mit grünem Chip')
+      assert(htmlSol.includes('text-green-600'), 'Farbmodus Schreibzeile grün')
+    } else {
+      assert(htmlSol.includes('border-gray-900 bg-gray-900 text-white'), 'S/W-Modus markiert Zielanlaut mit inversem Grauchip')
+      assert(htmlSol.includes('text-black'), 'S/W-Modus Schreibzeile schwarz')
+    }
+  }
+
+  // Negative Probe: Falscher Anlaut oder gelöschtes Lösungswort fällt durch
+  const solHtml = render(React.createElement(AnlauteSection, { items: fixtures, isSolution: true, isBwMode: false, useLineatur: false }))
+  const verifyAnlautSolution = (html, expectedWord) => {
+    assert(html.includes(`>${expectedWord}</span>`), `Lösungswort ${expectedWord} muss enthalten sein`)
+  }
+  verifyAnlautSolution(solHtml, 'Affe')
+  assert.throws(() => {
+    verifyAnlautSolution(solHtml.replace('>Affe</span>', '>Giraffe</span>'), 'Affe')
+  }, /Lösungswort Affe muss enthalten sein/, 'Negative Probe: Verfälschtes Wort muss fehlschlagen')
 }
 
 console.log('PASS deutsch1_silben: Wortliste K1, Silbenbögen, Anlaute und SSR (Farbe/SW/Lösung) erfolgreich validiert')
