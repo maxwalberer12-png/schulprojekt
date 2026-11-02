@@ -1,3 +1,13 @@
+// LehrplanPLUS Grundschule Mathematik - Lernbereich 3: Raum und Form (Klasse 3)
+// 3.1 Körper und ebene Figuren untersuchen und darstellen:
+// "Die Schülerinnen und Schüler stellen Körper als Kanten- und Flächenmodelle her, untersuchen Würfel- und Quadernetze, zeichnen symmetrische Figuren und Parkettierungen und wenden Maßstäbe an."
+//
+// TASK-016 Prüfumfang:
+// - Symmetrie, Netze & Lagebeziehungen: Diagonale Achsenspiegelung, Bandornamente mit Symmetrieachsen, Würfelnetzfaltung (6 verbundene Quadrate mit 3D-Faltprüfung).
+// - Körpermodelle & Parkettierungen: Kanten- und geschlossene Flächenmodelle für Quader und Würfel (Ecken, Kanten, Flächen), lückenlose Rechteck-Parkettierungen.
+// - Anforderungsbereiche AB I–III: Bauplan/Vierteldrehung/Maßstab 2:1/1:2 (AB I), Kanten-/Flächenmodelle, Parkettierungen & Netze (AB II), Bandornamente & Turmkombinatorik (AB III).
+// - Nachvollziehbare Bewertungskriterien für offene Handlungen und Konstruktionen; SSR in Farbe und S/W.
+
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript')
 const assert = require('node:assert/strict'), root = path.resolve(__dirname, '..'), resolve = Module._resolveFilename
 Module._resolveFilename = function(name, ...args) { return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args) }

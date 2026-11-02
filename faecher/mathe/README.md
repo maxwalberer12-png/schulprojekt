@@ -91,5 +91,12 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 - AB I–III fachlich abgesichert: Rechenverfahren und Entbündelung (AB I), Fehleranalyse bei vergessenen Überträgen und Überschlagsschranken (AB II) sowie vollständige Ermittlung aller passenden Ziffernpaare bei Platzhalteraufgaben (AB III)
 - Testabdeckung: 2.592 Items, 5 didaktische Varianten, alle 10 Zielziffern erschöpfend geprüft, SSR-Rendering in Farbe und S/W (`tests/math_written1000_reasoning.test.cjs`)
 
+## Klasse 3 Geometrie und Messaufgaben (TASK-016)
+- LehrplanPLUS-Bezug: Raum und Form Klasse 3 (Körper- und Flächenmodelle, Würfel-/Quadernetze, Achsensymmetrie, Parkettierung, Baupläne und Maßstab)
+- Körper- und Kantenmodelle: Exakte geometrische Invarianz von Quader ($8\,\text{E}, 12\,\text{K}, 6\,\text{F}$) und Würfel; paarweise deckungsgleiche Flächen und Kantenlängen
+- Netze & Parkettierung: Topologische 3D-Faltprüfung für Würfelnetze (`foldsToCube`); lückenlose Parkettierungen geradzahliger Gitter ohne Überlappung
+- AB I–III fachlich abgesichert: Bauplannavigation und Maßstabsvergrößerung/-verkleinerung (AB I), haptische Modelle und Parkettierungsregeln (AB II) sowie Bandornamente und offene Würfelturm-Untersuchungen (AB III)
+- Testabdeckung: 2.592 Items, 14 didaktische Varianten, SVG- und SSR-Rendering in Farbe und S/W (`tests/math_geometry3_reasoning.test.cjs`)
+
 
 
