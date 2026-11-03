@@ -76,7 +76,7 @@ export function generateWordProblem4Reasoning(count: number, mode: MathDemandMod
       item.variant = 'benchmarkEstimate'; item.space = 280
       item.data = { a: countKids, b: perKid, c: bottles, result: totalMl }
       item.prompt = `Für ein Klassenfest mit ${countKids} Kindern werden Getränke geplant. Es gibt keine genaue Verbrauchsangabe. Wähle als Richtwert eine begründete Bezugsgröße (z. B. 2 Becher mit je 250 ml = 500 ml oder 1/2 l pro Kind). Berechne damit den geschätzten Gesamtbedarf in Litern und bestimme, wie viele 1-Liter-Flaschen mindestens gekauft werden müssen. Erkläre, warum man in der Praxis zusätzlich einen Puffer einplant.`
-      item.lines = [['Bedarf (ml je Kind):', blank(perKid)], ['Mindestflaschen (1 l):', blank(bottles)]]
+      item.lines = [['Bedarf (ml je Kind):', blank('individuell')], ['Mindestflaschen (1 l):', blank('individuell')]]
       item.solution = `Bezugsgröße: ${perKid} ml (${(perKid / 1000).toLocaleString('de-DE')} l) je Kind. Für ${countKids} Kinder: ${countKids} · ${perKid} ml = ${totalMl} ml = ${(totalMl / 1000).toLocaleString('de-DE')} l. Bei 1-Liter-Flaschen werden mindestens ${bottles} Flaschen benötigt. Pufferbegründung: Einzelne Kinder haben mehr Durst, es kann etwas verschüttet werden, oder es kommen zusätzliche Gäste; ohne Reserve droht Engpass. Andere plausible Bezugsgrößen mit korrekter Rechnung und Puffererklärung gelten.`
     } else {
       const boxes = rand(3, 8), perBox = rand(4, 9), given = rand(1, perBox - 1), result = boxes * perBox - given
