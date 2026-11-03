@@ -234,27 +234,21 @@ function clamp(val: number, min: number, max: number): number {
  * Wählt bevorzugt Zwei- und Dreisilber, gemischt mit Einsilbern.
  */
 export function generateSilbenboegenTask(count = 4, _topic?: string): GeneratedTask {
-  const safeCount = clamp(count, 1, 6)
+  const safeCount = clamp(Number.isFinite(count) ? Math.floor(count) : 4, 1, 6)
 
   // Geeignete Wörter mit 100% passendem SVG-Icon: 2-Silber und 3-Silber bevorzugen
   const zweiSilber = shuffleArray(getWoerterNachSilben(2).filter((w) => hasDeutschIcon(w.iconKey)))
   const dreiSilber = shuffleArray(getWoerterNachSilben(3).filter((w) => hasDeutschIcon(w.iconKey)))
   const einSilber = shuffleArray(getWoerterNachSilben(1).filter((w) => hasDeutschIcon(w.iconKey)))
 
-  // Ausgewogene Mischung zusammenstellen
-  const pool: DeutschWort[] = []
-  
-  if (dreiSilber.length > 0) {
-    pool.push(dreiSilber[0])
+  // Erst auswählen, dann mischen: Mischen vor slice würde die Längenmischung verlieren.
+  const selected: DeutschWort[] = []
+  for (const group of [zweiSilber, einSilber, dreiSilber]) {
+    if (selected.length < safeCount && group.length > 0) selected.push(group[0])
   }
-  if (einSilber.length > 0) {
-    pool.push(einSilber[0])
-  }
-  pool.push(...zweiSilber)
-  pool.push(...einSilber.slice(1))
-  pool.push(...dreiSilber.slice(1))
-
-  const selectedWoerter = shuffleArray(pool).slice(0, safeCount)
+  const pool = shuffleArray([...zweiSilber, ...einSilber, ...dreiSilber]
+    .filter((w) => !selected.includes(w)))
+  const selectedWoerter = shuffleArray([...selected, ...pool.slice(0, safeCount - selected.length)])
 
   const items: SilbenboegenItemData[] = selectedWoerter.map((w, index) => ({
     id: `silbe-${index + 1}`,
@@ -298,7 +292,7 @@ const TYPISCHE_ANLAUTE_KLASSE_1 = [
  * Jedes Wort erhält den korrekten Anlaut und 3 passende Distraktoren.
  */
 export function generateAnlauteTask(count = 4, _topic?: string): GeneratedTask {
-  const safeCount = clamp(count, 1, 6)
+  const safeCount = clamp(Number.isFinite(count) ? Math.floor(count) : 4, 1, 6)
 
   // Nur Wörter mit 100% passendem SVG-Icon und klaren Einzelbuchstaben-Anlauten auswählen
   const anlautWoerter = shuffleArray(

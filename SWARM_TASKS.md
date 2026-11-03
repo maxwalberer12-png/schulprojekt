@@ -144,7 +144,7 @@ Files: `components/deutsch/GrundschulLineatur.tsx`, `tests/deutsch_lineatur.test
 Verify: `node tests/deutsch_lineatur.test.cjs`
 Scope: Lineaturtypen 1–4, Ober-/Mittel-/Unterlängen, S/W-Linien und Zeilenhöhe explizit testen; geeignete Größen dokumentieren. Keine externen Schriften.
 
-## TASK-023 [TODO] [COMPLEX] Deutsch 1 Silben und Lautzuordnung
+## TASK-023 [DONE] [COMPLEX] Deutsch 1 Silben und Lautzuordnung
 Files: `lib/generators/deutsch/deutschGenerator1Klasse.ts`, `tests/deutsch1_silben.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch1_silben.test.cjs`
 Scope: Vorhandenen Generator gegen offizielle Kompetenzen 1/2 prüfen, eindeutige Silben/Anlaute, altersgerechte Wörter und korrektes Lösungsblatt. Mehrdeutige Wörter gezielt behandeln.
