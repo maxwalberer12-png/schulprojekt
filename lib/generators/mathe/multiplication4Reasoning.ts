@@ -16,7 +16,7 @@ export function generateMultiplication4Reasoning(count: number, mode: MathDemand
     const a = rand(1001, 9999), tens = rand(1, 8), units = rand(1, 9), b = 10 * tens + units
     const item: ReasoningItem<Multiplication4Data> = { prefix: `${String.fromCharCode(97 + i)})`, level, variant: '', prompt: '', lines: [], solution: '', space: 160, data: { a, b, result: a * b, tens, units } }
     if (level === 'AB_I' && slot % 2 === 0) {
-      const first = rand(1, 9) * 1000 + rand(1, 9) * 100 + rand(1, 9) * 10 + rand(6, 9), factor = rand(2, 9)
+      const first = rand(1, 9) * 1000 + rand(0, 9) * 100 + rand(0, 9) * 10 + rand(6, 9), factor = rand(2, 9)
       const carry = Math.floor((first % 10) * factor / 10)
       item.variant = 'oneDigit'; item.data = { a: first, b: factor, result: first * factor }; item.space = 100
       item.prompt = `Rechne ${fmt(first)} · ${factor} schriftlich. Trage den Übertrag von den Einern zu den Zehnern und das Ergebnis ein. Nutze den freien Raum für deine schriftliche Rechnung.`

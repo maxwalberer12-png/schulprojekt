@@ -117,7 +117,7 @@ Files: `lib/generators/mathe/orientationMillionReasoning.ts`, `tests/math_orient
 Verify: `node tests/math_orientation_million_reasoning.test.cjs`
 Scope: Stellenwert, Rundungsgrenzen und Nachbarn inklusive 0/1.000.000; kein Überschreiten des ausgewählten Zahlenraums.
 
-## TASK-018 [TODO] [COMPLEX] Klasse 4 Multiplikation
+## TASK-018 [DONE] [COMPLEX] Klasse 4 Multiplikation
 Files: `lib/generators/mathe/multiplication4Reasoning.ts`, `tests/math_multiplication4_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_multiplication4_reasoning.test.cjs`
 Scope: Teilprodukte, Stellenverschiebung, Nullziffern und Überschlag mit unabhängiger Rechnung prüfen.
