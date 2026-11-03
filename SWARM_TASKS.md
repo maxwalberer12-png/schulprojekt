@@ -149,7 +149,7 @@ Files: `lib/generators/deutsch/deutschGenerator1Klasse.ts`, `tests/deutsch1_silb
 Verify: `node tests/deutsch1_silben.test.cjs`
 Scope: Vorhandenen Generator gegen offizielle Kompetenzen 1/2 prüfen, eindeutige Silben/Anlaute, altersgerechte Wörter und korrektes Lösungsblatt. Mehrdeutige Wörter gezielt behandeln.
 
-## TASK-024 [TODO] [STANDARD] Deutsch 1 Abschreibtexte rendern
+## TASK-024 [DONE] [STANDARD] Deutsch 1 Abschreibtexte rendern
 Files: `components/deutsch/AbschreibUebungSection.tsx`, `tests/deutsch_abschreiben.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch_abschreiben.test.cjs`
 Scope: Kurze Vorlage plus genügend freie Schreibzeilen, Umlaute, lange Wörter, Lineaturwahl und kein abgeschnittener Text. Bestehenden Renderer verwenden.
