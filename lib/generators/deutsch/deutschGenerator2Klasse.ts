@@ -191,7 +191,7 @@ export function generateLautbuchstabe2Task(count = 3, topic?: string): Generated
 }
 
 export function generateWortbausteine2Task(count = 3, topic?: string): GeneratedTask {
-  const safeCount = clampCount(count, 1, 6)
+  const safeCount = clampCount(Number.isFinite(count) ? count : 3, 1, 6)
   const pool = shuffleArray(WORTBAUSTEINE_KLASSE_2)
   const selected = pool.slice(0, safeCount)
 
@@ -239,7 +239,7 @@ export function generateNomenVerbAdjektiv2Task(count = 3, topic?: string): Gener
 }
 
 export function generateGrossKleinschreibung2Task(count = 2, topic?: string): GeneratedTask {
-  const safeCount = clampCount(count, 1, 6)
+  const safeCount = clampCount(Number.isFinite(count) ? count : 2, 1, 6)
   const pool = shuffleArray(GROSS_KLEIN_KLASSE_2)
   const selected = pool.slice(0, safeCount)
 
@@ -260,7 +260,7 @@ export function generateGrossKleinschreibung2Task(count = 2, topic?: string): Ge
     id: 1,
     type: 'gross_kleinschreibung_k2',
     title: 'Groß- und Kleinschreibung',
-    instruction: 'In diesem Satz sind Wörter kleingeschrieben worden! Schreibe den Satz fehlerfrei in die Lineatur:',
+    instruction: 'Schreibe jeden Satz richtig in das Antwortfeld. Achte auf große Satzanfänge, Namen und Nomen:',
     items,
     solutionItems,
   }
@@ -372,7 +372,7 @@ export function generateKomposita2Task(count = 3, topic?: string): GeneratedTask
 }
 
 export function generateSilbentrennung2Task(count = 3, topic?: string): GeneratedTask {
-  const safeCount = clampCount(count, 1, 6)
+  const safeCount = clampCount(Number.isFinite(count) ? count : 3, 1, 6)
   const pool = shuffleArray(DEUTSCH_WORTLISTE_KLASSE_2.filter((w) => w.silben.length >= 2))
   const selected = pool.slice(0, safeCount)
 
@@ -394,7 +394,7 @@ export function generateSilbentrennung2Task(count = 3, topic?: string): Generate
     id: 1,
     type: 'silbentrennung_k2',
     title: 'Wörter in Silben trennen',
-    instruction: 'Trenne die Wörter mit einem Trennstrich am Zeilenende nach Sprechsilben:',
+    instruction: 'Markiere alle Trennstellen mit einem Trennstrich. Schreibe jedes Wort vollständig in das Antwortfeld:',
     items,
     solutionItems,
   }

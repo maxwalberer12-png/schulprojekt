@@ -49,7 +49,8 @@ export const Wortbausteine2Section: React.FC<Wortbausteine2SectionProps> = ({
       : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
 
   return (
-    <div className={`w-full py-1.5 ${className}`.trim()}>
+    <div className={`w-full py-1.5 ${isBwMode ? 'deutsch2-wb-bw' : ''} ${className}`.trim()}>
+      {isBwMode && <style>{`.deutsch2-wb-bw, .deutsch2-wb-bw * { color: #000000 !important; border-color: #555555 !important; background-color: transparent !important; }`}</style>}
       <div className={`grid ${gridColsClass} w-full`}>
         {parsedItems.map((item, itemIdx) => {
           const letter = `${String.fromCharCode(97 + itemIdx)})`
@@ -86,7 +87,7 @@ export const Wortbausteine2Section: React.FC<Wortbausteine2SectionProps> = ({
                 <span>=</span>
               </div>
 
-              {useLineatur && (
+              {useLineatur ? (
                 <div className="mt-1 w-full">
                   <GrundschulLineatur
                     jahrgangsstufe={2}
@@ -95,6 +96,10 @@ export const Wortbausteine2Section: React.FC<Wortbausteine2SectionProps> = ({
                     isSolution={isSolution}
                     isBwMode={isBwMode}
                   />
+                </div>
+              ) : (
+                <div data-answer-space="true" className="mt-1 min-h-[30px] w-full text-lg break-words" style={{ color: isBwMode ? '#111111' : '#16a34a' }}>
+                  {isSolution ? item.ergebnis : ''}
                 </div>
               )}
             </div>

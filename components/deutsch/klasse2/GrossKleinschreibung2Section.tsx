@@ -40,7 +40,8 @@ export const GrossKleinschreibung2Section: React.FC<GrossKleinschreibung2Section
   if (parsedItems.length === 0) return null
 
   return (
-    <div className={`w-full py-1.5 ${className}`.trim()}>
+    <div className={`w-full py-1.5 ${isBwMode ? 'deutsch2-gk-bw' : ''} ${className}`.trim()}>
+      {isBwMode && <style>{`.deutsch2-gk-bw, .deutsch2-gk-bw * { color: #000000 !important; border-color: #555555 !important; background-color: transparent !important; }`}</style>}
       <div className="grid grid-cols-1 gap-4 max-w-3xl mx-auto w-full">
         {parsedItems.map((item, itemIdx) => {
           const letter = `${String.fromCharCode(97 + itemIdx)})`
@@ -65,7 +66,7 @@ export const GrossKleinschreibung2Section: React.FC<GrossKleinschreibung2Section
                 {item.fehlerSatz}
               </div>
 
-              {useLineatur && (
+              {useLineatur ? (
                 <div className="mt-1 w-full">
                   <GrundschulLineatur
                     jahrgangsstufe={2}
@@ -74,6 +75,10 @@ export const GrossKleinschreibung2Section: React.FC<GrossKleinschreibung2Section
                     isSolution={isSolution}
                     isBwMode={isBwMode}
                   />
+                </div>
+              ) : (
+                <div data-answer-space="true" className="mt-1 min-h-[30px] w-full text-lg break-words" style={{ color: isBwMode ? '#111111' : '#16a34a' }}>
+                  {isSolution ? item.satz : ''}
                 </div>
               )}
             </div>
