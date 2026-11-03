@@ -112,7 +112,7 @@ Files: `lib/generators/mathe/geometry3Reasoning.ts`, `tests/math_geometry3_reaso
 Verify: `node tests/math_geometry3_reasoning.test.cjs`
 Scope: Symmetrie, Netze und Lagebeziehungen fachlich prüfen; Antworten und offene Konstruktionen mit nachvollziehbaren Kriterien. Physische Maßprüfung nicht durch Logiktest ersetzen.
 
-## TASK-017 [TODO] [COMPLEX] Klasse 4 Zahlenraum bis Million
+## TASK-017 [DONE] [COMPLEX] Klasse 4 Zahlenraum bis Million
 Files: `lib/generators/mathe/orientationMillionReasoning.ts`, `tests/math_orientation_million_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_orientation_million_reasoning.test.cjs`
 Scope: Stellenwert, Rundungsgrenzen und Nachbarn inklusive 0/1.000.000; kein Überschreiten des ausgewählten Zahlenraums.

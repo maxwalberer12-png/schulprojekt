@@ -13,7 +13,8 @@ export function generateOrientationMillionReasoning(count: number, mode: MathDem
   const items: ReasoningItem<OrientationMillionData>[] = []
   for (let i = 0; i < Math.max(1, Math.min(24, Math.floor(count) || 1)); i++) {
     const level = mode === 'mixed' ? levels[i % 3] : mode, slot = counters[level]++
-    const target = (1 + Math.floor(Math.random() * 10)) * 100000, base = Math.floor(Math.random() * 10) * 100000
+    // Nachfolgeraufgaben brauchen einen positiven Zielwert; Stellenwerte und Rundungsintervalle schließen 0 ein.
+    const target = (level === 'AB_II' ? 1 + Math.floor(Math.random() * 10) : Math.floor(Math.random() * 11)) * 100000, base = Math.floor(Math.random() * 10) * 100000
     const n = base + 49950 + Math.floor(Math.random() * 50), digit = 1 + Math.floor(Math.random() * 7)
     const item: ReasoningItem<OrientationMillionData> = { prefix: `${String.fromCharCode(97 + i)})`, level, variant: '', prompt: '', lines: [], solution: '', space: level === 'AB_I' ? 0 : 176, data: { n, target, digit, base } }
     if (level === 'AB_I' && slot % 6 === 3) {
@@ -35,9 +36,12 @@ export function generateOrientationMillionReasoning(count: number, mode: MathDem
       item.lines = [[field(value)], ['HT:', { ...field(digit), width: 48 }, 'ZT:', { ...field(0), width: 48 }, 'T:', { ...field(digit + 1), width: 48 }]]
       item.solution = `${word} = ${fmt(value)} = ${digit} HT + 0 ZT + ${digit + 1} T. Die letzten drei Stellen sind 0.`
     } else if (level === 'AB_I') {
-      item.variant = 'neighbours'; item.prompt = `Bestimme die beiden benachbarten Tausender und Zehntausender, zwischen denen ${fmt(n)} liegt.`
-      item.lines = [['Unterer T:', field(Math.floor(n / 1000) * 1000)], ['Oberer T:', field(Math.ceil(n / 1000) * 1000)], ['Unterer ZT:', field(Math.floor(n / 10000) * 10000)], ['Oberer ZT:', field(Math.ceil(n / 10000) * 10000)]]
-      item.solution = `${fmt(Math.floor(n / 1000) * 1000)} < ${fmt(n)} < ${fmt(Math.ceil(n / 1000) * 1000)}. ${fmt(Math.floor(n / 10000) * 10000)} < ${fmt(n)} < ${fmt(Math.ceil(n / 10000) * 10000)}. Die Tausendernachbarn sind benachbarte Vielfache von 1.000, die Zehntausendernachbarn von 10.000.`
+      const boundaryCase = Math.floor(Math.random() * 4)
+      const neighbourN = boundaryCase === 0 ? 1 : boundaryCase === 1 ? 999999 : n
+      item.data.n = neighbourN
+      item.variant = 'neighbours'; item.prompt = `Bestimme die beiden benachbarten Tausender und Zehntausender, zwischen denen ${fmt(neighbourN)} liegt.`
+      item.lines = [['Unterer T:', field(Math.floor(neighbourN / 1000) * 1000)], ['Oberer T:', field(Math.ceil(neighbourN / 1000) * 1000)], ['Unterer ZT:', field(Math.floor(neighbourN / 10000) * 10000)], ['Oberer ZT:', field(Math.ceil(neighbourN / 10000) * 10000)]]
+      item.solution = `${fmt(Math.floor(neighbourN / 1000) * 1000)} < ${fmt(neighbourN)} < ${fmt(Math.ceil(neighbourN / 1000) * 1000)}. ${fmt(Math.floor(neighbourN / 10000) * 10000)} < ${fmt(neighbourN)} < ${fmt(Math.ceil(neighbourN / 10000) * 10000)}. Die Tausendernachbarn sind benachbarte Vielfache von 1.000, die Zehntausendernachbarn von 10.000.`
     } else if (level === 'AB_II' && slot % 4 === 3) {
       const sampleCount = (2+Math.floor(Math.random()*4))*10
       item.variant = 'estimateCollection'; item.data.sampleCount=sampleCount; item.space=224
@@ -59,10 +63,10 @@ export function generateOrientationMillionReasoning(count: number, mode: MathDem
       item.solution = `${values.map(fmt).join('; ')}. Drei Möglichkeiten für HT, danach zwei für ZT, dann genau eine für T: 3 · 2 · 1 = 6. Für jede erste Ziffer sind beide Reihenfolgen der restlichen Ziffern erfasst. Andere vollständige Suchordnungen mit abschließender richtiger Sortierung und Begründung gelten.`
     } else {
       item.variant = 'roundingRange'; item.space = 224
-      const lower = target - 50000, upper = Math.min(1000000, target + 49999)
+      const lower = Math.max(0, target - 50000), upper = Math.min(1000000, target + 49999)
       item.prompt = `Untersuche alle ganzen Zahlen von 0 bis 1.000.000, die beim Runden auf Hunderttausender ${fmt(target)} ergeben. Nenne die kleinste und größte Zahl, beschreibe alle Zahlen dazwischen und bestimme ihre Anzahl. Begründe die Grenzen und die Vollständigkeit. Regel: Ab der Mitte wird aufgerundet.`
       item.lines = [['Kleinste:', field(lower)], ['Größte:', field(upper)], ['Anzahl:', field(upper - lower + 1)]]
-      item.solution = `Alle ganzen Zahlen von ${fmt(lower)} bis ${fmt(upper)} einschließlich; Anzahl ${fmt(upper - lower + 1)}. Die untere Mitte ${fmt(lower)} wird schon zu ${fmt(target)} aufgerundet. ${target === 1000000 ? 'Die obere Grenze des vorgegebenen Zahlenraums ist 1.000.000.' : `Ab ${fmt(target + 50000)} würde zum nächsten Hunderttausender aufgerundet, daher endet der Bereich eine Zahl davor.`} Innerhalb dieser Grenzen wird stets zum Ziel gerundet; außerhalb nicht. Bei inklusiven Grenzen zählt man obere Grenze minus untere Grenze plus 1. Andere schlüssige Intervallbegründungen gelten.`
+      item.solution = `Alle ganzen Zahlen von ${fmt(lower)} bis ${fmt(upper)} einschließlich; Anzahl ${fmt(upper - lower + 1)}. ${target === 0 ? 'Die untere Grenze des vorgegebenen Zahlenraums ist 0.' : `Die untere Mitte ${fmt(lower)} wird schon zu ${fmt(target)} aufgerundet.`} ${target === 1000000 ? 'Die obere Grenze des vorgegebenen Zahlenraums ist 1.000.000.' : `Ab ${fmt(target + 50000)} würde zum nächsten Hunderttausender aufgerundet, daher endet der Bereich eine Zahl davor.`} Innerhalb dieser Grenzen wird stets zum Ziel gerundet; außerhalb nicht. Bei inklusiven Grenzen zählt man obere Grenze minus untere Grenze plus 1. Andere schlüssige Intervallbegründungen gelten.`
     }
     items.push(item)
   }
