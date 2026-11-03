@@ -16,8 +16,8 @@ export interface GrundschulLineaturProps {
 /**
  * GrundschulLineatur:
  * Gestochen scharfe, didaktische Grundschul-Lineatur für Klasse 1 bis 4:
- * - Klasse 1 & 2 (Lineatur 1 & 2): 4 Linien (Dach – Wohnzimmer – Keller 1:1:1) mit Orientierungshäuschen.
- * - Klasse 3 (Lineatur 3): Zweizeiliges Liniensystem (Grundlinie + obere Begrenzungslinie, ca. 18-20px) ohne Haus.
+ * - Klasse 1 & 2 (Lineatur 1 & 2): 4 Linien mit annähernd gleichen Bändern (Dach – Wohnzimmer – Keller) und Orientierungshäuschen.
+ * - Klasse 3 (Lineatur 3): Zwei Linien (obere Begrenzung + Grundlinie) und freier Unterlängenraum, ohne Haus.
  * - Klasse 4 (Lineatur 4): Klassische einzeilige Schreiblinie mit freiem Raum darüber ohne Haus.
  */
 export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
@@ -36,18 +36,16 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
     jahrgangsstufe === 4 ? 24 :
     jahrgangsstufe === 3 ? 22 :
     jahrgangsstufe === 2 ? 30 :
-    48; // Klasse 1: 48px (exakt 16px je Band Dach/Wohnzimmer/Keller 1:1:1, ca. 12.7 mm)
-  // Falls für Klasse 1 noch alte/zu kleine Werte übergeben werden, auf 48px anheben
+    48; // Klasse 1: 48px Zeilenhöhe, etwa 16px pro Schreibband.
+  // Jede Lineatur behält ausreichend Schreibraum, auch bei ungültigen Höhen.
   const actualHeight =
-    typeof height === 'number' && height > 0
-      ? jahrgangsstufe === 1 && height < 48
-        ? 48
-        : height
+    typeof height === 'number' && Number.isFinite(height)
+      ? Math.max(defaultHeight, height)
       : defaultHeight;
 
   // Farben
-  const lineColor = '#9ca3af';
-  const baselineColor = '#1f2937';
+  const lineColor = isBwMode ? '#555555' : '#6b7280';
+  const baselineColor = isBwMode ? '#111111' : '#1f2937';
   const isKlasse3 = jahrgangsstufe === 3;
   const isKlasse4 = jahrgangsstufe === 4;
   const showHouseEffective = showHouse && !isKlasse3 && !isKlasse4;
@@ -55,7 +53,8 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
   const bandHeight = Math.floor(actualHeight / 3);
   const yDachTop = 1;
   const yWohnzimmerTop = bandHeight;
-  const yBaseline = isKlasse4 || isKlasse3 ? actualHeight - 2 : 2 * bandHeight;
+  // Auch die reduzierte Lineatur braucht Platz für g, j, p, q und y.
+  const yBaseline = isKlasse4 || isKlasse3 ? actualHeight - Math.ceil(actualHeight * 0.22) - 1 : 2 * bandHeight;
   const yKellerBottom = actualHeight - 1;
 
   const houseWidth = 14;
@@ -63,7 +62,7 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
 
   const fontSize = isKlasse4 || isKlasse3
     ? Math.max(13, Math.round(actualHeight * 0.72))
-    : Math.max(18, Math.round(bandHeight * 2.15));
+    : Math.max(18, Math.round(bandHeight * 1.8));
   const displayText = isSolution && solutionText ? solutionText : vorlageText;
   const isGreenSolution = isSolution && (Boolean(solutionText) || Boolean(vorlageText));
 
@@ -86,8 +85,8 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
           {/* Dach (y=1 bis y=bandHeight) */}
           <polygon
             points={`1.5,${yWohnzimmerTop} ${houseWidth / 2 + 0.5},${yDachTop + 0.5} ${houseWidth - 0.5},${yWohnzimmerTop}`}
-            fill={isBwMode ? '#f3f4f6' : '#fee2e2'}
-            stroke={isBwMode ? '#4b5563' : '#ef4444'}
+            fill={isBwMode ? '#f3f3f3' : '#fee2e2'}
+            stroke={isBwMode ? '#555555' : '#ef4444'}
             strokeWidth="0.9"
             strokeLinejoin="round"
           />
@@ -99,7 +98,7 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
             width={houseWidth - 2}
             height={bandHeight}
             fill={isBwMode ? '#ffffff' : '#fef9c3'}
-            stroke={isBwMode ? '#4b5563' : '#f59e0b'}
+            stroke={isBwMode ? '#555555' : '#f59e0b'}
             strokeWidth="0.9"
           />
           {/* Dezentes Wohnzimmer-Fenster */}
@@ -108,19 +107,19 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
             y={yWohnzimmerTop + bandHeight * 0.25}
             width={5}
             height={bandHeight * 0.5}
-            fill={isBwMode ? '#f3f4f6' : '#dbeafe'}
-            stroke={isBwMode ? '#6b7280' : '#3b82f6'}
+            fill={isBwMode ? '#f3f3f3' : '#dbeafe'}
+            stroke={isBwMode ? '#555555' : '#3b82f6'}
             strokeWidth="0.5"
           />
 
-          {/* Keller (y=2*bandHeight bis y=actualHeight) */}
+          {/* Keller endet wie die Lineatur innerhalb der SVG-Kontur. */}
           <rect
             x="1.5"
             y={yBaseline}
             width={houseWidth - 2}
-            height={bandHeight}
-            fill={isBwMode ? '#e5e7eb' : '#f1f5f9'}
-            stroke={isBwMode ? '#4b5563' : '#64748b'}
+            height={yKellerBottom - yBaseline}
+            fill={isBwMode ? '#e5e5e5' : '#f1f5f9'}
+            stroke={isBwMode ? '#555555' : '#64748b'}
             strokeWidth="0.9"
           />
         </svg>
@@ -153,7 +152,7 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
                 y="2"
                 width="100"
                 height={actualHeight - 4}
-                fill={isBwMode ? '#f9fafb' : '#f0f9ff'}
+                fill={isBwMode ? '#f9f9f9' : '#f0f9ff'}
               />
               <line
                 x1="0"
@@ -184,7 +183,7 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
                 y={yWohnzimmerTop}
                 width="100"
                 height={bandHeight}
-                fill={isBwMode ? '#f3f4f6' : '#eff6ff'}
+                fill={isBwMode ? '#f3f3f3' : '#eff6ff'}
               />
 
               {/* Dach-Oberkante */}
@@ -251,7 +250,7 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
                 fontSize={fontSize}
                 fontWeight="700"
                 letterSpacing="0.06em"
-                fill={isBwMode ? '#111827' : '#16a34a'}
+                fill={isBwMode ? '#111111' : '#16a34a'}
                 dominantBaseline="alphabetic"
               >
                 {displayText}
@@ -264,8 +263,8 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
                 fontSize={fontSize}
                 fontWeight="600"
                 letterSpacing="0.08em"
-                fill={isBwMode ? '#9ca3af' : '#cbd5e1'}
-                stroke={isBwMode ? '#374151' : '#64748b'}
+                fill={isBwMode ? '#999999' : '#cbd5e1'}
+                stroke={isBwMode ? '#333333' : '#64748b'}
                 strokeWidth={isBwMode ? 0.6 : 0.8}
                 dominantBaseline="alphabetic"
               >

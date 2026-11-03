@@ -6,17 +6,27 @@
 - API-Einstieg: `app/api/generate/route.ts`, nur Deutsch-Zweig lesen.
 - Gemeinsames A4 und Qualität: `faecher/README.md`, `ARBEITSBLATT_QUALITAET.md`.
 
-Stand: Block 3 Bearbeitung gestartet. Lineatur und fachdidaktische Komponenten werden systematisch getestet.
+Stand: TASK-022 im unten dokumentierten Komponenten-Umfang geprüft. Spätere Deutsch-Tasks und vorhandene Entwürfe sind dadurch nicht abgenommen.
 
-## Grundschul-Lineaturen 1–4 (TASK-022)
-- LehrplanPLUS-Bezug: Schriftspracherwerb und Schreibmotorik Klassen 1 bis 4
-- Lineatursysteme:
-  - Lineatur 1 (Klasse 1): 4-Linien-System mit Dach, Wohnzimmer, Keller (1:1:1, je 16px bei Mindesthöhe 48px / ca. 12.7 mm) und Orientierungshäuschen.
-  - Lineatur 2 (Klasse 2): 4-Linien-System mit 30px Höhe und Orientierungshäuschen.
-  - Lineatur 3 (Klasse 3): 2-Linien-System (Grundlinie + obere Begrenzung, 22px Höhe) ohne Haus für freieres Schreiben.
-  - Lineatur 4 (Klasse 4): Klassische 1-Linien-Schreiblinie (24px Höhe) ohne Haus.
-- Druck- und Farbmodi: Vollständige S/W-Unterstützung (`isBwMode`) mit kontrastreichen Graustufen; keine externen Schriftarten (Google Fonts o.ä.) eingebunden; Vorlagen- und Lösungsanzeige direkt auf der Grundlinie (`dominantBaseline="alphabetic"`).
-- Testabdeckung: `tests/deutsch_lineatur.test.cjs`.
+## Grundschul-Lineaturen 1–4 (TASK-022, Abnahme 03.11.2026)
+- Offizielle Quellen live geprüft: [Deutsch 1/2, D1/2 3.1](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/1/deutsch) (lesbares, sicheres Schreiben, Abstände, geeignete Schreibwerkzeuge) und [Deutsch 3/4, D3/4 3.1](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/3/deutsch) (gleichmäßige persönliche Handschrift, zweckgerechte Schriftgröße und Gestaltung). Die Klassen-Zuordnung und folgenden Maße sind **Produktentscheidungen**, keine jährlichen Lehrplanpflichten und keine Zusicherung genormter Heftlineaturen.
+- Bestehende Props bleiben erhalten: `jahrgangsstufe: 1 | 2 | 3 | 4`, optionale numerische `height`, `showHouse`, `dotted`, `isBwMode`, getrennte Vorlage/Lösung; keine zusätzlichen Typen, Bibliotheken oder Schriftdateien erforderlich.
+
+| Typ / Standardzuordnung | Mindest-Zeilenhöhe bei 100 % | Hilfslinien / Grundlinie (y in px) | Gedruckte Beispielschrift |
+|---|---|---|---|
+| 1 / Klasse 1 | 48 px ≈ 12,70 mm | 1 / 16 / **32** / 47; Dach–Mittelband–Keller annähernd gleich groß | 29 px |
+| 2 / Klasse 2 | 30 px ≈ 7,94 mm | 1 / 10 / **20** / 29; drei Schreibbänder | 18 px |
+| 3 / Klasse 3 | 22 px ≈ 5,82 mm | obere Begrenzung 2 / **Grundlinie 16**; 6 px freier Unterlängenraum | 16 px |
+| 4 / Klasse 4 | 24 px ≈ 6,35 mm | nur **Grundlinie 17**; 7 px freier Unterlängenraum | 17 px |
+
+- Größen beziehen sich auf die gesamte Zeile, nicht ausschließlich auf die Mittelbandhöhe. Umrechnung mit 96 CSS-px/Zoll, Ausdruck ohne zusätzliche Skalierung. Für größere Handschrift `height` erhöhen und genügend Zeilen im aufrufenden Renderer vorsehen; keine automatische Verkleinerung. Kleine/negative Höhen werden bei allen Typen auf das Minimum angehoben, `NaN`/Unendlich verwenden den Standard.
+- Haus nur bei Typ 1/2, explizit abschaltbar; Kellerkontur vollständig innerhalb der SVG. Grundlinie immer durchgezogen und kräftiger, Hilfslinien optional gestrichelt. S/W-Füllungen und Konturen sind wirklich neutral (RGB-Kanäle gleich); Hilfslinien `#555555`, Grundlinie `#111111`, Linienkontrast auf Weiß mindestens 3:1. Die Unterscheidung benötigt keine Farbe.
+- Vorlagen-/Lösungstext liegt alphabetisch auf der Grundlinie, ohne gestreckte Glyphen oder pauschales `textLength`. Verkleinerte Beispielschrift für Typ 1/2 hält normale Kleinbuchstaben im Mittelband. System-/lokale Fallbackschriften, kein Font-Download. Leere Zeilen bleiben leer, reine Lösungstexte erscheinen nicht auf Schülerzeilen.
+- TDD-Belege: neue Regressionen scheiterten vor den Korrekturen an Unterlängenraum (3/4), ungültiger Höhe, S/W-Neutralität, abgeschnittener Kellerkontur und im echten Browser an Kleinbuchstaben außerhalb des Mittelbands.
+- `node tests/deutsch_lineatur.test.cjs`: explizite Linienanzahl/-positionen 4/4/2/1, durchgezogene Grundlinien, gestrichelte Hilfslinien, Hauskonturen/-Abwahl, Mindest-/Zusatzhöhen, ungültige Höhen, neutrale S/W-Farben und Kontrast, freie Schülerzeilen, genaue Vorlagen-/Lösungstrennung und unverzerrte Text-SVGs.
+- `node tests/deutsch_lineatur.test.cjs --browser`: isolierte reale React-Komponentenausgabe in Chrome; 48 Zeilen in Bildschirm- und Druckmedium (Farbe/S/W × Vorlage/Lösung × vier Typen × zwei Textzeilen plus eine freie Zeile). Reale Glyphenmetriken für Ober-/Mittel-/Unterlängen, Umlaute und `Frühlingsspaziergang`; keine nachgeladene Ressource. Frisches PDF mit vier physischen A4-Seiten unabhängig mit pypdf/PDFium geprüft und alle Seiten als Kontaktbogen angesehen: Texte vollständig, keine sichtbaren Überlappungen/abgeschnittenen Konturen, S/W-Pixel neutral. Chrome legt Vorlagentext mit Füllung und Kontur als zwei deckungsgleiche Textoperationen ab; die PDF-Textextraktion enthält dort doppelte Zeichenfolgen, nicht doppelte sichtbare Zeilen.
+- Belege außerhalb des Repos: `C:/Users/maxwa/AppData/Local/hermes/cache/scratch/task022-lineatur/` (`lineaturen.pdf`, `measurements.json`, `independent-pdf-check.json`, `pdf-contact-sheet.png`, `page-1.png` bis `page-4.png`).
+- Grenzen / nächster Einstieg: keine Gesamtfreigabe für Schriftarten auf allen Betriebssystemen, beliebig lange Texte oder vollständige Generatorblätter. Zeilenaufteilung/zusätzlicher Schreibraum in TASK-024, normaler UI-Weg in TASK-030, vollständige Deutsch-A4-Abnahme in TASK-031. Sequenziell als Nächstes TASK-023; diese Einheit startet ihn nicht.
 
 ## Deutsch Klasse 1: Silben und Lautzuordnung (TASK-023)
 - LehrplanPLUS-Bezug: Sprechen und Zuhören (Phonologische Bewusstheit) und Schriftspracherwerb Klasse 1/2 (Silben schwingen, Laut-Buchstaben-Zuordnung)
