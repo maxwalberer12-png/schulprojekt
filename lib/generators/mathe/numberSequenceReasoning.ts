@@ -28,7 +28,7 @@ export function generateSequenceReasoning(count: number, mode: MathDemandMode): 
         item.solution = `Vorgänger: ${n - 1}; Nachfolger: ${n + 1}. Direkt benachbarte Zahlen unterscheiden sich um 1.`
       }
     } else if (level === 'AB_II') {
-      const step = [2, 5, 10][slot % 3], start = Math.floor(Math.random() * (101 - 4 * step))
+      const step = [2, 5, 10][Math.floor(slot / 3) % 3], start = Math.floor(Math.random() * (101 - 4 * step))
       const sequence = Array.from({ length: 5 }, (_, k) => start + k * step)
       item.data = { start, step, sequence }
       if (slot % 3 === 0) {
