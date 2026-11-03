@@ -52,6 +52,20 @@ export function generateDivision4Reasoning(count: number, mode: MathDemandMode):
       item.prompt = `Bei welchen Divisoren von 2 bis 10 bleibt beim Teilen von ${fmt(a)} genau Rest ${r}? Finde alle, notiere jeweils Quotient und Probe und begründe, dass kein Divisor fehlt. Beachte die Restbedingung.`
       item.solution = `${values.map(v => `${fmt(a)} : ${v} = ${fmt(Math.floor(a / v))} Rest ${r}; Probe: ${fmt(Math.floor(a / v))} · ${v} + ${r} = ${fmt(a)}`).join('. ')}. Prüfe alle Divisoren 2 bis 10: Nur Divisoren größer als ${r}, die ${fmt(a - r)} ohne Rest teilen, sind möglich. Die Liste enthält genau diese Divisoren. Andere vollständige Suchordnungen mit schlüssiger Begründung gelten.`
     }
+    if (level === 'AB_I') {
+      let remainder = 0, started = false
+      const steps: string[] = []
+      for (const digit of String(a)) {
+        const partial = remainder * 10 + Number(digit)
+        const quotientDigit = Math.floor(partial / d)
+        remainder = partial - quotientDigit * d
+        if (quotientDigit > 0 || started) {
+          steps.push(`${partial} − ${quotientDigit} · ${d} = ${remainder}`)
+          started = true
+        }
+      }
+      item.solution += ` Rechenweg (jeweils nächste Ziffer herunterholen): ${steps.join('; ')}.`
+    }
     items.push(item)
   }
   return { id: 1, type: DIVISION_4_REASONING, title: `Division in Klasse 4 untersuchen · ${mode === 'mixed' ? 'AB I–III gemischt' : mode.replace('_', ' ')}`, instruction: 'Rechne stellenwertgerecht. Prüfe mit Multiplikation und Restbedingung. Begründe deine Antworten.', items, solutionItems: items.map(item => item.solution) }

@@ -122,7 +122,7 @@ Files: `lib/generators/mathe/multiplication4Reasoning.ts`, `tests/math_multiplic
 Verify: `node tests/math_multiplication4_reasoning.test.cjs`
 Scope: Teilprodukte, Stellenverschiebung, Nullziffern und Überschlag mit unabhängiger Rechnung prüfen.
 
-## TASK-019 [TODO] [COMPLEX] Klasse 4 Division und Restprobe
+## TASK-019 [DONE] [COMPLEX] Klasse 4 Division und Restprobe
 Files: `lib/generators/mathe/division4Reasoning.ts`, `tests/math_division4_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_division4_reasoning.test.cjs`
 Scope: Dividend = Divisor × Quotient + Rest, 0 ≤ Rest < Divisor; Rechenweg, Nullen im Quotienten und Zehnerdivisoren unabhängig testen.
