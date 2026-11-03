@@ -16,10 +16,27 @@ const {generateUniversalMathArbeitsblatt:gen}=require('../lib/generators/mathe/u
 const React=require('react'),{renderToStaticMarkup:render}=require('react-dom/server')
 const original=Math.random,topic='k1_zr20_verdoppeln_halbieren',type='verdoppeln_entdecken',claims=new Set(),variants=new Set();let count=0
 
+function decodeEntities(str) {
+  return str.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'")
+}
+
+function validateRenderedSolution(html, task) {
+  const renderedAnswers = [...html.matchAll(/data-reasoning-blank="true"[^>]*>(.*?)<\/span>/g)].map(m => decodeEntities(m[1].trim()))
+  const expectedAnswers = task.items.flatMap(it => it.lines.flat().filter(s => typeof s === 'object').map(s => String(s.answer)))
+  assert.equal(renderedAnswers.length, expectedAnswers.length, `Rendered answers count mismatch: got ${renderedAnswers.length}, expected ${expectedAnswers.length}`)
+  assert.deepEqual(renderedAnswers, expectedAnswers, 'Rendered answers do not match task items in exact order')
+
+  const rationales = [...html.matchAll(/<p class="(?:text-emerald-800)?">([\s\S]*?)<\/p>/g)].map(m => decodeEntities(m[1].trim()))
+  assert.equal(rationales.length, task.items.length, `Rendered rationales count mismatch: got ${rationales.length}, expected ${task.items.length}`)
+  for (let i = 0; i < task.items.length; i++) {
+    assert.equal(rationales[i], task.items[i].solution, `Solution rationale mismatch at item ${i}`)
+  }
+}
+
 function validateOpenAnswerCriteria(item) {
   const d = item.data
   if (item.variant === 'inverse') {
-    assert(item.solution.includes(`Die Hälfte ist ${d.n}`), 'Inverse: Muss korrekte Hälfte nennen')
+    assert(item.solution.startsWith(`Die Hälfte ist ${d.n},`), 'Inverse: Muss korrekte Hälfte nennen')
     assert(item.solution.includes(`aus zwei gleich großen Teilen mit je ${d.n} besteht`), 'Inverse: Begründung zwei gleiche Teile')
     assert(item.solution.includes('Zeichnung oder Materialhandlung gilt ebenfalls'), 'Inverse: Alternative Darstellungen zulässig')
   } else if (item.variant === 'near') {
@@ -54,6 +71,9 @@ function validateOpenAnswerCriteria(item) {
     assert(item.solution.includes('Zeichnungen, Material und mündliche Erklärungen gelten ebenfalls'), 'Claim: Alternative Darstellungen zulässig')
   }
 }
+const routineDoubleSeen = new Set(), routineHalfSeen = new Set()
+let sampleInverse = null, sampleClaim = null, sampleTaskForSSR = null, sampleSolutionHtmlForSSR = null
+
 try{for(let seed=1;seed<=100;seed++){
  let state=seed;Math.random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
  for(const mode of ['AB_I','AB_II','AB_III','mixed'])for(const quantity of [1,3,6,12,24]){
@@ -65,13 +85,16 @@ try{for(let seed=1;seed<=100;seed++){
    const d=x.data,answers=x.lines.flat().filter(s=>typeof s==='object').map(s=>Number(s.answer));assert(answers.every(n=>Number.isInteger(n)&&n>=0&&n<=20))
    if(x.variant==='routine'){
     if(d.mode==='double'){
+      routineDoubleSeen.add(d.n)
       assert.deepEqual(answers,[2*d.n]);assert.equal(x.space,0);assert.equal(x.lines[0][0],`${d.n} + ${d.n} =`)
     }else{
+      routineHalfSeen.add(2*d.n)
       assert.equal((2*d.n)%2,0,'Halbierung muss an gerader Zahl erfolgen');assert(2*d.n<=20&&2*d.n>=0)
       assert.deepEqual(answers,[d.n,d.n,d.n]);assert.equal(x.lines[0][0],`Die Hälfte von ${2*d.n} ist`);assert.equal(x.lines[1][1],'+');assert.equal(x.lines[1][3],'=');assert.equal(x.lines[1][4],String(2*d.n))
     }
    }
    if(x.variant==='inverse'){
+    if(!sampleInverse) sampleInverse = JSON.parse(JSON.stringify(x))
     assert.equal((2*d.n)%2,0,'Inverse: Zahl muss gerade sein');assert.deepEqual(answers,[d.n]);assert.equal(x.space,96);assert.equal(x.lines[0][0],`${d.n} + ${d.n} = ${2*d.n}`);assert.equal(x.lines[1][0],`Die Hälfte von ${2*d.n} ist`)
    }
    if(x.variant==='near'){
@@ -81,6 +104,7 @@ try{for(let seed=1;seed<=100;seed++){
     assert.equal((2*d.n)%2,0,'Error: Zu halbierende Zahl muss gerade sein');assert.notEqual(d.claimed,d.n);assert.deepEqual(answers,[d.n]);assert.notEqual(2*d.claimed,2*d.n);assert.equal(x.space,96)
    }
    if(x.variant==='claim'){
+    if(!sampleClaim) sampleClaim = JSON.parse(JSON.stringify(x))
     assert.notEqual(d.examples[0],d.examples[1]);assert.equal(x.space,128);const actual=d.mode==='double'?2:1;claims.add(`${d.mode}:${d.claimed===actual}`)
     assert(x.solution.includes(d.claimed===actual?'ist richtig':'ist falsch'))
     if(d.mode==='double'){
@@ -99,6 +123,11 @@ try{for(let seed=1;seed<=100;seed++){
    assert(!/NaN|undefined|\[object Object\]/.test(pupil+solution));assert(!pupil.includes('Die Behauptung ist richtig'));assert(!pupil.includes('Die Behauptung ist falsch'))
    const blanks=[...pupil.matchAll(/data-reasoning-blank="true"[^>]*>(.*?)<\/span>/g)];assert(blanks.length&&blanks.every(m=>m[1]===''))
    const solBlanks=[...solution.matchAll(/data-reasoning-blank="true"[^>]*>(.*?)<\/span>/g)];assert(solBlanks.length&&solBlanks.every(m=>m[1]!==''))
+   validateRenderedSolution(solution, task)
+   if(!sampleTaskForSSR && task.items.length >= 3) {
+     sampleTaskForSSR = task
+     sampleSolutionHtmlForSSR = solution
+   }
    if(task.items.some(x=>x.space>0))assert(pupil.includes('aria-label="Platz zum Zeichnen oder Begründen"'))
   }
  }
@@ -120,4 +149,58 @@ try{for(let seed=1;seed<=100;seed++){
 }}finally{Math.random=original}
 assert.equal(variants.size,5);assert.equal(claims.size,4)
 assert.throws(()=>gen({grade:1,thema:'k1_zr20_mit_uebergang',selectedTaskTypes:[type]}),/nur für Klasse 1/)
+
+// Assert actual boundary 0/10 double and 0/20 dividend half from existing production outputs
+assert(routineDoubleSeen.has(0) && routineDoubleSeen.has(10), 'AB_I double domain must cover actual boundaries 0 and 10')
+assert(routineHalfSeen.has(0) && routineHalfSeen.has(20), 'AB_I half dividend domain (2*n) must cover actual boundaries 0 and 20')
+
+// Negative probe & corruption harness reusing captured samples from seed 1..100
+{
+  assert(sampleInverse, 'Sample inverse item must exist')
+  validateOpenAnswerCriteria(sampleInverse)
+
+  // 1. Corrupt inverse solution text (remove known clause)
+  const corruptedAlt = JSON.parse(JSON.stringify(sampleInverse))
+  const knownClause = ' Eine passende Zeichnung oder Materialhandlung gilt ebenfalls.'
+  assert(corruptedAlt.solution.includes(knownClause))
+  corruptedAlt.solution = corruptedAlt.solution.replace(knownClause, '')
+  assert.notEqual(corruptedAlt.solution, sampleInverse.solution)
+  assert.throws(() => validateOpenAnswerCriteria(corruptedAlt), /Alternative Darstellungen zulässig/)
+
+  // 2. Corrupt inverse half value (replace exact correct number)
+  const corruptedMath = JSON.parse(JSON.stringify(sampleInverse))
+  const correctNumPattern = `Die Hälfte ist ${corruptedMath.data.n},`
+  const badNum = corruptedMath.data.n === 10 ? 9 : corruptedMath.data.n + 1
+  assert(corruptedMath.solution.startsWith(correctNumPattern))
+  corruptedMath.solution = corruptedMath.solution.replace(correctNumPattern, `Die Hälfte ist ${badNum},`)
+  assert.notEqual(corruptedMath.solution, sampleInverse.solution)
+  assert.throws(() => validateOpenAnswerCriteria(corruptedMath), /Muss korrekte Hälfte nennen/)
+
+  // 3. Corrupt claim item verdict (flip claim truth value via anchored replace)
+  assert(sampleClaim, 'Sample claim item must exist')
+  validateOpenAnswerCriteria(sampleClaim)
+  const corruptedClaim = JSON.parse(JSON.stringify(sampleClaim))
+  if (corruptedClaim.solution.startsWith('Die Behauptung ist richtig.')) {
+    corruptedClaim.solution = corruptedClaim.solution.replace(/^Die Behauptung ist richtig\./, 'Die Behauptung ist falsch.')
+  } else {
+    corruptedClaim.solution = corruptedClaim.solution.replace(/^Die Behauptung ist falsch\./, 'Die Behauptung ist richtig.')
+  }
+  assert.notEqual(corruptedClaim.solution, sampleClaim.solution)
+  assert.throws(() => validateOpenAnswerCriteria(corruptedClaim), /Urteil muss/)
+
+  // 4. SSR mutation probes with validateRenderedSolution
+  assert(sampleTaskForSSR && sampleSolutionHtmlForSSR, 'Sample task and rendered HTML must exist')
+  validateRenderedSolution(sampleSolutionHtmlForSSR, sampleTaskForSSR)
+
+  // 4a. Mutation: Remove one answer
+  const htmlRemovedAnswer = sampleSolutionHtmlForSSR.replace(/<span data-reasoning-blank="true"[^>]*>(.*?)<\/span>/, '')
+  assert.notEqual(htmlRemovedAnswer, sampleSolutionHtmlForSSR)
+  assert.throws(() => validateRenderedSolution(htmlRemovedAnswer, sampleTaskForSSR), /Rendered answers count mismatch/)
+
+  // 4b. Mutation: Change one answer to sentinel
+  const htmlSentinelAnswer = sampleSolutionHtmlForSSR.replace(/(data-reasoning-blank="true"[^>]*>)(.*?)(<\/span>)/, '$1SENTINEL$3')
+  assert.notEqual(htmlSentinelAnswer, sampleSolutionHtmlForSSR)
+  assert.throws(() => validateRenderedSolution(htmlSentinelAnswer, sampleTaskForSSR), /Rendered answers do not match/)
+}
+
 console.log(`PASS doubling/halving: ${count} AB items; all variants, claims, answer hiding, boundary pools, even halving, visible representations and open answer criteria verified.`)

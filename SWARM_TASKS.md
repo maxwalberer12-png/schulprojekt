@@ -82,7 +82,7 @@ Files: `lib/generators/mathe/universalMathGenerator.ts`, `tests/math_generator_i
 Verify: `node tests/math_generator_invariants.test.cjs`
 Scope: Grenzen 0/1/10/20, mit/ohne Übergang, nichtnegative Ergebnisse, exakte Nutzerauswahl und unabhängige Lösungen prüfen. Kein Reparieren durch Entfernen schwieriger Testfälle.
 
-## TASK-011 [TODO] [STANDARD] Klasse 1 Verdoppeln/Halbieren
+## TASK-011 [DONE] [STANDARD] Klasse 1 Verdoppeln/Halbieren
 Files: `lib/generators/mathe/doubleHalfReasoning.ts`, `tests/math_double_half_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_double_half_reasoning.test.cjs`
 Scope: Gerade Halbierungen, sichtbare Darstellungen und AB I–III fachlich testen. Offene Antworten über Kriterien validieren.
