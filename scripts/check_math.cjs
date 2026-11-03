@@ -9,10 +9,11 @@ const reportDir = path.resolve(root, process.env.QA_REPORT_DIR || 'output/math')
 fs.mkdirSync(reportDir, { recursive: true });
 const files = fs.readdirSync(path.join(root, 'tests')).filter(name =>
   /^(math_|achsensymmetrie|diagramm|geld|halbschriftlich|laengen|m[134]_|runden|tabelle|uhrzeit|verdoppeln).*\.test\.cjs$/.test(name)
+  || name === 'task_type_selection.test.cjs'
 ).sort();
 
 // Explicit scope reporting for QA clarity (TASK-021):
-// Excluded suites (worksheet UI/browser contract tests or subject-specific other domains)
+// Excluded suites are not a waiver of separate UI/PDF acceptance.
 const allCjsTests = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.cjs')).sort();
 const excludedTests = allCjsTests.filter(name => !files.includes(name));
 console.log(`[qa:math] Discovered ${files.length} fast math core suites (isolated offline execution).`);
@@ -36,6 +37,8 @@ for (const [name, args] of checks) {
 const failed = results.filter(result => !result.passed);
 fs.writeFileSync(path.join(reportDir, 'checks.json'), JSON.stringify({
   checkedAt: new Date().toISOString(), durationMs: Date.now() - started,
+  scope: 'offline-math; not live UI/PDF or complete curriculum acceptance',
+  includedTests: files, excludedTests,
   status: failed.length ? 'failed' : 'passed', results,
 }, null, 2));
 console.log(`${results.length - failed.length}/${results.length} checks passed; ${reportDir}`);

@@ -91,22 +91,112 @@ lokaler Next-Entwicklungsserver wird beim Beenden des Prüflaufs aufgeräumt.
 
 ## Mathe-Gesamtabnahme und Lösungsschlüssel (TASK-021)
 
-Stand: 02.11.2026. Durchführung der reproduzierbaren Gesamtabnahme nach `ARBEITSBLATT_QUALITAET.md`:
+Stand: 03.11.2026. Diese erneute Abnahme ersetzt den bisherigen TASK-021-Abschnitt,
+nicht die historischen Einzelbelege oben oder im Fachindex. Direkt als einzelner
+Agent ausgeführt; keine bereits abgenommenen Fachaufgaben neu implementiert.
 
-### Prüfumfang und Resultate:
-- **Gesamt-QA (`npm run qa:math`):** 72/72 Checks bestanden (TypeScript strict compilation + 71 isolierte Testsuiten in `tests/*.test.cjs`).
-- **Transparente Runner-Scope-Abgrenzung:** Der Runner `scripts/check_math.cjs` weist nun explizit alle 17 ausgeschlossenen Testsuiten (Deutsch-Module, generische Workspace-/Settings-Tests sowie zustandsbehaftete Browser-/CDP-Drucktests wie `worksheet_bw_print.test.cjs`) aus, um Klarheit über den reinen Offline-Mathe-Prüfkern ohne verborgene Netzwerk-/Serverabhängigkeiten zu gewährleisten.
-- **Härtung Didaktik & Optimierungsaufgaben (TASK-020):** In `wordProblem4Reasoning.ts` (Variante `allPicnicPlans`) wurde ein didaktischer Mangel behoben, bei dem zufällige Gesamtmengen oft nur eine einzige gültige Kombination ergaben und die Optimierungsaufgabe entwerteten. Neue Suchraumprüfung garantiert mindestens zwei vergleichbare Kombinationen; Regressionstest in `tests/math_word_problem4_reasoning.test.cjs` gesichert.
-- **Fachliche Validierung Klasse 1–4:**
-  - *Arithmetik:* ZR 20 (Verdoppeln/Halbieren, Zerlegen), ZR 100 (Zahlenfolgen, Einmaleins, Division mit Rest, Geld/Kommaschreibweise), ZR 1000 (Schriftliche Addition/Subtraktion, Überträge, Entbündeln, Ziffernrätsel) und ZR 1.000.000 (Stellenwerte, kaskadiertes Runden, schriftliche Multiplikation/Division mit Restprobe).
-  - *Größen & Sachrechnen:* Längen (mm, cm, m, km), Gewichte (g, kg, t), Zeitspannen & Kalender, mehrschrittige Sachaufgaben mit Transport-Aufrundung und Unterscheidung Überschlag vs. exakte Rechnung.
-  - *Geometrie & Raum/Form:* Achsensymmetrie, Körper- und Kantenmodelle (Würfel, Quader), Würfelnetze mit 3D-Faltprüfung, Parkettierungen und Maßstäbe.
-- **Orakel-Abgleich:** Unabhängige mathematische Berechnungen in den Test-Runnern sichern die Lösungsblätter gegen triviale Generator-Rückkopplungen ab.
+### Offizieller fachlicher Bezug
 
-### Befundliste und Restlücken (keine pauschale 100%-Behauptung):
-1. **Physische A4-Fontmetriken:** Die SSR- und Maßstabsprüfungen testen mit standardisierten 96-DPI-CSS-Pixeln. Auf unterschiedlichen Betriebssystemen/Druckertreibern können Systemschrift-Fallbacks minimale Zeilenhöhenabweichungen hervorrufen; alle Generatoren halten Puffer (>15%) gegen Seitenüberlauf ein.
-2. **Offene Begründungsaufgaben (AB III):** Generatoren liefern Musterlösungen und formale Kriterien (`validateOpenAnswerCriteria`). Da Kinder in Klasse 1–4 individuell formulieren, bleibt die abschließende Bewertung offener Schülerantworten auf Lehrkraft-Ebene.
-3. **Fachfremde Module unberührt:** Deutsch- und HSU-Bausteine verbleiben bis zur jeweiligen Blockabnahme im definierten Entwurfsstand.
+Beide ISB-Fachlehrpläne am 03.11.2026 im Browser live gelesen:
+- https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/1/mathematik
+- https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/3/mathematik
+
+Bezugsbereiche: 1.1 Stellenwerte/Zahlenraum, 1.2 Rechenverfahren und Fehlerprüfung,
+1.3 Sachrechnen und systematische Kombinatorik, 2 Raum/Form, 3 Größen/Messen,
+4.1 Daten und 4.2 Zufall. Die Quellen planen Doppeljahrgänge 1/2 und 3/4;
+einzelne Klassen sind Produktzuordnungen. Durchschnitt, numerische Chancenbrüche
+und Kreisdiagramme sind Konkretisierungen/Erweiterungen des Produkts, keine
+wörtlich vorgeschriebenen Jahreskompetenzen. Die geprüfte schriftliche Division
+bis einschließlich Divisor 10 ist keine Freigabe beliebiger zweistelliger Teiler.
+
+### Frische Ausführung und Änderungen
+
+- Ausgangslauf: 72/72 Checks bestanden. Dabei fehlte `task_type_selection.test.cjs`
+  trotz seines Mathe-Inhalts im Runner. Neuer Regressionstest wurde an genau
+  dieser fehlenden Ausführung rot; explizite Aufnahme repariert die Lücke.
+- Abschlusslauf `npm run qa:math`: **73/73 Checks bestanden**, bestehend aus
+  TypeScript und allen 72 entdeckten Offline-Mathe-CJS-Suiten, jeweils separat
+  ausgeführt. 16 andere CJS-Suiten sind separat aufgelistet, nicht als bestanden
+  gezählt. `output/math/checks.json` enthält nun auch eingeschlossene und
+  ausgeschlossene Suiten sowie die ausdrückliche Offline-Grenze; Einzellogs
+  liegen daneben. Diese Artefakte sind ignoriert, kein Ersatz für den Commit.
+- Eigenständiger Typecheck `node node_modules/typescript/bin/tsc --noEmit`
+  und `git diff --check` bestanden. Der Orchestrierungs-Vertragstest simuliert
+  ausschließlich Prozessausführung/Berichtsschreiben, damit er nicht rekursiv
+  sich selbst startet: fehlgeschlagene Suite muss Exitcode 1 und Fehlerbericht
+  ergeben; weitere Suiten müssen trotzdem abgearbeitet werden. Die vorgenannte
+  Gesamtzahl stammt dagegen aus wirklich gestarteten Testprozessen.
+- `math_applied_correctness`: weiterhin 21.600 unabhängige Größen-/Zeit-/Sach-
+  gleichheiten aus 100 deterministischen Batches zu je 24 Einträgen. Lösungen
+  werden aus sichtbaren Angaben hergeleitet und mit Aufgabenlücken abgeglichen;
+  fehlende Lösungseinträge werden jetzt zusätzlich über gleiche Längen erkannt.
+  Beobachtet: je 600 Lkw-/Band-/Bäckerei-/Wanderfälle, Bandfehlmenge 305 und
+  Überschuss 295, 1.516 Klasse-2-Zeitspannen mit Stundenwechsel. Das sind keine
+  100 unabhängigen Seeds, sondern ein fortlaufender gesetzter Zufallsstrom.
+- Zusätzliche Daten-Klasse-4-Prüfung über den echten öffentlichen Generator:
+  288 Einträge, alle sieben Varianten und vier AB-Modi; minimale/maximale
+  Zufallswerte und ein gesetzter Zufallsstrom. Unabhängig nachgerechnet:
+  Durchschnitt einschließlich Nulltag, Viertelsektoren, unterschiedliche Skalen,
+  vollständige geordnete Tagespaare und vollständige nummerierte Radbelegungen.
+  Auch ausgeschriebene Lösungsmengen, Anzahlen und Begründungskriterien geprüft.
+  Tatsächlich gesehen: Mittelwerte 2/8, Nullwerte, A-Feldanzahlen 1/3 und
+  Balkenhöhen 2/5. 14 gezielte Beschädigungen realer Antwortfelder/Lösungstexte
+  scheitern am jeweils benannten positiven Prüfer. Zwei andere vollständige
+  Suchreihenfolgen bestehen. Mutationen/Umordnungen zählen nicht als neue Items.
+- Keine neuen TypeScript-Typen nötig: bestehende Aufgaben-/Reasoning-Verträge
+  bleiben unverändert. Nur Runner, angewandter Test, dieser Bericht und der
+  einzelne TASK-021-Status sind Taskänderungen; keine Generator-/Rendereränderung.
+
+### Abdeckungsmatrix des vollständig ausgeführten Fachbestands
+
+Die Beispiele nennen konkrete Suiten, keine Behauptung erschöpfender Varianten:
+
+| Bereich | Klasse 1/2 | Klasse 3/4 | Unabhängige Prüfung und Grenzen |
+|---|---|---|---|
+| Arithmetik/Lösungen | `m1_01_zerlegung`, `math_generator_invariants`, `math_double_half_reasoning`, `math_sequence_reasoning`, `math_arithmetic100_reasoning`, `math_multiplication_reasoning` | `math_written1000_reasoning`, `math_written_million_reasoning`, `math_orientation_million_reasoning`, `math_multiplication4_reasoning`, `math_division4_reasoning` | Summen/Produkte, Überträge/Entbündeln, vollständige Suchmengen, Restgleichung und Grenzen; akzeptierte TASK-009–020 bleiben erhalten. |
+| Größen/Geld | `math_money_reasoning`, `math_money100_reasoning`, `math_length_reasoning`, `laengen_k2` | `math_length3_reasoning`, `math_weight3_reasoning`, `math_volume3_reasoning`, `math_measure4_reasoning`, `math_applied_correctness` | Cent, Dezimalkomma, Einheitenfaktoren, Bruchteile, Ergänzungen und Rundungsgrenzen; keine Hardware-Kalibrierung. |
+| Zeit/Kalender | `math_time_reasoning`, `math_time_calendar_reasoning`, `uhrzeit_k2` | `math_time3_reasoning`, `math_applied_correctness`, `math_word_problem4_reasoning` | Minutenrechnung, Stundenwechsel, Uhr-/Kalendergrenzen; nicht sämtliche denkbaren Termine. |
+| Daten/Zufall | `math_data_reasoning`, `math_data100_reasoning`, `diagramm_k2_scale` | `math_data3_reasoning`, `math_data4_reasoning`, zusätzlicher angewandter Prüfer | Summen, Nullwerte/Gleichstände, Skalen, vollständige Codes/Paare; reale Erhebungen und Zufallsexperimente haben Kriterien statt erfundener Beobachtungen. |
+| Geometrie | `math_geometry_reasoning`, `math_body_symmetry_reasoning`, `achsensymmetrie_k2` | `math_geometry3_reasoning`, `math_area4_reasoning`, `math_space4_reasoning`, `math_area_perimeter_reasoning` | Wege/Gegenwege, Spiegelung, Körpermerkmale, Faltung, Parkettierung und Flächen; freie Modelle/Zeichnungen bleiben kriterial. |
+| Sachaufgaben/offen | `math_word_problem_reasoning`, `math_word_problem100_reasoning` | `math_word_problem3_reasoning`, `math_word_problem4_reasoning` | Eingaben, Zwischenrechnung, Einheiten, Antwortsätze, fehlende Angaben, Vollständigkeit und zulässige Alternativen; nicht bloß Vergleich kopierter Lösungsarrays. |
+
+Zusätzlich frische Katalogergebnisse: 52 Themen, 185 Thema-Typ-Paare;
+360 generierte Renderfälle und 1.440 SSR-Ausgaben (beide Ansichten/Farbmodi,
+Menge 1 und jeweiliges Maximum). Mengenprüfung: 7.908 Blätter, 97.552 Einträge,
+3.392 Pagination-Prüfungen, jede ganzzahlige Menge bis zum unterstützten Maximum
+mit zwei gesetzten Varianten. Der breite Generatorlauf meldet 41.360 erzeugte
+Einträge und 20.520 Invariantenprüfungen; dessen gesonderte gezielte Prüfungen
+einschließlich Mutationen sind keine zusätzlichen unabhängigen Produktionsitems.
+
+### Befunde, Grenzen und nächster Einstieg
+
+1. Runner-Lücke behoben, ausgeschlossene Suiten maschinenlesbar gemacht.
+   Zusätzliche Daten-Orakel erkennen fehlende, zusätzliche und doppelte
+   Lösungszeilen sowie falsche Zahlen im Text. Im ausgeführten Umfang wurde
+   kein weiterer Produktionsfehler reproduziert; das ist keine Allquantifizierung.
+2. Die alte pauschale Behauptung eines Layoutpuffers von über 15 Prozent und
+   der unbelegte Verweis auf `validateOpenAnswerCriteria` sind entfernt.
+   Ebenso wird hier keine frühere Picknick-Generatoränderung als neue Arbeit
+   ausgegeben. Offene Antworten werden anhand konkreter Kriterien in den
+   Fachtests geprüft, nicht automatisch als freie Kindersprache bewertet.
+3. `math_catalog_render` protokolliert bestehende React-SSR-Warnungen zu den
+   JSX-Style-Attributen `jsx`/`global`; Exitcode 0, kein verschwiegenes sauberes
+   Log. Korrektur des fremden Renderharness ist nicht für TASK-021 freigegeben.
+4. Keine Änderung an Renderer, Pagination oder Druckgeometrie, daher kein neuer
+   Browser-/PDF-Lauf. Unveränderte reale Nachweise von TASK-007 und TASK-009–020
+   im Fachindex werden übernommen, insbesondere die physische Geometrieprüfung
+   TASK-016 und Divisions-PDFs TASK-019. SSR und CSS-Einheitentests werden nicht
+   als frische physische Messung ausgegeben. Alle Mengen, Geräte, Systemfonts
+   und realen Drucker sind dadurch weiterhin nicht visuell/physisch abgenommen.
+5. Lehrplan-Vollabdeckung und vollständige Bewertung aller offenen Antworten
+   bleiben getrennte Restaufgaben. Die alten chronologischen Arbeitsstände
+   oben sind keine aktuelle Gesamtfreigabe. TASK-021 erfüllt die dokumentierte
+   Offline-Gesamtabnahme und Befundliste, markiert aber Mathematik nicht pauschal
+   als fertig. Keine fachfremden Änderungen; Einführung des Plans bleibt erhalten.
+6. Der Fachindex ist außerhalb der erlaubten Dateien und wurde nicht geändert.
+   Dieser Abschnitt ist der aktuelle Abnahmeeinstieg; Integration des Indexlinks
+   bei einer später ausdrücklich freigegebenen Dokumentationsaufgabe. TASK-022
+   wird in dieser Sitzung weder begonnen noch abgenommen.
 
 ## Abschlusskriterien (unverändert)
 

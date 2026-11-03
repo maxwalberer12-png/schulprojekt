@@ -132,7 +132,7 @@ Files: `lib/generators/mathe/wordProblem4Reasoning.ts`, `tests/math_word_problem
 Verify: `node tests/math_word_problem4_reasoning.test.cjs`
 Scope: Einheiten, plausible Größen, unabhängige Antwortsätze und notwendige Zwischenschritte testen; keine zufällige unlösbare Geschichte.
 
-## TASK-021 [TODO] [COMPLEX] Mathe-Gesamtabnahme und Lösungsschlüssel
+## TASK-021 [DONE] [COMPLEX] Mathe-Gesamtabnahme und Lösungsschlüssel
 Files: `scripts/check_math.cjs`, `tests/math_applied_correctness.test.cjs`, `MATHE_FERTIGSTELLUNG.md`
 Verify: `npm run qa:math`
 Scope: Alle vier Klassen, Größen/Zeit/Daten/Geometrie und arithmetische Lösungen gegen unabhängige Orakel prüfen. Vorhandene Fachtests vollständig ausführen. Befundliste/Restlücken statt pauschaler 100%-Behauptung; fachfremde Dateien nicht ändern.
