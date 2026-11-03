@@ -36,9 +36,23 @@ function foldsToCube(squares) {
 const original = Math.random, variants = new Set(), totals = new Set(), turns = new Set()
 const topic = 'k3_geometrie', type = 'geometrie_entdecken_k3'
 let checked = 0
-function verify(task, mode) {
+const capturedSamples = new Map()
+let sampleTask = null, sampleSolution = null
+function verifyRendered(html, task) {
+ const decode = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'")
+ const actual = [...html.matchAll(/data-reasoning-blank="true"[^>]*>(.*?)<\/span>/g)].map(m => decode(m[1]))
+ const expected = task.items.flatMap(it => it.lines.flat().filter(x => typeof x !== 'string').map(x => String(x.answer)))
+ assert.deepEqual(actual, expected, 'Rendered answer mismatch')
+ const rationales = [...html.matchAll(/<p class="(?:text-emerald-800)?">([\s\S]*?)<\/p>/g)].map(m => decode(m[1]))
+ assert.deepEqual(rationales, task.items.map(it => it.solution), 'Rendered solution rationale mismatch')
+}
+function verify(task, mode, record = true) {
  task.items.forEach((item, i) => {
-  checked++;variants.add(item.variant);assert.equal(task.solutionItems[i],item.solution)
+  if (record) {
+   checked++; variants.add(item.variant)
+   if (!capturedSamples.has(item.variant)) capturedSamples.set(item.variant, JSON.parse(JSON.stringify(item)))
+  }
+  assert.equal(task.solutionItems[i], item.solution)
   if(mode!=='mixed')assert.equal(item.level,mode)
   const d=item.data,answers=item.lines.flat().filter(x=>typeof x!=='string').map(x=>x.answer)
   if(d.kind==='models') {
@@ -46,7 +60,7 @@ function verify(task, mode) {
    // Derive vertices, edges and face pairs from independent cuboid coordinates.
    const vertices=[0,a].flatMap(x=>[0,b].flatMap(y=>[0,c].map(z=>[x,y,z])))
    const edges=vertices.flatMap((p,i)=>vertices.slice(i+1).filter(q=>p.filter((n,j)=>n!==q[j]).length===1).map(q=>[p,q]))
-   assert.deepEqual(answers,[String(vertices.length),String(edges.length),'6'])
+   assert.deepEqual(answers,[String(vertices.length),String(edges.length),'6'],'Answer values mismatch')
    for(const length of [a,b,c]) assert.equal(edges.filter(([p,q])=>Math.hypot(...p.map((n,j)=>n-q[j]))===length).length,4)
    for(const [x,y] of [[a,b],[a,c],[b,c]]) assert(item.solution.includes(`2 Rechtecke ${x} × ${y}`)||item.solution.includes(`${x} × ${y}`))
    for(const text of ['Kantenmodell','geschlossenes Flächenmodell','Plant zuerst','parallele gegenüberliegende Flächen','Geodreieck','Erklärt einander','freihändige Skizze']) assert(item.prompt.includes(text))
@@ -58,7 +72,7 @@ function verify(task, mode) {
    assert(!/NaN|undefined/.test(pupil+solution))
   }
   if(d.kind==='tiling') {
-   assert(d.columns%2===0&&d.rows%2===0)
+   assert(d.columns%2===0&&d.rows%2===0,'Both showcased all-horizontal/all-vertical tilings require even columns and rows')
    const one={...task,items:[item]},pupil=render(React.createElement(Geometry3ReasoningBlock,{task:one})),solution=render(React.createElement(Geometry3ReasoningBlock,{task:one,isSolution:true}))
    assert(!pupil.includes('data-tiling-solution'));assert.equal((solution.match(/data-tiling-solution=/g)||[]).length,d.columns*d.rows)
    // Parse the actual solution rectangles and independently rasterize each panel.
@@ -68,7 +82,9 @@ function verify(task, mode) {
   if(d.kind==='band') {
    for(const term of ['Symmetrieachse','deckungsgleich','achsensymmetrisch','Abpausen und Falten']) assert(item.prompt.includes(term))
    assert(item.solution.includes('das ganze endliche Band'))
-   assert([0,1].includes(d.firstDirection));const one={...task,items:[item]}
+   assert([0,1].includes(d.firstDirection));const first=d.firstDirection?'links':'rechts',second=d.firstDirection?'rechts':'links'
+   assert(item.solution.startsWith(`Fortsetzung: ${first}, ${second}, ${first}, ${second}.`),'Band continuation must match actual orientation')
+   const one={...task,items:[item]}
    const pupil=render(React.createElement(Geometry3ReasoningBlock,{task:one})),solution=render(React.createElement(Geometry3ReasoningBlock,{task:one,isSolution:true}))
    assert.equal((pupil.match(/data-band-part=/g)||[]).length,4);assert.equal((solution.match(/data-band-part=/g)||[]).length,8)
    const triangles=[...solution.matchAll(/<polygon [^>]*points="([^"]+)"/g)].map(m=>m[1].split(' ').map(p=>p.split(',').map(Number)))
@@ -76,7 +92,7 @@ function verify(task, mode) {
   }
   if(d.kind==='scale') {
    assert([2,0.5].includes(d.scale));assert.equal(d.vertices.length,6)
-   assert.deepEqual(d.imageVertices,d.vertices.map(p=>p.map(n=>n*d.scale)))
+   assert.deepEqual(d.imageVertices,d.vertices.map(p=>p.map(n=>n*d.scale)),'Scaled image mismatch')
    for(const points of [d.vertices,d.imageVertices]) for(let j=0;j<points.length;j++) {const p=points[j],q=points[(j+1)%points.length];assert(p.every(n=>Number.isInteger(n)&&n>=0&&n<=8));assert((p[0]===q[0])!==(p[1]===q[1]))}
    const area=points=>Math.abs(points.reduce((sum,[x,y],j)=>{const [u,v]=points[(j+1)%points.length];return sum+x*v-y*u},0))/2
    assert.equal(area(d.imageVertices),area(d.vertices)*d.scale*d.scale)
@@ -87,11 +103,11 @@ function verify(task, mode) {
    const [a,b,c]=d.dimensions;assert.equal(new Set([a,b,c]).size,3)
    assert.equal(d.rectangles.length,6)
    const expected=[[0,b,a,c],[a,b,b,c],[a+b,b,a,c],[2*a+b,b,b,c],[0,0,a,b],[0,b+c,a,item.variant==='createCuboidNets'?b:b+1]]
-   assert.deepEqual(d.rectangles,expected)
+   assert.deepEqual(d.rectangles,expected,'Cuboid faces mismatch')
    const netArea=d.rectangles.reduce((sum,[,,w,h])=>sum+w*h,0)
    assert.equal(netArea,2*(a*b+a*c+b*c)+(item.variant==='cuboidNetError'?a:0))
    if(item.variant==='createCuboidNets') {
-    assert.deepEqual(d.nets.map(net=>foldsToCube(net.map(([c,r])=>({c,r})))),[true,true])
+    assert.deepEqual(d.nets.map(net=>foldsToCube(net.map(([c,r])=>({c,r})))),[true,true],'Net folding mismatch')
     // Compare cube nets under all eight planar rotations/reflections, normalized by translation.
     const canonical=net=>Array.from({length:8},(_,i)=>{
      const points=net.map(([x,y])=>{if(i>=4)x=-x;for(let k=0;k<i%4;k++)[x,y]=[-y,x];return [x,y]})
@@ -117,7 +133,7 @@ function verify(task, mode) {
    const markup=render(React.createElement(Geometry3ReasoningBlock,{task:{...task,items:[item]}}));assert.equal((markup.match(/data-cuboid-face=/g)||[]).length,6)
   }
   if(item.variant==='countPlan') {
-   assert.equal(d.total,d.heights.reduce((a,b)=>a+b,0));assert.deepEqual(answers,[String(d.total),String(d.heights.filter(x=>x>0).length)])
+   assert.equal(d.total,d.heights.reduce((a,b)=>a+b,0));assert.deepEqual(answers,[String(d.total),String(d.heights.filter(x=>x>0).length)],'Answer values mismatch')
    assert(d.heights.every(h=>h>=0&&h<=3))
    const turned=[...item.solution.matchAll(/oben links: (\d), (\d) \/ (\d), (\d)/g)][0]
    assert(turned);const actual=turned.slice(1).map(Number),expected=Array(4)
@@ -128,20 +144,20 @@ function verify(task, mode) {
    assert(item.prompt.includes('die markierte Vorderkante des Papiers bleibt fest'));assert(item.space>=176)
   }
   if(['diagonalMirror','mirrorError'].includes(item.variant)) {
-   const [x,y]=d.point;assert(x!==y);assert.deepEqual(answers,[String(y),String(x)])
+   const [x,y]=d.point;assert(x!==y);assert.deepEqual(answers,[String(y),String(x)],'Answer values mismatch')
    // Reflection across y=x: midpoint on axis, connecting vector perpendicular to (1,1).
    assert.equal((x+y)/2,(y+x)/2);assert.equal((y-x)+(x-y),0)
    if(d.wrong) assert.notDeepEqual(d.wrong,[y,x])
   }
   if(item.variant==='compareNets') {
-   assert.deepEqual(d.nets.map(net=>foldsToCube(net.map(([c,r])=>({c,r})))),[true,false]);assert.deepEqual(answers,['ja','nein'])
+   assert.deepEqual(d.nets.map(net=>foldsToCube(net.map(([c,r])=>({c,r})))),[true,false],'Net folding mismatch');assert.deepEqual(answers,['ja','nein'],'Answer values mismatch')
   }
   if(item.variant==='lineRelations') {
    const [length,width,radius]=d.dimensions
    assert(length>=3&&length<=5&&width>=6&&width<=8&&radius>=2&&radius<=3)
    for(const text of ['freihändig ohne Zeichengeräte','unliniertem Zusatzpapier',`${length} cm lange Strecke`,`${width} cm mal ${length} cm`,`Radius ${radius} cm`,'Geodreieck','Zirkel','Prüft zu zweit']) assert(item.prompt.includes(text))
    assert(item.solution.includes(`${width}/${length}/${width}/${length} cm`));assert(item.solution.includes('keine exakten Maße'))
-   turns.add(d.turn);assert.deepEqual(answers,['parallel','senkrecht','weder noch'])
+   if(record)turns.add(d.turn);assert.deepEqual(answers,['parallel','senkrecht','weder noch'],'Answer values mismatch')
    // Match the material's vectors; rotation preserves cross/dot products.
    assert.equal(100*40-40*100,0);assert.equal(100*(-40)+40*100,0)
    assert.notEqual(100*100-40*50,0);assert.notEqual(100*50+40*100,0)
@@ -155,14 +171,17 @@ function verify(task, mode) {
    for(const body of bodies) assert.equal(new Set(body.map(([x,y])=>`${x},${y}`)).size,base)
    for(const text of ['Baut nacheinander','Einheitsquadraten','auch verdeckte','Umbauen derselben Würfel',`${base*(h+1)} gleich große Einheitswürfel`]) assert(item.prompt.includes(text))
    assert(item.solution.includes(`K = M < L; L hat ${base}`));assert(item.solution.includes(`${h} · ${base} = ${bodies[0].length}`))
-   totals.add(d.total);const expected=[]
+   if(record)totals.add(d.total);const expected=[]
    for(let a=0;a<=3;a++)for(let b=0;b<=3;b++)if(a+b===d.total)expected.push([a,b])
-   assert.deepEqual(d.pairs,expected);expected.forEach(([a,b])=>assert(item.solution.includes(`(${a}; ${b})`)))
+   const sorted=xs=>xs.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+   assert.deepEqual(sorted(d.pairs),sorted(expected),'Complete tower plans mismatch')
+   const printed=[...item.solution.matchAll(/\((\d+); (\d+)\)/g)].map(m=>[+m[1],+m[2]])
+   assert.deepEqual(sorted(printed),sorted(expected),'Printed tower plans must be exact and complete')
   }
   if(item.variant==='fixedPoints') {
    const actual=[...item.solution.matchAll(/\((\d+); (\d+)\)/g)].map(m=>[Number(m[1]),Number(m[2])]),expected=[]
    for(let x=0;x<=6;x++)for(let y=0;y<=6;y++)if(x===y)expected.push([x,y])
-   assert.deepEqual(actual,expected);assert(item.solution.includes('Abstand zur Achse ist 0'))
+   assert.deepEqual(actual.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),expected,'Complete fixed points mismatch');assert(item.solution.includes('Abstand zur Achse ist 0'))
   }
   for(const colorMode of ['color','bw']) if(checked<30) {
    const one={...task,items:[item],solutionItems:[item.solution]}
@@ -189,6 +208,15 @@ try {
   for(const mode of ['AB_I','AB_II','AB_III','mixed']) {
    const task=gen({grade:3,thema:topic,selectedTaskTypes:[type],tasksPerLevel:6,demandMode:mode}).tasks[0]
    assert.equal(task.items.length,6);verify(task,mode)
+   if(seed===1) for(const colorMode of ['color','bw']) {
+    const pupil=render(React.createElement(Geometry3ReasoningBlock,{task,colorMode,measureItems:true}))
+    const solution=render(React.createElement(Geometry3ReasoningBlock,{task,colorMode,isSolution:true,measureItems:true}))
+    assert(!/NaN|undefined|\[object Object\]/.test(pupil+solution))
+    assert([...pupil.matchAll(/data-reasoning-blank="true"[^>]*>(.*?)<\/span>/g)].every(m=>m[1]===''))
+    assert.equal((pupil.match(/data-math-measure-item=/g)||[]).length,6)
+    verifyRendered(solution,task)
+    if(!sampleTask) { sampleTask=task; sampleSolution=solution }
+   }
   }
  }
  for(const value of [0,1-Number.EPSILON]) {Math.random=()=>value;for(const mode of ['AB_I','AB_II','AB_III','mixed'])verify(generateGeometry3Reasoning(24,mode),mode)}
@@ -201,4 +229,66 @@ assert.deepEqual(gen({grade:3,thema:topic,selectedTaskTypes:selected,tasksPerLev
 for(const [grade,thema] of [[2,'k2_geometrie_koerper'],[3,'k3_mult_div'],[4,'k4_zr1m_schriftlich_add_sub']])assert.throws(()=>gen({grade,thema,selectedTaskTypes:[type]}),/nur für Klasse 3/)
 const out=path.resolve(root,'output/math/k3-geometrie');fs.mkdirSync(out,{recursive:true})
 fs.writeFileSync(path.join(out,'catalog-a4-plan.json'),JSON.stringify([1,6,12,18,24].map(count=>({id:topic+'-n'+count,grade:3,topic,types:config.availableTaskTypes,count,taskCounts:Object.fromEntries(config.availableTaskTypes.map(taskType=>[taskType,resolveMathTaskCount({grade:3,topic,taskType,explicitCount:count})]))})),null,2))
+
+// Mandatory actual fixtures: rejection must occur at the intended geometry guard.
+const clone=x=>JSON.parse(JSON.stringify(x)),taskOf=item=>({items:[item],solutionItems:[item.solution]})
+const all14Variants=['countPlan','diagonalMirror','enlargeFigure','reduceFigure','compareNets','mirrorError','lineRelations','compareBodyModels','createTilings','extendBand','cuboidNetError','createCuboidNets','allPlans','fixedPoints']
+const negativeVariants=new Set()
+function reject(bad,sample,guard) {
+ assert.notDeepEqual(bad,sample,'Mutation must actually change the production fixture')
+ assert.throws(()=>verify(taskOf(bad),bad.level,false),guard)
+ negativeVariants.add(sample.variant)
+}
+for(const variant of all14Variants) {
+ const sample=capturedSamples.get(variant);assert(sample,`Mandatory real variant sample missing: ${variant}`)
+ verify(taskOf(sample),sample.level,false)
+ if(['countPlan','diagonalMirror','mirrorError','compareNets','lineRelations','compareBodyModels'].includes(variant)) {
+  const bad=clone(sample),blank=bad.lines.flat().find(x=>typeof x!=='string')
+  assert(blank);blank.answer='CORRUPTED';reject(bad,sample,/Answer values mismatch/)
+ }
+ if(['compareNets','createCuboidNets'].includes(variant)) {
+  const bad=clone(sample);bad.data.nets[0]=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]
+  reject(bad,sample,/Net folding mismatch/)
+ }
+ if(['diagonalMirror','mirrorError'].includes(variant)) {
+  const bad=clone(sample);bad.data.point[1]+=1 // Still off-axis and inside the 0..6 grid; answers now reflect the wrong point.
+  reject(bad,sample,/Answer values mismatch/)
+ }
+ if(['enlargeFigure','reduceFigure'].includes(variant)) {
+  const bad=clone(sample);bad.data.imageVertices[0][0]+=1
+  reject(bad,sample,/Scaled image mismatch/)
+ }
+ if(variant==='createTilings') {
+  const bad=clone(sample);bad.data.columns=5 // Invalid for both showcased uniform orientations, not a claim that 5x4 cannot tile at all.
+  reject(bad,sample,/showcased all-horizontal\/all-vertical tilings/)
+ }
+ if(variant==='extendBand') {
+  const bad=clone(sample);bad.solution=bad.solution.replace(/^Fortsetzung: [^.]+\./,'Fortsetzung: falsch.')
+  reject(bad,sample,/Band continuation must match actual orientation/)
+ }
+ if(variant==='cuboidNetError') {
+  const bad=clone(sample);bad.data.rectangles[5][3]=bad.data.dimensions[1] // Repairs the cap, so the deliberately erroneous-net prompt no longer matches.
+  reject(bad,sample,/Cuboid faces mismatch/)
+ }
+ if(variant==='allPlans') {
+  const bad=clone(sample);bad.data.pairs.pop();reject(bad,sample,/Complete tower plans mismatch/)
+  const extra=clone(sample);extra.solution=extra.solution.replace('Alle Baupläne (A; B):','Alle Baupläne (A; B): (9; 9),')
+  reject(extra,sample,/Printed tower plans must be exact and complete/)
+ }
+ if(variant==='fixedPoints') {
+  const bad=clone(sample);bad.solution='Alle festen Gitterpunkte: (0; 0), (1; 1).'
+  reject(bad,sample,/Complete fixed points mismatch/)
+ }
+}
+assert.deepEqual([...negativeVariants].sort(),all14Variants.slice().sort(),'Every claimed variant must actually run a rejection probe')
+assert(sampleTask && sampleSolution)
+for (const [bad,guard] of [
+ [sampleSolution.replace(/<span data-reasoning-blank="true"[^>]*>.*?<\/span>/, ''), /Rendered answer mismatch/],
+ [sampleSolution.replace(/(data-reasoning-blank="true"[^>]*>).*?(<\/span>)/, '$1CORRUPT$2'), /Rendered answer mismatch/],
+ [sampleSolution.replace(/(<p class="(?:text-emerald-800)?">)[\s\S]*?(<\/p>)/, '$1CORRUPT_RATIONALE$2'), /Rendered solution rationale mismatch/]
+]) {
+ assert.notEqual(bad, sampleSolution)
+ assert.throws(() => verifyRendered(bad, sampleTask),guard)
+}
+
 console.log(`PASS geometry3: ${checked} items, 14 variants, body models, tilings/bands, figure scale/area, cuboid face pairs/area/nonoverlap, cube folding, reflections, line vectors, full tower/fixed-point searches, render and isolation`)

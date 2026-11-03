@@ -107,7 +107,7 @@ Files: `lib/generators/mathe/written1000Reasoning.ts`, `tests/math_written1000_r
 Verify: `node tests/math_written1000_reasoning.test.cjs`
 Scope: Überträge, Entbündeln, fehlende Ziffern, Probe und obere Zahl größer unterer Zahl; Rechenweg und Ergebnis unabhängig prüfen.
 
-## TASK-016 [TODO] [STANDARD] Klasse 3 Geometrie und Messaufgaben
+## TASK-016 [DONE] [STANDARD] Klasse 3 Geometrie und Messaufgaben
 Files: `lib/generators/mathe/geometry3Reasoning.ts`, `tests/math_geometry3_reasoning.test.cjs`, `faecher/mathe/README.md`
 Verify: `node tests/math_geometry3_reasoning.test.cjs`
 Scope: Symmetrie, Netze und Lagebeziehungen fachlich prüfen; Antworten und offene Konstruktionen mit nachvollziehbaren Kriterien. Physische Maßprüfung nicht durch Logiktest ersetzen.
