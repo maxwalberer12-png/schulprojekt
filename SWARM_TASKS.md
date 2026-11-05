@@ -159,7 +159,7 @@ Files: `lib/generators/deutsch/deutschGenerator2Klasse.ts`, `tests/deutsch2_rech
 Verify: `node tests/deutsch2_rechtschreibung.test.cjs`
 Scope: Trennstellen, Groß-/Kleinschreibung und Wortbausteine mit geprüftem Wortmaterial, eindeutigen Aufgaben und unabhängigen Erwartungslösungen.
 
-## TASK-026 [TODO] [STANDARD] Deutsch 2 Wortarten-Darstellung
+## TASK-026 [DONE] [STANDARD] Deutsch 2 Wortarten-Darstellung
 Files: `components/deutsch/klasse2/NomenVerbAdjektiv2Section.tsx`, `tests/deutsch2_wortarten_render.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch2_wortarten_render.test.cjs`
 Scope: Nomen/Verb/Adjektiv im Kontext, keine ausschließlich farbliche Codierung; Schülerblatt verrät keine Klassifikation, Lösung vollständig.

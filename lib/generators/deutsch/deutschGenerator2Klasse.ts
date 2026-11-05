@@ -59,6 +59,7 @@ export interface NomenVerbAdjektiv2ItemData {
   id: string
   wort: string
   wortart: 'Nomen' | 'Verb' | 'Adjektiv'
+  kontext?: string
 }
 
 export interface GrossKleinschreibung2ItemData {
@@ -218,8 +219,72 @@ export function generateWortbausteine2Task(count = 3, topic?: string): Generated
   }
 }
 
+// Reviewed sentence contexts; preserve the exact target form, including noun case.
+const WORTARTEN_KONTEXTE: Record<string, string> = {
+  Heft: 'Das Heft liegt auf dem Tisch.',
+  Stift: 'Mein Stift ist blau.',
+  Tasche: 'Die Tasche ist voll.',
+  Schule: 'Unsere Schule hat einen Garten.',
+  Fenster: 'Das Fenster ist offen.',
+  Blume: 'Die Blume wächst im Garten.',
+  Baum: 'Der Baum hat viele Blätter.',
+  Garten: 'Im Garten blühen Blumen.',
+  Katze: 'Die Katze liegt auf dem Sofa.',
+  Hund: 'Der Hund spielt mit dem Ball.',
+  Vogel: 'Ein Vogel sitzt auf dem Ast.',
+  Fisch: 'Der Fisch schwimmt im Teich.',
+  Buch: 'Das Buch liegt im Regal.',
+  Tisch: 'Auf dem Tisch steht eine Schale.',
+  Stuhl: 'Der Stuhl steht am Tisch.',
+  Lampe: 'Die Lampe leuchtet am Abend.',
+  Haus: 'Unser Haus hat eine rote Tür.',
+  Tür: 'Die Tür ist geschlossen.',
+  Bett: 'Mein Bett steht am Fenster.',
+  Küche: 'In der Küche duftet es nach Brot.',
+  Apfel: 'Der Apfel ist reif.',
+  Birne: 'Die Birne liegt in der Schale.',
+  Banane: 'Die Banane ist gelb.',
+  Brot: 'Das Brot ist frisch.',
+  Milch: 'Die Milch steht im Kühlschrank.',
+  Wasser: 'Im Glas ist Wasser.',
+  Sonne: 'Die Sonne scheint am Himmel.',
+  Mond: 'Der Mond leuchtet in der Nacht.',
+  Stern: 'Ein Stern funkelt am Himmel.',
+  Wolke: 'Eine Wolke zieht über das Haus.',
+  spielen: 'Wir spielen mit dem Ball.',
+  malen: 'Wir malen ein Bild.',
+  lesen: 'Wir lesen ein Buch.',
+  schreiben: 'Wir schreiben einen Brief.',
+  laufen: 'Wir laufen zum Spielplatz.',
+  springen: 'Wir springen über eine Pfütze.',
+  essen: 'Wir essen eine Suppe.',
+  trinken: 'Wir trinken Wasser.',
+  schlafen: 'Wir schlafen in unseren Betten.',
+  sehen: 'Wir sehen einen Vogel.',
+  hören: 'Wir hören leise Musik.',
+  helfen: 'Wir helfen beim Aufräumen.',
+  kaufen: 'Wir kaufen frisches Brot.',
+  fahren: 'Wir fahren mit dem Bus.',
+  bauen: 'Wir bauen eine Burg.',
+  schön: 'Die Blume ist schön.',
+  groß: 'Unser Garten ist groß.',
+  klein: 'Die Maus ist klein.',
+  alt: 'Dieses Buch ist alt.',
+  neu: 'Mein Fahrrad ist neu.',
+  warm: 'Die Suppe ist warm.',
+  kalt: 'Das Wasser ist kalt.',
+  hell: 'Das Zimmer ist hell.',
+  dunkel: 'In der Höhle ist es dunkel.',
+  schnell: 'Der Hase ist schnell.',
+  langsam: 'Die Schnecke ist langsam.',
+  laut: 'Der Donner ist laut.',
+  leise: 'Die Musik ist leise.',
+  froh: 'Nach dem Wiedersehen bin ich froh.',
+  traurig: 'Ohne ihren Freund ist die Figur im Buch traurig.',
+}
+
 export function generateNomenVerbAdjektiv2Task(count = 3, topic?: string): GeneratedTask {
-  const safeCount = clampCount(count, 1, 6)
+  const safeCount = clampCount(Number.isFinite(count) ? count : 3, 1, 6)
   const pool = shuffleArray(DEUTSCH_WORTLISTE_KLASSE_2)
   const selected = pool.slice(0, safeCount)
 
@@ -227,14 +292,18 @@ export function generateNomenVerbAdjektiv2Task(count = 3, topic?: string): Gener
     id: `nva2-${idx + 1}`,
     wort: w.wort,
     wortart: w.wortart,
+    kontext: WORTARTEN_KONTEXTE[w.wort],
   }))
+
+  const solutionItems = items.map((it) => ({ ...it }))
 
   return {
     id: 1,
     type: 'nomen_verb_adjektiv_k2',
     title: 'Wortarten bestimmen',
-    instruction: 'Um welche Wortart handelt es sich? Kreuze die richtige Wortart an:',
+    instruction: 'Lies jeden Satz. Bestimme die Wortart des einzeln gezeigten Wortes im Satz. Kreuze jeweils Nomen, Verb oder Adjektiv an.',
     items,
+    solutionItems,
   }
 }
 
