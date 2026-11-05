@@ -179,7 +179,7 @@ Files: `lib/generators/deutsch/deutschGenerator4Klasse.ts`, `tests/deutsch4_rech
 Verify: `node tests/deutsch4_rechtschreibung.test.cjs`
 Scope: Verlängern/Ableiten, Wortstamm, das/dass und Zeitformen nur mit klaren Kontexten und geprüften Lösungen. Keine ungültigen Aufgaben durch zufällige Wortersetzung.
 
-## TASK-030 [TODO] [STANDARD] Deutsch 4 Satz- und Wortartendruck
+## TASK-030 [DONE] [STANDARD] Deutsch 4 Satz- und Wortartendruck
 Files: `components/deutsch/klasse4/DasOderDassSection.tsx`, `tests/deutsch4_dasdass_render.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch4_dasdass_render.test.cjs`
 Scope: Lückenkontext und Lösungsdarstellung, Nummerierung und Schreibraum sichern. Keine Antworten in sichtbaren Schüler-Markern.
