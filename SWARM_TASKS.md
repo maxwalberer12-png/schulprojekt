@@ -174,7 +174,7 @@ Files: `components/deutsch/klasse3/Umstellprobe3Section.tsx`, `tests/deutsch3_um
 Verify: `node tests/deutsch3_umstellprobe_render.test.cjs`
 Scope: Zusammengehörige Wortgruppen erkennbar, ausreichender Schreibraum, Lösungskriterien für mehrere richtige Sätze.
 
-## TASK-029 [TODO] [COMPLEX] Deutsch 4 Rechtschreibstrategien
+## TASK-029 [DONE] [COMPLEX] Deutsch 4 Rechtschreibstrategien
 Files: `lib/generators/deutsch/deutschGenerator4Klasse.ts`, `tests/deutsch4_rechtschreibung.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch4_rechtschreibung.test.cjs`
 Scope: Verlängern/Ableiten, Wortstamm, das/dass und Zeitformen nur mit klaren Kontexten und geprüften Lösungen. Keine ungültigen Aufgaben durch zufällige Wortersetzung.

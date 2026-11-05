@@ -2,7 +2,7 @@
  * DETERMINISTISCHER DEUTSCH-GENERATOR FÜR KLASSE 4 (LEHRPLANPLUS BAYERN)
  * 100 % deterministisch in reinem TypeScript – keine LLMs, keine externen APIs.
  * 
- * Unterstützt alle 8 verbindlichen Aufgabentypen für Deutsch 4. Klasse:
+ * Lokaler Aufgabenbestand für Klasse 4 im Doppeljahrgang 3/4 (Produktauswahl):
  * 1. Satzglieder-Profis: Subjekt, Prädikat, Objekte (3. & 4. Fall), Zeit- & Ortsangaben [satzglieder_4_komplett]
  * 2. Wörtliche Rede & Redebegleitsatz (vor-, nachgestellt, eingeschoben) [woertliche_rede_4]
  * 3. das oder dass: Ersatzprobe mit dieses / jenes / welches [das_oder_dass]
@@ -11,6 +11,7 @@
  * 6. Adjektive steigern: Positiv, Komparativ, Superlativ [adjektive_steigern_4]
  * 7. Pronomen & Präpositionen: Fälle und Begleiter [pronomen_praepositionen_4]
  * 8. Lesetext mit Verständnisfragen (4. Klasse) [lesetext_4klasse]
+ * 9. Verlängern, Ableiten und Wortstamm [rechtschreibstrategien_4] (Generatorvertrag; UI separat)
  */
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
@@ -85,6 +86,22 @@ export interface DasOderDassItemData {
   ersatzprobe: string
   istErsatzprobeMoeglich: boolean
   anweisung?: string
+}
+
+export interface Rechtschreibstrategie4ItemData {
+  id: string
+  strategie: 'Verlängern' | 'Ableiten'
+  wort: string
+  wortMitLuecke: string
+  loesung: string
+  pruefwort: string
+  wortstamm: string
+  wortfamilie: string[]
+  satzMitLuecke: string
+  ganzerSatz: string
+  begruendung: string
+  anweisung: string
+  bewertungskriterien: string
 }
 
 export interface SLauteItemData {
@@ -183,6 +200,35 @@ function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val))
 }
 
+function strategyCount(count: number, fallback: number): number {
+  return Number.isFinite(count) ? clamp(Math.floor(count), 1, 6) : fallback
+}
+
+// Zufall wählt ganze geprüfte Aufgaben; keine Ersetzung einzelner Satzwörter.
+const STRATEGIEN_4: Omit<Rechtschreibstrategie4ItemData, 'id' | 'anweisung' | 'bewertungskriterien'>[] = [
+  { strategie: 'Verlängern', wort: 'Hund', wortMitLuecke: 'Hun____', loesung: 'd', pruefwort: 'Hunde', wortstamm: 'Hund', wortfamilie: ['Hund', 'Hunde', 'Hundehütte'], satzMitLuecke: 'Der ____ bellt im Garten.', ganzerSatz: 'Der Hund bellt im Garten.', begruendung: 'Verlängere Hund zu Hunde. Vor dem e hörst du d; der Stamm Hund behält das d.' },
+  { strategie: 'Verlängern', wort: 'Berg', wortMitLuecke: 'Ber____', loesung: 'g', pruefwort: 'Berge', wortstamm: 'Berg', wortfamilie: ['Berg', 'Berge', 'Bergdorf'], satzMitLuecke: 'Wir steigen auf den ____.', ganzerSatz: 'Wir steigen auf den Berg.', begruendung: 'Verlängere Berg zu Berge. Vor dem e hörst du g; der Stamm Berg behält das g.' },
+  { strategie: 'Verlängern', wort: 'gelb', wortMitLuecke: 'gel____', loesung: 'b', pruefwort: 'gelbe', wortstamm: 'gelb', wortfamilie: ['gelb', 'gelbe', 'gelblich'], satzMitLuecke: 'Die Zitrone ist ____.', ganzerSatz: 'Die Zitrone ist gelb.', begruendung: 'Verlängere gelb zu gelbe. Vor dem e hörst du b; der Stamm gelb behält das b.' },
+  { strategie: 'Ableiten', wort: 'Hände', wortMitLuecke: 'H____nde', loesung: 'ä', pruefwort: 'Hand', wortstamm: 'Hand/Händ', wortfamilie: ['Hand', 'Hände', 'Handschuh'], satzMitLuecke: 'Vor dem Essen waschen wir die ____.', ganzerSatz: 'Vor dem Essen waschen wir die Hände.', begruendung: 'Hände gehört zu Hand. Das a im verwandten Wort erklärt ä. Die Stammformen sind Hand und Händ.' },
+  { strategie: 'Ableiten', wort: 'Bäume', wortMitLuecke: 'B____me', loesung: 'äu', pruefwort: 'Baum', wortstamm: 'Baum/Bäum', wortfamilie: ['Baum', 'Bäume', 'Baumhaus'], satzMitLuecke: 'Im Wald wachsen viele ____.', ganzerSatz: 'Im Wald wachsen viele Bäume.', begruendung: 'Bäume gehört zu Baum. Das au im verwandten Wort erklärt äu. Die Stammformen sind Baum und Bäum.' },
+  { strategie: 'Ableiten', wort: 'Bäcker', wortMitLuecke: 'B____cker', loesung: 'ä', pruefwort: 'backen', wortstamm: 'back/bäck', wortfamilie: ['backen', 'Bäcker', 'Backofen'], satzMitLuecke: 'Der ____ holt das Brot aus dem Ofen.', ganzerSatz: 'Der Bäcker holt das Brot aus dem Ofen.', begruendung: 'Bäcker gehört zu backen. Das a erklärt ä; ck bleibt erhalten. Die Stammformen sind back und bäck; Nomen beginnen groß.' },
+]
+
+export function generateRechtschreibstrategien4Task(count = 3, _topic?: string): GeneratedTask {
+  const items: Rechtschreibstrategie4ItemData[] = shuffleArray(STRATEGIEN_4)
+    .slice(0, strategyCount(count, 3)).map((entry, index) => ({
+      ...entry, wortfamilie: [...entry.wortfamilie], id: `rs4-task-${index + 1}`,
+      anweisung: 'Ergänze das Wort. Nutze das vorgegebene Prüfwort. Markiere in der Wortfamilie den gemeinsamen Wortstamm (auch mit Umlaut) und begründe die Schreibung.',
+      bewertungskriterien: 'Richtiges Wort; gemeinsamer Stamm in allen Familienwörtern, Umlautvarianten zulässig. Begründung sinngemäß: beim Verlängern den hörbaren Mitlaut nennen; beim Ableiten a/au mit ä/äu verbinden. Die Musterformulierung ist nicht vorgeschrieben.',
+    }))
+  return {
+    id: 9, type: 'rechtschreibstrategien_4', title: 'Verlängern, Ableiten und Wortstamm',
+    instruction: 'Ergänze die Wörter im Satz. Prüfwörter und Wortfamilien helfen dir. Markiere die gemeinsamen Wortstämme und erkläre deine Schreibentscheidung.',
+    items,
+    solutionItems: items.map(item => ({ id: item.id, wort: item.wort, pruefwort: item.pruefwort, wortstamm: item.wortstamm, begruendung: item.begruendung, bewertungskriterien: item.bewertungskriterien })),
+  }
+}
+
 // ==========================================
 // 1. GENERATOR: SATZGLIEDER (KLASSE 4)
 // ==========================================
@@ -276,7 +322,7 @@ export function generateWoertlicheRede4Task(count = 3, _topic?: string): Generat
 // ==========================================
 
 export function generateDasOderDassTask(count = 4, _topic?: string): GeneratedTask {
-  const safeCount = clamp(count, 1, 6)
+  const safeCount = strategyCount(count, 4)
   const pool = shuffleArray(DAS_ODER_DASS_LISTE)
   const selected: DasOderDassEntry[] = pool.slice(0, safeCount)
 
@@ -289,7 +335,7 @@ export function generateDasOderDassTask(count = 4, _topic?: string): GeneratedTa
     ersatzprobe: entry.ersatzprobe,
     istErsatzprobeMoeglich: entry.istErsatzprobeMoeglich,
     anweisung:
-      'Setze "das" oder "dass" in die Lücke ein. Begründe deine Entscheidung mithilfe der Ersatzprobe (dieses / jenes / welches).',
+      'Setze das oder dass ein, am Satzanfang groß. Begründe sinngemäß mit einer passenden Ersatzprobe (dieses/jenes beim Artikel, welches beim Relativpronomen) oder erkläre, warum bei der Konjunktion keine solche Ersetzung möglich ist.',
   }))
 
   const solutionItems = items.map((item) => ({
@@ -305,7 +351,7 @@ export function generateDasOderDassTask(count = 4, _topic?: string): GeneratedTa
     title: 'Rechtschreibung: das oder dass (Ersatzprobe)',
     type: 'das_oder_dass',
     instruction:
-      'Entscheide, ob "das" oder "dass" eingesetzt werden muss. Nutze die Ersatzprobe: Lässt sich das Wort durch "dieses", "jenes" oder "welches" ersetzen, schreibt man "das".',
+      'Setze das oder dass ein, am Satzanfang groß. Ersetze zur Probe das durch dieses/jenes oder welches, ohne den Sinn und den Satzbau zu verändern. Ist dies nicht möglich, steht hier die Konjunktion dass. Begründe sinngemäß; die Musterformulierung ist nicht vorgeschrieben.',
     items,
     solutionItems,
   }
@@ -316,7 +362,7 @@ export function generateDasOderDassTask(count = 4, _topic?: string): GeneratedTa
 // ==========================================
 
 export function generateSLaute4Task(count = 4, _topic?: string): GeneratedTask {
-  const safeCount = clamp(count, 1, 6)
+  const safeCount = strategyCount(count, 4)
   const pool = shuffleArray(S_LAUTE_4_LISTE)
   const selected: SLauteEntry[] = pool.slice(0, safeCount)
 
@@ -326,10 +372,16 @@ export function generateSLaute4Task(count = 4, _topic?: string): GeneratedTask {
     optionen: ['s', 'ss', 'ß'],
     loesung: entry.loesung,
     ganzesWort: entry.ganzesWort,
-    satzMitLuecke: entry.satzMitLuecke,
-    ganzerSatz: entry.beispielsatz,
+    satzMitLuecke: entry.ganzesWort === 'zerreißen'
+      ? 'Du sollst das Blatt Papier nicht zerrei____en.' : entry.satzMitLuecke,
+    ganzerSatz: entry.ganzesWort === 'zerreißen'
+      ? 'Du sollst das Blatt Papier nicht zerreißen.' : entry.beispielsatz,
     vokallaenge: entry.vokallaenge,
-    begruendung: entry.begruendung,
+    begruendung: entry.loesung === 'ß'
+      ? `In ${entry.ganzesWort} ist der s-Laut stimmlos. Nach ${entry.vokallaenge === 'diphthong' ? 'dem Zwielaut' : 'dem langen betonten Selbstlaut'} steht hier ß; im Wortstamm folgt kein weiterer Mitlaut.`
+      : entry.loesung === 'ss'
+        ? `In ${entry.ganzesWort} folgt der stimmlose s-Laut auf einen kurzen betonten Selbstlaut. Deshalb schreibt man hier ss.`
+        : entry.begruendung,
     ...(entry.verlaengerungsprobe ? { verlaengerungsprobe: entry.verlaengerungsprobe } : {}),
     anweisung:
       'Entscheide, ob "s", "ss" oder "ß" eingesetzt werden muss. Achte auf die Vokallänge (kurz oder lang/Zwielaut) oder nutze die Verlängerungsprobe.',
@@ -349,7 +401,7 @@ export function generateSLaute4Task(count = 4, _topic?: string): GeneratedTask {
     title: 's-Laute unterscheiden (s, ss oder ß)',
     type: 's_laute_4',
     instruction:
-      'Wähle den passenden s-Laut (s, ss oder ß). Kurzer Selbstlaut ➔ ss; langer Selbstlaut oder Zwielaut ➔ ß; stimmhafter Laut ➔ s.',
+      'Prüfe zuerst verwandte Wörter: Ein dort stimmhafter s-Laut wird mit s geschrieben (Glas – Gläser). Für den stimmlosen s-Laut dieser Wörter gilt: nach kurzem betontem Selbstlaut ss, nach langem Selbstlaut oder Zwielaut ß. Die Vokallänge allein genügt nicht (verreisen – zerreißen).',
     items,
     solutionItems,
   }
@@ -360,7 +412,7 @@ export function generateSLaute4Task(count = 4, _topic?: string): GeneratedTask {
 // ==========================================
 
 export function generateFuturZeitstufen4Task(count = 3, _topic?: string): GeneratedTask {
-  const safeCount = clamp(count, 1, 6)
+  const safeCount = strategyCount(count, 3)
   const pool = shuffleArray(FUTUR_ZEITSTUFEN_4_LISTE)
   const selected: FuturZeitstufenEntry[] = pool.slice(0, safeCount)
 
@@ -373,7 +425,7 @@ export function generateFuturZeitstufen4Task(count = 3, _topic?: string): Genera
     return {
       id: `fz4-task-${idx + 1}`,
       verb: entry.infinitiv,
-      person: entry.person,
+      person: entry.person === 'sie' ? 'sie (Einzahl)' : entry.person,
       praesens: entry.praesens,
       praeteritum: entry.praeteritum,
       perfekt: entry.perfekt,
@@ -386,7 +438,7 @@ export function generateFuturZeitstufen4Task(count = 3, _topic?: string): Genera
         futur1: entry.beispielsatzFutur1,
       },
       lueckenSpalten,
-      anweisung: `Bilde zum Verb "${entry.infinitiv}" (${entry.person}) alle vier Zeitstufen: Gegenwart (Präsens), 1. Vergangenheit (Präteritum), 2. Vergangenheit (Perfekt) und Zukunft (Futur I).`,
+      anweisung: `Ergänze die zwei leeren Zeitformfelder zu "${entry.infinitiv}" (${entry.person === 'sie' ? 'sie, Einzahl' : entry.person}). Verwende die Personalpronomen der vorgegebenen Formen und behalte Person und Zahl bei. Präsens, Präteritum, Perfekt und Futur I sind Verbformen, nicht allein an Zeitwörtern wie morgen erkennbar.`,
     }
   })
 
@@ -405,10 +457,10 @@ export function generateFuturZeitstufen4Task(count = 3, _topic?: string): Genera
 
   return {
     id: 5,
-    title: 'Alle 4 Zeitstufen anwenden (Präsens, Präteritum, Perfekt, Futur I)',
+    title: 'Vier Zeitformen üben (Präsens, Präteritum, Perfekt, Futur I)',
     type: 'futur_zeitstufen_4',
     instruction:
-      'Wandle die Verben in alle vier Zeitstufen um. Achte beim Perfekt auf das Hilfsverb (haben/sein) und beim Futur I auf die Form von "werden" + Infinitiv.',
+      'Ergänze die zwei leeren Felder jeder Zeile. Behalte Person und Zahl der vorgegebenen Formen bei. Achte auf Hilfsverb und Partizip im Perfekt sowie werden + Infinitiv im Futur I. Weitere standardsprachlich richtige Formen derselben Person, Zahl und Zeitform sind zulässig; die Lösungen sind Muster.',
     items,
     solutionItems,
   }
@@ -635,6 +687,8 @@ export function generateSingleDeutsch4Task(type: string, count: number, thema?: 
   const normalized = normalizeDeutsch4TaskType(type)
 
   switch (normalized) {
+    case 'rechtschreibstrategien_4':
+      return generateRechtschreibstrategien4Task(count, thema)
     case 'satzglieder_4_komplett':
       return generateSatzglieder4Task(count, thema)
     case 'woertliche_rede_4':
@@ -696,7 +750,10 @@ export function generateDeutsch4Arbeitsblatt(
     const type = normalizeDeutsch4TaskType(rawType)
     // Sinnvolle Standardanzahlen je nach Typ
     const defaultCount = type === 'lesetext_4klasse' ? 1 : type === 'satzglieder_4_komplett' ? 2 : 3
-    const count = taskCounts[rawType] || taskCounts[type] || defaultCount
+    const isStrategyTask = ['rechtschreibstrategien_4', 'das_oder_dass', 's_laute_4', 'futur_zeitstufen_4'].includes(type)
+    const count = isStrategyTask
+      ? (taskCounts[rawType] ?? taskCounts[type] ?? defaultCount)
+      : (taskCounts[rawType] || taskCounts[type] || defaultCount)
 
     const generatedTask = generateSingleDeutsch4Task(type, count, thema)
     if (generatedTask) {
