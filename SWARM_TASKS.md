@@ -164,7 +164,7 @@ Files: `components/deutsch/klasse2/NomenVerbAdjektiv2Section.tsx`, `tests/deutsc
 Verify: `node tests/deutsch2_wortarten_render.test.cjs`
 Scope: Nomen/Verb/Adjektiv im Kontext, keine ausschließlich farbliche Codierung; Schülerblatt verrät keine Klassifikation, Lösung vollständig.
 
-## TASK-027 [TODO] [COMPLEX] Deutsch 3 Satzglieder und Umstellprobe
+## TASK-027 [DONE] [COMPLEX] Deutsch 3 Satzglieder und Umstellprobe
 Files: `lib/generators/deutsch/deutschGenerator3Klasse.ts`, `tests/deutsch3_satzglieder.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch3_satzglieder.test.cjs`
 Scope: Subjekt/Prädikat, zulässige Umstellungen, Satzgrenzen und Varianten; Satzglieder nicht durch naive Wortposition raten. Offizielle 3/4-Kompetenzen belegen.

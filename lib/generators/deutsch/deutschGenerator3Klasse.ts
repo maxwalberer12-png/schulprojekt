@@ -412,26 +412,32 @@ export function generateVierFaelle3Task(count = 4, _topic?: string): GeneratedTa
  * Generiert Aufgaben zur Umstellprobe von Satzgliedern.
  */
 export function generateUmstellprobe3Task(count = 3, _topic?: string): GeneratedTask {
-  const safeCount = clamp(count, 1, 6)
+  const safeCount = Number.isFinite(count) ? clamp(Math.floor(count), 1, 6) : 3
   const pool = shuffleArray(UMSTELLPROBE_LISTE_KLASSE_3)
   const ausgewaehlt = pool.slice(0, safeCount)
 
   const items: UmstellprobeItemData[] = ausgewaehlt.map((entry, index) => ({
     id: `up-${index + 1}`,
     ausgangssatz: entry.ausgangssatz,
-    satzglieder: entry.satzglieder,
+    // Redaktionell geprüfte Satzklammern; keine Wortpositions-Heuristik.
+    // Die beiden Prädikatsteile sind getrennte Bausteine, kein Objektbestandteil.
+    satzglieder: entry.id === 'k3_umstell_2'
+      ? ['Heute', 'liest', 'Frau Sommer', 'den Kindern', 'ein Märchen', 'vor']
+      : entry.id === 'k3_umstell_5'
+        ? ['Mit lauter Stimme', 'ruft', 'der Schiedsrichter', 'den Spieler', 'heran']
+        : [...entry.satzglieder],
     loesungSatz1: entry.umstellung1,
     loesungSatz2: entry.umstellung2,
-    anweisung: 'Stelle die Satzglieder um und schreibe 2 verschiedene neue Sätze auf. Beachte das Prädikat:',
+    anweisung: 'Schreibe zwei verschiedene neue Aussagesätze. Lass die Wortgruppen zusammen; der gebeugte Verbteil bleibt an der zweiten Stelle, der zweite Prädikatsteil am Ende:',
   }))
 
-  const solutionItems = items.map((item, idx) => ({
+  const solutionItems = items.map((item) => ({
     id: item.id,
     ausgangssatz: item.ausgangssatz,
     satzglieder: item.satzglieder.join(' | '),
     moeglichkeit1: item.loesungSatz1,
     moeglichkeit2: item.loesungSatz2,
-    hinweis: ausgewaehlt[idx].tipp,
+    hinweis: 'Beispiellösungen. Weitere sinnvolle Umstellungen sind richtig: alle Wörter genau einmal, Wortgruppen zusammen, gebeugter Verbteil an der zweiten Stelle (nach dem ersten Satzglied), zweiter Prädikatsteil am Ende. Zwei verschiedene neue Aussagesätze; Satzanfang groß, sonst Schreibung beibehalten, Punkt am Ende. Getrennte Prädikatsteile gehören zusammen und sind keine Teile des Objekts.',
   }))
 
   return {
@@ -439,7 +445,7 @@ export function generateUmstellprobe3Task(count = 3, _topic?: string): Generated
     title: 'Satzglieder & Umstellprobe',
     type: 'umstellprobe_3',
     instruction:
-      'Wörter, die beim Umstellen zusammenbleiben, bilden ein Satzglied. Mache die Umstellprobe und schreibe jeweils zwei sinnvolle, neue Sätze auf.',
+      'Verschiebe ganze Wortgruppen. Schreibe mit allen Wörtern zwei verschiedene neue Aussagesätze. Der gebeugte Verbteil steht an der zweiten Stelle (nach dem ersten Satzglied, nicht dem ersten Wort); ein zweiter Prädikatsteil bleibt am Ende. Satzanfang groß, Punkt am Ende.',
     items,
     solutionItems,
   }
@@ -453,8 +459,17 @@ export function generateUmstellprobe3Task(count = 3, _topic?: string): Generated
  * Generiert Aufgaben zur Bestimmung von Subjekt (Satzgegenstand) und Prädikat (Satzaussage).
  */
 export function generateSubjektPraedikatTask(count = 4, _topic?: string): GeneratedTask {
-  const safeCount = clamp(count, 1, 6)
-  const pool = shuffleArray(SUBJEKT_PRAEDIKAT_LISTE_KLASSE_3)
+  const safeCount = Number.isFinite(count) ? clamp(Math.floor(count), 1, 6) : 4
+  // Explizit annotierte Variante: Subjekt ist nicht automatisch der Satzanfang.
+  const pool = shuffleArray(SUBJEKT_PRAEDIKAT_LISTE_KLASSE_3.map((entry) => {
+    if (entry.id === 'k3_sp_3') return {
+      ...entry,
+      satz: 'Im Ziel kommen die schnellen Läufer erschöpft an.',
+      subjekt: 'die schnellen Läufer',
+      subjektFrage: 'Wer oder was kommt im Ziel erschöpft an?',
+    }
+    return entry
+  }))
   const ausgewaehlt = pool.slice(0, safeCount)
 
   const items: SubjektPraedikatItemData[] = ausgewaehlt.map((entry, index) => ({
@@ -686,7 +701,9 @@ export function generateDeutsch3Arbeitsblatt(
     const type = normalizeDeutsch3TaskType(rawType)
     // Standardanzahlen je nach Aufgabentyp
     const defaultCount = (type === 'lesetext_3klasse' ? 1 : type === 'umstellprobe_3' ? 2 : 3)
-    const count = taskCounts[rawType] || taskCounts[type] || defaultCount
+    const count = type === 'umstellprobe_3' || type === 'subjekt_praedikat'
+      ? taskCounts[rawType] ?? taskCounts[type] ?? defaultCount
+      : taskCounts[rawType] || taskCounts[type] || defaultCount
 
     const generatedTask = generateSingleDeutsch3Task(type, count, thema)
     if (generatedTask) {
