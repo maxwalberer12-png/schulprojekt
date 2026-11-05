@@ -169,7 +169,7 @@ Files: `lib/generators/deutsch/deutschGenerator3Klasse.ts`, `tests/deutsch3_satz
 Verify: `node tests/deutsch3_satzglieder.test.cjs`
 Scope: Subjekt/Prädikat, zulässige Umstellungen, Satzgrenzen und Varianten; Satzglieder nicht durch naive Wortposition raten. Offizielle 3/4-Kompetenzen belegen.
 
-## TASK-028 [TODO] [STANDARD] Deutsch 3 Satzglied-Renderer
+## TASK-028 [DONE] [STANDARD] Deutsch 3 Satzglied-Renderer
 Files: `components/deutsch/klasse3/Umstellprobe3Section.tsx`, `tests/deutsch3_umstellprobe_render.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch3_umstellprobe_render.test.cjs`
 Scope: Zusammengehörige Wortgruppen erkennbar, ausreichender Schreibraum, Lösungskriterien für mehrere richtige Sätze.

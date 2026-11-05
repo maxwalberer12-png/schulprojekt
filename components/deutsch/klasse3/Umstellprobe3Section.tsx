@@ -127,53 +127,63 @@ export const Umstellprobe3Section: React.FC<Umstellprobe3SectionProps> = ({
   const parsedItems = items.map((it, idx) => parseUmstellprobeItem(it, idx))
   if (parsedItems.length === 0) return null
 
-  const gridColsClass = parsedItems.length === 1
-    ? 'max-w-3xl mx-auto w-full'
-    : parsedItems.length === 2
-    ? 'grid-cols-1 md:grid-cols-2 gap-8 w-full'
-    : parsedItems.length === 3
-    ? 'grid-cols-1 md:grid-cols-3 gap-6 w-full'
-    : parsedItems.length === 4
-    ? 'grid-cols-1 md:grid-cols-2 gap-8 w-full'
-    : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full'
-
   return (
-    <div className={`w-full py-2 ${className}`.trim()}>
-      <div className={`grid ${gridColsClass}`}>
+    <div className={`w-full py-2 text-base leading-normal ${isBwMode ? 'umstellprobe3-bw' : ''} ${className}`.trim()}
+      style={isBwMode ? { color: '#000000' } : undefined}>
+      {isBwMode && <style>{`.umstellprobe3-bw, .umstellprobe3-bw * {
+        color: #000000 !important;
+        border-color: #555555 !important;
+        text-decoration-color: #000000 !important;
+      }`}</style>}
+      <p className="mb-3">
+        Schreibe zwei verschiedene neue Aussagesätze, nicht den Ausgangssatz.
+        Verwende alle Wörter genau einmal und lass die Wortgruppen zusammen.
+        Beginne groß, behalte sonst die Schreibung bei und setze einen Punkt am Ende.
+      </p>
+      {isSolution && (
+        <p className="mb-3 text-base leading-normal">
+          Beispiellösungen. Weitere sinnvolle Umstellungen sind richtig: alle Wörter genau einmal,
+          Wortgruppen zusammen, gebeugter Verbteil an der zweiten Stelle (nach dem ersten Satzglied),
+          zweiter Prädikatsteil am Ende. Zwei verschiedene neue Aussagesätze, nicht der Ausgangssatz;
+          Satzanfang groß, sonst Schreibung beibehalten, Punkt am Ende.
+          Getrennte Prädikatsteile gehören zusammen und sind keine Teile des Objekts.
+        </p>
+      )}
+      <div className="w-full space-y-5">
         {parsedItems.map((item, itemIdx) => {
           const letter = `${String.fromCharCode(97 + itemIdx)})`
 
           return (
             <div
               key={item.id || itemIdx}
-              className="py-1 px-1 break-inside-avoid print:break-inside-avoid flex flex-col justify-between select-none"
+              data-umstell-item={item.id}
+              className="w-full py-1 break-inside-avoid print:break-inside-avoid"
             >
               <div>
                 {/* Header ohne Box */}
-                <div className="flex items-baseline gap-2 pb-1.5 mb-2.5 border-b border-slate-200">
-                  <span className="font-bold text-slate-800 text-sm">{letter}</span>
-                  <div className="text-xs text-slate-600 leading-snug">
+                <div className="flex items-baseline gap-2 mb-2">
+                  <span className="font-bold">{letter}</span>
+                  <div className="min-w-0">
                     <SilbenText
                       text={item.anweisung || 'Stelle die Satzglieder um und schreibe 2 Sätze auf:'}
                       silbenschriftAktiv={silbenschriftAktiv}
                       isBwMode={isBwMode}
-                      size="sm"
+                      size="base"
                     />
                   </div>
                 </div>
 
-                {/* Satzglieder als bewegliche Bausteine */}
-                <div className="my-2.5 flex flex-wrap items-center gap-1.5 p-2 bg-slate-50/70 border border-slate-200 rounded-md">
+                <p className="mb-2" data-original-sentence="true">Ausgangssatz: {item.ausgangssatz}</p>
+                <p className="mb-2">Bausteine: Wortgruppen bleiben zusammen. Getrennte Prädikatsteile gehören zusammen.</p>
+                <div className="my-2 flex flex-wrap items-center gap-2">
                   {item.satzglieder.map((glied, gIdx) => (
                     <div
                       key={gIdx}
-                      className={`inline-flex items-center px-2 py-1 rounded border shadow-2xs text-xs font-semibold ${
-                        isBwMode
-                          ? 'border-gray-500 bg-white text-gray-900'
-                          : 'border-slate-300 bg-white text-slate-800'
-                      }`}
+                      data-word-group="true"
+                      className="inline-flex items-center px-2 py-1 border font-semibold"
+                      style={{ whiteSpace: 'nowrap', borderColor: isBwMode ? '#555555' : '#64748b' }}
                     >
-                      <span className="text-[10px] text-slate-400 mr-1 select-none font-normal">
+                      <span className="mr-2 font-normal">
                         [{gIdx + 1}]
                       </span>
                       <span>{glied}</span>
@@ -181,63 +191,25 @@ export const Umstellprobe3Section: React.FC<Umstellprobe3SectionProps> = ({
                   ))}
                 </div>
 
-                {/* 2 Zeilen für umgestellte Sätze */}
                 <div className="mt-3 flex flex-col gap-3">
-                  {/* Umstellung 1 */}
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                      <span className="w-4 h-4 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
-                        1
-                      </span>
-                      <span>1. Umstellung:</span>
-                    </div>
-                    {useLineatur ? (
-                      <GrundschulLineatur
-                        jahrgangsstufe={3}
-                        isSolution={isSolution}
-                        solutionText={item.loesungSatz1}
-                        isBwMode={isBwMode}
-                        showHouse={false}
-                        height={22}
-                      />
-                    ) : (
-                      <div className="h-6 border-b border-dashed border-slate-400 flex items-end px-1">
-                        {isSolution && (
-                          <span className={`text-xs font-bold ${isBwMode ? 'text-black' : 'text-emerald-700'}`}>
-                            {item.loesungSatz1}
-                          </span>
-                        )}
+                  {[item.loesungSatz1, item.loesungSatz2].map((solution, index) => (
+                    <div key={index}>
+                      <p>{index + 1}. Umstellung{isSolution ? ' (Beispiel)' : ''}:</p>
+                      <div data-writing-space={index + 1} style={{ minHeight: '60px' }}>
+                        {isSolution ? (
+                          <p data-example-sentence="true" className="font-bold leading-loose"
+                            style={{ color: isBwMode ? '#000000' : '#047857', overflowWrap: 'anywhere' }}>
+                            {solution}
+                          </p>
+                        ) : useLineatur ? (
+                          <>
+                            <GrundschulLineatur jahrgangsstufe={3} height={30} isBwMode={isBwMode} showHouse={false} />
+                            <GrundschulLineatur jahrgangsstufe={3} height={30} isBwMode={isBwMode} showHouse={false} />
+                          </>
+                        ) : null}
                       </div>
-                    )}
-                  </div>
-
-                  {/* Umstellung 2 */}
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                      <span className="w-4 h-4 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
-                        2
-                      </span>
-                      <span>2. Umstellung:</span>
                     </div>
-                    {useLineatur ? (
-                      <GrundschulLineatur
-                        jahrgangsstufe={3}
-                        isSolution={isSolution}
-                        solutionText={item.loesungSatz2}
-                        isBwMode={isBwMode}
-                        showHouse={false}
-                        height={22}
-                      />
-                    ) : (
-                      <div className="h-6 border-b border-dashed border-slate-400 flex items-end px-1">
-                        {isSolution && (
-                          <span className={`text-xs font-bold ${isBwMode ? 'text-black' : 'text-emerald-700'}`}>
-                            {item.loesungSatz2}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
