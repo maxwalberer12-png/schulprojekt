@@ -1,4 +1,8 @@
 import type { GeneratedTask } from '@/types/tools'
+export interface DeutschRenderOptions {
+  useLineatur?: boolean
+  silbenschriftAktiv?: boolean
+}
 export type ImagePosition =
   | 'header'
   | 'task1'

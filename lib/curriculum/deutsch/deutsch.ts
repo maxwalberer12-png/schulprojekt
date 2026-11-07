@@ -600,8 +600,23 @@ export const DEUTSCH_KEY_TO_LABEL_MAP: Record<string, string> = {
 }
 
 /**
- * Holt alle verbindlichen Lehrplan-Themen für Deutsch der angegebenen Jahrgangsstufe.
+ * Übersetzt sichtbare Deutsch-Chips und ihre Mengen gemeinsam in Generator-Schlüssel.
  */
+export function resolveDeutschTaskSelection(selectedTaskTypes: string[], taskCounts: Record<string, number>) {
+  const keysByLabel = new Map(Object.entries(DEUTSCH_KEY_TO_LABEL_MAP).map(([key, label]) => [label, key]))
+  const counts: Record<string, number> = {}
+  const keys = selectedTaskTypes.map(label => {
+    const selectedKey = keysByLabel.get(label) || label
+    // The legacy grade-three chip emits an Umstellprobe, including its counts.
+    const key = selectedKey === 'satzglieder_3' ? 'umstellprobe_3' : selectedKey
+    const count = taskCounts[label] ?? taskCounts[selectedKey] ?? taskCounts[key]
+    if (count !== undefined) counts[key] = count
+    return key
+  })
+  return { selectedTaskTypes: keys, taskCounts: counts }
+}
+
+/** Holt die Produkt-Themen der angegebenen Jahrgangsstufe. */
 export function getDeutschThemen(grade: number): DeutschThema[] {
   return LEHRPLAN_DEUTSCH[grade] || LEHRPLAN_DEUTSCH[1] || []
 }

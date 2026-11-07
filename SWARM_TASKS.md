@@ -184,7 +184,7 @@ Files: `components/deutsch/klasse4/DasOderDassSection.tsx`, `tests/deutsch4_dasd
 Verify: `node tests/deutsch4_dasdass_render.test.cjs`
 Scope: Lückenkontext und Lösungsdarstellung, Nummerierung und Schreibraum sichern. Keine Antworten in sichtbaren Schüler-Markern.
 
-## TASK-031 [TODO] [COMPLEX] Deutsch-Normalweg integrieren und lokal prüfen
+## TASK-031 [DONE] [COMPLEX] Deutsch-Normalweg integrieren und lokal prüfen
 Files: `components/dashboard/ToolDetailClient.tsx`, `tests/deutsch_ui_routing.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node tests/deutsch_ui_routing.test.cjs`
 Scope: Bestehende lokalen Generatoren/Lineatur 1–4 über Klassen-/Themen-/Chipwahl erreichbar; Mischungen und Aufgabenmengen bleiben erhalten. Nur Deutsch-Zweig ändern, andere Fächer regressionsprüfen.

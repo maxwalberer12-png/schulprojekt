@@ -170,10 +170,23 @@ export function generateLautbuchstabe2Task(count = 3, topic?: string): Generated
   const pool = shuffleArray(DEUTSCH_WORTLISTE_KLASSE_2.filter((w) => w.silben.length >= 1))
   const selected = pool.slice(0, safeCount)
 
+  // Reviewed audible endings, not final letters. Keep sch/ch together, use /t/
+  // for Hund/Mond, and never interpret the silent h in froh as a sound.
+  // Other words use their initial sound; no word is removed from the pool.
+  const auslaute: Record<string, string> = {
+    Heft: 'T', Baum: 'M', Hund: 'T', Fisch: 'Sch', Buch: 'Ch',
+    Tisch: 'Sch', Stuhl: 'L', Haus: 'S', Bett: 'T', Brot: 'T', Milch: 'Ch',
+    Mond: 'T', Stern: 'N', groß: 'S', klein: 'N', alt: 'T', neu: 'Eu',
+    warm: 'M', kalt: 'T', hell: 'L', schnell: 'L', langsam: 'M', laut: 'T', froh: 'O',
+  }
+
   const items: Lautbuchstabe2ItemData[] = selected.map((w, idx) => {
-    // Ermittle Anlaut oder Auslaut
-    const posChoice: 'Anfang' | 'Mitte' | 'Ende' = idx % 2 === 0 ? 'Anfang' : 'Ende'
-    const laut = posChoice === 'Anfang' ? w.anlaut : w.wort.slice(-1)
+    const posChoice = idx % 2 === 1 && auslaute[w.wort] ? 'Ende' : 'Anfang'
+    // St/Sp begin with /sch/; Fr/Tr/Gr/Kl are multiple sounds. Vogel
+    // starts with /f/, unlike its written initial. Sch itself is one sound.
+    const anlaut = /^(st|sp|sch)/i.test(w.wort) ? 'Sch'
+      : w.wort === 'Vogel' ? 'F' : w.wort[0].toLocaleUpperCase('de-DE')
+    const laut = posChoice === 'Ende' ? auslaute[w.wort] : anlaut
     return {
       id: `laut2-${idx + 1}`,
       wort: w.wort,
@@ -186,8 +199,9 @@ export function generateLautbuchstabe2Task(count = 3, topic?: string): Generated
     id: 1,
     type: 'lautbuchstabe_k2',
     title: 'Laute hören & orten',
-    instruction: 'Wo hörst du den gesuchten Laut? Kreuze an: Am Anfang [A], in der Mitte [M] oder am Ende [E]:',
+    instruction: 'Sprich das Wort natürlich. Wo hörst du den gesuchten Laut? Kreuze genau einmal an: Am Anfang [A], in der Mitte [M] oder am Ende [E]. Sprich die Lautzeichen als Laute, nicht als Buchstabennamen; sch und ch bezeichnen jeweils einen Laut.',
     items,
+    solutionItems: items.map(({ id, wort, laut, position }) => ({ id, wort, laut, position })),
   }
 }
 

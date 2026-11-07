@@ -70,6 +70,10 @@ export function formatTeacherPrintDiagnostic(error: string): string {
 
 export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
  const preview = useArbeitsblattPreview(props)
+ const deutschRenderOptions = {
+   useLineatur: props.formValues?.use_lineatur !== 'false',
+   silbenschriftAktiv: props.formValues?.silbenschrift_aktiv !== 'false',
+ }
  const { totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomScale } = preview
 
   const [activePage, setActivePage] = useState(0)
@@ -373,7 +377,7 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                         </div>
 
                         {/* Rechenhäuser ODER Rechendreiecke ODER Standard-Items */}
-                        {renderMathTask(task, colorMode)}
+                        {renderMathTask(task, colorMode, false, deutschRenderOptions)}
 
                         {/* Bild-Position: Zwischen Aufgabe 1 und 2 */}
                         {index === 0 && imagePosition === 'betweenTask1And2' && activeImageUrl && (
@@ -479,7 +483,7 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
 
                     </div>
                     {/* Rechenhäuser ODER Rechendreiecke im grafischen Grid ODER Standard-Lösungs-Items */}
-                    {renderMathTask(task, colorMode, true)}
+                    {renderMathTask(task, colorMode, true, deutschRenderOptions)}
                   </div>
                 )
               })}

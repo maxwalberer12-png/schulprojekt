@@ -17,6 +17,7 @@ import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } fro
 import { getCategoryMeta } from '@/config/tools.config'
 import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
 import { parseTaskTypeSelection } from '@/lib/taskTypeSelection'
+import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
 import { BlankWorksheet, GeneratorWorkspaceStyles } from '@/components/GeneratorWorkspace'
 import ArbeitsblattPreview from '@/components/ArbeitsblattPreview'
 import type { LehrplanEintrag } from '@/lib/curriculum/mathe/lehrplanplus_mathe'
@@ -1247,11 +1248,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     }
 
     // 1b. Für Deutsch-Arbeitsblätter (1. Klasse): Sofortige deterministische Generierung ohne Latenz
+    const deutschSelection = resolveDeutschTaskSelection(finalSelectedTaskTypes, taskCounts)
     if (isDeutsch && isWorksheet && normGrade === 1) {
       const generated = generateDeutschArbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_1[0].label,
-        selectedTaskTypes: finalSelectedTaskTypes,
-        taskCounts,
+        ...deutschSelection,
       })
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -1263,8 +1264,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     if (isDeutsch && isWorksheet && normGrade === 2) {
       const generated = generateDeutsch2Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_2[0].label,
-        selectedTaskTypes: finalSelectedTaskTypes,
-        taskCounts,
+        ...deutschSelection,
       })
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -1276,8 +1276,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     if (isDeutsch && isWorksheet && normGrade === 3) {
       const generated = generateDeutsch3Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_3[0].label,
-        selectedTaskTypes: finalSelectedTaskTypes,
-        taskCounts,
+        ...deutschSelection,
       })
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -1289,8 +1288,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     if (isDeutsch && isWorksheet && normGrade === 4) {
       const generated = generateDeutsch4Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_4[0].label,
-        selectedTaskTypes: finalSelectedTaskTypes,
-        taskCounts,
+        ...deutschSelection,
       })
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -2452,7 +2450,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     rawContent={output}
                     toolName={tool.name}
                     formValues={formValues}
-                    taskCounts={taskCounts}
+                    taskCounts={isDeutsch ? resolveDeutschTaskSelection(subjectActiveTypes, taskCounts).taskCounts : taskCounts}
                     selectedTaskTypes={lastGeneratedChips || subjectActiveTypes}
                     onSwitchToMultiPage={() => handleChange('seitenumfang', '2 Seiten (Ausführlich)')}
                     isGenerating={isGenerating}

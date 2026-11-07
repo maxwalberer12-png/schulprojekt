@@ -21,6 +21,48 @@ import { WuerfelnetzItemData, FahrplanItemData } from '@/lib/generators/mathe/kl
 import { AnlauteSection } from '@/components/deutsch/AnlauteSection'
 import { SilbenboegenSection } from '@/components/deutsch/SilbenboegenSection'
 import { KoenigsbuchstabenSection } from '@/components/deutsch/KoenigsbuchstabenSection'
+import { Silbentrennung2Section } from '@/components/deutsch/klasse2/Silbentrennung2Section'
+import { PurzelwoerterSection } from '@/components/deutsch/PurzelwoerterSection'
+import { ErstleseSection } from '@/components/deutsch/ErstleseSection'
+import { ReimwoerterSection } from '@/components/deutsch/ReimwoerterSection'
+import { ArtikelSection } from '@/components/deutsch/ArtikelSection'
+import { EinzahlMehrzahlSection } from '@/components/deutsch/EinzahlMehrzahlSection'
+import { SchlangensaetzeSection } from '@/components/deutsch/SchlangensaetzeSection'
+import { SatzzeichenSection } from '@/components/deutsch/SatzzeichenSection'
+import { WortartenSection } from '@/components/deutsch/WortartenSection'
+import { BuchstabenTrainingSection } from '@/components/deutsch/BuchstabenTrainingSection'
+import { LautverbindungenSection } from '@/components/deutsch/LautverbindungenSection'
+import { LeseMalAuftragSection } from '@/components/deutsch/LeseMalAuftragSection'
+import { AbschreibUebungSection } from '@/components/deutsch/AbschreibUebungSection'
+import { GrossKleinschreibungSection } from '@/components/deutsch/GrossKleinschreibungSection'
+import { Silben2Section } from '@/components/deutsch/klasse2/Silben2Section'
+import { Lautbuchstabe2Section } from '@/components/deutsch/klasse2/Lautbuchstabe2Section'
+import { Wortbausteine2Section } from '@/components/deutsch/klasse2/Wortbausteine2Section'
+import { NomenVerbAdjektiv2Section } from '@/components/deutsch/klasse2/NomenVerbAdjektiv2Section'
+import { GrossKleinschreibung2Section } from '@/components/deutsch/klasse2/GrossKleinschreibung2Section'
+import { Artikel2Section } from '@/components/deutsch/klasse2/Artikel2Section'
+import { Satzarten2Section } from '@/components/deutsch/klasse2/Satzarten2Section'
+import { Satzzeichen2Section } from '@/components/deutsch/klasse2/Satzzeichen2Section'
+import { SubjektPraedikat2Section } from '@/components/deutsch/klasse2/SubjektPraedikat2Section'
+import { Komposita2Section } from '@/components/deutsch/klasse2/Komposita2Section'
+import { Zeitformen2Section } from '@/components/deutsch/klasse2/Zeitformen2Section'
+import { WortstammBausteineSection } from '@/components/deutsch/klasse3/WortstammBausteineSection'
+import { Zeitformen3Section } from '@/components/deutsch/klasse3/Zeitformen3Section'
+import { VierFaelle3Section } from '@/components/deutsch/klasse3/VierFaelle3Section'
+import { Umstellprobe3Section } from '@/components/deutsch/klasse3/Umstellprobe3Section'
+import { SubjektPraedikatSection } from '@/components/deutsch/klasse3/SubjektPraedikatSection'
+import { DehnungSchaerfung3Section } from '@/components/deutsch/klasse3/DehnungSchaerfung3Section'
+import { Lesetext3KlasseSection } from '@/components/deutsch/klasse3/Lesetext3KlasseSection'
+import { Satzglieder4Section } from '@/components/deutsch/klasse4/Satzglieder4Section'
+import { WoertlicheRede4Section } from '@/components/deutsch/klasse4/WoertlicheRede4Section'
+import { DasOderDassSection } from '@/components/deutsch/klasse4/DasOderDassSection'
+import { SLaute4Section } from '@/components/deutsch/klasse4/SLaute4Section'
+import { FuturZeitstufen4Section } from '@/components/deutsch/klasse4/FuturZeitstufen4Section'
+import { AdjektiveSteigern4Section } from '@/components/deutsch/klasse4/AdjektiveSteigern4Section'
+import { PronomenPraepositionen4Section } from '@/components/deutsch/klasse4/PronomenPraepositionen4Section'
+import { Lesetext4KlasseSection } from '@/components/deutsch/klasse4/Lesetext4KlasseSection'
+import type { ComponentType } from 'react'
+import type { DeutschRenderOptions } from '@/components/ArbeitsblattPreviewTypes'
 import { renderWorksheetItem, renderSolutionItem } from "./items/WorksheetItemRenderers"
 import { parseRechendreieckData, RechendreieckItem, parseRechenhausData, RechenhausItem, parseZahlenmauerData, ZahlenmauerSVG } from "./items/RechenformateItems"
 import { parseGeldZaehlenData, GeldZaehlenItem, parseGeldRechnenData, GeldRechnenItem, parseGeldVergleichData, GeldVergleichItem, parseGeldKlasse2ItemData, GeldKlasse2Card, parseGeldRueckgeldItemData, GeldRueckgeldCard } from "./items/GeldItems"
@@ -4247,7 +4289,32 @@ function renderSolutionTask(task: GeneratedTask, colorMode: 'color' | 'bw') {
                       return null
                     }
 
-export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false) {
+const deutschSections: Record<string, ComponentType<{
+  items: unknown[]; isSolution?: boolean; isBwMode?: boolean; useLineatur?: boolean; silbenschriftAktiv?: boolean
+}>> = {
+  anlaute: AnlauteSection, silbenboegen: SilbenboegenSection, lueckenwoerter: KoenigsbuchstabenSection,
+  purzelwoerter: PurzelwoerterSection, lesespur_einfach: ErstleseSection, reimwoerter: ReimwoerterSection,
+  artikel_zuordnen: ArtikelSection, einzahl_mehrzahl: EinzahlMehrzahlSection,
+  schlangensaetze: SchlangensaetzeSection, satzzeichen: SatzzeichenSection, wortarten_einfach: WortartenSection,
+  buchstaben_training: BuchstabenTrainingSection, lautverbindungen: LautverbindungenSection,
+  lese_mal_auftrag: LeseMalAuftragSection, abschreib_uebung: AbschreibUebungSection, gross_kleinschreibung: GrossKleinschreibungSection,
+  silben_k2: Silben2Section, lautbuchstabe_k2: Lautbuchstabe2Section, wortbausteine_k2: Wortbausteine2Section,
+  nomen_verb_adjektiv_k2: NomenVerbAdjektiv2Section, gross_kleinschreibung_k2: GrossKleinschreibung2Section,
+  artikel_k2: Artikel2Section, satzarten_k2: Satzarten2Section, satzzeichen_k2: Satzzeichen2Section,
+  subjekt_praedikat_k2: SubjektPraedikat2Section, komposita_k2: Komposita2Section,
+  silbentrennung_k2: Silbentrennung2Section, zeitformen_k2: Zeitformen2Section,
+  wortstamm_bausteine: WortstammBausteineSection, zeitformen_3: Zeitformen3Section, vier_faelle_3: VierFaelle3Section,
+  umstellprobe_3: Umstellprobe3Section, subjekt_praedikat: SubjektPraedikatSection,
+  dehnung_schaerfung_3: DehnungSchaerfung3Section, lesetext_3klasse: Lesetext3KlasseSection,
+  satzglieder_4_komplett: Satzglieder4Section, woertliche_rede_4: WoertlicheRede4Section,
+  das_oder_dass: DasOderDassSection, s_laute_4: SLaute4Section, futur_zeitstufen_4: FuturZeitstufen4Section,
+  adjektive_steigern_4: AdjektiveSteigern4Section, pronomen_praepositionen_4: PronomenPraepositionen4Section,
+  lesetext_4klasse: Lesetext4KlasseSection,
+}
+
+export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  const DeutschSection = deutschSections[task.type || '']
+  if (DeutschSection) return <DeutschSection items={task.items} isSolution={isSolution} isBwMode={colorMode === 'bw'} {...deutschOptions} />
   if (!isSolution && hasWorkGrid(task)) return <div className="space-y-4">{task.items.map((_, index) => <div key={workGridPrefix(task, index)} data-math-measure-item={workGridPrefix(task, index)} data-work-grid-item={workGridPrefix(task, index)} className="break-inside-avoid">
     {renderStudentTask(workGridSingleTask(task, index), colorMode)}
     <MathWorkGrid rows={workGridRows(task, index)} />
