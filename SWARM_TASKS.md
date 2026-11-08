@@ -226,7 +226,7 @@ Files: `lib/generators/sachunterricht/quizZeitstrahl.ts`, `tests/hsu_quiz_zeitst
 Verify: `node tests/hsu_quiz_zeitstrahl.test.cjs`
 Scope: Sachlich belegte Quizfragen ohne Fangfragen, zeitliche Reihenfolge und Skala; Distraktoren tatsächlich falsch, Varianten nicht beliebig. Keine gefährlichen Versuche oder wechselnden politischen Fakten ohne Stand/Quelle.
 
-## TASK-039 [TODO] [STANDARD] HSU Quiz-/Zeitstrahlrenderer
+## TASK-039 [DONE] [STANDARD] HSU Quiz-/Zeitstrahlrenderer
 Files: `components/sachunterricht/QuizZeitstrahlSection.tsx`, `tests/hsu_quiz_zeitstrahl_render.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_quiz_zeitstrahl_render.test.cjs`
 Scope: Antwortkästchen und Zeitstrahletiketten in S/W, platzgerechte Schüler-/Lösungsdarstellung. Zeitabstände nicht irreführend zeichnen.
