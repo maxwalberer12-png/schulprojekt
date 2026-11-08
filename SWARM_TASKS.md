@@ -231,7 +231,7 @@ Files: `components/sachunterricht/QuizZeitstrahlSection.tsx`, `tests/hsu_quiz_ze
 Verify: `node tests/hsu_quiz_zeitstrahl_render.test.cjs`
 Scope: Antwortkästchen und Zeitstrahletiketten in S/W, platzgerechte Schüler-/Lösungsdarstellung. Zeitabstände nicht irreführend zeichnen.
 
-## TASK-040 [TODO] [COMPLEX] HSU in die lokale Fachauswahl integrieren
+## TASK-040 [DONE] [COMPLEX] HSU in die lokale Fachauswahl integrieren
 Files: `components/dashboard/ToolDetailClient.tsx`, `tests/hsu_ui_routing.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_ui_routing.test.cjs`
 Scope: HSU-Klassen-/Themenauswahl und lokale strukturierte Generatoren aus TASK033–039 anbinden. Kein Auth-/API-/Supabase-Eingriff. Sichtbare Auswahl, Mengen und Offline-Fähigkeit testen.

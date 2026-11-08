@@ -17,6 +17,8 @@ import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } fro
 import { getCategoryMeta } from '@/config/tools.config'
 import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
 import { parseTaskTypeSelection } from '@/lib/taskTypeSelection'
+import { getHsuTopics, HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
+import { generateHsuArbeitsblatt, resolveHsuTopic } from '@/lib/generators/sachunterricht/hsuGenerator'
 import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
 import { BlankWorksheet, GeneratorWorkspaceStyles } from '@/components/GeneratorWorkspace'
 import ArbeitsblattPreview from '@/components/ArbeitsblattPreview'
@@ -259,18 +261,8 @@ export const SUBJECT_CONFIGS: Record<
     extraOptionKey: 'show_rechenkaestchen',
   },
   Sachunterricht: {
-    taskTypes: [
-      'Lückentext mit Fachbegriffen',
-      'Richtig/Falsch-Aussagen',
-      'Prozesse nummerieren/sortieren',
-      'Zuordnungsaufgaben',
-      'Kurze Erklärfragen',
-    ],
-    defaultTaskTypes: [
-      'Lückentext mit Fachbegriffen',
-      'Richtig/Falsch-Aussagen',
-      'Zuordnungsaufgaben',
-    ],
+    taskTypes: Object.values(HSU_LABELS),
+    defaultTaskTypes: [HSU_LABELS.hsu_zuordnung],
     extraOptionLabel: 'Wortspeicher-Box oben anzeigen',
     extraOptionKey: 'show_wortspeicher',
   },
@@ -574,8 +566,10 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   const currentFach = formValues.fach || 'Mathematik'
   const isMath = normalizeSubjectKey(currentFach) === 'Mathematik'
   const isDeutsch = normalizeSubjectKey(currentFach) === 'Deutsch'
+  const isHsu = normalizeSubjectKey(currentFach) === 'Sachunterricht'
   const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
   const normGrade = Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4
+  const activeHsuTopic = isHsu ? resolveHsuTopic(normGrade, formValues.thema) : null
   const isDeutschKlasse1 = isDeutsch && normGrade === 1
   const isDeutschKlasse2 = isDeutsch && normGrade === 2
   const isDeutschKlasse3 = isDeutsch && normGrade === 3
@@ -599,6 +593,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     : GRADE_TASK_TYPES[normGrade]
 
   const availableTaskTypes = useMemo(() => {
+    if (isHsu) return (activeHsuTopic?.types || []).map(k => HSU_LABELS[k])
     if (isDevAllTypesActive) {
       if (isDeutschKlasse1) {
         return DEUTSCH_TASK_TYPES_KLASSE_1.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
@@ -622,7 +617,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       : (isDeutschKlasse1 || isDeutschKlasse2 || isDeutschKlasse3 || isDeutschKlasse4) && activeDeutschThema
       ? activeDeutschThema.erlaubteAufgabentypen.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
       : subjectCfg.taskTypes
-  }, [isDevAllTypesActive, isDeutschKlasse1, isDeutschKlasse2, isDeutschKlasse3, isDeutschKlasse4, isMath, normGrade, topicChips, activeDeutschThema, subjectCfg.taskTypes])
+  }, [isHsu, activeHsuTopic, isDevAllTypesActive, isDeutschKlasse1, isDeutschKlasse2, isDeutschKlasse3, isDeutschKlasse4, isMath, normGrade, topicChips, activeDeutschThema, subjectCfg.taskTypes])
 
   const allowedTaskTypesSet = useMemo(() => new Set(availableTaskTypes), [availableTaskTypes])
 
@@ -651,6 +646,16 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       setIsDevAllTypesActive(false)
     }
 
+    // HSU changes share one grade/topic-safe local path; other subjects are untouched.
+    if (isWorksheet && ['fach','klasse','thema'].includes(fieldId) && normalizeSubjectKey(fieldId==='fach'?value:formValues.fach)==='Sachunterricht') {
+      const grade = Number.parseInt(fieldId==='klasse'?value:formValues.klasse || '1',10) || 1
+      const topic = fieldId==='thema' ? resolveHsuTopic(grade,value) : resolveHsuTopic(grade)
+      const labels = topic.types.map(k=>HSU_LABELS[k])
+      setOutput('');setHasGenerated(false);setLastGeneratedChips(null);setErrorMessage(null)
+      setTaskCounts(Object.fromEntries(labels.map(l=>[l,3])))
+      setFormValues(prev=>({...prev,[fieldId]:value,thema:topic.label,aufgabentypen:labels.join(', '),show_illustration:'false',show_rechenkaestchen:'false',show_wortspeicher:'false'}))
+      return
+    }
     if (fieldId === 'fach' && isWorksheet) {
       setOutput('')
       setHasGenerated(false)
@@ -872,7 +877,9 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
     let allowedTypes: Set<string>
 
-    if (isDevAllTypesActive) {
+    if (isHsu) {
+      allowedTypes = new Set(availableTaskTypes)
+    } else if (isDevAllTypesActive) {
       if (isDeutsch && normGrade === 1) {
         allowedTypes = new Set(DEUTSCH_TASK_TYPES_KLASSE_1.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
       } else if (isDeutsch && normGrade === 2) {
@@ -964,7 +971,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     ? (findDeutschThema(formValues.thema, normGradeForValidation) || (normGradeForValidation === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGradeForValidation === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGradeForValidation === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]))
     : null
 
-  const allowedTypesForValidation = isDevAllTypesActive
+  const allowedTypesForValidation = isHsu ? new Set(availableTaskTypes) : isDevAllTypesActive
     ? isDeutschForValidation && normGradeForValidation === 1
       ? new Set(DEUTSCH_TASK_TYPES_KLASSE_1.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
       : isDeutschForValidation && normGradeForValidation === 2
@@ -1204,7 +1211,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 
   // ── Generierung (Strikter Button-Trigger) ─────────────────────────
   const handleGenerate = async (restart = false, live = false) => {
-    if (live && !(isWorksheet && (isMath || isDeutsch))) return
+    if (live && !(isWorksheet && (isMath || isDeutsch || isHsu))) return
     if (live && !isFormValid) { setOutput(''); setHasGenerated(false); return }
     if (!isFormValid || isGenerating) return
     if (restart && !window.confirm('Die bisherigen Aufgaben und Bildzuordnungen werden ersetzt. Komplett neu generieren?')) return
@@ -1224,6 +1231,17 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     const finalSelectedTaskTypes = [...subjectActiveTypes]
     setLastGeneratedChips(finalSelectedTaskTypes)
 
+    // TASK-040: local structured HSU generation, before image or server calls.
+    if (isHsu && isWorksheet) {
+      try {
+        const generated = generateHsuArbeitsblatt({grade:normGrade,thema:formValues.thema,selectedTaskTypes:finalSelectedTaskTypes,taskCounts,seed:worksheetVersion+(restart?1:0)})
+        publishWorksheet(generated)
+        setHasGenerated(true)
+      } catch (error) {
+        setErrorMessage(error instanceof Error?error.message:'HSU-Aufgaben konnten nicht erstellt werden.')
+      } finally { setIsGenerating(false) }
+      return
+    }
     // Parallel die passende Schulbuch-Illustration generieren
     if (!live && isWorksheet && formValues.show_illustration !== 'false' && (!output || restart || !illustrationUrl)) {
       generateIllustration()
@@ -1591,6 +1609,13 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                                   </div>
                                 )
                               })()}
+                            </div>
+                          ) : isHsu ? (
+                            <div className="space-y-2">
+                              <select id={field.id} required={field.required} disabled={isGenerating} value={formValues[field.id] ?? ''} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
+                                {getHsuTopics(normGrade).map(t=><option key={t.id} value={t.label}>{t.label}</option>)}
+                              </select>
+                              <p className="text-xs text-gray-700">{activeHsuTopic?.competence} · Ausgewählter Produktumfang, keine vollständige Lehrplanabdeckung.</p>
                             </div>
                           ) : normalizeSubjectKey(formValues.fach) === 'Deutsch' && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4) ? (
                             <div className="space-y-2">
@@ -2429,7 +2454,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
               viewMode === 'worksheet' ? (
                 /* ── ARBEITSBLATT-ANSICHT (DIN A4) ──────────────── */
                 <div className="flex-1 min-h-0 flex flex-col">
-                  {hasParamsChangedSinceLastGen && !(isMath || isDeutsch) && (
+                  {hasParamsChangedSinceLastGen && !(isMath || isDeutsch || isHsu) && (
                     <div className="no-print bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between gap-3 text-xs text-amber-900 animate-fadeIn">
                       <div className="flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
@@ -2445,7 +2470,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       </button>
                     </div>
                   )}
-                  <ArbeitsblattPreview
+                  {isHsu ? <section data-hsu-generation-ready="true" className="p-6 text-gray-900" aria-label="Lokale HSU-Generierung">
+                    <h2 className="text-lg font-semibold">Lokale HSU-Aufgaben erstellt</h2>
+                    <p>Die strukturierte Generierung funktioniert lokal. Die gemeinsame Arbeitsblattvorschau und Druckfreigabe sind noch nicht angebunden.</p>
+                    <ul>{((output ? JSON.parse(output) : {tasks:[]}) as GeneratedWorksheet).tasks.map(task=><li key={task.id} data-hsu-task-type={task.type} data-hsu-item-count={task.items.length}>{task.title}: {task.items.length} Aufgaben</li>)}</ul>
+                  </section> : <ArbeitsblattPreview
                     worksheetVersion={worksheetVersion}
                     rawContent={output}
                     toolName={tool.name}
@@ -2460,7 +2489,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     onToggleIllustrationPosition={(pos) =>
                       handleChange('illustration_position', pos)
                     }
-                  />
+                  />}
                 </div>
               ) : (
                 /* ── REINE TEXT- / MARKDOWN-ANSICHT ──────────────── */
