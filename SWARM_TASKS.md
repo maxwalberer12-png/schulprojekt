@@ -221,7 +221,7 @@ Files: `components/sachunterricht/BeschriftungSection.tsx`, `tests/hsu_beschrift
 Verify: `node tests/hsu_beschriftung_render.test.cjs`
 Scope: Eigene lokale SVGs, lesbare Führungslinien ohne Überschneidung und genügend Schreibraum. Alle SVG-Labels/Alternativen und Lösungseinträge prüfen.
 
-## TASK-038 [TODO] [COMPLEX] HSU 3/4 Quiz und Zeitstrahl
+## TASK-038 [DONE] [COMPLEX] HSU 3/4 Quiz und Zeitstrahl
 Files: `lib/generators/sachunterricht/quizZeitstrahl.ts`, `tests/hsu_quiz_zeitstrahl.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_quiz_zeitstrahl.test.cjs`
 Scope: Sachlich belegte Quizfragen ohne Fangfragen, zeitliche Reihenfolge und Skala; Distraktoren tatsächlich falsch, Varianten nicht beliebig. Keine gefährlichen Versuche oder wechselnden politischen Fakten ohne Stand/Quelle.
