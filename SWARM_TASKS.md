@@ -263,7 +263,7 @@ Files: `components/englisch/VocabularyMatchingSection.tsx`, `tests/englisch_matc
 Verify: `node tests/englisch_matching_render.test.cjs`
 Scope: Sprachkennzeichnung, lesbare Zuordnung, eigener Antwortplatz, vollständige S/W-Lösungsdarstellung ohne externe Bilder/Fonts.
 
-## TASK-046 [TODO] [COMPLEX] Suchsel-Engine
+## TASK-046 [DONE] [COMPLEX] Suchsel-Engine
 Files: `lib/generators/raetsel/suchsel.ts`, `tests/raetsel_suchsel.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/raetsel_suchsel.test.cjs`
 Scope: Wortplatzierung, erlaubte Richtungen, Umlaute/Sprachalphabet, Überlappung nur bei gleichem Buchstaben, begrenzte Versuche und explizite Fehlermeldung bei unlösbarer Menge. Alle Lösungskoordinaten unabhängig prüfen.

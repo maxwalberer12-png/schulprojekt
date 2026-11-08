@@ -20,3 +20,8 @@ Der aktuelle Umsetzungsschwerpunkt bleibt Mathe. Dieser Index ist kein Nachweis 
 ## TASK-045 – Matching-Darstellung
 - Native HTML-/S/W-Darstellung mit en-GB-Wortmarkierung, getrenntem Bedeutungsangebot, mindestens 34 px hohem Antwortfeld und vollständiger Buchstaben-/Bedeutungslösung nach IDs. Schülerausgabe unabhängig vom Lösungsschlüssel; keine externen Bilder oder Fonts.
 - SSR-Matrix beider Klassen/Themen und Mengen 1/6 grün, 16 isolierte echte Browser-/PDF-Fälle mit 24 A4-Seiten unabhängig geprüft. Kontaktübersicht angesehen, Antworten/Schreibfelder lesbar. Bestehenden isolierten Prüfer um fachneutrales Exercise-Attribut erweitert; das ist keine normale App-/Gesamtblattfreigabe. Typecheck grün.
+
+## TASK-046 – Suchsel-Engine
+- Begrenzte deterministische Platzierung mit expliziten erlaubten Richtungen, identischen Kreuzungsbuchstaben und getrennten Lösungskoordinaten. 4–20 quadratische Zellen, 1–20 Wörter; jede Wortlänge muss passen. Bis 15000 Suchknoten/40 Füllversuche, klare Budget-/Mengenfehler statt Teilrätsel.
+- Gemeinsamer neuer Rätselvertrag als notwendige Erweiterung: NFC/Großschreibung, Deutsch behält Ä/Ö/Ü, ß wird explizit SS; en-GB nur A–Z, Satz-/Sonderzeichen und normalisierte Dubletten werden abgewiesen. Vollständiger Scan verhindert zusätzliche erlaubte Fundorte (rückwärts palindromische Pfade gelten als derselbe Zellsatz).
+- 80 unabhängig gescannte englische/deutsche Seed-Fälle einschließlich Äpfel/Käse/Öl/Züge/Fuß, jede Koordinate und Richtung sowie manipulierte Lösungen/Unlösbarkeit/Budget geprüft. Typecheck grün. Keine UI-/Print-Freigabe vor TASK-049–051.
