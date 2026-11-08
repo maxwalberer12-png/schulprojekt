@@ -3,6 +3,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {spawn,spawnSync} from 'node:child_process'
 import {CDPClient,CHROME_PATH,getFreePort,ensureServerRunning,getAuditBaseUrl} from './export_audit_topic.mjs'
+import {collectLocalPdfEvidence,findExpectedMarks} from './local_pdf_evidence.mjs'
 import {inspectDeutschPage} from './check_deutsch_a4.mjs'
 export function validateLocalPrintRecord(r){
  const errors=r.pages.flatMap(inspectDeutschPage)
@@ -20,7 +21,7 @@ export async function auditLocalSubject({subject,scenarios,outDir}){
   await ensureServerRunning();const port=await getFreePort(9700),sleep=ms=>new Promise(r=>setTimeout(r,ms))
   chrome=spawn(CHROME_PATH,['--headless=new',`--remote-debugging-port=${port}`,'--no-sandbox','about:blank'],{windowsHide:true,stdio:'ignore'})
   let target;for(let i=0;i<100;i++){try{target=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.type==='page')}catch{}if(target)break;await sleep(100)}assert(target)
-  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});const cdp=new CDPClient(ws)
+  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});const cdp=new CDPClient(ws),api=[],exceptions=[];ws.addEventListener('message',e=>{const x=JSON.parse(String(e.data));if(x.method==='Network.requestWillBeSent'&&/\/api\/generate/.test(x.params.request.url))api.push(x.params.request.url);if(x.method==='Runtime.exceptionThrown')exceptions.push(x.params.exceptionDetails)});await cdp.send('Network.enable');await cdp.send('Runtime.enable')
   await cdp.send('Page.enable');await cdp.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false})
   const wait=async e=>{for(let i=0;i<250;i++){if(await cdp.eval(`Boolean(${e})`))return;await sleep(100)}throw Error('Timeout '+e+' '+JSON.stringify(await cdp.eval(`({...document.querySelector('#arbeitsblatt-print-area')?.dataset})`)))}
   const click=async text=>{assert(await cdp.eval(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)});if(!e||e.disabled)return false;e.click();return true})()`),'Missing action '+text);await sleep(350)}
@@ -30,6 +31,11 @@ export async function auditLocalSubject({subject,scenarios,outDir}){
   await wait(`(()=>{const e=document.querySelector('#fach');return e&&Object.keys(e).some(k=>k.startsWith('__reactProps$')&&typeof e[k]?.onChange==='function')})()`)
   for(const scenario of scenarios){
    await select('fach',scenario.subject||subject);await select('klasse',`${scenario.grade}. Klasse`);await select('thema',scenario.topic)
+   if(scenario.labels){
+    for(const label of scenario.labels){await cdp.eval(`(()=>{const b=[...document.querySelectorAll('[data-primary-decision-group="3"] button')].find(b=>b.textContent.trim()==='+ '+${JSON.stringify(label)});b?.click()})()`);await sleep(140)}
+    for(let i=0;i<4;i++){const changed=await cdp.eval(`(()=>{const b=[...document.querySelectorAll('[data-primary-decision-group="3"] button[title="Klicken zum Abwählen"]')].find(b=>!${JSON.stringify(scenario.labels)}.includes(b.lastElementChild?.textContent));if(b){b.click();return true}return false})()`);if(!changed)break;await sleep(140)}
+    await sleep(400)
+   }
    if(!await cdp.eval(`!!document.querySelector('.task-block')`))await click('Arbeitsblatt generieren')
    await cdp.eval(`(()=>{const b=document.querySelector('button[title="Schwarz-Weiß druckoptimiert für Schulkopierer"]');if(b?.getAttribute('aria-pressed')!=='true')b?.click()})()`)
    for(const count of scenario.counts||[1,6]){
@@ -43,13 +49,15 @@ export async function auditLocalSubject({subject,scenarios,outDir}){
      await cdp.eval(`(()=>{const e=document.querySelector('input[aria-label="Schüler- und Lösungsblatt zusammen drucken"]');if(e.checked!==${mode==='both'})e.click()})()`);await ready()
      const name=`${scenario.id}-${count}-${mode}`
      // Fixed physical content dimensions and independent PDF checks, not viewport-width print emulation.
-     const pages=await cdp.eval(`(()=>{const a=document.querySelector('#arbeitsblatt-print-area'),s=Number(a.dataset.previewScale);return [...a.querySelectorAll('.arbeitsblatt-page')].filter(p=>${mode==='both'?'true':`p.dataset.mathView===${JSON.stringify(mode)}`}).map(p=>{const r=p.getBoundingClientRect(),f=p.querySelector('.arbeitsblatt-footer');return {view:p.dataset.mathView,width:703,height:1040,footer:f.textContent,footerTop:(f.getBoundingClientRect().top-r.top)/s-38,blocks:[...p.querySelectorAll('.task-block')].map(b=>{const q=b.getBoundingClientRect();return {id:b.dataset.taskId,type:b.dataset.taskType,count:Number(b.dataset.taskItemCount),left:(q.left-r.left)/s-45.5,right:(q.right-r.left)/s-45.5,top:(q.top-r.top)/s-38,bottom:(q.bottom-r.top)/s-38}})}})})()`)
+     const pages=await cdp.eval(`(()=>{const a=document.querySelector('#arbeitsblatt-print-area'),s=Number(a.dataset.previewScale);return [...a.querySelectorAll('.arbeitsblatt-page')].filter(p=>${mode==='both'?'true':`p.dataset.mathView===${JSON.stringify(mode)}`}).map(p=>{const r=p.getBoundingClientRect(),f=p.querySelector('.arbeitsblatt-footer');return {view:p.dataset.mathView,width:r.width/s-91,height:r.height/s-76,footer:f.textContent,footerTop:(f.getBoundingClientRect().top-r.top)/s-38,blocks:[...p.querySelectorAll('.task-block')].map(b=>{const q=b.getBoundingClientRect();return {id:b.dataset.taskId,type:b.dataset.taskType,count:Number(b.dataset.taskItemCount),left:(q.left-r.left)/s-45.5,right:(q.right-r.left)/s-45.5,top:(q.top-r.top)/s-38,bottom:(q.bottom-r.top)/s-38}})}})})()`)
+     if(scenario.labels){const evidence=await cdp.eval(`(${collectLocalPdfEvidence.toString()})(${JSON.stringify(mode)})`);pages.forEach((page,i)=>{page.localEvidence=evidence[i];assert.equal(evidence[i].length,page.blocks.reduce((s,b)=>s+b.count,0));for(const e of evidence[i])if(e.type==='raetsel_suchsel'){const marks=[...findExpectedMarks(e)].sort();assert.deepEqual(e.cells.filter(c=>c.marked).map(c=>`${c.row},${c.col}`).sort(),e.view==='solution'?marks:[])}})}
      const record={name,scenario:scenario.id,count,mode,expected,pages};assert.deepEqual(validateLocalPrintRecord(record),[],name)
      const pdf=await cdp.send('Page.printToPDF',{preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});fs.writeFileSync(path.join(out,name+'.pdf'),Buffer.from(pdf.data,'base64'))
      records.push(record);write('results.json',records);console.log('EXPORTED '+name+' pages='+pages.length)
     }
    }
   }
+  assert.equal(records.length,scenarios.reduce((s,c)=>s+(c.counts||[1,6]).length*3,0),'Complete requested export matrix');assert.deepEqual(api,[]);assert.deepEqual(exceptions,[])
   const py=spawnSync('python',['-c',String.raw`
 import json,sys,re
 from pathlib import Path

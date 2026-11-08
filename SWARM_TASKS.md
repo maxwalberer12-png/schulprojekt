@@ -288,7 +288,7 @@ Files: `components/ArbeitsblattPreview.tsx`, `tests/englisch_raetsel_preview.tes
 Verify: `node tests/englisch_raetsel_preview.test.cjs`
 Scope: Matching- und Rätselrenderer integrieren; Typen sauber eingrenzen statt any-Kaskade, alle Aufgaben/Lösungen/Seiten erhalten. Andere Fächer regressionsprüfen.
 
-## TASK-051 [TODO] [COMPLEX] Englisch-/Rätsel-Browser- und PDF-Abnahme
+## TASK-051 [DONE] [COMPLEX] Englisch-/Rätsel-Browser- und PDF-Abnahme
 Files: `scripts/check_englisch_raetsel_a4.mjs`, `tests/englisch_raetsel_print.test.cjs`, `faecher/englisch/README.md`
 Verify: `node scripts/check_englisch_raetsel_a4.mjs`
 Scope: Englische Klassen3/4, Matching/Suchsel/Kreuzwort über echten UI-Weg und reale PDFs; schwierige Wörter, Grenzgrößen und beide Ansichten. Keine abgeschnittenen Rätsel; Lösungskoordinaten im PDF sichtbar korrekt.

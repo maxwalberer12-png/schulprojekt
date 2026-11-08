@@ -249,6 +249,11 @@ export function ArbeitsblattPrintStyles() {
           #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page svg text {
             fill: #000000 !important;
           }
+          /* Puzzle SVGs have an exclusively neutral palette already. Preserve searchable
+             vector text instead of rasterizing their letters through a grayscale filter. */
+          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page [data-local-puzzle] svg {
+            filter: none;
+          }
           /* Neutralize tinted UI grays without erasing light/dark task fills. */
           #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-50"],
           #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-50"] { background-color: #fafafa !important; }
