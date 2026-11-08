@@ -253,7 +253,7 @@ Files: `lib/curriculum/englisch/englisch.ts`, `tests/englisch_curriculum.test.cj
 Verify: `node tests/englisch_curriculum.test.cjs`
 Scope: Offiziellen Fachlehrplan3/4 zweistündig belegen; alltagsnahe Themen und konsistente britische Variante, klare Matching-Aufgabentypen und geprüfte Übersetzungen. Keine automatische Übersetzung als alleiniger Fachbeleg.
 
-## TASK-044 [TODO] [STANDARD] Vocabulary-Matching-Generator
+## TASK-044 [DONE] [STANDARD] Vocabulary-Matching-Generator
 Files: `lib/generators/englisch/vocabularyMatching.ts`, `tests/englisch_matching.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/englisch_matching.test.cjs`
 Scope: Eindeutige Wort-Bedeutungs-Paare, kontrollierte Mischung ohne Verraten der Reihenfolge, stabile IDs und unabhängig geprüfte Lösungen.
