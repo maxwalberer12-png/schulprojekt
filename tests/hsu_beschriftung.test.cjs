@@ -1,0 +1,9 @@
+require('./hsu_curriculum.test.cjs')
+const assert=require('node:assert/strict'),{generateHsuBeschriftung}=require('../lib/generators/sachunterricht/beschriftung.ts')
+const expected={koerper:new Set(['Kopf','Arm','Hand','Rumpf','Bein','Fuß']),pflanze:new Set(['Blüte','Blatt','Stängel','Wurzel'])}
+function check(t){assert.equal(t.type,'hsu_beschriftung');assert.equal(t.items.length,t.solutionItems.length);for(const [i,x] of t.items.entries()){assert(expected[x.diagram]);assert(x.alt.length>10);assert.equal(new Set(x.targets.map(p=>p.id)).size,x.targets.length);assert.equal(new Set(x.wordBank).size,x.targets.length);for(const p of x.targets){assert(expected[x.diagram].has(p.label));assert(x.wordBank.includes(p.label));for(const n of [p.x,p.y,p.lineX,p.lineY])assert(Number.isFinite(n));assert(p.x>210&&p.x<490&&p.y>10&&p.y<350);assert([210,490].includes(p.lineX));assert(p.lineY>20&&p.lineY<335);assert.equal(t.solutionItems[i].answers.find(a=>a.targetId===p.id)?.label,p.label)}assert.equal(t.solutionItems[i].id,x.id)}}
+for(const grade of [1,2,3,4])for(const topic of ['koerper','pflanze'])for(let seed=0;seed<30;seed++)for(const count of [1,3,6]){const t=generateHsuBeschriftung({grade,topic,count,seed});check(t);assert.equal(t.items.length,count);assert.deepEqual(t,generateHsuBeschriftung({grade,topic,count,seed}));assert.equal(new Set(t.items.map(x=>x.id)).size,count)}
+assert.throws(()=>generateHsuBeschriftung({grade:5}));assert.throws(()=>generateHsuBeschriftung({grade:1,topic:'unbekannt'}))
+const bad=generateHsuBeschriftung({grade:1});bad.solutionItems[0].answers[0].label='falsch';assert.throws(()=>check(bad))
+const missing=generateHsuBeschriftung({grade:2});missing.solutionItems=[];assert.throws(()=>check(missing))
+console.log('PASS TASK-036: independent body/plant labels, coordinates and 720 worksheets')

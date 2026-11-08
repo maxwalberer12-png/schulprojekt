@@ -211,7 +211,7 @@ Files: `components/sachunterricht/ZuordnungSection.tsx`, `tests/hsu_zuordnung_re
 Verify: `node tests/hsu_zuordnung_render.test.cjs`
 Scope: Lesbare Zuordnungsflächen, Platz für Linien/Antworten, keine rein farbliche Lösung, SSR-Schüler/Lösung mit vollständigen IDs.
 
-## TASK-036 [TODO] [COMPLEX] HSU 1–4 Beschriftungsaufgaben
+## TASK-036 [DONE] [COMPLEX] HSU 1–4 Beschriftungsaufgaben
 Files: `lib/generators/sachunterricht/beschriftung.ts`, `tests/hsu_beschriftung.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_beschriftung.test.cjs`
 Scope: Quellengeprüfte einfache Körper-/Pflanzen-/Umweltbegriffe, lokale Diagrammkoordinaten und eindeutige Begriffszuordnung. Komplexität nach Lernziel statt Fachwortlänge.
