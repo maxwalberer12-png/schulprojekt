@@ -273,7 +273,7 @@ Files: `lib/generators/raetsel/kreuzwort.ts`, `tests/raetsel_kreuzwort.test.cjs`
 Verify: `node tests/raetsel_kreuzwort.test.cjs`
 Scope: Konsistente Kreuzungen, Nummerierung, keine unzulässigen Nachbarwörter, alle Hinweise erreichbar, begrenzter deterministischer Suchlauf mit klarer Unlösbarkeitsdiagnose. Umlaute/ß dokumentiert behandeln.
 
-## TASK-048 [TODO] [STANDARD] Rätsel-Renderer mit Lösungsmarkierung
+## TASK-048 [DONE] [STANDARD] Rätsel-Renderer mit Lösungsmarkierung
 Files: `components/raetsel/RaetselSection.tsx`, `tests/raetsel_render.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/raetsel_render.test.cjs`
 Scope: Druckbare quadratische Zellen und Nummern, Hinweise/Schreibraum, Schüler-/Lösungsdarstellung ausschließlich aus geprüften Koordinaten; S/W-Markierung nicht nur farblich.

@@ -15,7 +15,7 @@ export function generateSuchsel({words:input,size=10,language='en-GB',directions
   if(depth===order.length)return true
   const word=words[order[depth]],candidates:{start:Cell;direction:Direction;coordinates:Cell[]}[]=[]
   for(let row=0;row<size;row++)for(let col=0;col<size;col++)for(const direction of directions){const [dr,dc]=DIRECTIONS[direction],coordinates=Array.from(word.word).map((_,i)=>({row:row+dr*i,col:col+dc*i}));if(coordinates.every((c,i)=>c.row>=0&&c.row<size&&c.col>=0&&c.col<size&&(!grid[c.row][c.col]||grid[c.row][c.col]===word.word[i])))candidates.push({start:{row,col},direction,coordinates})}
-  for(const candidate of shuffleLocal(candidates,random)){
+  for(const candidate of shuffleLocal(candidates,random).sort((a,b)=>b.coordinates.filter(c=>!!grid[c.row][c.col]).length-a.coordinates.filter(c=>!!grid[c.row][c.col]).length)){
    const added=candidate.coordinates.filter(c=>!grid[c.row][c.col]);candidate.coordinates.forEach((c,i)=>{grid[c.row][c.col]=word.word[i]});placements.push({wordId:word.id,...candidate})
    if(place(depth+1))return true
    placements.pop();added.forEach(c=>{grid[c.row][c.col]=''});if(nodes>maxNodes)break
