@@ -4,7 +4,7 @@ import { canAddWorkGrid, normalizeWorkGridRows, hasWorkGrid, workGridSingleTask 
 import { Sparkles } from 'lucide-react'
 import { GeneratedTask } from '@/types/tools'
 import { useTaskIllustrations } from '@/components/TaskIllustrations'
-import { isMathWorksheet, isCompositeSingleMathTask, estimateMathTaskHeight, paginateMathTasks, inspectMathWorksheetLayout, updateMathMeasurementSafetyBuffer, getMathTaskGridCols, MATH_A4_INNER_WIDTH_PX, MATH_A4_PRINTABLE_HEIGHT_PX, type MathDomMeasurementSnapshot, type TaskDomMeasurement } from '@/lib/mathWorksheetPagination'
+import { isMathWorksheet, usesMeasuredWorksheetLayout, isCompositeSingleMathTask, estimateMathTaskHeight, paginateMathTasks, inspectMathWorksheetLayout, updateMathMeasurementSafetyBuffer, getMathTaskGridCols, MATH_A4_INNER_WIDTH_PX, MATH_A4_PRINTABLE_HEIGHT_PX, type MathDomMeasurementSnapshot, type TaskDomMeasurement } from '@/lib/mathWorksheetPagination'
 import type { ImagePosition, ArbeitsblattPreviewProps, ParsedWorksheetState } from './ArbeitsblattPreviewTypes'
 
 export function useArbeitsblattPreview({
@@ -610,8 +610,9 @@ export function useArbeitsblattPreview({
       className="float-right ml-3 mb-1 h-[84px] w-[96px] object-contain"
       style={{ filter: colorMode === 'bw' ? 'grayscale(1)' : undefined }} />
   }
+  // Historical name: physical layout only; subject-specific parsing still uses isMathWorksheet.
   const isMathSheet = useMemo(
-    () => isMathWorksheet(formValues, allTasks),
+    () => usesMeasuredWorksheetLayout(formValues, allTasks),
     [formValues, allTasks]
   )
 

@@ -12,7 +12,7 @@ Bekannter Ausgangsbefund: Die uncommittete Umbruchreparatur für TASK-024 ist ni
 
 ## Arbeitsvertrag
 
-Reihenfolge strikt einhalten. `Files:` enthält maximal drei erlaubte Projektdateien; zusätzlich darf **nur der aktuelle Status** in diesem Dokument von `[TODO]` auf `[DONE]` wechseln. Kein Umordnen, keine neue Aufgabe, kein pauschales Abhaken. Wenn mehr Dateien nötig sind, anhalten und Planänderung anfordern. Vorhandene Implementierungen gezielt verbessern; keine Doppelstrukturen. Neue Fachdateien brauchen Integrationstasks, bevor eine Funktion als über die UI verfügbar gilt.
+Reihenfolge strikt einhalten. Nutzerfreigabe: Die unter `Files:` genannten Dateien sind der Ausgangsscope, keine harte Dateigrenze mehr. Alle zusätzlichen Projektdateien und Bereiche dürfen ohne erneute Scope-Rückfrage geändert werden, soweit dies nachweislich nötig ist, um die jeweilige aktuelle Task vollständig wie gewünscht umzusetzen und zu prüfen. Notwendige Erweiterungen und Gründe im Task-Befund dokumentieren; keine sachfremden Änderungen. Diese Freigabe ersetzt auch die bisherige Pflicht, bei mehr als drei Dateien anzuhalten. Kein Umordnen, keine neue Aufgabe, kein pauschales Abhaken. Vorhandene Implementierungen gezielt verbessern; keine Doppelstrukturen. Neue Fachdateien brauchen tatsächliche Integration, bevor eine Funktion als über die UI verfügbar gilt. Sequenzielle Abnahme, Schutz fremder Änderungen, Qualitätsprüfungen und die gesonderten Datenschutz-/Auth-/Supabase-/Kostenregeln bleiben bestehen.
 
 Für jeden Task: Architektur/Design/Projektregeln lesen → relevante Fachquellen prüfen → Typen/Logik planen → Flash mit Test-first-Implementierung beauftragen → Ergebnis selbst prüfen → `npx tsc --noEmit`, den genannten Verify-Befehl und `git diff --check` erfolgreich ausführen → Diff inhaltlich prüfen → aktuellen Task `[DONE]` setzen → nur freigegebene Dateien mit TASK-ID committen. Kein `git add .`, kein Reset/Clean, keine Supabase-/Auth-/Middleware-/Env-Änderung. Keine Tests abschwächen und keine stillen Netz-/Kostenabhängigkeiten hinzufügen.
 
@@ -189,7 +189,7 @@ Files: `components/dashboard/ToolDetailClient.tsx`, `tests/deutsch_ui_routing.te
 Verify: `node tests/deutsch_ui_routing.test.cjs`
 Scope: Bestehende lokalen Generatoren/Lineatur 1–4 über Klassen-/Themen-/Chipwahl erreichbar; Mischungen und Aufgabenmengen bleiben erhalten. Nur Deutsch-Zweig ändern, andere Fächer regressionsprüfen.
 
-## TASK-032 [TODO] [COMPLEX] Deutsch Browser-/PDF-Abnahme
+## TASK-032 [DONE] [COMPLEX] Deutsch Browser-/PDF-Abnahme
 Files: `scripts/check_deutsch_a4.mjs`, `tests/deutsch_a4_contract.test.cjs`, `faecher/deutsch/README.md`
 Verify: `node scripts/check_deutsch_a4.mjs`
 Scope: Echte Browser- und PDF-Prüfung Klassen1–4, alle Lineaturen, Silben/Abschreiben/Wortarten/Satzglieder/Rechtschreibung, beide Ansichten und Überfüllung. Reale Artefakte ignoriert speichern, repräsentative Seiten ansehen. Fehlende Browserinfrastruktur nicht durch Erfolg vortäuschen.

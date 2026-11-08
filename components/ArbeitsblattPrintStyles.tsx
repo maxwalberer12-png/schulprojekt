@@ -239,6 +239,7 @@ export function ArbeitsblattPrintStyles() {
           #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page,
           #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page * {
             color: #000000 !important;
+            text-decoration-color: #000000 !important;
             border-color: #222222 !important;
           }
           /* SVG artwork keeps its fill/stroke distinctions; only hue is removed. */

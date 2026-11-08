@@ -90,6 +90,17 @@ export function isScaleExemptMathTask(task: GeneratedTask): boolean {
 }
 
 
+/** Reuse physical A4 measurement without relabelling German tasks as mathematics.
+ * The hook's historical math* state/DOM names refer to this shared layout engine. */
+export function usesMeasuredWorksheetLayout(formValues?: Record<string, string>, tasks?: GeneratedTask[]): boolean {
+  if (/deutsch/i.test(formValues?.fach || '')) {
+    // Only the integrated structured sections are accepted here; legacy free-text
+    // German output retains its separate renderer/layout contract.
+    return !tasks?.length || tasks.every(task => /^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || ''))
+  }
+  return isMathWorksheet(formValues, tasks)
+}
+
 const NON_MATH_TYPE_PATTERN =
   /^(?:silbenboegen|silbenbogen|anlaute|anlaut|purzelwoerter|purzelwort|lueckenwoerter|koenigsbuchstabe|lesespur|erstlesen|schlangensaetze|schlangensatz|artikel_nomen|wortarten|satzglieder|zeitformen|lesetext|rechtschreibung|schuettelsaetze|satzzeichen|reimwoerter|wortschlange|stolperwoerter|abschreibtext|pronomen|adjektive|verben|nomen|vorsilben|satzarten)$/i
 
@@ -229,6 +240,8 @@ function getWordProblemLayout(
  * damit Teilaufgaben-Splits bevorzugt an vollständigen Rasterzeilen erfolgen.
  */
 export function getMathTaskGridCols(task: GeneratedTask, countOverride?: number): number {
+  // German sections use independent exercises, never the math fallback's three-item rows.
+  if (/^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || '')) return 1
   if (task.type === 'laengen_messen') return 1
   if (task.type === 'zahlenraetsel') return 1
   if (task.type === 'zeit_entdecken') return 1
