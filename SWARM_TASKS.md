@@ -241,7 +241,7 @@ Files: `components/ArbeitsblattPreview.tsx`, `tests/hsu_preview.test.cjs`, `faec
 Verify: `node tests/hsu_preview.test.cjs`
 Scope: Neue lokale Renderer anhand strukturierter Typen dispatchen, Schüler/Lösung und Seitenumbruch integrieren; keine neue inkompatible Vorschau. Mathe/Deutsch-Regressionen testen.
 
-## TASK-042 [TODO] [COMPLEX] HSU Browser-/Print-Abnahme
+## TASK-042 [DONE] [COMPLEX] HSU Browser-/Print-Abnahme
 Files: `scripts/check_hsu_a4.mjs`, `tests/hsu_print_contract.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node scripts/check_hsu_a4.mjs`
 Scope: Alle vier Aufgabentypen und Klassen1–4 im echten UI plus PDF prüfen, Fakten-/Kompetenzbelege und offene Grenzen festhalten. Keine Vollabdeckung durch bloß vier Beispiele behaupten.

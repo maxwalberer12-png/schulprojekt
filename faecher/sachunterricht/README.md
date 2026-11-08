@@ -2,7 +2,7 @@
 
 - Lokaler UI-Einstieg: `components/dashboard/ToolDetailClient.tsx` → `lib/generators/sachunterricht/hsuGenerator.ts`. Kein HSU-Generierungs-/Bild-API-Aufruf im normalen lokalen Pfad.
 - Konfiguration gezielt mit `rg -n 'Sachunterricht|HSU|Heimat' app lib` finden.
-- Typisierter Vertrag und kleiner Themenkatalog: `lib/curriculum/sachunterricht/hsu.ts`. Generatoren und isolierte Renderer sind geprüft; lokale Auswahl bis TASK-040 integriert. Gemeinsame Vorschau-/Gesamtblattfreigabe TASK-041/042 noch offen.
+- Typisierter Vertrag und kleiner Themenkatalog: `lib/curriculum/sachunterricht/hsu.ts`. Generatoren und isolierte Renderer sind geprüft; lokale Auswahl bis TASK-040 integriert. Gemeinsame Vorschau und Browser-/PDF-Stichproben bis TASK-042 geprüft; genaue Grenzen unten.
 - Neue lokale Logik unter `lib/generators/sachunterricht/`, eigene Darstellung unter `components/sachunterricht/` anlegen.
 - Gemeinsame A4-/Platz-/Qualitätsregeln: `faecher/README.md`, `ARBEITSBLATT_QUALITAET.md`.
 
@@ -52,3 +52,9 @@
 - Vier explizite HSU-Typzweige führen die tatsächlichen lokalen Renderer in den bestehenden Dispatcher. Gemeinsame Schüler-/Lösungsansicht, DOM-Messung, Fortsetzungen und Drucksperre nutzen dieselbe A4-Pipeline wie Mathe/strukturierte Deutschaufgaben; keine zweite Vorschau. Die vorläufige Generierungsübersicht aus TASK-040 wurde ersetzt.
 - Notwendige Erweiterung: gemeinsamer Dispatcher/Hook, Layoutprädikat und pro-ID-Einzelhöhen für unterschiedlich hohe HSU-Aufgaben. Fachidentität/andere Fächer unverändert. Roh-Typ und Eintragsanzahl stehen als Diagnoseattribute an den tatsächlichen Blöcken; strukturierte HSU-Mengen werden nicht durch einen globalen Standard gekürzt.
 - `node tests/hsu_preview.test.cjs`: alle unterstützten Klassen/Themen, Mengen 1/6, beide Ansichten, exakte Einträge und echte Renderer; Regression gegen durchschnittliche statt individueller Split-Höhen. Typecheck, Mathe-Pagination und Deutsch-UI bestanden. Normaler Offline-UI-Check erneut mit tatsächlicher gemeinsamer Vorschau: 14 Themen-/Klassenkombinationen und 42 Mengenstände erhalten, keine API-Anfrage. Alte Statuspanel-Assertions wurden durch gleich starke echte Aufgaben-/Fragmentzählung ersetzt. Physische PDF-Gesamtabnahme folgt TASK-042.
+
+## TASK-042 – echter HSU-UI-/PDF-Prüflauf
+- Normaler UI-Weg für alle 14 unterstützten Klassen-/Themenkombinationen, Mengen 1/6, Schüler-/Lösungs-/kombinierter Druck: 84 frische Exporte mit 244 physischen A4-Seiten. Alle vier Aufgabentypen in den jeweils zugelassenen Klassen; keine erfundenen Klasse-1-Quiz-/Zeitstrahlpflichten. Echte Einblatt-Überfüllung sperrt den Druck, „Mehrblatt verwenden“ erhält alle Einträge.
+- Neuer wiederverwendbarer Browserprüfer `check_local_subject_a4.mjs` zusätzlich nötig: tatsächliche Fragment-IDs/Mengen beider Ansichten, feste Inhaltsgrenzen und Fußzeilenkollisionen. Unabhängige pypdf-/PDFium-Prüfung jeder Seite auf Seitenzahl, MediaBox, Text, vollständige richtige Fußzeile, neutrale S/W-Pixel und Inhaltsränder. Negative Fixtures weisen leere Ausgabe, falsche Mengen und aufgewachsene/überlaufende Flächen zurück.
+- Repräsentative Kontaktübersicht, Pflanzenlösung und Quizlösung groß angesehen: vollständige Labels/Kreuze, keine sichtbaren abgeschnittenen Blöcke oder Überschneidungen. Fakten-/Kompetenzgrenzen bleiben wie TASK-033–039: kleiner kuratierter Umfang, teils Wiederholung und ausdrücklich erfundene Ortsgeschichte, keine vollständige Lehrplanabdeckung. Physische Drucker wurden nicht geprüft.
+- Task-Verify, Typecheck, HSU-Fach-/Renderertests und Deutsch-/Mathe-Regressionen bestanden. Artefakte ignoriert unter `scratch/hsu-a4/`, letzter vollständiger Versuch passed. Keine Auth-/API-/Supabase-Änderung.
