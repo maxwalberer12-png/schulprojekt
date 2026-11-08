@@ -1,3 +1,4 @@
+import { isLocalLanguageType } from './generators/englisch/localTaskContract'
 import { hasWorkGrid, workGridRows, workGridPrefix } from './mathWorkGrid'
 import type { GeneratedTask } from '@/types/tools'
 
@@ -94,10 +95,11 @@ export function isScaleExemptMathTask(task: GeneratedTask): boolean {
  * The hook's historical math* state/DOM names refer to this shared layout engine. */
 export function usesMeasuredWorksheetLayout(formValues?: Record<string, string>, tasks?: GeneratedTask[]): boolean {
   if (/sach|hsu|heimat/i.test(formValues?.fach || '')) return !!tasks?.length && tasks.every(t=>/^hsu_(zuordnung|beschriftung|quiz|zeitstrahl)$/.test(t.type||''))
+  if (/englisch/i.test(formValues?.fach || '')) return !!tasks?.length && tasks.every(t=>isLocalLanguageType(t.type))
   if (/deutsch/i.test(formValues?.fach || '')) {
     // Only the integrated structured sections are accepted here; legacy free-text
     // German output retains its separate renderer/layout contract.
-    return !tasks?.length || tasks.every(task => /^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || ''))
+    return !tasks?.length || tasks.every(task => (task.type==='raetsel_suchsel'||task.type==='raetsel_kreuzwort') || /^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || ''))
   }
   return isMathWorksheet(formValues, tasks)
 }
@@ -241,7 +243,7 @@ function getWordProblemLayout(
  * damit Teilaufgaben-Splits bevorzugt an vollständigen Rasterzeilen erfolgen.
  */
 export function getMathTaskGridCols(task: GeneratedTask, countOverride?: number): number {
-  if (/^hsu_/.test(task.type || '')) return 1
+  if (/^hsu_/.test(task.type || '') || isLocalLanguageType(task.type)) return 1
   // German sections use independent exercises, never the math fallback's three-item rows.
   if (/^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || '')) return 1
   if (task.type === 'laengen_messen') return 1
@@ -1360,7 +1362,7 @@ export function measureMathTaskHeightWithSnapshot(
   if (individualHeights && task.items.length) {
     const heights = task.items.slice(0, targetCount).map((item, index) => {
       if (hasWorkGrid(task)) return individualHeights[workGridPrefix(task, index)]
-      const prefix = typeof item === 'object' && item !== null ? ((item as { prefix?: string }).prefix || (/^hsu_/.test(task.type||'') ? (item as {id?:string}).id : undefined)) : undefined
+      const prefix = typeof item === 'object' && item !== null ? ((item as { prefix?: string }).prefix || ((/^hsu_/.test(task.type||'') || isLocalLanguageType(task.type)) ? (item as {id?:string}).id : undefined)) : undefined
       return prefix ? individualHeights[prefix] : undefined
     })
     if (heights.length === targetCount && heights.every(height => typeof height === 'number' && height > 0)) {

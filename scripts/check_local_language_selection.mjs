@@ -30,11 +30,11 @@ export async function main(){
      for(const label of labels){await cdp.eval(`(()=>{const b=[...document.querySelectorAll('[data-primary-decision-group="3"] button')].find(b=>b.textContent.trim()==='+ '+${JSON.stringify(label)});b?.click()})()`);await sleep(120)}
      for(let i=0;i<4;i++){const changed=await cdp.eval(`(()=>{const b=[...document.querySelectorAll('[data-primary-decision-group="3"] button[title="Klicken zum Abwählen"]')].find(b=>!${JSON.stringify(labels)}.includes(b.lastElementChild?.textContent));if(b){b.click();return true}return false})()`);if(!changed)break;await sleep(120)}
      await sleep(400)
-     if(!await cdp.eval(`!!document.querySelector('[data-local-language-generation-ready]')`)){assert(await cdp.eval(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Arbeitsblatt generieren');if(b&&!b.disabled){b.click();return true}return false})()`))}
+     if(!await cdp.eval(`!!document.querySelector('#arbeitsblatt-print-area')`)){assert(await cdp.eval(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Arbeitsblatt generieren');if(b&&!b.disabled){b.click();return true}return false})()`))}
      const states=[]
      for(const count of [1,6,2]){
       for(let i=0;i<6;i++){const changed=await cdp.eval(`(()=>{let changed=false;for(const p of document.querySelectorAll('.generator-settings button[title^="1 Aufgabe mehr"]')){const n=Number(p.previousElementSibling.textContent),b=n<${count}?p:n>${count}?p.parentElement.querySelector('button[title^="1 Aufgabe weniger"]'):null;if(b&&!b.disabled){b.click();changed=true}}return changed})()`);if(!changed)break;await sleep(130)}
-      const expr=`[...document.querySelectorAll('[data-local-task-type]')].map(e=>({type:e.dataset.localTaskType,count:Number(e.dataset.localItemCount)}))`
+      const expr=`(()=>{const m=new Map();for(const e of document.querySelectorAll('[data-math-view="student"] .task-block'))m.set(e.dataset.taskType,(m.get(e.dataset.taskType)||0)+Number(e.dataset.taskItemCount));return [...m].map(([type,count])=>({type,count}))})()`
       await wait(`(${expr}).length===${types.length}&&(${expr}).every(e=>e.count===${count})`);const state=await cdp.eval(expr);assert.deepEqual([...state].sort((a,b)=>a.type.localeCompare(b.type)),types.map(type=>({type,count})).sort((a,b)=>a.type.localeCompare(b.type)));states.push(state)
      }
      results.push({subject,grade,topic:topic.id,types,states});write('results.json',results)

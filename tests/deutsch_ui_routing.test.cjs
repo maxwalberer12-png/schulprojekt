@@ -56,7 +56,7 @@ function findPreview(node) {
 }
 findPreview(clientAst)
 assert(previewCountExpression, 'Normal client preview must receive explicit count props')
-const getPreviewCounts = new Function('isDeutsch', 'subjectActiveTypes', 'taskCounts', 'resolveDeutschTaskSelection', `return (${previewCountExpression.getText(clientAst)})`)
+const getPreviewCounts = new Function('isDeutsch', 'subjectActiveTypes', 'taskCounts', 'resolveDeutschTaskSelection', 'isLocalEnglishPuzzle=false', 'resolveLocalLanguageSelection', `return (${previewCountExpression.getText(clientAst)})`)
 const syllableLabel = curriculum.DEUTSCH_KEY_TO_LABEL_MAP.silbenboegen
 const uiCounts = { [syllableLabel]: 6 }
 assert.equal(getPreviewCounts(true, [syllableLabel], uiCounts, curriculum.resolveDeutschTaskSelection).silbenboegen, 6, 'Preview must not truncate a six-item German chip to the global three-item default')

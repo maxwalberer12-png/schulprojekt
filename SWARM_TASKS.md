@@ -283,7 +283,7 @@ Files: `components/dashboard/ToolDetailClient.tsx`, `tests/englisch_raetsel_ui.t
 Verify: `node tests/englisch_raetsel_ui.test.cjs`
 Scope: Englisch3/4 sowie geeignete Deutsch-/Englisch-Rätsel über Fach-/Themenauswahl lokal generieren; brauchbare Defaults, Mengen/Unlösbarkeit und keine API-Kosten. Bestehende Fächer erhalten.
 
-## TASK-050 [TODO] [COMPLEX] Englisch und Rätsel an Vorschau anbinden
+## TASK-050 [DONE] [COMPLEX] Englisch und Rätsel an Vorschau anbinden
 Files: `components/ArbeitsblattPreview.tsx`, `tests/englisch_raetsel_preview.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/englisch_raetsel_preview.test.cjs`
 Scope: Matching- und Rätselrenderer integrieren; Typen sauber eingrenzen statt any-Kaskade, alle Aufgaben/Lösungen/Seiten erhalten. Andere Fächer regressionsprüfen.

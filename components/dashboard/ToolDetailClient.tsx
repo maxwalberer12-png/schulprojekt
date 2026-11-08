@@ -17,7 +17,7 @@ import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } fro
 import { getCategoryMeta } from '@/config/tools.config'
 import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
 import { parseTaskTypeSelection } from '@/lib/taskTypeSelection'
-import { getLocalLanguageTopics, generateLocalLanguageArbeitsblatt, LOCAL_TYPE_LABELS } from '@/lib/generators/englisch/localLanguageGenerator'
+import { getLocalLanguageTopics, generateLocalLanguageArbeitsblatt, resolveLocalLanguageSelection, LOCAL_TYPE_LABELS } from '@/lib/generators/englisch/localLanguageGenerator'
 import { getHsuTopics, HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
 import { generateHsuArbeitsblatt, resolveHsuTopic } from '@/lib/generators/sachunterricht/hsuGenerator'
 import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
@@ -2502,16 +2502,12 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       </button>
                     </div>
                   )}
-                  {isLocalEnglishPuzzle ? <div data-local-language-generation-ready="true" className="p-6">
-                    <h3 className="font-semibold">Lokale Sprach-/Rätselaufgaben erstellt</h3>
-                    <p>Die gemeinsame Vorschau und Druckfreigabe werden in TASK-050/051 angebunden.</p>
-                    {(JSON.parse(output).tasks as GeneratedWorksheet['tasks']).map(task=><div key={task.id} data-local-task-type={task.type} data-local-item-count={task.items.length}>{task.title}: {task.items.length} Übungen</div>)}
-                  </div> : <ArbeitsblattPreview
+                  <ArbeitsblattPreview
                     worksheetVersion={worksheetVersion}
                     rawContent={output}
                     toolName={tool.name}
                     formValues={formValues}
-                    taskCounts={isDeutsch ? resolveDeutschTaskSelection(subjectActiveTypes, taskCounts).taskCounts : taskCounts}
+                    taskCounts={isLocalEnglishPuzzle ? resolveLocalLanguageSelection(subjectActiveTypes, taskCounts).taskCounts : isDeutsch ? resolveDeutschTaskSelection(subjectActiveTypes, taskCounts).taskCounts : taskCounts}
                     selectedTaskTypes={lastGeneratedChips || subjectActiveTypes}
                     onSwitchToMultiPage={() => handleChange('seitenumfang', '2 Seiten (Ausführlich)')}
                     isGenerating={isGenerating}
@@ -2521,7 +2517,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     onToggleIllustrationPosition={(pos) =>
                       handleChange('illustration_position', pos)
                     }
-                  />}
+                  />
                 </div>
               ) : (
                 /* ── REINE TEXT- / MARKDOWN-ANSICHT ──────────────── */

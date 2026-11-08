@@ -1,4 +1,6 @@
 'use client'
+import { renderLocalLanguageTask } from '../englisch/LocalLanguageTaskDispatcher'
+import { isLocalLanguageType } from '../../lib/generators/englisch/localTaskContract'
 import { renderHsuTask } from '../sachunterricht/HsuTaskDispatcher'
 import { MathWorkGrid } from './MathWorkGrid'
 import { hasWorkGrid, workGridRows, workGridPrefix, workGridSingleTask } from '@/lib/mathWorkGrid'
@@ -4314,6 +4316,7 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if (isLocalLanguageType(task.type)) return renderLocalLanguageTask(task,colorMode,isSolution)
   const hsu = renderHsuTask(task, colorMode, isSolution)
   if (hsu) return hsu
   const DeutschSection = deutschSections[task.type || '']

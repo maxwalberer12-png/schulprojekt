@@ -12,6 +12,11 @@ const germanVocabulary={
  'de-natur':[{word:'Haus',clue:'Gebäude zum Wohnen'},{word:'Maus',clue:'Kleines Nagetier mit langem Schwanz'},{word:'Baum',clue:'Pflanze mit Stamm und Krone'},{word:'Blume',clue:'Pflanze mit einer Blüte'},{word:'Vogel',clue:'Tier mit Federn'},{word:'Fuchs',clue:'Wildtier mit buschigem Schwanz (5 Buchstaben)'}],
  'de-umlaute':[{word:'Äpfel',clue:'Früchte vom Apfelbaum (Mehrzahl)'},{word:'Käse',clue:'Lebensmittel aus Milch'},{word:'Öl',clue:'Flüssiges Fett zum Braten'},{word:'Züge',clue:'Mehrzahl von Zug'},{word:'Fuß',clue:'Körperteil am Ende des Beins'}],
 }
+export function resolveLocalLanguageSelection(selected:string[],counts:Record<string,number>){
+ const taskCounts:Record<string,number>={}
+ for(const label of selected){const key=(Object.keys(LOCAL_TYPE_LABELS) as LocalLanguageType[]).find(k=>k===label||LOCAL_TYPE_LABELS[k]===label);if(key)taskCounts[key]=localCount(counts[key]??counts[label]??(key==='english_matching'?3:1))}
+ return {taskCounts}
+}
 export function getLocalLanguageTopics(subject:string,grade:number):LocalLanguageTopic[]{
  if(subject==='Englisch'&&(grade===3||grade===4))return ENGLISH_TOPICS.map(t=>({...t,language:'en-GB',types:['english_matching','raetsel_suchsel','raetsel_kreuzwort'],defaultTypes:['english_matching']}))
  if(subject==='Deutsch'&&grade>=2&&grade<=4)return [{id:'de-natur',label:'Rätsel – Wörter aus Natur und Alltag',language:'de',types:['raetsel_suchsel','raetsel_kreuzwort'],defaultTypes:['raetsel_suchsel'],competence:'Kuratierte Übung zu Wortschatz und Schreibweisen; keine vollständige Kompetenzabdeckung.',source:''},...(grade>=3?[{id:'de-umlaute',label:'Rätsel – Umlaute und ß',language:'de' as const,types:['raetsel_suchsel','raetsel_kreuzwort'] as LocalLanguageType[],defaultTypes:['raetsel_suchsel'] as LocalLanguageType[],competence:'Umlaute bleiben ein Feld; ß wird im Rätsel zu SS. Produktübung, keine vollständige Lehrplanabdeckung.',source:''}]:[])]
