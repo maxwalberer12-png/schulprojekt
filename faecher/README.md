@@ -11,7 +11,7 @@ Diese Ordner sind kurze Arbeitsindizes. Code bleibt in den üblichen Next.js-Ver
 
 Für alle Fächer gelten die [Qualitätskriterien](../ARBEITSBLATT_QUALITAET.md): DIN A4, sinnvoll genutzter Platz, genügend Bearbeitungsraum, lesbare Schrift, Schwarz-Weiß, vollständige Aufgaben und Lösungen.
 
-Gemeinsame Technik nur bei Bedarf: `components/ArbeitsblattPreview.tsx`, `components/useArbeitsblattPreview.tsx`, `components/ArbeitsblattPrintStyles.tsx`, `components/ArbeitsblattPreviewTypes.ts`. Mathe hat zusätzliche fachliche Pagination; diese nicht ungeprüft auf andere Fächer übertragen.
+Gemeinsame Technik nur bei Bedarf: `components/ArbeitsblattPreview.tsx`, `components/useArbeitsblattPreview.tsx`, `components/ArbeitsblattPrintStyles.tsx`, `components/ArbeitsblattPreviewTypes.ts`. Mathe besitzt die historisch benannte gemeinsame DOM-gemessene A4-Pipeline; strukturierte Deutsch-, HSU-, Englisch- und Rätseltypen sind inzwischen explizit integriert. Neue Typen weiterhin nur mit eigener Inhalts-/UI-/PDF-Abnahme aufnehmen.
 
 Ablauf: Fachindex → konkretes Thema → benötigter Generator/Renderer/Test → Prüfung → Status aktualisieren. Gemeinsame Abhängigkeiten können zusätzlich nötig sein; der Index begrenzt den Kontext.
 
@@ -110,3 +110,20 @@ Der bestehende CDP-Test bedient Mehrblatt jetzt erst nach React-Hydration und pr
 * **Aufgaben- & Pagination-Integrität**: Originalinhalte, Aufgaben-IDs, Aufgabeninstruktionen, Lösungsstrukturen sowie die genaue Seitenaufteilung (Pagination) bleiben über alle Modi (Schülerblatt/Lösungsblatt) hinweg exakt unverändert.
 * **Testabdeckung**: `tests/worksheet_wording.test.cjs` verifiziert die React-Renderer-Ausgabe, Wording-Übersetzungen, Barrierefreiheitsattribute und Aufgabenintegrität.
 * **Offene Browser-/PDF-Grenzen**: Die endgültige visuelle PDF-Ausgabe mit Druckdialog-Abnahme und Pixelvermessung im Chrome-Druck bleibt TASK-007 vorbehalten.
+
+### TASK-052 – fächerübergreifende Abschlussmatrix
+
+- `node scripts/check_swarm_acceptance.mjs` beendet mit Exit 0: **59/59 sequenzielle Prüfungen bestanden**. Alle ausdrücklichen Verify-Kommandos bis TASK-051, doppelte identische Kommandos nur einmal, zusätzlich echte Offline-HSU-/Sprach-UI-Prüfungen, Negativverträge und Typecheck. Der Runner führt keine Statusumschreibungen oder Testabschwächungen aus; Fehler stoppen den Lauf, Teilergebnisse bleiben als running/failed erkennbar. Eigener Vertragstest hat fehlende/duplizierte/fehlgeschlagene Ergebnisse und falsche Vollabdeckungsbehauptungen als Gegenproben.
+- Geprüfter Produktstand: `b98f586d6e45a31829e87cb7dca6782000b7756d` plus die beiden neuen TASK-052-Prüfdateien; Dokumentations-/Statusabschluss liegt im anschließenden TASK-052-Commit. Vorgefundene fremde Änderungen an Runner/Masterplan bleiben getrennt und wurden nicht übernommen. Maschinenlesbarer vollständiger Lauf mit genauen Kommandos, Exitcodes, Zeiten und Logpfaden: `scratch/swarm-acceptance/results.json`, frischer Abschlussmarker `latest-attempt.json`.
+
+| Bereich | Tatsächlich erneut geprüft | Aussagegrenze |
+|---|---|---|
+| Gemeinsame Oberfläche/Druck | Shell, Defaults, Toolbar, Druckvertrag, S/W, Workspace bei drei Viewports und echten PDF-Modi | Keine Aussage über jeden Browser oder physischen Drucker |
+| Mathematik 1–4 | Alle Plan-Fachtests; `qa:math` meldet 72 entdeckte Kernsuiten plus Typecheck = 73 interne Prüfungen, 43 aus diesem Unterlauf ausgeschlossene Tests ausdrücklich gelistet | Unterlauf allein ist keine UI-/PDF-Freigabe; dafür separate gemeinsame Checks |
+| Deutsch 1–4 | Fach-/Renderertests, Routing, **99 frische normale UI-/PDF-Fälle** für die elf integrierten strukturierten Typen | Keine vollständige Deutschkompetenz-/Textsortenabdeckung |
+| HSU 1–4 | Generator-/Renderer-/Vorschautests, **84 Exporte / 244 physische A4-Seiten**, erneute Offline-Auswahl: 14 Klassen-/Themenfälle und 42 Mengenstände | Kuratierte Themen; teils Wiederholung, ausdrücklich erfundene Ortsgeschichte; kein Regionalgeschichtsersatz |
+| Englisch 3/4 und deutsche Rätsel | **186 Exporte / 1112 physische A4-Seiten**, 31 Einzelauswahlen/Mischungen, erneute Offline-Auswahl mit 93 Mengenständen | Kuratierter britischer Wortschatz, nicht vollständiger Spracherwerb; Hörverstehen/Sprechen nicht durch Rätsel ersetzt |
+| Gedruckte Sprach-/Rätsellösungen | Aus echten PDF-Zellen 159040 Glyphenfelder, 6240 S/W-Ringe, 560 Matchingantworten, 3360 Hinweise; unabhängiges Wort-/Hinweisorakel und echte beschädigte PDF-Gegenprobe | Automatische Vollprüfung dieser Matrix, manuelle Rasteransicht nur repräsentativer Seiten |
+
+- **Getrennte Freigaben:** technische Funktion im dokumentierten Umfang bestanden; fachliche Richtigkeit durch unabhängige Orakel und kuratierte/seedbasierte Stichproben gestützt; **vollständige Lehrplan-/Kompetenzabdeckung ausdrücklich nicht behauptet**. Physische Papierdrucker, jede mögliche freie Wortmenge/Seedkombination, externe pädagogische Gesamtbegutachtung und formale Barrierefreiheitszertifizierung bleiben ungeprüft. Begrenzte Rätselsuche darf ehrlich mit Diagnose scheitern statt eine vollständige Lösung zu versprechen.
+- Unabhängiges Abschlussreview des Runners/Vertragstests ohne Blocker. Nichtblockierende Hinweise: seltene virtuelle argv-Pfade und vollständige Windows-Prozessbaum-Bereinigung im 30-Minuten-Timeout; der echte Lauf hatte keinen Timeout/Fehler. Keine erneute Produktänderung nach bestandener Matrix. Alle Planaufgaben bis TASK-052 sind im jeweils dokumentierten Umfang abgeschlossen.

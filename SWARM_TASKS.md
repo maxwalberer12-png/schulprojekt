@@ -293,7 +293,7 @@ Files: `scripts/check_englisch_raetsel_a4.mjs`, `tests/englisch_raetsel_print.te
 Verify: `node scripts/check_englisch_raetsel_a4.mjs`
 Scope: Englische Klassen3/4, Matching/Suchsel/Kreuzwort über echten UI-Weg und reale PDFs; schwierige Wörter, Grenzgrößen und beide Ansichten. Keine abgeschnittenen Rätsel; Lösungskoordinaten im PDF sichtbar korrekt.
 
-## TASK-052 [TODO] [COMPLEX] Fächerübergreifende Abschlussmatrix ohne falsche Freigaben
+## TASK-052 [DONE] [COMPLEX] Fächerübergreifende Abschlussmatrix ohne falsche Freigaben
 Files: `scripts/check_swarm_acceptance.mjs`, `tests/swarm_acceptance.test.cjs`, `faecher/README.md`
 Verify: `node scripts/check_swarm_acceptance.mjs`
 Scope: Bestehende Fach-/UI-/Print-Checks sequenziell ausführen, Ergebnisstand/Commit und konkrete Fälle dokumentieren; keine Teständerungen zum Erzwingen von Grün. Getrennte Aussagen für technische Funktion, fachliche Stichprobe und vollständige Kompetenzabdeckung. Offene manuelle PDF-/Fachabnahmen klar ausweisen.
