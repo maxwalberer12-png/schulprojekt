@@ -206,7 +206,7 @@ Files: `lib/generators/sachunterricht/zuordnung.ts`, `tests/hsu_zuordnung.test.c
 Verify: `node tests/hsu_zuordnung.test.cjs`
 Scope: Eindeutige Kategorien und kindgerechte begrenzte Datenbank für Natur/Alltag; stabile IDs, unabhängiger Lösungsschlüssel und keine doppeldeutigen Kategorien.
 
-## TASK-035 [TODO] [STANDARD] HSU Zuordnungsrenderer
+## TASK-035 [DONE] [STANDARD] HSU Zuordnungsrenderer
 Files: `components/sachunterricht/ZuordnungSection.tsx`, `tests/hsu_zuordnung_render.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_zuordnung_render.test.cjs`
 Scope: Lesbare Zuordnungsflächen, Platz für Linien/Antworten, keine rein farbliche Lösung, SSR-Schüler/Lösung mit vollständigen IDs.
