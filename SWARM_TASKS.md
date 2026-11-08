@@ -216,7 +216,7 @@ Files: `lib/generators/sachunterricht/beschriftung.ts`, `tests/hsu_beschriftung.
 Verify: `node tests/hsu_beschriftung.test.cjs`
 Scope: Quellengeprüfte einfache Körper-/Pflanzen-/Umweltbegriffe, lokale Diagrammkoordinaten und eindeutige Begriffszuordnung. Komplexität nach Lernziel statt Fachwortlänge.
 
-## TASK-037 [TODO] [STANDARD] HSU Beschriftungsrenderer
+## TASK-037 [DONE] [STANDARD] HSU Beschriftungsrenderer
 Files: `components/sachunterricht/BeschriftungSection.tsx`, `tests/hsu_beschriftung_render.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_beschriftung_render.test.cjs`
 Scope: Eigene lokale SVGs, lesbare Führungslinien ohne Überschneidung und genügend Schreibraum. Alle SVG-Labels/Alternativen und Lösungseinträge prüfen.
