@@ -17,6 +17,7 @@ import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } fro
 import { getCategoryMeta } from '@/config/tools.config'
 import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
 import { parseTaskTypeSelection } from '@/lib/taskTypeSelection'
+import { getLocalLanguageTopics, generateLocalLanguageArbeitsblatt, LOCAL_TYPE_LABELS } from '@/lib/generators/englisch/localLanguageGenerator'
 import { getHsuTopics, HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
 import { generateHsuArbeitsblatt, resolveHsuTopic } from '@/lib/generators/sachunterricht/hsuGenerator'
 import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
@@ -284,13 +285,8 @@ export const SUBJECT_CONFIGS: Record<
     extraOptionKey: 'show_wortspeicher',
   },
   Englisch: {
-    taskTypes: [
-      'Vokabelzuordnung',
-      'Matching (Bild/Wort)',
-      'Lückentext',
-      'Kurzantworten',
-    ],
-    defaultTaskTypes: ['Vokabelzuordnung', 'Lückentext'],
+    taskTypes: Object.values(LOCAL_TYPE_LABELS),
+    defaultTaskTypes: [LOCAL_TYPE_LABELS.english_matching],
     extraOptionLabel: 'Wortspeicher-Box oben anzeigen',
     extraOptionKey: 'show_wortspeicher',
   },
@@ -567,9 +563,12 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   const isMath = normalizeSubjectKey(currentFach) === 'Mathematik'
   const isDeutsch = normalizeSubjectKey(currentFach) === 'Deutsch'
   const isHsu = normalizeSubjectKey(currentFach) === 'Sachunterricht'
+  const isEnglish = normalizeSubjectKey(currentFach) === 'Englisch'
   const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
   const normGrade = Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4
   const activeHsuTopic = isHsu ? resolveHsuTopic(normGrade, formValues.thema) : null
+  const activeLocalLanguageTopic = getLocalLanguageTopics(normalizeSubjectKey(currentFach),normGrade).find(t=>t.label===formValues.thema||t.id===formValues.thema)
+  const isLocalEnglishPuzzle = isEnglish || !!activeLocalLanguageTopic
   const isDeutschKlasse1 = isDeutsch && normGrade === 1
   const isDeutschKlasse2 = isDeutsch && normGrade === 2
   const isDeutschKlasse3 = isDeutsch && normGrade === 3
@@ -593,6 +592,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     : GRADE_TASK_TYPES[normGrade]
 
   const availableTaskTypes = useMemo(() => {
+    if (isLocalEnglishPuzzle) return (activeLocalLanguageTopic?.types || []).map(k=>LOCAL_TYPE_LABELS[k])
     if (isHsu) return (activeHsuTopic?.types || []).map(k => HSU_LABELS[k])
     if (isDevAllTypesActive) {
       if (isDeutschKlasse1) {
@@ -617,7 +617,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       : (isDeutschKlasse1 || isDeutschKlasse2 || isDeutschKlasse3 || isDeutschKlasse4) && activeDeutschThema
       ? activeDeutschThema.erlaubteAufgabentypen.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k)
       : subjectCfg.taskTypes
-  }, [isHsu, activeHsuTopic, isDevAllTypesActive, isDeutschKlasse1, isDeutschKlasse2, isDeutschKlasse3, isDeutschKlasse4, isMath, normGrade, topicChips, activeDeutschThema, subjectCfg.taskTypes])
+  }, [isLocalEnglishPuzzle, activeLocalLanguageTopic, isHsu, activeHsuTopic, isDevAllTypesActive, isDeutschKlasse1, isDeutschKlasse2, isDeutschKlasse3, isDeutschKlasse4, isMath, normGrade, topicChips, activeDeutschThema, subjectCfg.taskTypes])
 
   const allowedTaskTypesSet = useMemo(() => new Set(availableTaskTypes), [availableTaskTypes])
 
@@ -646,6 +646,21 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       setIsDevAllTypesActive(false)
     }
 
+    if (isWorksheet && ['fach','klasse','thema'].includes(fieldId)) {
+      const subject = normalizeSubjectKey(fieldId==='fach'?value:formValues.fach)
+      const parsed = Number.parseInt(fieldId==='klasse'?value:formValues.klasse||'1',10)||1
+      const grade = subject==='Englisch'?Math.max(3,parsed):parsed
+      const topics = getLocalLanguageTopics(subject,grade)
+      const topic = fieldId==='thema'?topics.find(t=>t.id===value||t.label===value):subject==='Englisch'?topics[0]:fieldId==='klasse'&&activeLocalLanguageTopic?topics.find(t=>t.id===activeLocalLanguageTopic.id)||topics[0]:undefined
+      if (topic) {
+        const labels=topic.defaultTypes.map(k=>LOCAL_TYPE_LABELS[k])
+        setOutput('');setHasGenerated(false);setLastGeneratedChips(null);setErrorMessage(null)
+        illustrationRequestRef.current?.abort();illustrationVersionRef.current++;setIllustrationUrl(null);setIsGeneratingImage(false)
+        setTaskCounts(Object.fromEntries(topic.defaultTypes.map(k=>[LOCAL_TYPE_LABELS[k],k==='english_matching'?3:1])))
+        setFormValues(prev=>({...prev,[fieldId]:value,klasse:`${grade}. Klasse`,thema:topic.label,aufgabentypen:labels.join(', '),show_illustration:'false',show_rechenkaestchen:'false',show_wortspeicher:'false',use_lineatur:'false',silbenschrift_aktiv:'false'}))
+        return
+      }
+    }
     // HSU changes share one grade/topic-safe local path; other subjects are untouched.
     if (isWorksheet && ['fach','klasse','thema'].includes(fieldId) && normalizeSubjectKey(fieldId==='fach'?value:formValues.fach)==='Sachunterricht') {
       const grade = Number.parseInt(fieldId==='klasse'?value:formValues.klasse || '1',10) || 1
@@ -877,7 +892,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
     let allowedTypes: Set<string>
 
-    if (isHsu) {
+    if (isHsu || isLocalEnglishPuzzle) {
       allowedTypes = new Set(availableTaskTypes)
     } else if (isDevAllTypesActive) {
       if (isDeutsch && normGrade === 1) {
@@ -933,7 +948,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       // Beim Anwählen Standardwert setzen (3 Aufgaben):
       setTaskCounts((prev) => ({
         ...prev,
-        [type]: prev[type] ?? 3,
+        [type]: prev[type] ?? (isLocalEnglishPuzzle && type!==LOCAL_TYPE_LABELS.english_matching ? 1 : 3),
       }))
     }
 
@@ -971,7 +986,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     ? (findDeutschThema(formValues.thema, normGradeForValidation) || (normGradeForValidation === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGradeForValidation === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGradeForValidation === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]))
     : null
 
-  const allowedTypesForValidation = isHsu ? new Set(availableTaskTypes) : isDevAllTypesActive
+  const allowedTypesForValidation = isHsu ? new Set(availableTaskTypes) : isLocalEnglishPuzzle ? new Set(availableTaskTypes) : isDevAllTypesActive
     ? isDeutschForValidation && normGradeForValidation === 1
       ? new Set(DEUTSCH_TASK_TYPES_KLASSE_1.map((k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k))
       : isDeutschForValidation && normGradeForValidation === 2
@@ -1211,7 +1226,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 
   // ── Generierung (Strikter Button-Trigger) ─────────────────────────
   const handleGenerate = async (restart = false, live = false) => {
-    if (live && !(isWorksheet && (isMath || isDeutsch || isHsu))) return
+    if (live && !(isWorksheet && (isMath || isDeutsch || isHsu || isLocalEnglishPuzzle))) return
     if (live && !isFormValid) { setOutput(''); setHasGenerated(false); return }
     if (!isFormValid || isGenerating) return
     if (restart && !window.confirm('Die bisherigen Aufgaben und Bildzuordnungen werden ersetzt. Komplett neu generieren?')) return
@@ -1231,6 +1246,14 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     const finalSelectedTaskTypes = [...subjectActiveTypes]
     setLastGeneratedChips(finalSelectedTaskTypes)
 
+    if (isLocalEnglishPuzzle && isWorksheet) {
+      try {
+        publishWorksheet(generateLocalLanguageArbeitsblatt({subject:normalizeSubjectKey(currentFach),grade:normGrade,thema:formValues.thema,selectedTaskTypes:finalSelectedTaskTypes,taskCounts,seed:worksheetVersion+(restart?1:0)}))
+        setHasGenerated(true)
+      } catch(error) { setOutput('');setHasGenerated(false);setErrorMessage(error instanceof Error?error.message:'Lokales Rätsel konnte nicht erstellt werden.') }
+      finally { setIsGenerating(false) }
+      return
+    }
     // TASK-040: local structured HSU generation, before image or server calls.
     if (isHsu && isWorksheet) {
       try {
@@ -1524,7 +1547,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                               className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-8 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
                             >
                               <option value="" disabled>Bitte auswählen...</option>
-                              {field.options?.map((opt) => (
+                              {field.options?.filter(opt=>field.id!=='klasse'||!isWorksheet||!isEnglish||/^[34]/.test(opt)).map((opt) => (
                                 <option key={opt} value={opt}>{opt}</option>
                               ))}
                             </select>
@@ -1610,6 +1633,13 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                                 )
                               })()}
                             </div>
+                          ) : isEnglish ? (
+                            <div className="space-y-2">
+                              <select id={field.id} required={field.required} value={formValues[field.id]??''} disabled={isGenerating} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
+                                {getLocalLanguageTopics('Englisch',normGrade).map(t=><option key={t.id} value={t.label}>{t.label}</option>)}
+                              </select>
+                              <p className="text-xs text-gray-700">Englisch 3/4 · en-GB · kuratierter Wortschatz, keine vollständige Lehrplanabdeckung.</p>
+                            </div>
                           ) : isHsu ? (
                             <div className="space-y-2">
                               <select id={field.id} required={field.required} disabled={isGenerating} value={formValues[field.id] ?? ''} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
@@ -1634,12 +1664,14 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                                       {e.label}
                                     </option>
                                   ))}
+                                  {getLocalLanguageTopics('Deutsch',normGrade).map(t=><option key={t.id} value={t.label}>{t.label}</option>)}
                                 </select>
                                 <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                               </div>
 
                               {/* Info-Badge mit amtlicher LehrplanPLUS-Kompetenz für Deutsch */}
                               {(() => {
+                                if (activeLocalLanguageTopic) return <p className="text-xs text-gray-700">{activeLocalLanguageTopic.competence}</p>
                                 const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
                                 const eintrag = findDeutschThema(formValues.thema, normGrade) || fallbackThema
                                 if (!eintrag) return null
@@ -2230,7 +2262,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                             className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400"
                           >
                             <option value="" disabled>Bitte auswählen...</option>
-                            {field.options?.map((opt) => (
+                            {field.options?.filter(opt=>field.id!=='klasse'||!isWorksheet||!isEnglish||/^[34]/.test(opt)).map((opt) => (
                               <option key={opt} value={opt}>{opt}</option>
                             ))}
                           </select>
@@ -2454,7 +2486,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
               viewMode === 'worksheet' ? (
                 /* ── ARBEITSBLATT-ANSICHT (DIN A4) ──────────────── */
                 <div className="flex-1 min-h-0 flex flex-col">
-                  {hasParamsChangedSinceLastGen && !(isMath || isDeutsch || isHsu) && (
+                  {hasParamsChangedSinceLastGen && !(isMath || isDeutsch || isHsu || isLocalEnglishPuzzle) && (
                     <div className="no-print bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between gap-3 text-xs text-amber-900 animate-fadeIn">
                       <div className="flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
@@ -2470,7 +2502,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       </button>
                     </div>
                   )}
-                  <ArbeitsblattPreview
+                  {isLocalEnglishPuzzle ? <div data-local-language-generation-ready="true" className="p-6">
+                    <h3 className="font-semibold">Lokale Sprach-/Rätselaufgaben erstellt</h3>
+                    <p>Die gemeinsame Vorschau und Druckfreigabe werden in TASK-050/051 angebunden.</p>
+                    {(JSON.parse(output).tasks as GeneratedWorksheet['tasks']).map(task=><div key={task.id} data-local-task-type={task.type} data-local-item-count={task.items.length}>{task.title}: {task.items.length} Übungen</div>)}
+                  </div> : <ArbeitsblattPreview
                     worksheetVersion={worksheetVersion}
                     rawContent={output}
                     toolName={tool.name}
@@ -2485,7 +2521,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     onToggleIllustrationPosition={(pos) =>
                       handleChange('illustration_position', pos)
                     }
-                  />
+                  />}
                 </div>
               ) : (
                 /* ── REINE TEXT- / MARKDOWN-ANSICHT ──────────────── */

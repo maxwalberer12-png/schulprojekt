@@ -278,7 +278,7 @@ Files: `components/raetsel/RaetselSection.tsx`, `tests/raetsel_render.test.cjs`,
 Verify: `node tests/raetsel_render.test.cjs`
 Scope: Druckbare quadratische Zellen und Nummern, Hinweise/Schreibraum, Schüler-/Lösungsdarstellung ausschließlich aus geprüften Koordinaten; S/W-Markierung nicht nur farblich.
 
-## TASK-049 [TODO] [COMPLEX] Englisch und Rätsel lokal integrieren
+## TASK-049 [DONE] [COMPLEX] Englisch und Rätsel lokal integrieren
 Files: `components/dashboard/ToolDetailClient.tsx`, `tests/englisch_raetsel_ui.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/englisch_raetsel_ui.test.cjs`
 Scope: Englisch3/4 sowie geeignete Deutsch-/Englisch-Rätsel über Fach-/Themenauswahl lokal generieren; brauchbare Defaults, Mengen/Unlösbarkeit und keine API-Kosten. Bestehende Fächer erhalten.
