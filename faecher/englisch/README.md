@@ -7,3 +7,8 @@
 - Gemeinsame A4-/Platz-/Qualitätsregeln: `faecher/README.md`, `ARBEITSBLATT_QUALITAET.md`.
 
 Der aktuelle Umsetzungsschwerpunkt bleibt Mathe. Dieser Index ist kein Nachweis fertiger Fachfunktionen.
+
+## TASK-043 – Englisch 3/4 und kuratierter Wortschatz
+- Offiziellen Fachlehrplan Englisch 3/4 zweistündig live gelesen: E3/4 1.1 Leseverstehen/Schreiben, 1.2 sprachliche Mittel, 3 Wortschatzstrategien, 4.1 Tiere und 4.2 Schule. Die Jahresaufteilung und 16 ausgewählte Wörter sind Produktentscheidungen, keine Vollabdeckung oder vollständige amtliche Wortliste. Hörverstehen/Sprechen werden nicht durch Matching ersetzt.
+- Expliziter en-GB-Vertrag mit getrennten Matching-Aufgaben/-Lösungen, stabilen Wort-IDs und Kriterien. Acht Schulwörter und acht Tiere; unabhängiges manuell geprüftes Übersetzungslexikon im Test, keine automatische Übersetzung. British „rubber“ im Schulkontext = Radiergummi zusätzlich live im Cambridge English–German Dictionary geprüft; andere Bedeutungen sind hier nicht gemeint. „rabbit“ = Kaninchen, nicht Hase; „pen“ hier Kugelschreiber, nicht beliebiger Stift.
+- Task-Test, Typecheck und Diff-Check bestanden. Noch keine Generator-/UI-Freigabe. Nächster Einstieg TASK-044.

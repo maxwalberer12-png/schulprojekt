@@ -248,7 +248,7 @@ Scope: Alle vier Aufgabentypen und Klassen1–4 im echten UI plus PDF prüfen, F
 
 # Block 5 – Englisch Klassen 3/4 und Rätsel
 
-## TASK-043 [TODO] [COMPLEX] Englisch-Kompetenzen und kuratierter Wortschatz
+## TASK-043 [DONE] [COMPLEX] Englisch-Kompetenzen und kuratierter Wortschatz
 Files: `lib/curriculum/englisch/englisch.ts`, `tests/englisch_curriculum.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/englisch_curriculum.test.cjs`
 Scope: Offiziellen Fachlehrplan3/4 zweistündig belegen; alltagsnahe Themen und konsistente britische Variante, klare Matching-Aufgabentypen und geprüfte Übersetzungen. Keine automatische Übersetzung als alleiniger Fachbeleg.
