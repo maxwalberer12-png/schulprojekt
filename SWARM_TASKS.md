@@ -196,7 +196,7 @@ Scope: Echte Browser- und PDF-Prüfung Klassen1–4, alle Lineaturen, Silben/Abs
 
 # Block 4 – HSU Klassen 1–4
 
-## TASK-033 [TODO] [COMPLEX] HSU-Kompetenzen und typisierter Aufgabenvertrag
+## TASK-033 [DONE] [COMPLEX] HSU-Kompetenzen und typisierter Aufgabenvertrag
 Files: `lib/curriculum/sachunterricht/hsu.ts`, `tests/hsu_curriculum.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_curriculum.test.cjs`
 Scope: Offizielle Bereiche Demokratie/Gesellschaft, Körper/Gesundheit, Natur/Umwelt, Zeit/Wandel, Raum/Mobilität, Technik/Kultur der Doppeljahrgänge belegen; klare Typen für Zuordnung, Beschriftung, Quiz und Zeitstrahl samt Lösungskriterien. Keine personenbezogenen Daten.
