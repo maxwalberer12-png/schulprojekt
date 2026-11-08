@@ -268,7 +268,7 @@ Files: `lib/generators/raetsel/suchsel.ts`, `tests/raetsel_suchsel.test.cjs`, `f
 Verify: `node tests/raetsel_suchsel.test.cjs`
 Scope: Wortplatzierung, erlaubte Richtungen, Umlaute/Sprachalphabet, Überlappung nur bei gleichem Buchstaben, begrenzte Versuche und explizite Fehlermeldung bei unlösbarer Menge. Alle Lösungskoordinaten unabhängig prüfen.
 
-## TASK-047 [TODO] [COMPLEX] Kreuzworträtsel-Engine
+## TASK-047 [DONE] [COMPLEX] Kreuzworträtsel-Engine
 Files: `lib/generators/raetsel/kreuzwort.ts`, `tests/raetsel_kreuzwort.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/raetsel_kreuzwort.test.cjs`
 Scope: Konsistente Kreuzungen, Nummerierung, keine unzulässigen Nachbarwörter, alle Hinweise erreichbar, begrenzter deterministischer Suchlauf mit klarer Unlösbarkeitsdiagnose. Umlaute/ß dokumentiert behandeln.
