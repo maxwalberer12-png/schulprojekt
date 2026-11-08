@@ -236,7 +236,7 @@ Files: `components/dashboard/ToolDetailClient.tsx`, `tests/hsu_ui_routing.test.c
 Verify: `node tests/hsu_ui_routing.test.cjs`
 Scope: HSU-Klassen-/Themenauswahl und lokale strukturierte Generatoren aus TASK033–039 anbinden. Kein Auth-/API-/Supabase-Eingriff. Sichtbare Auswahl, Mengen und Offline-Fähigkeit testen.
 
-## TASK-041 [TODO] [COMPLEX] HSU an gemeinsame Vorschau anbinden
+## TASK-041 [DONE] [COMPLEX] HSU an gemeinsame Vorschau anbinden
 Files: `components/ArbeitsblattPreview.tsx`, `tests/hsu_preview.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_preview.test.cjs`
 Scope: Neue lokale Renderer anhand strukturierter Typen dispatchen, Schüler/Lösung und Seitenumbruch integrieren; keine neue inkompatible Vorschau. Mathe/Deutsch-Regressionen testen.

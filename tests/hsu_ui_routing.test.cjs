@@ -11,7 +11,7 @@ assert.throws(()=>generateHsuArbeitsblatt({grade:1,thema:'wissen34'}));assert.th
 const source=fs.readFileSync(require('node:path').join(__dirname,'../components/dashboard/ToolDetailClient.tsx'),'utf8')
 assert(source.includes('generateHsuArbeitsblatt({'),'Actual client must call the local adapter')
 assert(source.includes('getHsuTopics(normGrade)'),'Visible topics must come from grade-specific HSU catalog')
-assert(source.includes('data-hsu-generation-ready'),'Task 40 exposes honest structured-generation status, not fake worksheet rendering')
+assert(source.includes('<ArbeitsblattPreview'),'Structured HSU output uses the common preview after TASK-041')
 assert(source.includes('isHsu ? new Set(availableTaskTypes)'),'Validation uses actual visible HSU chips')
 console.log('PASS TASK-040: every grade/topic/count local routing without fetch, wrong selections rejected, actual client wiring')
 if(process.argv.includes('--browser'))import('../scripts/check_hsu_selection.mjs').then(m=>m.main()).catch(e=>{console.error(e);process.exitCode=1})

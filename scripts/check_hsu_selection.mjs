@@ -31,18 +31,19 @@ export async function main(){
    assert.deepEqual(await cdp.eval(`[...document.querySelector('#thema').options].map(o=>o.value)`),topics.map(t=>t.label),'Only actual grade topics are visible')
    for(const topic of topics){
     await select('thema',topic.label)
-    if(!await cdp.eval(`!!document.querySelector('[data-hsu-generation-ready="true"]')`)) {
+    if(!await cdp.eval(`!!document.querySelector('#arbeitsblatt-print-area')`)) {
      assert(await cdp.eval(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Arbeitsblatt generieren');if(!b||b.disabled)return false;b.click();return true})()`),'Actual generate action')
     }
-    await wait(`!!document.querySelector('[data-hsu-generation-ready="true"]')`)
+    await wait(`!!document.querySelector('#arbeitsblatt-print-area')`)
     assert.deepEqual(await cdp.eval(`[...document.querySelectorAll('[data-primary-decision-group="3"] button[title="Klicken zum Abwählen"]')].map(b=>b.lastElementChild.textContent)`),topic.types.map(k=>HSU_LABELS[k]),'Exact visible/active HSU choices')
     const states=[]
     for(const count of [3,6,2]){
      for(let i=0;i<6;i++){
       const changed=await cdp.eval(`(()=>{const plus=document.querySelector('.generator-settings button[title^="1 Aufgabe mehr"]'),minus=document.querySelector('.generator-settings button[title^="1 Aufgabe weniger"]'),n=Number(plus.previousElementSibling.textContent),b=n<${count}?plus:n>${count}?minus:null;if(!b)return false;b.click();return true})()`);if(!changed)break;await sleep(120)
      }
-     await wait(`[...document.querySelectorAll('[data-hsu-item-count]')].length===${topic.types.length}&&[...document.querySelectorAll('[data-hsu-item-count]')].every(e=>Number(e.dataset.hsuItemCount)===${count})`)
-     const state=await cdp.eval(`[...document.querySelectorAll('[data-hsu-task-type]')].map(e=>({type:e.dataset.hsuTaskType,count:Number(e.dataset.hsuItemCount)}))`)
+     const stateExpr=`(()=>{const m=new Map();for(const e of document.querySelectorAll('[data-math-view="student"] .task-block'))m.set(e.dataset.taskType,(m.get(e.dataset.taskType)||0)+Number(e.dataset.taskItemCount));return [...m].map(([type,count])=>({type,count}))})()`
+     await wait(`(${stateExpr}).length===${topic.types.length}&&(${stateExpr}).every(e=>e.count===${count})`)
+     const state=await cdp.eval(stateExpr)
      assert.deepEqual(state,topic.types.map(type=>({type,count})));states.push(state)
     }
     results.push({grade,topic:topic.id,states});write('results.json',results)

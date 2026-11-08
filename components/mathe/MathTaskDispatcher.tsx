@@ -1,4 +1,5 @@
 'use client'
+import { renderHsuTask } from '../sachunterricht/HsuTaskDispatcher'
 import { MathWorkGrid } from './MathWorkGrid'
 import { hasWorkGrid, workGridRows, workGridPrefix, workGridSingleTask } from '@/lib/mathWorkGrid'
 import { Data4ReasoningBlock } from './Data4ReasoningBlock'
@@ -4313,6 +4314,8 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  const hsu = renderHsuTask(task, colorMode, isSolution)
+  if (hsu) return hsu
   const DeutschSection = deutschSections[task.type || '']
   if (DeutschSection) return <DeutschSection items={task.items} isSolution={isSolution} isBwMode={colorMode === 'bw'} {...deutschOptions} />
   if (!isSolution && hasWorkGrid(task)) return <div className="space-y-4">{task.items.map((_, index) => <div key={workGridPrefix(task, index)} data-math-measure-item={workGridPrefix(task, index)} data-work-grid-item={workGridPrefix(task, index)} className="break-inside-avoid">

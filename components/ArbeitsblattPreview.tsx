@@ -327,6 +327,7 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                             <div
                               key={`${taskIdStr}-${localIndex}`}
                               data-task-id={taskIdStr}
+                              data-task-type={task.type}
                               data-task-item-count={Array.isArray(task.items) ? task.items.length : 1}
                               data-task-grid-cols={isMathSheet ? getMathTaskGridCols(task) : undefined}
                               data-task-continuation={/\(Fortsetzung\)/i.test(task.title || '') ? 'true' : 'false'}
@@ -460,7 +461,8 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                         <div
                           key={task.id || index}
                           data-task-id={String(task.id || index + 1)}
-                          data-task-item-count={Array.isArray(task.items) ? task.items.length : 1}
+                          data-task-type={task.type}
+                              data-task-item-count={Array.isArray(task.items) ? task.items.length : 1}
                           data-task-grid-cols={isMathSheet ? getMathTaskGridCols(task) : undefined}
                           data-task-continuation={/\(Fortsetzung\)/i.test(task.title || '') ? 'true' : 'false'}
                           data-scale-exempt={isMathSheet && isScaleExemptMathTask(task) ? 'true' : undefined}

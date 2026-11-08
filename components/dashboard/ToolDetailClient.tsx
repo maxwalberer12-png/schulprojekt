@@ -2470,11 +2470,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       </button>
                     </div>
                   )}
-                  {isHsu ? <section data-hsu-generation-ready="true" className="p-6 text-gray-900" aria-label="Lokale HSU-Generierung">
-                    <h2 className="text-lg font-semibold">Lokale HSU-Aufgaben erstellt</h2>
-                    <p>Die strukturierte Generierung funktioniert lokal. Die gemeinsame Arbeitsblattvorschau und Druckfreigabe sind noch nicht angebunden.</p>
-                    <ul>{((output ? JSON.parse(output) : {tasks:[]}) as GeneratedWorksheet).tasks.map(task=><li key={task.id} data-hsu-task-type={task.type} data-hsu-item-count={task.items.length}>{task.title}: {task.items.length} Aufgaben</li>)}</ul>
-                  </section> : <ArbeitsblattPreview
+                  <ArbeitsblattPreview
                     worksheetVersion={worksheetVersion}
                     rawContent={output}
                     toolName={tool.name}
@@ -2489,7 +2485,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     onToggleIllustrationPosition={(pos) =>
                       handleChange('illustration_position', pos)
                     }
-                  />}
+                  />
                 </div>
               ) : (
                 /* ── REINE TEXT- / MARKDOWN-ANSICHT ──────────────── */

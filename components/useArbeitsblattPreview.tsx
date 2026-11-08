@@ -462,7 +462,7 @@ export function useArbeitsblattPreview({
               return match ? parseInt(match[0], 10) : undefined
             })()
 
-            const isMathSubjectSheet = isMathWorksheet(formValues)
+            const isMathSubjectSheet = isMathWorksheet(formValues) || /^hsu_/.test(rawType)
             const specificCount = (() => {
               if (!taskCounts || Object.keys(taskCounts).length === 0) {
                 return isMathSubjectSheet ? undefined : tasksPerLevel
@@ -1018,8 +1018,8 @@ export function useArbeitsblattPreview({
             prev.headerH = Math.max(prev.headerH, headerH)
           }
           prev.bodyH += bodyH
-          for (const itemEl of Array.from(blockEl.querySelectorAll<HTMLElement>('[data-math-measure-item]'))) {
-            const prefix = itemEl.getAttribute('data-math-measure-item')
+          for (const itemEl of Array.from(blockEl.querySelectorAll<HTMLElement>('[data-math-measure-item], [data-hsu-exercise]'))) {
+            const prefix = itemEl.getAttribute('data-math-measure-item') || itemEl.getAttribute('data-hsu-exercise')
             const height = itemEl.getBoundingClientRect().height / scale
             // Reserve the 16px sibling gap even for a chunk's first item. Never average a calendar with a short question.
             if (prefix && height > 0) prev.itemHeights[prefix] = Math.max(prev.itemHeights[prefix] || 0, Math.ceil(height) + 16)
