@@ -201,7 +201,7 @@ Files: `lib/curriculum/sachunterricht/hsu.ts`, `tests/hsu_curriculum.test.cjs`, 
 Verify: `node tests/hsu_curriculum.test.cjs`
 Scope: Offizielle Bereiche Demokratie/Gesellschaft, Körper/Gesundheit, Natur/Umwelt, Zeit/Wandel, Raum/Mobilität, Technik/Kultur der Doppeljahrgänge belegen; klare Typen für Zuordnung, Beschriftung, Quiz und Zeitstrahl samt Lösungskriterien. Keine personenbezogenen Daten.
 
-## TASK-034 [TODO] [STANDARD] HSU 1/2 Zuordnungen
+## TASK-034 [DONE] [STANDARD] HSU 1/2 Zuordnungen
 Files: `lib/generators/sachunterricht/zuordnung.ts`, `tests/hsu_zuordnung.test.cjs`, `faecher/sachunterricht/README.md`
 Verify: `node tests/hsu_zuordnung.test.cjs`
 Scope: Eindeutige Kategorien und kindgerechte begrenzte Datenbank für Natur/Alltag; stabile IDs, unabhängiger Lösungsschlüssel und keine doppeldeutigen Kategorien.
