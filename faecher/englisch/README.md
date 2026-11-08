@@ -16,3 +16,7 @@ Der aktuelle Umsetzungsschwerpunkt bleibt Mathe. Dieser Index ist kein Nachweis 
 ## TASK-044 – deterministisches Vocabulary-Matching
 - Zwei kuratierte Themen, Klasse 3 mit vier und Klasse 4 mit sechs eindeutigen Paaren je Übung; 1–6 Übungen, stabile präfixerhaltende Seeds/IDs, getrennte vollständige Lösung. Rechtes Bedeutungsangebot ist eine Derangement-Permutation, keine gleiche Indexreihenfolge.
 - 1200 deterministische Testblätter, unabhängiges Übersetzungsorakel, negative verfälschte Lösung und Mengen-/Themen-/Klassenränder geprüft; Typecheck grün. Gemeinsame kleine RNG-/Shuffle-/Mengenhilfe als notwendige Erweiterung unter `lib/generators/localRandom.ts`, nicht zwei konkurrierende Generatorpipelines. Renderer/UI folgen separat.
+
+## TASK-045 – Matching-Darstellung
+- Native HTML-/S/W-Darstellung mit en-GB-Wortmarkierung, getrenntem Bedeutungsangebot, mindestens 34 px hohem Antwortfeld und vollständiger Buchstaben-/Bedeutungslösung nach IDs. Schülerausgabe unabhängig vom Lösungsschlüssel; keine externen Bilder oder Fonts.
+- SSR-Matrix beider Klassen/Themen und Mengen 1/6 grün, 16 isolierte echte Browser-/PDF-Fälle mit 24 A4-Seiten unabhängig geprüft. Kontaktübersicht angesehen, Antworten/Schreibfelder lesbar. Bestehenden isolierten Prüfer um fachneutrales Exercise-Attribut erweitert; das ist keine normale App-/Gesamtblattfreigabe. Typecheck grün.

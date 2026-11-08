@@ -17,7 +17,7 @@ export async function auditRendererCases(out){
    const file=path.join(out,c.id+'.html')
    fs.writeFileSync(file,`<!doctype html><meta charset="utf-8"><title>${c.id}</title><style>@page{size:A4;margin:12mm}body{margin:0;font:16px Arial;color:#111}main{width:700px;margin:0}*{box-sizing:border-box}svg{max-width:100%}</style><main>${c.html}</main>`)
    await cdp.send('Page.navigate',{url:pathToFileURL(file).href});await sleep(120)
-   const geometry=await cdp.eval(`(()=>{const m=document.querySelector('main');return {count:m.querySelectorAll('[data-hsu-exercise]').length,width:m.scrollWidth,blocks:[...m.querySelectorAll('[data-hsu-exercise]')].map(e=>({height:e.getBoundingClientRect().height,width:e.scrollWidth}))}})()`)
+   const geometry=await cdp.eval(`(()=>{const m=document.querySelector('main');return {count:m.querySelectorAll('[data-hsu-exercise],[data-local-exercise]').length,width:m.scrollWidth,blocks:[...m.querySelectorAll('[data-hsu-exercise],[data-local-exercise]')].map(e=>({height:e.getBoundingClientRect().height,width:e.scrollWidth}))}})()`)
    assert.equal(geometry.count,c.exercises);assert(geometry.width<=702,c.id+' horizontal overflow');assert(geometry.blocks.every(b=>b.height<1020&&b.width<=702),c.id+' unprintable individual exercise')
    const pdf=await cdp.send('Page.printToPDF',{preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});fs.writeFileSync(path.join(out,c.id+'.pdf'),Buffer.from(pdf.data,'base64'))
   }

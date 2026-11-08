@@ -258,7 +258,7 @@ Files: `lib/generators/englisch/vocabularyMatching.ts`, `tests/englisch_matching
 Verify: `node tests/englisch_matching.test.cjs`
 Scope: Eindeutige Wort-Bedeutungs-Paare, kontrollierte Mischung ohne Verraten der Reihenfolge, stabile IDs und unabhängig geprüfte Lösungen.
 
-## TASK-045 [TODO] [STANDARD] Matching-Renderer
+## TASK-045 [DONE] [STANDARD] Matching-Renderer
 Files: `components/englisch/VocabularyMatchingSection.tsx`, `tests/englisch_matching_render.test.cjs`, `faecher/englisch/README.md`
 Verify: `node tests/englisch_matching_render.test.cjs`
 Scope: Sprachkennzeichnung, lesbare Zuordnung, eigener Antwortplatz, vollständige S/W-Lösungsdarstellung ohne externe Bilder/Fonts.
