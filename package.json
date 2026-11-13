@@ -5,7 +5,7 @@
   "scripts": {
     "prebuild": "node scripts/site-launch-audit.mjs",
     "site:audit": "node scripts/site-launch-audit.mjs --strict",
-    "test:site": "node tests/site_public.test.cjs && node tests/site_auth.test.cjs && node tests/site_callback.test.cjs && node tests/site_launch.test.cjs",
+    "test:site": "node tests/site_pilot_navigation.test.cjs && node tests/site_public.test.cjs && node tests/site_auth.test.cjs && node tests/site_callback.test.cjs && node tests/site_launch.test.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

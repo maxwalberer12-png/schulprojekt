@@ -21,7 +21,7 @@ for(const slug of ['start','funktionen','beispiele','preise','hilfe','kontakt','
   const html = renderToStaticMarkup(React.createElement(PublicPage,{slug}))
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1,slug+' has one title')
   assert(html.includes('site-root')); assert(html.includes('/dashboard/tool/aufgaben-differenziert'))
-  for(const href of ['/funktionen','/beispiele','/preise','/hilfe','/kontakt','/impressum','/datenschutz','/nutzungsbedingungen','/konto']) assert(html.includes('href="'+href+'"'),href)
+  for(const href of ['/funktionen','/beispiele','/preise','/hilfe','/kontakt','/impressum','/datenschutz','/nutzungsbedingungen','/login']) assert(html.includes('href="'+href+'"'),href)
   if(['impressum','datenschutz','nutzungsbedingungen'].includes(slug)) assert(html.includes('ENTWURF'))
 }
 const startHtml = renderToStaticMarkup(React.createElement(PublicPage,{slug:'start'}))
