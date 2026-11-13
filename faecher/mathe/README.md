@@ -175,3 +175,7 @@ Geld bis 100 Euro ergänzt (`money100Reasoning.ts`, `math_money100_reasoning.tes
 
 
 
+
+
+### Aufgaben pro Zeile je Aufgabentyp (10.11.2026)
+Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemeinsame Quellen, zusammenhängende Texte und maßhaltige Messaufträge bleiben mit erklärtem Hinweis geschützt. Einstellungen laufen durch Themenmix, Seitenentwürfe, Fortsetzungen, Parser, Vorschau und Druck. Geprüfter Stand und nächster Einstieg: [Abschluss und Grenzen](../../scratch/row-density/completion.md), Tests `tests/worksheet_row_density.test.cjs` und `.mjs`. Keine fachliche Gesamtfreigabe; neue Formate gegen die Dichte- und DOM-Prüfung prüfen.

@@ -1,6 +1,11 @@
 'use client'
+import { BasicTablesControls } from './BasicTablesControls'
+import { isBasicTablesTopic, type BasicTablesSettings } from '@/lib/generators/mathe/basicTimesTables'
+import { applyTaskRowDensity, taskDensityValue, rowDensityChoices, rowDensityRestriction, rowDensityTypeKey } from '@/lib/taskRowDensity'
+import { applyTaskGraphicSize, normalizeTaskGraphicSize, type TaskGraphicSize } from '@/lib/taskGraphicSize'
+import { composeWorksheetDocument } from '@/lib/worksheetDocument'
 
-import { useState, useRef, useMemo, useEffect } from 'react'
+import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft, Clock, Sparkles, FileText, Mail, BookOpen, Layers,
@@ -13,9 +18,15 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Tool, ToolInputField, GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import { updateWorksheet } from '@/lib/worksheetUpdate'
+import { generateMixedMathWorksheet, mathTopicIdentity, primeMathTopicCache, upsertMathTopicSelection, type MathTopicSelection, type MathTopicCache } from '@/lib/mathTopicWorksheet'
 import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } from '@/lib/curriculum/mathe/mathDemand'
 import { getCategoryMeta } from '@/config/tools.config'
 import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
+import { TaskTypeCards } from './TaskTypeCards'
+import { normalizeRechenhausFloors } from '@/lib/rechenhaeuser'
+import { WorksheetGraphicStyleProvider } from '@/components/WorksheetGraphicStyle'
+import { TopicSelect } from './TopicSelect'
+
 import { parseTaskTypeSelection } from '@/lib/taskTypeSelection'
 import { getLocalLanguageTopics, generateLocalLanguageArbeitsblatt, resolveLocalLanguageSelection, LOCAL_TYPE_LABELS } from '@/lib/generators/englisch/localLanguageGenerator'
 import { getHsuTopics, HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
@@ -397,35 +408,59 @@ interface ToolDetailClientProps {
 }
 
 export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
+  return <WorksheetEditor tool={tool} />
+}
+
+export function WorksheetEditor({ tool }: ToolDetailClientProps) {
+  return <WorksheetGraphicStyleProvider><StyledWorksheetEditor tool={tool} /></WorksheetGraphicStyleProvider>
+}
+
+function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
+  const fieldIdFor = (id: string) => id
   const isWorksheet = tool.id === 'aufgaben-differenziert' || tool.category === 'differenzierung'
 
   const [formValues, setFormValues] = useState<Record<string, string>>({
     fach: 'Mathematik',
     klasse: '1. Klasse',
     thema: MATH_UI_TOPICS.find(topic => topic.klasse === 1)!.titel,
-    seitenumfang: '1 DIN-A4-Seite (Kompakt)',
+    seitenumfang: '2 Seiten (Ausführlich)',
     diff_modus: 'Alle Niveaustufen auf einem Blatt (Stern-System)',
     math_demand_mode: 'mixed',
     anzahl_aufgaben: '3',
     show_wortspeicher: 'false',
-    show_rechenkaestchen: 'true',
-    show_loesung: 'true',
+    show_rechenkaestchen: 'false',
+    show_loesung: 'false',
     show_notenraster: 'false',
-    show_illustration: 'true',
+    show_student_header: 'false',
+    show_illustration: 'false',
     illustration_position: 'header',
     bild_motiv: '',
     bild_stil: 'vektor',
-    aufgabentypen: 'Schüttelboxen (Zahlzerlegung), Rechenhäuser, Zwanzigerfeld / Punktefeld',
-    silbenschrift_aktiv: 'true',
-    use_lineatur: 'true',
+    aufgabentypen: '',
+    silbenschrift_aktiv: 'false',
+    use_lineatur: 'false',
+
   })
 
-  const [taskCounts, setTaskCounts] = useState<Record<string, number>>({
-    'Schüttelboxen (Zahlzerlegung)': 3,
-    'Rechenhäuser': 3,
-    'Zwanzigerfeld / Punktefeld': 3,
-  })
+
+  const [taskCounts, setTaskCounts] = useState<Record<string, number>>({})
+  const [savedMathTopics, setSavedMathTopics] = useState<MathTopicSelection[]>([])
+  const mixedMathCache = useRef<MathTopicCache>(new Map())
   const [output, setOutput] = useState<string>('')
+  const [documentPageIds, setDocumentPageIds] = useState(['0'])
+  const [activeDocumentPage, setActiveDocumentPage] = useState('0')
+  const [documentTitle, setDocumentTitle] = useState<string>()
+  const nextDocumentPage = useRef(1)
+  const [physicalPageOwners, setPhysicalPageOwners] = useState(['0'])
+  const [documentLayoutReady, setDocumentLayoutReady] = useState(true)
+  const physicalLayout = useRef<{ pages: GeneratedTask[][]; owners: string[] }>({ pages: [], owners: ['0'] })
+  const receiveDocumentLayout = useCallback((pages: GeneratedTask[][], owners: string[], ready: boolean) => {
+    setDocumentLayoutReady(ready)
+    if (!ready) return
+    physicalLayout.current = { pages, owners }
+    setPhysicalPageOwners(previous => JSON.stringify(previous) === JSON.stringify(owners) ? previous : owners)
+  }, [])
+  const switchingDocumentPage = useRef(false)
   const [worksheetVersion, setWorksheetVersion] = useState(0)
   const worksheetCache = useRef({ context: '', tasks: new Map<string, GeneratedTask>() })
   const [illustrationUrl, setIllustrationUrl] = useState<string | null>(null)
@@ -625,6 +660,52 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     return parseTaskTypeSelection(formValues.aufgabentypen || '', allowedTaskTypesSet)
   }, [formValues.aufgabentypen, allowedTaskTypesSet])
 
+  const houseFloors = normalizeRechenhausFloors(formValues.house_floors, getTopicConfig(normGrade, formValues.thema).maxNumber)
+  const taskRowDensities: Record<string, number> = JSON.parse(formValues.task_row_densities || '{}')
+  const taskGraphicSizes: Record<string, TaskGraphicSize> = JSON.parse(formValues.task_graphic_sizes || '{}')
+  const changeTaskGraphicSize = (type: string, value: string) => {
+    const key = rowDensityTypeKey(type), size = normalizeTaskGraphicSize(value)
+    setFormValues(prev => ({ ...prev, task_graphic_sizes: JSON.stringify({ ...taskGraphicSizes, [key]: size }) }))
+    setOutput(raw => { try { const doc = JSON.parse(raw); return JSON.stringify({ ...doc, tasks: doc.tasks.map((task: GeneratedTask) => (task.type === key && (!task.sourceTopicId || task.sourceTopicId === mathTopicIdentity(currentMathSelection).id)) ? applyTaskGraphicSize(task, size) : task) }) } catch { return raw } })
+  }
+  const changeTaskDensity = (type: string, value: string) => {
+    const key = rowDensityTypeKey(type)
+    const settings = { ...taskRowDensities }; if (value === 'auto') delete settings[key]; else settings[key] = Number(value)
+    setFormValues(prev => ({ ...prev, task_row_densities: JSON.stringify(settings) }))
+    setOutput(raw => { try { const doc = JSON.parse(raw); return JSON.stringify({ ...doc, tasks: doc.tasks.map((task: GeneratedTask) => (task.type === key && (!task.sourceTopicId || task.sourceTopicId === mathTopicIdentity(currentMathSelection).id)) ? applyTaskRowDensity(task, settings[key]) : task) }) } catch { return raw } })
+  }
+  const basicTables: BasicTablesSettings = JSON.parse(formValues.basic_tables || '{"rows":[],"factorMax":9,"order":"mixed"}')
+  const basicTopic = isMath && isBasicTablesTopic(formValues.thema || '')
+  const basicTopicHistory = useRef(new Map<string, MathTopicSelection>())
+  const changeBasicTables = (next: Partial<BasicTablesSettings>) => setFormValues(prev => ({ ...prev, basic_tables: JSON.stringify({ ...basicTables, ...next }) }))
+  const currentMathSelection: MathTopicSelection = {
+    grade: normGrade, thema: formValues.thema, houseFloors, basicTables, selectedTaskTypes: [...subjectActiveTypes], taskCounts: { ...taskCounts }, taskRowDensities: { ...taskRowDensities }, taskGraphicSizes: { ...taskGraphicSizes },
+    tasksPerLevel: Number.parseInt(formValues.anzahl_aufgaben || '3', 10),
+    demandMode: parseMathDemandMode(formValues.math_demand_mode), wallRows: Number(formValues.wall_rows || 3),
+  }
+  const mathTopicsForGeneration = isMath && savedMathTopics.length
+    ? upsertMathTopicSelection(savedMathTopics, currentMathSelection) : []
+  const activateMathTopic = (selection: MathTopicSelection) => {
+    setTaskCounts(selection.taskCounts || {})
+    setFormValues(prev => ({ ...prev, basic_tables: JSON.stringify(selection.basicTables || { rows: [], factorMax: 9, order: 'mixed' }), task_row_densities: JSON.stringify(selection.taskRowDensities || {}), task_graphic_sizes: JSON.stringify(selection.taskGraphicSizes || {}), thema: mathTopicIdentity(selection).title,
+      aufgabentypen: (selection.selectedTaskTypes || []).map(type => MATHE_KEY_TO_LABEL[type] || type).join(', '),
+      math_demand_mode: selection.demandMode || 'mixed', wall_rows: String(selection.wallRows || 3), house_floors: String(selection.houseFloors ?? 'auto'),
+    }))
+  }
+  const addMathTopic = () => {
+    if (isGenerating || !subjectActiveTypes.length) return
+    if (!savedMathTopics.length && output) {
+      try { primeMathTopicCache(currentMathSelection, JSON.parse(output), mixedMathCache.current) } catch { /* New generation handles empty/non-structured output. */ }
+    }
+    setSavedMathTopics(upsertMathTopicSelection(savedMathTopics, currentMathSelection))
+  }
+  const removeMathTopic = (topicId: string) => {
+    const remaining = mathTopicsForGeneration.filter(selection => mathTopicIdentity(selection).id !== topicId)
+    if (!remaining.length) return
+    if (mathTopicIdentity(currentMathSelection).id === topicId) activateMathTopic(remaining[0])
+    setSavedMathTopics(remaining)
+  }
+
   // ── Generierungs-Status (Kein Dauer-Rerendering von Zufallszahlen) ──
   const [hasGenerated, setHasGenerated] = useState<boolean>(false)
   const [lastGeneratedChips, setLastGeneratedChips] = useState<string[] | null>(null)
@@ -632,16 +713,21 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   // Erkennt, ob der Nutzer seit der letzten Generierung Chips verändert hat
   const hasParamsChangedSinceLastGen = useMemo(() => {
     if (!hasGenerated || !lastGeneratedChips) return false
-    if (isMath && worksheetCache.current.context && worksheetCache.current.context !== JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows])) return true
+    if (isMath && worksheetCache.current.context && worksheetCache.current.context !== JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows, formValues.basic_tables])) return true
     if (lastGeneratedChips.length !== subjectActiveTypes.length) return true
     return lastGeneratedChips.some((chip, idx) => chip !== subjectActiveTypes[idx])
-  }, [hasGenerated, lastGeneratedChips, subjectActiveTypes, isMath, formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows])
+  }, [hasGenerated, lastGeneratedChips, subjectActiveTypes, isMath, formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows, formValues.basic_tables])
 
   const Icon = ICON_MAP[tool.icon] ?? FileText
   const catMeta = getCategoryMeta(tool.category)
   const styles = CATEGORY_STYLES[tool.category] ?? CATEGORY_STYLES.verwaltung
 
   const handleChange = (fieldId: string, value: string) => {
+    if ((fieldId === 'fach' || fieldId === 'klasse') && formValues[fieldId] !== value) {
+      setSavedMathTopics([])
+      basicTopicHistory.current.clear()
+      mixedMathCache.current.clear()
+    }
     if (fieldId === 'fach' || fieldId === 'klasse' || fieldId === 'thema') {
       setIsDevAllTypesActive(false)
     }
@@ -656,8 +742,8 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         const labels=topic.defaultTypes.map(k=>LOCAL_TYPE_LABELS[k])
         setOutput('');setHasGenerated(false);setLastGeneratedChips(null);setErrorMessage(null)
         illustrationRequestRef.current?.abort();illustrationVersionRef.current++;setIllustrationUrl(null);setIsGeneratingImage(false)
-        setTaskCounts(Object.fromEntries(topic.defaultTypes.map(k=>[LOCAL_TYPE_LABELS[k],k==='english_matching'?3:1])))
-        setFormValues(prev=>({...prev,[fieldId]:value,klasse:`${grade}. Klasse`,thema:topic.label,aufgabentypen:labels.join(', '),show_illustration:'false',show_rechenkaestchen:'false',show_wortspeicher:'false',use_lineatur:'false',silbenschrift_aktiv:'false'}))
+        setTaskCounts({})
+        setFormValues(prev=>({...prev,[fieldId]:value,klasse:`${grade}. Klasse`,thema:topic.label,aufgabentypen:'',show_illustration:'false',show_rechenkaestchen:'false',show_wortspeicher:'false',use_lineatur:'false',silbenschrift_aktiv:'false'}))
         return
       }
     }
@@ -667,8 +753,8 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       const topic = fieldId==='thema' ? resolveHsuTopic(grade,value) : resolveHsuTopic(grade)
       const labels = topic.types.map(k=>HSU_LABELS[k])
       setOutput('');setHasGenerated(false);setLastGeneratedChips(null);setErrorMessage(null)
-      setTaskCounts(Object.fromEntries(labels.map(l=>[l,3])))
-      setFormValues(prev=>({...prev,[fieldId]:value,thema:topic.label,aufgabentypen:labels.join(', '),show_illustration:'false',show_rechenkaestchen:'false',show_wortspeicher:'false'}))
+      setTaskCounts({})
+      setFormValues(prev=>({...prev,[fieldId]:value,thema:topic.label,aufgabentypen:'',show_illustration:'false',show_rechenkaestchen:'false',show_wortspeicher:'false'}))
       return
     }
     if (fieldId === 'fach' && isWorksheet) {
@@ -688,21 +774,16 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         const gradeEntries = MATH_UI_TOPICS.filter(e => e.klasse === normGrade)
         const defaultThema = gradeEntries[0]?.titel || 'Zahlenraum bis 10: Zahlzerlegung & Verliebte Zahlen'
         const topicCfg = getTopicConfig(normGrade, defaultThema)
-        const defaultLabels = topicCfg.defaultTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
 
-        const initialCounts: Record<string, number> = {}
-        defaultLabels.forEach((lbl) => {
-          initialCounts[lbl] = 3
-        })
-        setTaskCounts(initialCounts)
+        setTaskCounts({})
 
         setFormValues((prev) => ({
           ...prev,
           fach: value,
           thema: defaultThema,
-          aufgabentypen: defaultLabels.join(', '),
+          aufgabentypen: '',
           show_wortspeicher: 'false',
-          show_rechenkaestchen: 'true',
+          show_rechenkaestchen: 'false',
         }))
         return
       }
@@ -712,41 +793,31 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
         const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2 : LEHRPLAN_DEUTSCH_KLASSE_1
         const defaultThema = deThemen[0].label
-        const defaultLabels = deThemen[0].defaultSelectedTypes.map(
-          (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
-        )
 
-        const initialCounts: Record<string, number> = {}
-        defaultLabels.forEach((lbl) => {
-          initialCounts[lbl] = lbl.includes('Lesetext') ? 1 : 3
-        })
-        setTaskCounts(initialCounts)
+        setTaskCounts({})
 
         setFormValues((prev) => ({
           ...prev,
           fach: value,
           thema: defaultThema,
-          aufgabentypen: defaultLabels.join(', '),
-          silbenschrift_aktiv: 'true',
-          use_lineatur: 'true',
+          aufgabentypen: '',
+          silbenschrift_aktiv: 'false',
+          use_lineatur: 'false',
           show_wortspeicher: 'false',
           show_rechenkaestchen: 'false',
         }))
         return
       }
 
-      const fallbackCounts: Record<string, number> = {}
-      cfg.defaultTaskTypes.forEach((lbl) => {
-        fallbackCounts[lbl] = 3
-      })
-      setTaskCounts(fallbackCounts)
+
+      setTaskCounts({})
 
       setFormValues((prev) => ({
         ...prev,
         fach: value,
         thema: 'Leseverständnis & Wortarten',
-        aufgabentypen: cfg.defaultTaskTypes.join(', '),
-        show_wortspeicher: 'true',
+        aufgabentypen: '',
+        show_wortspeicher: 'false',
         show_rechenkaestchen: 'false',
       }))
       return
@@ -768,19 +839,16 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         const currentMatches = gradeEntries.some(e => e.titel === formValues.thema || e.id === formValues.thema)
         const newThema = currentMatches ? formValues.thema : (gradeEntries[0]?.titel || '')
         const topicCfg = getTopicConfig(normGrade, newThema)
-        const defaultLabels = topicCfg.defaultTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
 
-        const initialCounts: Record<string, number> = {}
-        defaultLabels.forEach((lbl) => {
-          initialCounts[lbl] = 3
-        })
-        setTaskCounts(initialCounts)
+        setTaskCounts({})
 
         setFormValues((prev) => ({
           ...prev,
           klasse: value,
           thema: newThema,
-          aufgabentypen: defaultLabels.join(', '),
+          basic_tables: JSON.stringify({ rows: [], factorMax: 9, order: 'mixed' }),
+          house_floors: 'auto',
+          aufgabentypen: '',
         }))
         return
       }
@@ -788,23 +856,16 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       if (isDeutsch) {
         const deThemen = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4 : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3 : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2 : LEHRPLAN_DEUTSCH_KLASSE_1
         const defaultThema = deThemen[0].label
-        const defaultLabels = deThemen[0].defaultSelectedTypes.map(
-          (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
-        )
 
-        const initialCounts: Record<string, number> = {}
-        defaultLabels.forEach((lbl) => {
-          initialCounts[lbl] = lbl.includes('Lesetext') ? 1 : 3
-        })
-        setTaskCounts(initialCounts)
+        setTaskCounts({})
 
         setFormValues((prev) => ({
           ...prev,
           klasse: value,
           thema: defaultThema,
-          aufgabentypen: defaultLabels.join(', '),
-          silbenschrift_aktiv: 'true',
-          use_lineatur: 'true',
+          aufgabentypen: '',
+          silbenschrift_aktiv: 'false',
+          use_lineatur: 'false',
         }))
         return
       }
@@ -817,9 +878,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     }
 
     if (fieldId === 'thema' && isWorksheet) {
-      setOutput('')
-      setHasGenerated(false)
-      setLastGeneratedChips(null)
+      if (!(normalizeSubjectKey(formValues.fach) === 'Mathematik' && savedMathTopics.length)) {
+        setOutput('')
+        setHasGenerated(false)
+        setLastGeneratedChips(null)
+      }
       setErrorMessage(null)
 
       const isMath = normalizeSubjectKey(formValues.fach) === 'Mathematik'
@@ -828,19 +891,27 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       const normGrade = (Math.min(Math.max(parsedGrade, 1), 4) as 1 | 2 | 3 | 4)
 
       if (isMath) {
+        if (basicTopic) basicTopicHistory.current.set(activeDocumentPage + mathTopicIdentity(currentMathSelection).id, currentMathSelection)
+        const remembered = isBasicTablesTopic(value) ? basicTopicHistory.current.get(activeDocumentPage + mathTopicIdentity({ ...currentMathSelection, thema: value }).id) : undefined
+        if (!savedMathTopics.length && remembered) { activateMathTopic(remembered); return }
+        if (savedMathTopics.length) {
+          const targetId = mathTopicIdentity({ ...currentMathSelection, thema: value }).id
+          const saved = savedMathTopics.find(selection => mathTopicIdentity(selection).id === targetId)
+          setSavedMathTopics(upsertMathTopicSelection(savedMathTopics, currentMathSelection))
+          if (saved || remembered) { activateMathTopic((saved || remembered)!); return }
+        }
         const topicCfg = getTopicConfig(normGrade, value)
-        const defaultLabels = topicCfg.defaultTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
 
-        const initialCounts: Record<string, number> = {}
-        defaultLabels.forEach((lbl) => {
-          initialCounts[lbl] = 3
-        })
-        setTaskCounts(initialCounts)
+        setTaskCounts({})
 
         setFormValues((prev) => ({
           ...prev,
           thema: value,
-          aufgabentypen: defaultLabels.join(', '),
+          basic_tables: JSON.stringify({ rows: [], factorMax: 9, order: 'mixed' }),
+          task_row_densities: '{}',
+          task_graphic_sizes: '{}',
+          house_floors: 'auto',
+          aufgabentypen: '',
         }))
         return
       }
@@ -848,20 +919,13 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
       if (isDeutsch && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4)) {
         const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
         const deThema = findDeutschThema(value, normGrade) || fallbackThema
-        const defaultLabels = deThema.defaultSelectedTypes.map(
-          (k) => DEUTSCH_KEY_TO_LABEL_MAP[k] || k
-        )
 
-        const initialCounts: Record<string, number> = {}
-        defaultLabels.forEach((lbl) => {
-          initialCounts[lbl] = lbl.includes('Lesetext') ? 1 : 3
-        })
-        setTaskCounts(initialCounts)
+        setTaskCounts({})
 
         setFormValues((prev) => ({
           ...prev,
           thema: value,
-          aufgabentypen: defaultLabels.join(', '),
+          aufgabentypen: '',
         }))
         return
       }
@@ -932,17 +996,12 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 
     let newList: string[]
     if (currentList.includes(type)) {
-      if (currentList.length > 1) {
-        newList = currentList.filter((t) => t !== type)
-        // Beim Abwählen Zähler im State zurücksetzen:
-        setTaskCounts((prev) => {
-          const next = { ...prev }
-          delete next[type]
-          return next
-        })
-      } else {
-        return // Mindestens 1 Aufgabentyp muss aktiv bleiben
-      }
+      newList = currentList.filter((t) => t !== type)
+      setTaskCounts((prev) => {
+        const next = { ...prev }
+        delete next[type]
+        return next
+      })
     } else {
       newList = [...currentList, type]
       // Beim Anwählen Standardwert setzen (3 Aufgaben):
@@ -1013,6 +1072,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 
     // 2. Für Arbeitsblätter: Mindestens 1 Aufgabentyp muss aktiv sein
     if (isWorksheet && currentSelectedTaskTypes.length === 0) return false
+    if (basicTopic && !basicTables.rows.length) return false
 
     // 3. Alle im Tool als required deklarierten Felder prüfen
     return tool.inputs
@@ -1229,15 +1289,15 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
     if (live && !(isWorksheet && (isMath || isDeutsch || isHsu || isLocalEnglishPuzzle))) return
     if (live && !isFormValid) { setOutput(''); setHasGenerated(false); return }
     if (!isFormValid || isGenerating) return
-    if (restart && !window.confirm('Die bisherigen Aufgaben und Bildzuordnungen werden ersetzt. Komplett neu generieren?')) return
 
-    const context = JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows])
+
+    const context = JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows, formValues.basic_tables])
     if (restart || worksheetCache.current.context !== context) {
       worksheetCache.current = { context, tasks: new Map() }
     }
     if (restart) setWorksheetVersion(value => value + 1)
     const publishWorksheet = (generated: GeneratedWorksheet) => {
-      setOutput(JSON.stringify(updateWorksheet(generated, worksheetCache.current.tasks), null, 2))
+      setOutput(JSON.stringify({ ...generated, tasks: updateWorksheet(generated, worksheetCache.current.tasks).tasks.map(task => applyTaskGraphicSize(applyTaskRowDensity(task, taskDensityValue(taskRowDensities, task.type || '')), taskGraphicSizes[rowDensityTypeKey(task.type || '')])) }, null, 2))
     }
 
     setErrorMessage(null)
@@ -1272,6 +1332,16 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 
     // 1. Für Mathematik-Arbeitsblätter: Sofortige deterministische Generierung ohne Latenz
     if (isMath && isWorksheet) {
+      if (savedMathTopics.length) {
+        try {
+          const generated = generateMixedMathWorksheet(mathTopicsForGeneration, mixedMathCache.current, restart)
+          setOutput(JSON.stringify(generated, null, 2))
+          setHasGenerated(true)
+        } catch (error) {
+          setErrorMessage(error instanceof Error ? error.message : 'Themen konnten nicht zusammengestellt werden.')
+        } finally { setIsGenerating(false) }
+        return
+      }
       const curTasksPerLevel = parseInt((formValues.anzahl_aufgaben || '3').match(/\d+/)?.[0] || '3', 10)
       const generated = generateUniversalMathArbeitsblatt({
         grade: normGrade,
@@ -1279,7 +1349,9 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         selectedTaskTypes: finalSelectedTaskTypes,
         tasksPerLevel: curTasksPerLevel,
         taskCounts,
+        basicTables,
         wallRows: Number(formValues.wall_rows || 3),
+        houseFloors,
         demandMode: parseMathDemandMode(formValues.math_demand_mode),
       })
       publishWorksheet(generated)
@@ -1424,22 +1496,142 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
   }
 
   // ── In die Zwischenablage kopieren ────────────────────────────────
-  const liveSettings = JSON.stringify([formValues, taskCounts, subjectActiveTypes])
+  const { show_student_header: _identityOption, task_row_densities: _rowDensity, task_graphic_sizes: _graphicSize, ...generationFormValues } = formValues
+  const liveSettings = JSON.stringify([generationFormValues, taskCounts, subjectActiveTypes, savedMathTopics.map(({ taskRowDensities: _density, taskGraphicSizes: _size, ...selection }) => selection)])
   const previousLiveSettings = useRef(liveSettings)
   const liveGenerateRef = useRef(handleGenerate)
   liveGenerateRef.current = handleGenerate
   useEffect(() => {
+    if (switchingDocumentPage.current) { switchingDocumentPage.current = false; previousLiveSettings.current = liveSettings; return }
     if (previousLiveSettings.current === liveSettings) return
     previousLiveSettings.current = liveSettings
     if (!isWorksheet) return
     const timer = setTimeout(() => void liveGenerateRef.current(false, true), 220)
     return () => clearTimeout(timer)
-  }, [liveSettings, isWorksheet])
+  }, [liveSettings, isWorksheet, activeDocumentPage])
+
+  type PageDraft = {
+    raw: string; form: Record<string, string>; counts: Record<string, number>;
+    topics: MathTopicSelection[]; mixedCache: MathTopicCache;
+    cache: typeof worksheetCache.current; version: number; chips: typeof lastGeneratedChips;
+  }
+  const pageDrafts = useRef<Record<string, PageDraft>>({})
+  const saveCurrentPage = () => {
+    pageDrafts.current[activeDocumentPage] = { raw: output, form: formValues, counts: taskCounts,
+      topics: isMath && savedMathTopics.length ? mathTopicsForGeneration : savedMathTopics, mixedCache: mixedMathCache.current, cache: worksheetCache.current,
+      version: worksheetVersion, chips: lastGeneratedChips }
+  }
+  const loadDocumentPage = (id: string, draft = pageDrafts.current[id]) => {
+    switchingDocumentPage.current = true
+    setActiveDocumentPage(id)
+    // Display/document options are shared by the whole document, not page-local.
+    const shared = Object.fromEntries(Object.entries(formValues).filter(([key]) => key.startsWith('show_') || ['use_lineatur', 'silbenschrift_aktiv', 'seitenumfang'].includes(key)))
+    setFormValues(draft ? { ...draft.form, ...shared } : formValues)
+    setTaskCounts(draft?.counts || taskCounts)
+    setSavedMathTopics(draft?.topics || [])
+    mixedMathCache.current = draft?.mixedCache || new Map()
+    worksheetCache.current = draft?.cache || { context: '', tasks: new Map() }
+    setWorksheetVersion(draft?.version || 0)
+    setLastGeneratedChips(draft?.chips || null)
+    setOutput(draft?.raw || '')
+    setHasGenerated(true)
+    setErrorMessage(null)
+  }
+  // Freeze automatic continuation pages only when the teacher explicitly selects,
+  // adds or removes a page. No background rerolls and no second editor instance.
+  const materializePhysicalPages = () => {
+    saveCurrentPage()
+    const layout = physicalLayout.current
+    const ownerCounts = new Map(layout.owners.map(id => [id, layout.owners.filter(owner => owner === id).length]))
+    if (!layout.pages.length || !documentPageIds.every(id => ownerCounts.has(id)) || !Array.from(ownerCounts.values()).some(count => count > 1)) {
+      return { ids: documentPageIds, owners: documentPageIds }
+    }
+    const ids: string[] = []
+    const originals = { ...pageDrafts.current }
+    const seen = new Set<string>()
+    layout.pages.forEach((pageTasks, index) => {
+      const owner = layout.owners[index]
+      const id = seen.has(owner) ? String(nextDocumentPage.current++) : owner
+      seen.add(owner); ids.push(id)
+      if (ownerCounts.get(owner) === 1) return
+      const original = originals[owner]
+      if (!original) return
+      const tasks = pageTasks.map((task, taskIndex) => {
+        const { documentPageId: _owner, ...rest } = task
+        return { ...rest, id: taskIndex + 1, title: task.title.replace(/\s*\(Fortsetzung\)/gi, '') }
+      })
+      const doc: GeneratedWorksheet = { titel: documentTitle || JSON.parse(original.raw).titel, tasks }
+      const labels = tasks.map(task => MATHE_KEY_TO_LABEL[task.type || ''] || DEUTSCH_KEY_TO_LABEL_MAP[task.type || ''] || task.title)
+      const counts = Object.fromEntries(tasks.map((task, i) => [labels[i], task.items.length]))
+      const topics = original.topics.flatMap(selection => {
+        const matching = tasks.filter(task => task.sourceTopicId === mathTopicIdentity(selection).id)
+        return matching.length ? [{ ...selection, selectedTaskTypes: matching.map(task => task.type || ''), taskCounts: Object.fromEntries(matching.map(task => [task.type || '', task.items.length])) }] : []
+      })
+      const mixedCache: MathTopicCache = new Map()
+      topics.forEach(topic => primeMathTopicCache(topic, doc, mixedCache))
+      const cache = { context: original.cache.context, tasks: new Map<string, GeneratedTask>() }
+      updateWorksheet(doc, cache.tasks)
+      const activeTopic = topics[0]
+      const activeLabels = activeTopic ? (activeTopic.selectedTaskTypes || []).map(type => MATHE_KEY_TO_LABEL[type] || type) : labels
+      pageDrafts.current[id] = { ...original, raw: JSON.stringify(doc), form: { ...original.form,
+        ...(activeTopic ? { thema: mathTopicIdentity(activeTopic).title, basic_tables: JSON.stringify(activeTopic.basicTables || { rows: [], factorMax: 9, order: 'mixed' }), task_row_densities: JSON.stringify(activeTopic.taskRowDensities || {}), task_graphic_sizes: JSON.stringify(activeTopic.taskGraphicSizes || {}), house_floors: String(activeTopic.houseFloors ?? 'auto') } : {}), aufgabentypen: activeLabels.join(', ') },
+        counts: activeTopic?.taskCounts || counts, topics, mixedCache, cache, chips: activeLabels }
+    })
+    setDocumentPageIds(ids)
+    setPhysicalPageOwners(ids)
+    return { ids, owners: layout.owners }
+  }
+  const selectPhysicalPage = (index: number) => {
+    if (isGenerating || !documentLayoutReady) return
+    const { ids } = materializePhysicalPages()
+    const id = ids[Math.min(index, ids.length - 1)]
+    if (id === activeDocumentPage && ids.length === documentPageIds.length) return
+    loadDocumentPage(id)
+  }
+  const addDocumentPage = () => {
+    if (isGenerating || !documentLayoutReady) return
+    const { ids } = materializePhysicalPages()
+    const id = String(nextDocumentPage.current++)
+    loadDocumentPage(id)
+    setDocumentPageIds([...ids, id])
+    setPhysicalPageOwners([...ids, id])
+  }
+  const removeDocumentPage = () => {
+    if (activeDocumentPage === '0' || isGenerating || !documentLayoutReady) return
+    const { ids, owners } = materializePhysicalPages()
+    const index = owners.indexOf(activeDocumentPage)
+    const removedId = ids[index]
+    loadDocumentPage(ids[Math.max(0, index - 1)])
+    delete pageDrafts.current[removedId]
+    const next = ids.filter(id => id !== removedId)
+    setDocumentPageIds(next)
+    setPhysicalPageOwners(next)
+  }
+  const documentOutput = useMemo(() => composeWorksheetDocument(documentPageIds,
+    { ...Object.fromEntries(Object.entries(pageDrafts.current).map(([id, draft]) => [id, draft.raw])), [activeDocumentPage]: output },
+    formValues.thema || 'Arbeitsblatt', documentTitle, true), [documentPageIds, activeDocumentPage, output, formValues.thema, documentTitle])
+
+  const editDocumentTaskText = (taskId: number, field: 'title' | 'instruction', value: string) => {
+    try {
+      const document = JSON.parse(documentOutput) as GeneratedWorksheet
+      const task = document.tasks.find(task => task.id === taskId)
+      if (!task) return
+      const owner = task.documentPageId || '0'
+      const tasks = document.tasks.filter(task => (task.documentPageId || '0') === owner)
+      const index = tasks.findIndex(task => task.id === taskId)
+      const source = JSON.parse(owner === activeDocumentPage ? output : pageDrafts.current[owner]?.raw || '{}') as GeneratedWorksheet
+      if (!source.tasks?.[index]) return
+      source.tasks[index] = { ...source.tasks[index], [field]: value }
+      const raw = JSON.stringify(source)
+      if (owner === activeDocumentPage) setOutput(raw)
+      else { pageDrafts.current[owner].raw = raw; setDocumentPageIds(ids => [...ids]) }
+    } catch { /* Unstructured streamed text has no editable structured tasks. */ }
+  }
 
   const handleCopy = async () => {
-    if (!output) return
+    if (!documentOutput) return
     try {
-      await navigator.clipboard.writeText(output)
+      await navigator.clipboard.writeText(documentOutput)
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     } catch {
@@ -1509,20 +1701,6 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
               </div>
             </div>
 
-            {/* Dev Mode Schnellansicht / Master-Preview */}
-            {isDev && isWorksheet && (
-              <div className="px-6 py-2.5 bg-amber-50/90 border-b border-amber-200/80">
-                <button
-                  type="button"
-                  onClick={handleDevLoadAllTaskTypes}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white shadow-xs transition-colors cursor-pointer"
-                  title="Aktiviert alle verfügbaren Aufgabentypen des Fachs und generiert sofort die Vorschau"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>⚡ Alle Aufgabentypen des Fachs laden (Test-Ansicht)</span>
-                </button>
-              </div>
-            )}
 
             {/* Felder */}
             <div className="p-6 space-y-5">
@@ -1533,13 +1711,13 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     <div className="grid grid-cols-2 gap-3">
                       {tool.inputs.filter(f => f.id === 'fach' || f.id === 'klasse').sort((a, b) => (a.id === 'fach' ? -1 : 1)).map(field => (
                         <div key={field.id}>
-                          <label htmlFor={field.id} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                          <label htmlFor={fieldIdFor(field.id)} className="block text-xs font-semibold text-gray-700 mb-1.5">
                             {field.label}
                             {field.required && <span className="text-red-400 ml-1">*</span>}
                           </label>
                           <div className="relative">
                             <select
-                              id={field.id}
+                              id={fieldIdFor(field.id)} data-field-id={field.id}
                               disabled={isGenerating}
                               value={formValues[field.id] ?? ''}
                               onChange={(e) => handleChange(field.id, e.target.value)}
@@ -1565,20 +1743,19 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       if (!field) return null
                       return (
                         <div>
-                          <label htmlFor={field.id} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                          <label htmlFor={normalizeSubjectKey(formValues.fach) === 'Mathematik' ? `${fieldIdFor(field.id)}-trigger` : fieldIdFor(field.id)} className="block text-xs font-semibold text-gray-700 mb-1.5">
                             {field.label}
                             {field.required && <span className="text-red-400 ml-1">*</span>}
                           </label>
                           {normalizeSubjectKey(formValues.fach) === 'Mathematik' ? (
                             <div className="space-y-2">
                               <div className="relative">
-                                <select
-                                  id={field.id}
+                                <TopicSelect
+                                  id={fieldIdFor(field.id)} data-field-id={field.id}
                                   disabled={isGenerating}
                                   value={formValues[field.id] ?? ''}
                                   onChange={(e) => handleChange(field.id, e.target.value)}
                                   required={field.required}
-                                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-10 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
                                 >
                                   <option value="" disabled>Lehrplan-Thema auswählen...</option>
                                   {(() => {
@@ -1606,43 +1783,21 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                                       )
                                     })
                                   })()}
-                                </select>
-                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                                </TopicSelect>
                               </div>
 
-                              {/* Info-Badge zum ausgewählten Mathematik-Schwerpunkt */}
-                              {(() => {
-                                const parsedGrade = parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
-                                const eintrag = MATH_UI_TOPICS.find(topic => topic.klasse === parsedGrade && topic.titel === formValues.thema) || resolveLehrplanStandard(parsedGrade, formValues.thema)
-                                if (!eintrag) return null
-                                return (
-                                  <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
-                                    <div className="flex items-center justify-between gap-1.5 font-semibold text-blue-800">
-                                      <span className="flex items-center gap-1.5">
-                                        <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                                        LehrplanPLUS Bayern · {eintrag.bereich}
-                                      </span>
-                                      <span className="bg-blue-100/80 text-blue-800 px-2 py-0.5 rounded text-[11px] font-semibold">
-                                        ZR {eintrag.zahlenraum >= 1000000 ? '1.000.000' : eintrag.zahlenraum >= 1000 ? '1.000' : eintrag.zahlenraum}
-                                      </span>
-                                    </div>
-                                    <p className="text-blue-950/80 leading-relaxed italic">
-                                      &bdquo;{eintrag.kompetenzText}&ldquo;
-                                    </p>
-                                  </div>
-                                )
-                              })()}
+
                             </div>
                           ) : isEnglish ? (
                             <div className="space-y-2">
-                              <select id={field.id} required={field.required} value={formValues[field.id]??''} disabled={isGenerating} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
+                              <select id={fieldIdFor(field.id)} data-field-id={field.id} required={field.required} value={formValues[field.id]??''} disabled={isGenerating} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
                                 {getLocalLanguageTopics('Englisch',normGrade).map(t=><option key={t.id} value={t.label}>{t.label}</option>)}
                               </select>
                               <p className="text-xs text-gray-700">Englisch 3/4 · en-GB · kuratierter Wortschatz, keine vollständige Lehrplanabdeckung.</p>
                             </div>
                           ) : isHsu ? (
                             <div className="space-y-2">
-                              <select id={field.id} required={field.required} disabled={isGenerating} value={formValues[field.id] ?? ''} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
+                              <select id={fieldIdFor(field.id)} data-field-id={field.id} required={field.required} disabled={isGenerating} value={formValues[field.id] ?? ''} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
                                 {getHsuTopics(normGrade).map(t=><option key={t.id} value={t.label}>{t.label}</option>)}
                               </select>
                               <p className="text-xs text-gray-700">{activeHsuTopic?.competence} · Ausgewählter Produktumfang, keine vollständige Lehrplanabdeckung.</p>
@@ -1651,7 +1806,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                             <div className="space-y-2">
                               <div className="relative">
                                 <select
-                                  id={field.id}
+                                  id={fieldIdFor(field.id)} data-field-id={field.id}
                                   disabled={isGenerating}
                                   value={formValues[field.id] ?? ''}
                                   onChange={(e) => handleChange(field.id, e.target.value)}
@@ -1696,7 +1851,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                           ) : (
                             <>
                               <input
-                                id={field.id}
+                                id={fieldIdFor(field.id)} data-field-id={field.id}
                                 type="text"
                                 disabled={isGenerating}
                                 value={formValues[field.id] ?? ''}
@@ -1754,7 +1909,12 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                         </span>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    {basicTopic && <BasicTablesControls settings={basicTables} onChange={changeBasicTables} division={/Division|divide/.test(formValues.thema)} />}
+                    {isMath ? (
+                      <TaskTypeCards houseFloors={houseFloors} onHouseFloors={value => handleChange('house_floors', value)} densities={taskRowDensities} onDensity={changeTaskDensity} graphicSizes={taskGraphicSizes} onGraphicSize={changeTaskGraphicSize} grade={normGrade} topic={formValues.thema || ''} types={availableTaskTypes} activeTypes={subjectActiveTypes} counts={taskCounts}
+                        maximum={taskCountMaximum} onToggle={handleToggleTaskType} onAdjust={handleUpdateTaskCount}
+                        onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))} />
+                    ) : <div className="flex flex-wrap gap-1.5">
                       {availableTaskTypes.map((type) => {
                         const isActive = subjectActiveTypes.includes(type)
                         const currentCount = Math.min(taskCounts[type] ?? 3, taskCountMaximum(type))
@@ -1818,6 +1978,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                                   +
                                 </button>
                               </div>
+                              {rowDensityRestriction(type) ? <span className="px-2 py-1">{rowDensityRestriction(type)}</span> : <label className="px-2 py-1">Aufgaben pro Zeile
+                                <select className="ml-1 text-gray-900" aria-label={`Aufgaben pro Zeile: ${type}`} value={taskDensityValue(taskRowDensities, type) ?? 'auto'} onChange={event => changeTaskDensity(type, event.target.value)}>
+                                  <option value="auto">Auto</option>{rowDensityChoices(type).map(cols => <option key={cols} value={cols}>{cols}</option>)}
+                                </select>
+                              </label>}
                             </div>
                           )
                         }
@@ -1834,39 +1999,31 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                         )
                       })}
                     </div>
+                    }
                   </div>
 
-                  {/* Gruppe 4: Seitenumfang / Blattumfang */}
-                  <div data-primary-decision-group="4">
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                      Seitenumfang:
-                    </label>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      {[
-                        '1 DIN-A4-Seite (Kompakt)',
-                        '2 Seiten (Ausführlich)',
-                      ].map((opt) => {
-                        const isSelected = formValues.seitenumfang === opt
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => handleChange('seitenumfang', opt)}
-                            className={`
-                              py-2 px-2.5 rounded-lg border text-left font-medium transition-all
-                              ${
-                                isSelected
-                                  ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs'
-                                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
-                              }
-                            `}
-                          >
-                            {currentFach === 'Mathematik' && opt === '2 Seiten (Ausführlich)' ? 'Mehrere DIN-A4-Seiten' : opt}
-                          </button>
-                        )
+                  {isMath && <div className="space-y-2" data-math-topic-composer>
+                    <button type="button" data-add-math-topic onClick={addMathTopic} disabled={isGenerating || !subjectActiveTypes.length}
+                      className="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 disabled:opacity-50">
+                      Thema behalten &amp; weiteres hinzufügen
+                    </button>
+                    <p className="text-[11px] text-gray-500">Auswahl übernehmen, dann oben ein anderes Thema derselben Klasse wählen.</p>
+                    {mathTopicsForGeneration.length > 0 && <div className="space-y-1.5" aria-label="Themen auf diesem Arbeitsblatt">
+                      <p className="text-xs font-semibold text-gray-700">Themen auf diesem Blatt ({mathTopicsForGeneration.length})</p>
+                      {mathTopicsForGeneration.map(selection => {
+                        const topic = mathTopicIdentity(selection), active = topic.id === mathTopicIdentity(currentMathSelection).id
+                        return <div key={topic.id} data-math-topic-id={topic.id} className="rounded-lg border border-gray-200 p-2 text-xs">
+                          <p className="font-medium text-gray-800">{topic.title}</p>
+                          <div className="mt-1 flex gap-3">
+                            <button type="button" data-edit-math-topic disabled={active || isGenerating} onClick={() => handleChange('thema', topic.title)} className="text-blue-700 disabled:text-gray-400" aria-label={`${topic.title} bearbeiten`}>{active ? 'Wird bearbeitet' : 'Bearbeiten'}</button>
+                            <button type="button" data-remove-math-topic disabled={mathTopicsForGeneration.length < 2 || isGenerating} onClick={() => removeMathTopic(topic.id)} className="text-red-700 disabled:text-gray-400" aria-label={`${topic.title} entfernen`}>Entfernen</button>
+                          </div>
+                        </div>
                       })}
-                    </div>
-                  </div>
+                    </div>}
+                  </div>}
+
+                  <p className="text-[11px] text-gray-500">Dieses Blatt wird unabhängig bearbeitet. Bei vielen Aufgaben entstehen automatisch Fortsetzungsseiten.</p>
 
                   {/* ── ERWEITERTE EINSTELLUNGEN (ACCORDIONS) ───────── */}
                   <div className="pt-4 mt-2 border-t border-gray-100 space-y-3">
@@ -1882,11 +2039,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       <div className="p-3.5 pt-0 border-t border-gray-100 space-y-4 text-xs mt-3">
                         {/* Thematischer Kontext */}
                         <div>
-                          <label htmlFor="kontext" className="block font-medium text-gray-700 mb-1">
+                          <label htmlFor={fieldIdFor('kontext')} className="block font-medium text-gray-700 mb-1">
                             Thematischer Kontext (optional):
                           </label>
                           <input
-                            id="kontext"
+                            id={fieldIdFor('kontext')} data-field-id="kontext"
                             type="text"
                             disabled={isGenerating}
                             value={formValues.kontext ?? ''}
@@ -1902,11 +2059,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                             <p className="text-gray-600 leading-relaxed">Anforderungsbereiche beschreiben die Denkaufgabe, unabhängig von Schwierigkeit und Hilfen.</p>
                             {demandBlockLabel ? (
                               <>
-                                <label htmlFor="math-demand-mode" className="block font-medium text-gray-700">
+                                <label htmlFor={fieldIdFor('math-demand-mode')} className="block font-medium text-gray-700">
                                   Anforderungsbereich für „{demandBlockLabel}“
                                 </label>
                                 <select
-                                  id="math-demand-mode"
+                                  id={fieldIdFor('math-demand-mode')} data-field-id="math-demand-mode"
                                   value={formValues.math_demand_mode || 'mixed'}
                                   onChange={event => handleChange('math_demand_mode', event.target.value)}
                                   className="w-full rounded-lg border border-gray-300 bg-white p-2 text-xs"
@@ -1959,11 +2116,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                         {/* Steine in der untersten Reihe bei Zahlenmauern */}
                         {isMath && subjectActiveTypes.some(type => /zahlenmauer/i.test(type)) && topicCfg && (
                           <div>
-                            <label className="block font-medium text-gray-700 mb-1" htmlFor="wall-rows">
+                            <label className="block font-medium text-gray-700 mb-1" htmlFor={fieldIdFor('wall-rows')}>
                               Steine in der untersten Reihe (Zahlenmauern)
                             </label>
                             <select
-                              id="wall-rows"
+                              id={fieldIdFor('wall-rows')} data-field-id="wall-rows"
                               className="w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-xs"
                               value={Math.min(Number(formValues.wall_rows || 3), maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry))}
                               onChange={event => handleChange('wall_rows', event.target.value)}
@@ -2221,7 +2378,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                   .map((field: ToolInputField) => (
                     <div key={field.id}>
                       <label
-                        htmlFor={field.id}
+                        htmlFor={fieldIdFor(field.id)}
                         className="block text-sm font-medium text-gray-700 mb-1.5"
                       >
                         {field.label}
@@ -2231,7 +2388,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       </label>
                       {field.type === 'text' ? (
                         <input
-                          id={field.id}
+                          id={fieldIdFor(field.id)} data-field-id={field.id}
                           type="text"
                           disabled={isGenerating}
                           value={formValues[field.id] ?? ''}
@@ -2242,7 +2399,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                         />
                       ) : field.type === 'textarea' ? (
                         <textarea
-                          id={field.id}
+                          id={fieldIdFor(field.id)} data-field-id={field.id}
                           disabled={isGenerating}
                           value={formValues[field.id] ?? ''}
                           onChange={(e) => handleChange(field.id, e.target.value)}
@@ -2254,7 +2411,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       ) : field.type === 'select' ? (
                         <div className="relative">
                           <select
-                            id={field.id}
+                            id={fieldIdFor(field.id)} data-field-id={field.id}
                             disabled={isGenerating}
                             value={formValues[field.id] ?? ''}
                             onChange={(e) => handleChange(field.id, e.target.value)}
@@ -2270,7 +2427,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                         </div>
                       ) : field.type === 'number' ? (
                         <input
-                          id={field.id}
+                          id={fieldIdFor(field.id)} data-field-id={field.id}
                           type="number"
                           disabled={isGenerating}
                           min={field.min ?? 1}
@@ -2306,7 +2463,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
               ) : (
                 <button
                   type="button"
-                  onClick={() => void handleGenerate()}
+                  onClick={() => void handleGenerate(isWorksheet && Boolean(output))}
                   disabled={!isFormValid || isGenerating}
                   className={`
                     w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-semibold text-sm transition-all
@@ -2322,7 +2479,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                       ? 'Arbeitsblatt wird generiert...'
                       : isWorksheet
                       ? output
-                        ? 'Arbeitsblatt aktualisieren'
+                        ? 'Neu würfeln'
                         : 'Arbeitsblatt generieren'
                       : output
                       ? 'Erneut generieren'
@@ -2338,29 +2495,15 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     ? '⚠️ Bitte wähle eine Jahrgangsstufe (1. bis 4. Klasse) aus.'
                     : isWorksheet && currentSelectedTaskTypes.length === 0
                     ? '⚠️ Bitte wähle mindestens einen Aufgabentyp aus.'
+                    : basicTopic && !basicTables.rows.length ? 'Bitte wähle mindestens eine Reihe aus.'
                     : 'Bitte alle Pflichtfelder ausfüllen.'}
                 </p>
               )}
-              {isWorksheet && output && !isGenerating && <div className="mt-2 space-y-2">
-                <p className="text-xs text-gray-600">Aktualisieren behält bestehende Aufgaben und Bilder bei und ergänzt weitere Aufgaben.</p>
-                <button type="button" onClick={() => void handleGenerate(true)} disabled={!isFormValid}
-                  className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-                  Komplett neu generieren
-                </button>
-              </div>}
+
             </div>
           </div>
 
-          {/* DSGVO-Hinweis */}
-          <div className="mt-4 px-4 py-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-start gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-xs font-semibold text-emerald-900">DSGVO-geschützt</p>
-              <p className="text-xs text-emerald-700 mt-0.5 leading-relaxed">
-                Eingaben werden nicht im Backend gespeichert. Schülernamen werden automatisch anonymisiert, bevor das Modell sie verarbeitet.
-              </p>
-            </div>
-          </div>
+
         </div>
 
         {/* Rechte Spalte – Output (3/5) */}
@@ -2482,7 +2625,7 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
             )}
 
             {/* Output-Inhalt: Streng an hasGenerated gekoppelt */}
-            {hasGenerated && (output || isGenerating) ? (
+            {(hasGenerated || documentPageIds.length > 1) && (documentOutput || isGenerating) ? (
               viewMode === 'worksheet' ? (
                 /* ── ARBEITSBLATT-ANSICHT (DIN A4) ──────────────── */
                 <div className="flex-1 min-h-0 flex flex-col">
@@ -2503,8 +2646,18 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
                     </div>
                   )}
                   <ArbeitsblattPreview
+                    printAreaId={fieldIdFor('arbeitsblatt-print-area')}
+                    onCopy={handleCopy}
+                    copied={copied}
+                    onStudentHeaderChange={show => setFormValues(prev => ({ ...prev, show_student_header: String(show) }))}
                     worksheetVersion={worksheetVersion}
-                    rawContent={output}
+                    rawContent={documentOutput}
+                    activeDocumentPage={activeDocumentPage}
+                    onSelectDocumentPage={(_id, index) => selectPhysicalPage(index || 0)}
+                    onDocumentLayout={receiveDocumentLayout}
+                    onDocumentTitleChange={setDocumentTitle}
+                    onTaskTextChange={editDocumentTaskText}
+                    customizationSource="shared-document"
                     toolName={tool.name}
                     formValues={formValues}
                     taskCounts={isLocalEnglishPuzzle ? resolveLocalLanguageSelection(subjectActiveTypes, taskCounts).taskCounts : isDeutsch ? resolveDeutschTaskSelection(subjectActiveTypes, taskCounts).taskCounts : taskCounts}
@@ -2571,6 +2724,17 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
         </div>
 
       </div>
+      {isWorksheet && <footer data-page-footer className="worksheet-page-footer no-print" aria-label="Seiten des Arbeitsblatts">
+        <nav aria-label="Seite bearbeiten">
+          {physicalPageOwners.map((id, index) => <button key={`${id}-${index}`} type="button" data-select-page={index}
+                      aria-pressed={physicalPageOwners.indexOf(activeDocumentPage) === index} disabled={isGenerating || !documentLayoutReady}
+                      onClick={() => selectPhysicalPage(index)}>Seite {index + 1}</button>)}
+        </nav>
+        <button type="button" data-add-page onClick={addDocumentPage} disabled={isGenerating || !documentLayoutReady} aria-label="Seite hinzufügen">+ Seite</button>
+        <button type="button" data-remove-page onClick={removeDocumentPage} disabled={activeDocumentPage === '0' || isGenerating || !documentLayoutReady}
+          aria-label="Ausgewählte Seite entfernen" title={activeDocumentPage === '0' ? 'Seite 1 bleibt immer bestehen' : 'Ausgewählte Seite entfernen'}>− Seite</button>
+        <span aria-live="polite">Aufgaben für Seite {Math.max(0, physicalPageOwners.indexOf(activeDocumentPage)) + 1}</span>
+      </footer>}
     </div>
   )
 }

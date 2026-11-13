@@ -22,8 +22,13 @@ for (const item of generateAchsensymmetrieK3Task(2).items) {
   assert.deepEqual(data.leftPoints, item.points);
   assert(data.leftPoints.length >= 3);
   data.reflectedPoints.forEach((p, i) => {
-    assert.equal(p.x + data.leftPoints[i].x, 2 * data.axisCol);
-    assert.equal(p.y, data.leftPoints[i].y);
+    if (data.axisDirection === 'horizontal') {
+      assert.equal(p.x, data.leftPoints[i].x);
+      assert.equal(p.y + data.leftPoints[i].y, 2 * data.axisRow);
+    } else {
+      assert.equal(p.x + data.leftPoints[i].x, 2 * data.axisCol);
+      assert.equal(p.y, data.leftPoints[i].y);
+    }
     assert(p.x >= 0 && p.x <= data.cols && p.y >= 0 && p.y <= data.rows);
   });
   for (const colorMode of ['color', 'bw']) {

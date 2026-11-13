@@ -23,19 +23,19 @@ try {
       if (mode === 'mixed') assert.deepEqual([...new Set(task.items.map(x => x.level))], ['AB_I', 'AB_II', 'AB_III'])
       for (const [index, item] of task.items.entries()) {
         assert.equal(item.left + item.right, item.total)
-        assert(item.left >= 0 && item.right >= 0 && item.total <= 10)
+        assert(item.left > 0 && item.right > 0 && item.total <= 10)
         if (mode !== 'mixed') assert.equal(item.level, mode)
         if (item.level === 'AB_II') {
           assert([1, 2].includes(item.change))
           observedChanges.add(item.change)
-          assert(item.right >= item.change, 'Moving counters must leave a nonnegative part')
+          assert(item.right > item.change, 'Moving counters must leave a positive part')
           assert.equal(item.left + item.change + item.right - item.change, item.total)
           assert(task.solutionItems[index].startsWith(`${item.left + item.change} + ${item.right - item.change} = ${item.total}.`))
         }
         if (item.level === 'AB_III') {
           const pairs = [...task.solutionItems[index].matchAll(/(\d+) \+ (\d+) = (\d+)/g)]
-          assert.equal(pairs.length, item.total + 1)
-          assert.equal(new Set(pairs.map(x => x[1])).size, item.total + 1)
+          assert.equal(pairs.length, item.total - 1)
+          assert.equal(new Set(pairs.map(x => x[1])).size, item.total - 1)
           for (const pair of pairs) assert.equal(Number(pair[1]) + Number(pair[2]), item.total)
           assert(task.solutionItems[index].includes('Andere Reihenfolgen'))
         }
@@ -46,6 +46,9 @@ try {
         const solution = render(React.createElement(DecompositionInvestigationBlock, { task, isSolution: true, colorMode }))
         assert(!/undefined|NaN|\[object Object\]/.test(student + solution))
         assert(!student.includes('Eine mögliche Reihenfolge'))
+        const expectedRows = task.items.filter(x => x.level === 'AB_III').reduce((sum, x) => sum + x.total - 1, 0)
+        assert.equal((student.match(/class="text-xl whitespace-nowrap"/g) || []).length, expectedRows, 'Rendered answer rows match all positive pairs')
+        if (expectedRows) assert(student.includes('in zwei Zahlen größer als 0'))
         if (task.items.some(x => x.level !== 'AB_I')) assert(student.includes('Platz zum Zeichnen'))
         if (task.items.some(x => x.level === 'AB_III')) assert(solution.includes('Eine mögliche Reihenfolge'))
       }

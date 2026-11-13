@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
@@ -14,9 +14,12 @@ import {
   TrendingUp,
   ClipboardList,
   ChevronRight,
+  ChevronLeft,
   Shield,
   LayoutDashboard,
   Menu,
+  Moon,
+  Sun,
   X,
 } from 'lucide-react'
 import { TOOL_CATEGORIES } from '@/config/tools.config'
@@ -40,11 +43,37 @@ interface DashboardShellProps {
 export default function DashboardShell({ user, children }: DashboardShellProps) {
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+
+  useEffect(() => {
+    try { if (localStorage.getItem('schul-assistent.theme') === 'dark') setTheme('dark') }
+    catch { /* Optional display preferences must not block the dashboard. */ }
+  }, [])
+
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light'
+    setTheme(next)
+    try { localStorage.setItem('schul-assistent.theme', next) }
+    catch { /* Switching still works without persistent browser storage. */ }
+  }
+
+  useEffect(() => {
+    try { setSidebarCollapsed(localStorage.getItem('schul-assistent.sidebar-collapsed') === 'true') }
+    catch { /* Navigation still works if browser storage is unavailable. */ }
+  }, [])
+
+  const toggleSidebar = () => {
+    const collapsed = !sidebarCollapsed
+    setSidebarCollapsed(collapsed)
+    try { localStorage.setItem('schul-assistent.sidebar-collapsed', String(collapsed)) }
+    catch { /* Saving this optional display preference must not block the UI. */ }
+  }
 
   const userInitial = (user.email ?? 'L').charAt(0).toUpperCase()
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div data-dashboard-theme={theme} className="min-h-screen bg-slate-50 flex">
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -57,12 +86,26 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
       <aside
         className={`
           fixed top-0 left-0 h-full w-72 bg-white border-r border-gray-200 z-30
-          flex flex-col shadow-xl
+          flex flex-col shadow-xl shrink-0
           transition-transform duration-300 ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-          lg:translate-x-0 lg:shadow-none lg:static lg:z-auto
+          lg:translate-x-0 lg:shadow-none lg:relative lg:z-20
+          ${sidebarCollapsed ? 'lg:w-0 lg:border-r-0' : 'lg:w-72'}
         `}
       >
+        <button
+          type="button"
+          data-sidebar-toggle="true"
+          aria-label={sidebarCollapsed ? 'Navigation ausklappen' : 'Navigation einklappen'}
+          title={sidebarCollapsed ? 'Navigation ausklappen' : 'Navigation einklappen'}
+          aria-expanded={!sidebarCollapsed}
+          aria-controls="dashboard-navigation"
+          onClick={toggleSidebar}
+          className={`hidden lg:flex absolute top-5 z-40 w-9 h-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm hover:bg-blue-50 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${sidebarCollapsed ? 'left-2' : '-right-[18px]'}`}
+        >
+          {sidebarCollapsed ? <ChevronRight className="w-5 h-5" aria-hidden="true" /> : <ChevronLeft className="w-5 h-5" aria-hidden="true" />}
+        </button>
+        <div id="dashboard-navigation" className={`flex flex-col h-full min-h-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
         {/* Logo */}
         <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
           <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
@@ -76,6 +119,8 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
           </div>
           {/* Mobile Close */}
           <button
+            type="button"
+            aria-label="Menü schließen"
             className="ml-auto lg:hidden text-gray-400 hover:text-gray-600"
             onClick={() => setSidebarOpen(false)}
           >
@@ -161,27 +206,45 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
             </button>
           </form>
         </div>
+        </div>
       </aside>
 
       {/* ── MAIN CONTENT ────────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0 lg:ml-0">
         {/* Top Bar */}
-        <header className="bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4 sticky top-0 z-10">
+        <header data-dashboard-header className={`bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4 sticky top-0 z-10 ${sidebarCollapsed ? 'lg:pl-14' : ''}`}>
           {/* Mobile Hamburger */}
           <button
             className="lg:hidden text-gray-500 hover:text-gray-700 p-1"
             onClick={() => setSidebarOpen(true)}
             aria-label="Menü öffnen"
+            aria-controls="dashboard-navigation"
+            aria-expanded={sidebarOpen}
           >
             <Menu className="w-5 h-5" />
           </button>
 
           {/* Greeting */}
-          <div className="flex-1">
+          <div className="dashboard-greeting flex-1 min-w-0">
             <p className="text-sm text-gray-500 hidden sm:block">
               Guten Tag! Was möchtest du heute erstellen?
             </p>
           </div>
+
+          <div id="dashboard-worksheet-controls" className="no-print" />
+
+          <button
+            type="button"
+            data-theme-toggle="true"
+            aria-label={theme === 'light' ? 'Dunkelmodus aktivieren' : 'Hellmodus aktivieren'}
+            title={theme === 'light' ? 'Dunkelmodus aktivieren' : 'Hellmodus aktivieren'}
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+            className="-my-2 inline-flex shrink-0 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            {theme === 'light' ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
+            <span className="hidden sm:inline">{theme === 'light' ? 'Dunkel' : 'Hell'}</span>
+          </button>
 
           {/* Mobile Logo (when sidebar closed) */}
           <div className="flex items-center gap-2 lg:hidden">

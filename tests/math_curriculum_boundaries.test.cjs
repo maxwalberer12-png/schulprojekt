@@ -14,14 +14,13 @@ try {
  for(let run=1;run<=200;run++) {
   let seed=run;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   for(const count of [1,3,6,12,24]) {
-   const sheet=generateUniversalMathArbeitsblatt({grade:2,thema:'k2_einmaleins_kern',selectedTaskTypes:['einmaleins'],tasksPerLevel:count})
+   const sheet=generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:2,thema:'k2_einmaleins_kern',selectedTaskTypes:['einmaleins'],tasksPerLevel:count})
    const task=sheet.tasks[0]
    assert.equal(task.items.length,count)
-   if(count>=3)assert(task.items.some(x=>x.rows===0||x.cols===0),'Null products must occur in the default-sized exercise set')
-   if(count>=6){assert.equal(task.items[2].rows,0);assert.equal(task.items[5].cols,0)}
+   assert(task.items.every(x=>x.rows>0&&x.cols>0),'Routine multiplication must exclude zero factors')
    for(const x of task.items){
-    assert(Number.isInteger(x.rows)&&x.rows>=0&&x.rows<=10)
-    assert(Number.isInteger(x.cols)&&x.cols>=0&&x.cols<=10)
+    assert(Number.isInteger(x.rows)&&x.rows>0&&x.rows<=10)
+    assert(Number.isInteger(x.cols)&&x.cols>0&&x.cols<=10)
     assert.equal(x.product,x.rows*x.cols)
     assert.equal(parseEinmaleinsItemData(x).product,x.product)
     factors.add(x.rows);factors.add(x.cols);checked++
@@ -33,7 +32,7 @@ try {
    if(mode==='quadrat')assert.equal(x.rows,x.cols)
    if(mode==='tausch')assert.notEqual(x.rows,x.cols)
   }
-  const task=generateUniversalMathArbeitsblatt({grade:4,thema:'k4_schriftlich_division',selectedTaskTypes:['schriftlich_division'],tasksPerLevel:24}).tasks[0]
+  const task=generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:4,thema:'k4_schriftlich_division',selectedTaskTypes:['schriftlich_division'],tasksPerLevel:24}).tasks[0]
   assert.equal(task.items.length,24)
   assert.deepEqual([...new Set(task.items.slice(0,10).map(x=>x.num2))].sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10])
   for(const x of task.items){
@@ -47,7 +46,7 @@ try {
   }
  }
 }finally{Math.random=originalRandom}
-assert.equal(factors.size,11)
+assert.equal(factors.size,10)
 assert.equal(divisors.size,10)
 assert.deepEqual([...restDivisors].sort((a,b)=>a-b),[2,3,4,5,6,7,8,9,10])
 // Quotient zero digits must survive when dividing by 10.
@@ -226,7 +225,7 @@ for (const route of MATH_TOPIC_ROUTES) {
   // Strict identity assertion using independent test-owned fixture mapping
   const routeSingletons = new Map()
   for (const t of route.types) {
-    const sheet = generateUniversalMathArbeitsblatt({
+    const sheet = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},
       grade: route.grade,
       thema: route.id,
       selectedTaskTypes: [t],
@@ -265,13 +264,13 @@ for (const route of MATH_TOPIC_ROUTES) {
     const forwardSelection = route.types.slice(0, Math.min(3, route.types.length))
     const reverseSelection = [...forwardSelection].reverse()
 
-    const forwardSheet = generateUniversalMathArbeitsblatt({
+    const forwardSheet = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},
       grade: route.grade,
       thema: route.id,
       selectedTaskTypes: forwardSelection,
       tasksPerLevel: 2,
     })
-    const reverseSheet = generateUniversalMathArbeitsblatt({
+    const reverseSheet = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},
       grade: route.grade,
       thema: route.id,
       selectedTaskTypes: reverseSelection,

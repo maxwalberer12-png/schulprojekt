@@ -1,0 +1,298 @@
+[
+  {
+    "id": "26-schere",
+    "title": "Schere",
+    "prompt": "Original primary school textbook illustration. one single child-safe pair of scissors, exactly two rounded metal blades meeting at one pivot and exactly two closed orange finger loops, open slightly, no other objects. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020260,
+    "promptId": "54a8212e-3abd-4b13-92e2-63a155567c72",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 817917,
+      "opaquePixels": 229248,
+      "hasAlpha": true,
+      "structuralHoles": {
+        "method": "two-enclosed-handle-white-floods",
+        "threshold": 242,
+        "removedPixels": [
+          21023,
+          21435
+        ]
+      }
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "27-klebestift",
+    "title": "Klebestift",
+    "prompt": "Original primary school textbook illustration. one single closed cylindrical glue stick with a pale yellow cap attached, blue plain unmarked body, no writing, one object only. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020261,
+    "promptId": "020fc0f5-0657-4b36-8a89-f7e92d89ad90",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 765154,
+      "opaquePixels": 282472,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "28-radiergummi",
+    "title": "Radiergummi",
+    "prompt": "Original primary school textbook illustration. one single plain coral pink rectangular school eraser, softly rounded corners, simple three quarter view, no sleeve, no marks. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020262,
+    "promptId": "7eaa2522-000c-497d-bcbb-79843ba6a04f",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 738450,
+      "opaquePixels": 309326,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "29-pinsel",
+    "title": "Pinsel",
+    "prompt": "Original primary school textbook illustration. one single paintbrush, natural brown pointed bristle tuft, silver ferrule, warm red wooden handle, diagonal orientation, no paint splashes. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020263,
+    "promptId": "8875e248-5c60-4ec7-8e4f-e1926efae425",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 1002396,
+      "opaquePixels": 45517,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "30-farbkasten",
+    "title": "Farbkasten",
+    "prompt": "Original primary school textbook illustration. one single open rectangular watercolor paint box, six simple circular paint pans in two neat rows, attached hinged lid, no brush, no writing, one connected object. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020264,
+    "promptId": "08445c2a-3eb2-41d9-be41-4abeaad91d6a",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 721084,
+      "opaquePixels": 326648,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "31-lupe",
+    "title": "Lupe",
+    "prompt": "Original primary school textbook illustration. one single magnifying glass with a dark blue circular rim, clear very pale blue glass lens and one short wooden handle, no object inside lens. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020265,
+    "promptId": "a39882a4-b660-4282-b710-a04de2c1468e",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 664511,
+      "opaquePixels": 383070,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "32-gluehbirne",
+    "title": "Glühbirne",
+    "prompt": "Original primary school textbook illustration. one single unlit classic light bulb with a soft pale yellow glass envelope and silver screw base, simple friendly bulb silhouette, no rays, no face. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020266,
+    "promptId": "79cf5b44-e598-48d2-85b5-94b82c0ebbed",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 703316,
+      "opaquePixels": 344263,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "33-sanduhr",
+    "title": "Sanduhr",
+    "prompt": "Original primary school textbook illustration. one single upright hourglass with two connected clear glass chambers, warm orange sand and simple brown wooden top and bottom connected by two supports, no clock digits. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020267,
+    "promptId": "948f5750-83e2-4a5b-81bf-450fafd12e1b",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 696671,
+      "opaquePixels": 351084,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "34-puzzleteil",
+    "title": "Puzzleteil",
+    "prompt": "Original primary school textbook illustration. one single large turquoise jigsaw puzzle piece, flat face with one rounded outward tab on top and one rounded inward socket on the right, recognizable clean puzzle piece outline. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020268,
+    "promptId": "03b28417-c38b-46b7-97b1-8e7cb956a3ea",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 516104,
+      "opaquePixels": 531218,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "35-sprechblase",
+    "title": "Sprechblase",
+    "prompt": "Original primary school textbook illustration. one single empty softly rounded oval speech bubble with a small tail pointing down left, bold charcoal outline and blank pure white interior, no words, no dots, no face. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020269,
+    "promptId": "c0548f4f-ef39-4679-a8de-da44c8d9000d",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 409731,
+      "opaquePixels": 637692,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "36-wolke",
+    "title": "Wolke",
+    "prompt": "Original primary school textbook illustration. one single small fluffy cloud with a clear medium charcoal outline and pale blue white fill, rounded soft lobes, no rain, no sun, no face. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020270,
+    "promptId": "20cb98fe-c934-44bc-a692-5ec7ab68bd0f",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 613265,
+      "opaquePixels": 434227,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "37-sonne",
+    "title": "Sonne",
+    "prompt": "Original primary school textbook illustration. one single flat golden yellow sun with a circular center and eight short broad triangular rays integrated into its silhouette, medium charcoal outline, no face, no background. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020271,
+    "promptId": "e6c4bfa0-70a2-41df-b972-e915e0cc1315",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 534399,
+      "opaquePixels": 512502,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "38-baum",
+    "title": "Baum",
+    "prompt": "Original primary school textbook illustration. one single deciduous tree with one short brown trunk and a compact rounded green canopy, entire tree visible, no ground line, no grass, no fruit, no other objects. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020272,
+    "promptId": "333ff0bb-af9e-400e-9d52-c4292910609f",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 699356,
+      "opaquePixels": 347315,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "39-haus",
+    "title": "Haus",
+    "prompt": "Original primary school textbook illustration. one single small simple house viewed from the front with red triangular roof, cream walls, one blue door and two square blue windows, no ground, no garden, no chimney smoke. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020273,
+    "promptId": "cab12efd-5f0d-494b-8651-13f418af1e23",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 667252,
+      "opaquePixels": 380284,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "40-auto",
+    "title": "Auto",
+    "prompt": "Original primary school textbook illustration. one single small blue passenger car in clear side view facing right, exactly two visible wheels, simple rounded body and pale windows, no driver, no road. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020274,
+    "promptId": "9d01b07a-a077-494e-aa64-e1b6080e9a1e",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 683277,
+      "opaquePixels": 364184,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  },
+  {
+    "id": "41-luftballon",
+    "title": "Luftballon",
+    "prompt": "Original primary school textbook illustration. one single red oval inflated party balloon with one small tied knot and one thin short curved charcoal string attached underneath, no other balloons, no bow, no lettering. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+    "negative": "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+    "seed": 111020275,
+    "promptId": "e360eebf-f20a-43c9-8cdf-dbf242fe9fd9",
+    "width": 1024,
+    "height": 1024,
+    "processing": {
+      "method": "border-connected-white-matte-removal",
+      "backgroundThreshold": 242,
+      "transparentPixels": 791903,
+      "opaquePixels": 255737,
+      "hasAlpha": true
+    },
+    "source": "Generated locally with MOSS-Image-SFT; transparent matte prepared after rendering"
+  }
+]

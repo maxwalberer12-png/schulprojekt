@@ -16,7 +16,7 @@ export function useTaskIllustrations(context: string, subject: string, topic: st
   const requests = useRef(new Map<string, AbortController>())
   // Block numbers change when teachers remove or reorder task types.
   // Keep hidden blocks in the cache so adding them again restores their image.
-  const taskKeys = new Map(tasks.map(task => [String(task.id), JSON.stringify([task.type || '', task.title])]))
+  const taskKeys = new Map(tasks.map(task => [String(task.id), JSON.stringify([task.documentPageId || '0', task.sourceTopicId || '', task.type || '', task.title])]))
   useEffect(() => {
     requests.current.forEach(request => request.abort())
     requests.current.clear()

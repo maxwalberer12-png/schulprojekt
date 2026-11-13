@@ -1,0 +1,8 @@
+const fs = require('node:fs'), assert = require('node:assert/strict')
+const source = fs.readFileSync('components/GeneratorWorkspace.tsx', 'utf8')
+assert.match(source, /column-gap: 0;/, 'Preview frame must meet the selection panel without a gutter')
+assert.match(source, /radial-gradient\(/, 'Canvas has a subtle textured surface')
+assert.match(source, /pointermove/, 'Canvas reacts to pointer input')
+assert.match(source, /prefers-reduced-motion: reduce/, 'Motion preference respected')
+assert.match(source, /--canvas-glow/, 'Theme-aware canvas glow')
+console.log('PASS canvas surface contract')

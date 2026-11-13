@@ -31,11 +31,11 @@ for(const count of [1,3,6,11,24]){
  assert(!house.systematic, 'Standard rechenhaeuser are compact practice houses')
  assert(house.floors.length >= 3 && house.floors.length <= 4)
  assert(house.floors.every(f=>f.left+f.right===house.roof))
- assert.deepEqual(parseRechenhausData(house).floors,house.floors,'Parser must not change the valid zero decompositions')
+ assert.deepEqual(parseRechenhausData(house).floors,house.floors,'Parser must preserve the generated positive decompositions')
  for(const task of data.tasks){assert.equal(task.items.length,count);assert.equal(task.solutionItems.length,count)}
  if(count>=11){
-  assert.deepEqual([...new Set(data.tasks[1].items.slice(0,11).map(i=>i.leftCount))].sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i))
-  assert.deepEqual([...new Set(data.tasks[2].items.slice(0,11).map(i=>i.num1))].sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i))
+  assert.deepEqual([...new Set(data.tasks[1].items.slice(0,11).map(i=>i.leftCount))].sort((a,b)=>a-b),Array.from({length:9},(_,i)=>i+1))
+  assert.deepEqual([...new Set(data.tasks[2].items.slice(0,11).map(i=>i.num1))].sort((a,b)=>a-b),Array.from({length:9},(_,i)=>i+1))
  }
  const html=render(React.createElement(Preview,{rawContent:JSON.stringify(data),formValues:{fach:'Mathematik',klasse:'1',thema:topic,seitenumfang:'2 Seiten (Ausführlich)'}}))
  assert(html.includes('Rechenhäuser'),'Rechenhaeuser survive the worksheet parser')
@@ -56,12 +56,12 @@ const wallFields=[...wall.matchAll(/<rect[^>]*stroke-dasharray[^>]*>/g)]
 assert.equal(wallFields.length,1)
 assert(wallFields.every(m=>Number(m[0].match(/height="([\d.]+)"/)[1])>=24),'Wall digit fields need at least 24 CSS-px of writing height')
 
-// TASK-009: Verify decomposition investigation across AB I-III, zero decompositions, completeness, and ZR20 step decompositions
+// Verify positive decomposition investigation across AB I-III, completeness and ZR20 steps.
 // 1. Rigorous oracle check across 100 seeds with distinct AB modes
 function verifyCompletePairs(solution, total) {
   const actual = [...solution.matchAll(/(\d+) \+ (\d+) = (\d+)/g)]
     .map(match => match.slice(1).map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])
-  const expected = Array.from({ length: total + 1 }, (_, left) => [left, total - left, total])
+  const expected = Array.from({ length: total - 1 }, (_, i) => [i + 1, total - i - 1, total])
   assert.deepEqual(actual, expected, 'Every decomposition must occur exactly once with the correct sum, independent of listing order')
 }
 try {
@@ -77,7 +77,7 @@ for (let run = 1; run <= 100; run++) {
     assert.equal(task.solutionItems.length, 6)
     for (const [idx, item] of task.items.entries()) {
       assert.equal(item.left + item.right, item.total, 'Left + right must equal total')
-      assert(item.left >= 0 && item.right >= 0 && item.total <= 10, 'Numbers must be in valid range')
+      assert(item.left > 0 && item.right > 0 && item.total <= 10, 'Numbers must be in valid range')
       seenTotals.add(item.total)
       if (item.left === 0 || item.right === 0) seenZero = true
       if (item.level === 'AB_I') {
@@ -86,7 +86,7 @@ for (let run = 1; run <= 100; run++) {
       if (item.level === 'AB_II') {
         assert(item.change >= 1 && item.change <= 2, 'Change must be 1 or 2')
         seenChanges.add(item.change)
-        assert(item.right >= item.change, 'Shifted counters cannot exceed available right pile')
+        assert(item.right > item.change, 'Shifted counters cannot exceed available right pile')
         assert.equal(item.left + item.change + (item.right - item.change), item.total, 'Sum invariance must hold')
         const expectedStart = `${item.left + item.change} + ${item.right - item.change} = ${item.total}.`
         assert(task.solutionItems[idx].startsWith(expectedStart), 'AB II solution must display transformed equation')
@@ -102,7 +102,7 @@ for (let run = 1; run <= 100; run++) {
     }
   }
 }
-assert(seenZero, 'Zero decomposition cases (Nullfälle) must occur in generated variants')
+assert(!seenZero, 'Generated decompositions must have two positive parts')
 assert.deepEqual([...seenChanges].sort(), [1, 2], 'Both 1 and 2 counter shifts must occur in AB II')
 assert.deepEqual([...seenTotals].sort((a, b) => a - b), [3, 4, 5, 6, 7], 'All target totals in the documented investigation range must actually occur')
 const probe = generateDecompositionInvestigation(1, 'AB_III')
@@ -130,8 +130,8 @@ for (const roof of [3, 5, 10, 20]) {
 }
 const systematic = generateConsistentRechenhaeuser(1, 10, undefined, true, true).items[0]
 assert.deepEqual(systematic.floors.map(({ left, right }) => [left, right]),
-  Array.from({ length: systematic.roof + 1 }, (_, left) => [left, systematic.roof - left]),
-  'Real systematic house must enumerate every pair including both zero cases')
+  Array.from({ length: systematic.roof - 1 }, (_, i) => [i + 1, systematic.roof - i - 1]),
+  'Real systematic house must enumerate every positive pair')
 
 // ZR20 Zehnerstopp step decompositions
 for (let run = 1; run <= 50; run++) {
@@ -155,4 +155,4 @@ for (let run = 1; run <= 50; run++) {
 
 } finally { Math.random = originalRandom }
 
-console.log('PASS M1-01: complete systematic decompositions incl. zero; 0..10 partner pools; visible dot counts; exploratory student prompt without solution')
+console.log('PASS M1-01: complete positive systematic decompositions; 1..9 partner pools; visible dot counts; exploratory student prompt without solution')

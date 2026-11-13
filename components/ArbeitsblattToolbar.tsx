@@ -3,8 +3,8 @@ import { Printer, BookOpen, RefreshCw, Image as ImageIcon, CheckCircle2, FileTex
 import type { ImagePosition } from './ArbeitsblattPreviewTypes'
 import type { useArbeitsblattPreview } from './useArbeitsblattPreview'
 
-export function ArbeitsblattToolbar({ totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
- return (<div className="no-print bg-white px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+export function ArbeitsblattToolbar({ fontControlId, showStudentHeader = true, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady = true, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
+ return (<div className="worksheet-toolbar no-print bg-white px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
             <BookOpen className="w-4 h-4" />
@@ -20,6 +20,25 @@ export function ArbeitsblattToolbar({ totalPagesCount, setViewTab, viewTab, setC
             </p>
           </div>
         </div>
+
+        <div className="worksheet-font-control w-full space-y-1.5">
+          <label htmlFor={fontControlId || 'worksheet-font'} className="block text-xs font-semibold text-gray-700">Schriftart</label>
+          <select id={fontControlId || 'worksheet-font'} aria-label="Schriftart des Arbeitsblatts" value={worksheetFont || 'standard'} onChange={event => changeWorksheetFont?.(event.target.value as 'standard' | 'andika' | 'nunito' | 'lexend' | 'atkinson')} className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900">
+            <option value="standard">Standard (bisherige Schrift)</option>
+            <option value="andika">Andika · Leseschrift</option>
+            <option value="nunito">Nunito · Rund &amp; freundlich</option>
+            <option value="lexend">Lexend · Klar &amp; luftig</option>
+            <option value="atkinson">Atkinson Hyperlegible · Markant &amp; klar</option>
+          </select>
+          <p className="text-[11px] text-gray-500">Für Schüler- und Lösungsblatt. Lokal eingebunden.</p>
+          {!fontReady && <p role="status" className="text-xs text-gray-600">{fontError || 'Schrift wird geladen …'}</p>}
+        </div>
+
+        <label className="flex w-full items-center gap-2 text-xs text-gray-700 cursor-pointer">
+          <input type="checkbox" data-student-header-toggle aria-label="Name, Klasse und Datum anzeigen"
+            checked={showStudentHeader} onChange={event => changeStudentHeader?.(event.target.checked)} />
+          <span>Name · Klasse · Datum anzeigen</span>
+        </label>
 
         {/* ── UMSCHALTER: [ 📝 Schülerblatt | 🔑 Lösungsblatt ] ── */}
         <div
@@ -221,8 +240,9 @@ export function ArbeitsblattToolbar({ totalPagesCount, setViewTab, viewTab, setC
           {/* Druck-Button */}
           <button
             type="button"
+            data-print-current-sheet
             onClick={handlePrint}
-            disabled={isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0)}
+            disabled={!fontReady || (isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}
             title={isMathSheet && mathPrintCheck.errors.length ? mathPrintCheck.errors.join(' · ') : undefined}
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm hover:shadow transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >

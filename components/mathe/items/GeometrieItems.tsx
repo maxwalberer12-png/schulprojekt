@@ -2166,6 +2166,8 @@ export function parseAchsensymmetrieItemData(item: unknown, index = 0): Achsensy
   const cols = Number(obj.cols ?? obj.gridSize ?? 8)
   const rows = Number(obj.rows ?? obj.gridSize ?? 6)
   const axisCol = Number(obj.axisCol ?? Math.floor(cols / 2))
+  const axisRow = Number(obj.axisRow ?? Math.floor(rows / 2))
+  const axisDirection = obj.axisDirection === 'horizontal' ? 'horizontal' : 'vertical'
 
   let leftPoints: { x: number; y: number }[] = []
   if (Array.isArray(obj.leftPoints)) {
@@ -2189,10 +2191,9 @@ export function parseAchsensymmetrieItemData(item: unknown, index = 0): Achsensy
       Array.isArray(p) ? { x: Number(p[0]), y: Number(p[1]) } : { x: Number(p.x), y: Number(p.y) }
     )
   } else if (leftPoints.length > 0) {
-    reflectedPoints = leftPoints.map((p) => ({
-      x: 2 * axisCol - p.x,
-      y: p.y,
-    }))
+    reflectedPoints = leftPoints.map((p) => axisDirection === 'horizontal'
+      ? { x: p.x, y: 2 * axisRow - p.y }
+      : { x: 2 * axisCol - p.x, y: p.y })
   }
 
   return {
@@ -2200,6 +2201,11 @@ export function parseAchsensymmetrieItemData(item: unknown, index = 0): Achsensy
     cols,
     rows,
     axisCol,
+    axisRow,
+    axisDirection,
+    closed: obj.closed === true,
+    figureName: typeof obj.figureName === 'string' ? obj.figureName : undefined,
+    shapeKey: typeof obj.shapeKey === 'string' ? obj.shapeKey : undefined,
     leftPoints,
     reflectedPoints,
   }
@@ -2216,18 +2222,20 @@ export function AchsensymmetrieCard({
   colorMode?: 'color' | 'bw'
 }) {
   const isBw = colorMode === 'bw'
-  const { prefix, cols, rows, axisCol, leftPoints, reflectedPoints } = data
+  const { prefix, cols, rows, axisCol, leftPoints, reflectedPoints, closed, figureName, shapeKey } = data
+  const horizontal = data.axisDirection === 'horizontal'
   const cellSize = 18
   const width = cols * cellSize
   const height = rows * cellSize
   const axisX = axisCol * cellSize
+  const axisY = (data.axisRow ?? Math.floor(rows / 2)) * cellSize
 
   const leftPath = leftPoints.length > 0
-    ? leftPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * cellSize} ${p.y * cellSize}`).join(' ')
+    ? leftPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * cellSize} ${p.y * cellSize}`).join(' ') + (closed ? ' Z' : '')
     : ''
 
   const reflectedPath = reflectedPoints.length > 0
-    ? reflectedPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * cellSize} ${p.y * cellSize}`).join(' ')
+    ? reflectedPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * cellSize} ${p.y * cellSize}`).join(' ') + (closed ? ' Z' : '')
     : ''
 
   return (
@@ -2237,7 +2245,7 @@ export function AchsensymmetrieCard({
           {prefix}
         </span>
         <span className="text-xs text-slate-600 font-medium">
-          Spiegle die Figur exakt an der roten Spiegelachse:
+          {figureName ? `${figureName} · ${horizontal ? 'waagerechte' : 'senkrechte'} Spiegelachse` : 'Spiegle die Figur exakt an der roten Spiegelachse:'}
         </span>
       </div>
 
@@ -2247,6 +2255,10 @@ export function AchsensymmetrieCard({
           height={height + 10}
           viewBox={`-5 -5 ${width + 10} ${height + 10}`}
           className="select-none overflow-visible"
+          role="img"
+          aria-label={`${prefix} ${figureName || 'Figur'} an ${horizontal ? 'waagerechter' : 'senkrechter'} Spiegelachse${isSolution ? ' mit Spiegelbild' : ''}`}
+          data-symmetry-shape={shapeKey}
+          data-symmetry-direction={horizontal ? 'horizontal' : 'vertical'}
         >
           {/* Karo-Gitterlinien */}
           {Array.from({ length: cols + 1 }).map((_, c) => (
@@ -2276,6 +2288,7 @@ export function AchsensymmetrieCard({
           {leftPath && (
             <path
               d={leftPath}
+              data-symmetry-source="true"
               fill="none"
               stroke={isBw ? '#000000' : '#1e293b'}
               strokeWidth="2.5"
@@ -2293,12 +2306,13 @@ export function AchsensymmetrieCard({
             />
           ))}
 
-          {/* Rote Spiegelachse */}
+          {/* Spiegelachse: Klasse 2 bleibt standardmäßig senkrecht. */}
           <line
-            x1={axisX}
-            y1={-3}
-            x2={axisX}
-            y2={height + 3}
+            data-symmetry-axis="true"
+            x1={horizontal ? -3 : axisX}
+            y1={horizontal ? axisY : -3}
+            x2={horizontal ? width + 3 : axisX}
+            y2={horizontal ? axisY : height + 3}
             stroke={isBw ? '#000000' : '#dc2626'}
             strokeWidth="2.8"
             strokeDasharray="4,2"
@@ -2308,6 +2322,7 @@ export function AchsensymmetrieCard({
           {isSolution && reflectedPath && (
             <path
               d={reflectedPath}
+              data-symmetry-reflection="true"
               fill="none"
               stroke={isBw ? '#000000' : '#16a34a'}
               strokeWidth="2.5"

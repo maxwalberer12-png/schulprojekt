@@ -1036,10 +1036,12 @@ function renderPreview(data, formValues, solution = false) {
     false
   );
   assert(!/\[object Object\]|\bundefined\b|\bNaN\b/.test(studentHtmlDefault));
-  assert(
-    studentHtmlDefault.includes('Rechenhäuser: Zahlen zerlegen (Fortsetzung)'),
-    'Geteilter Rechenhäuser-Block muss auf Seite 2 den wiederholten Abschnittstitel mit (Fortsetzung) rendern'
-  );
+  const sequentialPages = paginateMathTasks(m1ZerlegungDefault.tasks, { isTwoPageMode: false, fillPagesSequentially: true });
+  const continuationTitles = sequentialPages.flat().filter(task => task.title.includes('(Fortsetzung)')).map(task => task.title);
+  assert(continuationTitles.length > 0, 'The overflowing task requires an explicit continuation title');
+  for (const title of continuationTitles) {
+    assert(studentHtmlDefault.includes(title), `Sequential preview must render the actual continuation title: ${title}`);
+  }
 }
 
 console.log('PASS: math_pagination.test.cjs');

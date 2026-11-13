@@ -27,9 +27,9 @@ export function isNoCarryFact(a: number, b: number, op: Operation): boolean {
 }
 const smallPool = (op: Operation) => {
   const pool: NoCarryFact[] = []
-  for (let a = 0; a <= 9; a++) for (let b = 0; b <= 9; b++) {
+  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) {
     const result = calculate(a, b, op)
-    if (result >= 0 && result <= 9) pool.push({ a, b, operation: op, result })
+    if (result > 0 && result <= 9) pool.push({ a, b, operation: op, result })
   }
   return pool
 }
@@ -44,7 +44,7 @@ export function generateNoCarryInvestigation(count: number, mode: MathDemandMode
     let solution: string
     if (level === 'AB_I') {
       const pool: NoCarryFact[] = []
-      for (let a = 10; a <= 20; a++) for (let b = 0; b <= 20; b++) if (isNoCarryFact(a, b, op)) pool.push({ a, b, operation: op, result: calculate(a, b, op) })
+      for (let a = 10; a <= 20; a++) for (let b = 1; b <= 20; b++) if (isNoCarryFact(a, b, op) && calculate(a, b, op) > 0) pool.push({ a, b, operation: op, result: calculate(a, b, op) })
       const candidates = pool.filter(f => !used.has(`${f.a}${op}${f.b}`)), available = candidates.length ? candidates : pool
       const boundary = slot % 6 === 0 ? available.filter(f => f.a % 10 === 0) : []
       const choose = boundary.length ? boundary : available, fact = choose[randomInt(choose.length - 1)]

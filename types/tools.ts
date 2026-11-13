@@ -55,6 +55,19 @@ export interface ToolCategoryMeta {
 }
 
 export interface GeneratedTask {
+  documentPageId?: string
+  /** Original topic for same-grade mixed worksheets; quantities stay topic-local. */
+  sourceTopicId?: string
+  sourceTopicTitle?: string
+  /** Keep the original row layout when a task continues on another page. */
+  rowDensity?: number
+  /** Independent preferred size for number walls and arithmetic houses. */
+  graphicSize?: 'small' | 'normal' | 'large'
+  /** Explicit arithmetic-house floor count; part of generation/cache identity. */
+  houseFloors?: number
+  /** Stable per-diagram identities, sliced with items across physical pages. */
+  graphicStyleKeys?: string[]
+  paginationGridCols?: number
   id: number
   title: string
   type?: string
@@ -66,6 +79,7 @@ export interface GeneratedTask {
 }
 
 export interface GeneratedWorksheet {
+  documentPages?: string[]
   titel: string
   tasks: GeneratedTask[]
 }

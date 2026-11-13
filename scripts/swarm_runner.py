@@ -199,21 +199,11 @@ def parse_tasks(content: str) -> List[Task]:
 
 
 def get_model_pipeline(complexity: str) -> List[Tuple[str, str]]:
-    """COMPLEX: gemini-4-argon then claude-opus-5-5-high then claude-sonnet-5-5-high via antigravity.
-    STANDARD: gemini-4-argon then claude-sonnet-5-5-high then claude-opus-5-5-high via antigravity.
-    """
-    if complexity.upper() == "COMPLEX":
-        return [
-            ("gemini-4-argon", "antigravity"),
-            ("claude-opus-5-5-high", "antigravity"),
-            ("claude-sonnet-5-5-high", "antigravity"),
-        ]
-    else:
-        return [
-            ("gemini-4-argon", "antigravity"),
-            ("claude-sonnet-5-5-high", "antigravity"),
-            ("claude-opus-5-5-high", "antigravity"),
-        ]
+    """Direct execution via Sol 6.1 (openai-codex) without subagent delegation."""
+    return [
+        ("gpt-6.1-sol-900k", "openai-codex"),
+        ("gemini-4-argon", "antigravity"),
+    ]
 
 
 def parse_verify_command(cmd_str: str, repo_root: Path) -> List[str]:
@@ -319,7 +309,7 @@ def build_task_prompt(task: Task, repo_root: Path) -> str:
 
 Context and Guidelines:
 1. Read ARCHITECTURE.md, DESIGN_SYSTEM.md, AGENTS.md, and the exact task requirements below.
-2. Plan necessary types; use the actual delegate_task tool to delegate implementation to the configured gemini-3.8-flash worker. Follow TDD: failing test first, then implementation. Wait for and review the worker's actual result before proceeding. Do not ask workers to commit or mark tasks DONE.
+2. Plan necessary types; directly implement the task yourself using TDD: write a failing test first, then the implementation. Do NOT call delegate_task and do NOT spawn subagents. Work directly as a single agent.
 3. Independently run `npx tsc --noEmit`, the verification command and `git diff --check`, then inspect `git diff`. You may use `node node_modules/typescript/bin/tsc --noEmit` as the equivalent local compiler invocation. Read faecher/README.md, relevant index, PROJECT_RULES.md and ARBEITSBLATT_QUALITAET.md. Use only current task files, no broad scans.
 4. STRICT SCOPE CONSTRAINT: You may only modify the files designated for this task:
    Allowed Files: {files_str}, SWARM_TASKS.md

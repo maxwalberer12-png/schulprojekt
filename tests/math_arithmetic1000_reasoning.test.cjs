@@ -41,9 +41,9 @@ const verify = (item, task, index, mode) => {
   if (item.variant === 'allHundredPairs') {
     totals.add(total)
     const expected = []
-    for (let x = 0; x <= 1000; x += 100) for (let y = 0; y <= 1000; y += 100) if (x + y === total) expected.push([x, y, total])
+    for (let x = 100; x <= 1000; x += 100) for (let y = 100; y <= 1000; y += 100) if (x + y === total) expected.push([x, y, total])
     const actual = [...item.solution.split('. Die erste Zahl')[0].matchAll(/(\d+) \+ (\d+) = (\d+)/g)].map(m => m.slice(1).map(Number))
-    assert.deepEqual(actual, expected); assert(item.prompt.includes('0 zählt')); assert(item.space >= 224)
+    assert.deepEqual(actual, expected); assert(item.prompt.includes('Beide Zahlen müssen größer als 0 sein')); assert(item.space >= 224)
   }
   if (item.variant === 'differenceClaim') {
     assert.equal(a + change - (b + change), result); assert.equal(a + change - b, result + change)

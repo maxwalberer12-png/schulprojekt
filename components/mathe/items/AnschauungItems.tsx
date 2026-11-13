@@ -1,5 +1,7 @@
 'use client'
 import React from 'react'
+import { ArithmeticRect, type TaskGraphicStyle } from '../ArithmeticStyleShapes'
+import { IllustratedObjectSVG } from '../IllustratedObjectSVG'
 import { ZwanzigerfeldItemData } from '@/lib/generators/mathe/zwanzigerfeldGenerator'
 import { SchuettelboxItemData } from '@/lib/generators/mathe/schuettelboxGenerator'
 import { ZehnerstoppItemData } from '@/lib/generators/mathe/zehnerstoppGenerator'
@@ -12,11 +14,13 @@ export function TwentyFrameSVG({
   isTenFrame = false,
   num1 = 0,
   num2 = 0,
+  graphicStyle = 'classic',
   colorMode = 'color',
 }: {
   isTenFrame?: boolean
   num1?: number
   num2?: number
+  graphicStyle?: TaskGraphicStyle
   colorMode?: 'color' | 'bw'
 }) {
   const isBw = colorMode === 'bw'
@@ -25,12 +29,12 @@ export function TwentyFrameSVG({
   const rectHeight = isTenFrame ? 24 : 48
 
   return (
-    <svg
+    <IllustratedObjectSVG family="points" illustrated={graphicStyle === 'storybook'} colorMode={colorMode}
       viewBox={`0 0 196 ${height}`}
       className="w-full max-w-[210px] h-auto select-none flex-shrink-0"
     >
       {/* Outer frame */}
-      <rect
+      <ArithmeticRect colorMode={colorMode} graphicStyle={graphicStyle}
         x="2"
         y="2"
         width="192"
@@ -104,7 +108,7 @@ export function TwentyFrameSVG({
           />
         )
       })}
-    </svg>
+    </IllustratedObjectSVG>
   )
 }
 
@@ -136,9 +140,11 @@ export function parseZwanzigerfeldItemData(
 
 export function ZwanzigerfeldCard({
   data,
+  graphicStyle = 'classic',
   isSolution = false,
   colorMode = 'color',
 }: {
+  graphicStyle?: TaskGraphicStyle
   data: ZwanzigerfeldItemData
   isSolution?: boolean
   colorMode?: 'color' | 'bw'
@@ -154,7 +160,7 @@ export function ZwanzigerfeldCard({
           {prefix}
         </span>
         <div className="flex-1 flex justify-center py-0.5">
-          <TwentyFrameSVG
+          <TwentyFrameSVG graphicStyle={graphicStyle}
             isTenFrame={isTenFrame}
             num1={num1}
             num2={isVerliebteZahlen ? 0 : num2}
@@ -241,12 +247,14 @@ export function ShakeBoxSVG({
   total,
   leftCount,
   rightCount,
+  graphicStyle = 'classic',
   isSolution = false,
   colorMode = 'color',
 }: {
   total: number
   leftCount: number
   rightCount: number
+  graphicStyle?: TaskGraphicStyle
   isSolution?: boolean
   colorMode?: 'color' | 'bw'
 }) {
@@ -297,13 +305,13 @@ export function ShakeBoxSVG({
   const rightDots = getDotPositions(rightCount, 70)
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center w-full">
       <div className="mb-0.5 text-center font-bold text-xs font-mono text-slate-900 px-2 py-0 rounded-full bg-slate-100 border border-slate-300 leading-tight">
         {total}
       </div>
 
-      <svg width="98" height="42" viewBox="0 0 140 60" className="select-none flex-shrink-0">
-        <rect
+      <IllustratedObjectSVG family="shake" illustrated={graphicStyle === 'storybook'} colorMode={colorMode} width="98" height="42" viewBox="0 0 140 60" className="select-none flex-shrink-0">
+        <ArithmeticRect colorMode={colorMode} graphicStyle={graphicStyle}
           x="2"
           y="2"
           width="136"
@@ -363,7 +371,7 @@ export function ShakeBoxSVG({
             ?
           </text>
         )}
-      </svg>
+      </IllustratedObjectSVG>
     </div>
   )
 }
@@ -394,9 +402,11 @@ export function parseSchuettelboxItemData(
 
 export function SchuettelboxCard({
   data,
+  graphicStyle = 'classic',
   isSolution = false,
   colorMode = 'color',
 }: {
+  graphicStyle?: TaskGraphicStyle
   data: SchuettelboxItemData
   isSolution?: boolean
   colorMode?: 'color' | 'bw'
@@ -412,7 +422,7 @@ export function SchuettelboxCard({
         </span>
       </div>
 
-      <ShakeBoxSVG
+      <ShakeBoxSVG graphicStyle={graphicStyle}
         total={total}
         leftCount={leftCount}
         rightCount={rightCount}

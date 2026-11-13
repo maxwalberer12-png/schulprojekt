@@ -1,0 +1,85 @@
+{
+  "method": "Browser UI selection, quantities and generation; Chrome printToPDF, no source modifications or synthetic tasks",
+  "workspaceCrop": {
+    "x": 288,
+    "y": 55,
+    "width": 1152,
+    "height": 910,
+    "excludes": "Sidebar, account identity and application header"
+  },
+  "exports": [
+    {
+      "id": "mathematik-klasse1-beispiel",
+      "grade": "1. Klasse",
+      "topic": "Zahlzerlegung & Verliebte Zahlen zur 10 (ZR 10)",
+      "types": [
+        {
+          "type": "Rechenhäuser",
+          "count": 4
+        },
+        {
+          "type": "Kopfrechnen / Grundrechenarten",
+          "count": 4
+        }
+      ],
+      "source": "Pre-existing genuine browser-UI generator export supplied with the site; retained byte-identical in this polish. Prior capture procedure: capture-site-worksheet.mjs in Hermes scratch.",
+      "pdf": "mathematik-klasse1-beispiel.pdf",
+      "preview": "mathematik-klasse1-beispiel.png",
+      "previewMethod": "Pre-existing raster of original PDF; retained unmodified",
+      "studentPages": 1,
+      "pdfPages": 1,
+      "sha256": "c856bba03ea1cb9c704e0d1247c94feef2c7ef0dbcc660085bac26fcdb5e8f95",
+      "bytes": 91841,
+      "pageSizePt": [
+        594.96,
+        841.92
+      ]
+    },
+    {
+      "id": "zahlenmauern-klasse1",
+      "grade": "1. Klasse",
+      "topic": "Zahlzerlegung & Verliebte Zahlen zur 10 (ZR 10)",
+      "type": "Zahlenmauern",
+      "count": 6,
+      "source": "Current unmodified generator browser UI",
+      "pdf": "zahlenmauern-klasse1.pdf",
+      "captured": "2026-11-11T18:55:07.112Z",
+      "studentPages": 1,
+      "pdfPages": 1,
+      "sha256": "2ad3d51fee7bb9aa4f8d0b47b42fd15bea37b03b27a9a7c91e56d36924208e7b",
+      "preview": "zahlenmauern-klasse1.png",
+      "previewMethod": "First PDF page rasterized at 108dpi with PyMuPDF; no content edits",
+      "bytes": 69478,
+      "pageSizePt": [
+        594.96,
+        841.92
+      ]
+    },
+    {
+      "id": "achsensymmetrie-klasse3",
+      "grade": "3. Klasse",
+      "topic": "Geometrie: Körpernetze, Würfelgebäude & Baupläne",
+      "type": "Achsensymmetrie (am Gitternetz)",
+      "count": 4,
+      "source": "Current unmodified generator browser UI",
+      "pdf": "achsensymmetrie-klasse3.pdf",
+      "captured": "2026-11-11T18:55:11.668Z",
+      "studentPages": 1,
+      "pdfPages": 1,
+      "sha256": "6405f7596e4687bfc9c6af79c1f501984e36903a83867b7b09112e12042e9aa7",
+      "preview": "achsensymmetrie-klasse3.png",
+      "previewMethod": "First PDF page rasterized at 108dpi with PyMuPDF; no content edits",
+      "bytes": 89463,
+      "pageSizePt": [
+        594.96,
+        841.92
+      ]
+    }
+  ],
+  "workspaceScreenshot": {
+    "file": "generator-workspace.png",
+    "sourceExport": "zahlenmauern-klasse1",
+    "method": "Chrome Page.captureScreenshot of current generator, crop only; no reconstructed or retouched UI",
+    "containsAccountIdentity": false
+  }
+}

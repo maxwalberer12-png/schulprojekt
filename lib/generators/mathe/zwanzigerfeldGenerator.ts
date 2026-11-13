@@ -72,7 +72,7 @@ export function generateZwanzigerfeldTask(
   // Spezialfall: Zahlzerlegung & Verliebte Zahlen (Partnerzahlen zur 10)
   if (isVerliebteZahlen) {
     // Mögliche Zerlegungen der 10: 1+9, 2+8, 3+7, 4+6, 5+5, 6+4, 7+3, 8+2, 9+1
-    const partnerNumbers = Array.from({ length: 11 }, (_, n) => n)
+    const partnerNumbers = Array.from({ length: 9 }, (_, n) => n + 1)
     const shuffledPartners = shuffleArray(partnerNumbers)
 
     for (let i = 0; i < count; i++) {
@@ -102,61 +102,30 @@ export function generateZwanzigerfeldTask(
     }
   }
 
-  // Standardfall: Addition am Zehner- oder Zwanzigerfeld
-  const usedPairs = new Set<string>()
-
-  for (let i = 0; i < count; i++) {
-    const prefix = prefixes[i] || `${String.fromCharCode(97 + i)})`
-    let a = 1
-    let b = 1
-    let result = 2
-
-    let attempts = 0
-    while (attempts < 200) {
-      attempts++
+  // Only sample valid interior occupancies. A finite pool also stays safe
+  // after unique pairs are exhausted or the RNG repeatedly returns an edge.
+  const candidates: Array<{ a: number; b: number }> = []
+  for (let a = 2; a <= (isTenFrame ? 7 : 16); a++) {
+    for (let b = 1; b <= 9; b++) {
+      const result = a + b
+      if (result >= maxNumber) continue
       if (isTenFrame) {
-        // ZR 10: a + b <= 10
-        a = Math.floor(Math.random() * 6) + 2 // 2 .. 7
-        const maxB = 10 - a
-        if (maxB < 1) continue
-        b = Math.floor(Math.random() * maxB) + 1
-        result = a + b
+        candidates.push({ a, b })
       } else if (isMitUebergang) {
-        // ZR 20 mit Zehnerübergang: a <= 9, a + b > 10, result <= 20
-        a = Math.floor(Math.random() * 6) + 4 // 4 .. 9
-        const minB = 11 - a
-        const maxB = Math.min(9, 20 - a)
-        if (minB > maxB) continue
-        b = Math.floor(Math.random() * (maxB - minB + 1)) + minB
-        result = a + b
+        if (a >= 4 && a <= 9 && result > 10) candidates.push({ a, b })
       } else if (isOhneUebergang) {
-        // ZR 20 ohne Zehnerübergang: z. B. 12 + 4 = 16 oder 10 + 5 = 15 oder kleine Zahlen bis 10
-        if (Math.random() > 0.3) {
-          a = Math.floor(Math.random() * 6) + 11 // 11 .. 16
-          const maxB = 19 - a
-          if (maxB < 1) continue
-          b = Math.floor(Math.random() * maxB) + 1
-        } else {
-          a = Math.floor(Math.random() * 5) + 3 // 3 .. 7
-          const maxB = 10 - a
-          b = Math.floor(Math.random() * maxB) + 1
-        }
-        result = a + b
-      } else {
-        // Standard ZR 20
-        a = Math.floor(Math.random() * 11) + 2 // 2 .. 12
-        const maxB = Math.min(8, 20 - a)
-        if (maxB < 1) continue
-        b = Math.floor(Math.random() * maxB) + 1
-        result = a + b
-      }
-
-      const key = `${a}+${b}`
-      if (!usedPairs.has(key) && result <= maxNumber && a >= 1 && b >= 1) {
-        usedPairs.add(key)
-        break
+        if ((a >= 11 && a <= 16 && result < 20) || (a >= 3 && a <= 7 && result <= 10)) candidates.push({ a, b })
+      } else if (a <= 12 && b <= 8) {
+        candidates.push({ a, b })
       }
     }
+  }
+  let pool = shuffleArray(candidates)
+  for (let i = 0; i < count; i++) {
+    if (!pool.length) pool = shuffleArray(candidates)
+    const { a, b } = pool.pop()!
+    const result = a + b
+    const prefix = prefixes[i] || `${String.fromCharCode(97 + i)})`
 
     items.push({
       prefix,

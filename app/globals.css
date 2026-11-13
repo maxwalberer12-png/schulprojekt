@@ -69,15 +69,15 @@ body {
     visibility: hidden;
   }
 
-  #arbeitsblatt-print-area,
-  #arbeitsblatt-print-area *,
+  :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]),
+  :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) *,
   .arbeitsblatt-page,
   .arbeitsblatt-page * {
     visibility: visible;
   }
 
-  #arbeitsblatt-print-area {
-    position: absolute !important;
+  :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) {
+    position: static !important;
     left: 0 !important;
     top: 0 !important;
     width: 100% !important;

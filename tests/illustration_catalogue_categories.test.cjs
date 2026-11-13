@@ -1,0 +1,10 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript');const m={exports:{}};
+new Function('module','exports',ts.transpileModule(fs.readFileSync('lib/illustrationLibrary.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports);
+const {ILLUSTRATION_LIBRARY:assets}=m.exports;
+assert.equal(assets.length,52,'Preserve twenty existing motifs and add sixteen objects plus sixteen vector symbols');
+assert.deepEqual([...new Set(assets.map(a=>a.category))].sort(),['Tiere','Pflanzen & Natur','Essen','Schulmaterial','Alltag & Dinge','Pfeile & Verbindungen','Symbole & Markierungen'].sort());
+assert.equal(assets.filter(a=>a.category==='Tiere').length,13,'Twelve new animals plus butterfly');
+assert.equal(new Set(assets.map(a=>a.id)).size,52);
+assert(assets.every(a=>a.tags.includes('transparent')&&a.tags.includes('Einzelobjekt')));
+assert(assets.every(a=>!/^\/illustrations\/moss\/0[1-5]-/.test(a.src)),'Retired scenes absent');
+console.log('PASS 52 unique transparent illustrations and symbols, seven categories, 13 animals, no retired scenes');

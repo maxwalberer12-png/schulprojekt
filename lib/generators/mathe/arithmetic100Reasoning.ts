@@ -40,13 +40,13 @@ export function generateArithmetic100Reasoning(count: number, mode: MathDemandMo
     } else if (slot % 2 === 0) {
       const total = (4 + Math.floor(Math.random() * 5)) * 10
       item.variant = 'allTensPairs'; item.data.total = total; item.space = 208
-      item.prompt = `Finde alle Plusaufgaben mit Ergebnis ${total}, deren beide Zahlen volle Zehner sind. Die 0 zählt mit. Vertauschte Zahlen zählen als verschiedene Aufgaben. Ordne deine Aufgaben und begründe, warum keine fehlt.`
-      const pairs = Array.from({ length: total / 10 + 1 }, (_, k) => `${k * 10} + ${total - k * 10} = ${total}`)
-      item.solution = `Alle Aufgaben: ${pairs.join('; ')}. Die erste Zahl nimmt alle vollen Zehner von 0 bis ${total} an; die zweite ist jeweils die Ergänzung. Damit sind alle ${pairs.length} Aufgaben erfasst. Andere vollständige Reihenfolgen und passende Begründungen gelten.`
+      item.prompt = `Finde alle Plusaufgaben mit Ergebnis ${total}, deren beide Zahlen volle Zehner sind. Beide Zahlen müssen größer als 0 sein. Vertauschte Zahlen zählen als verschiedene Aufgaben. Ordne deine Aufgaben und begründe, warum keine fehlt.`
+      const pairs = Array.from({ length: total / 10 - 1 }, (_, k) => `${(k + 1) * 10} + ${total - (k + 1) * 10} = ${total}`)
+      item.solution = `Alle Aufgaben: ${pairs.join('; ')}. Die erste Zahl nimmt alle vollen Zehner von 10 bis ${total - 10} an; die zweite ist jeweils die Ergänzung. Damit sind alle ${pairs.length} Aufgaben erfasst. Andere vollständige Reihenfolgen und passende Begründungen gelten.`
     } else {
       const change = 1 + Math.floor(Math.random() * 5)
       item.variant = 'compensateClaim'; item.data.change = change; item.space = 208
-      item.prompt = `Behauptung: Wenn bei einer Plusaufgabe eine Zahl um ${change} größer und die andere um ${change} kleiner wird, bleibt das Ergebnis gleich. Prüfe mit zwei eigenen verschiedenen Beispielen. Alle Zahlen und Ergebnisse sollen zwischen 0 und 100 bleiben. Begründe, ob die Regel immer gilt, solange keine Zahl kleiner als 0 wird.`
+      item.prompt = `Behauptung: Wenn bei einer Plusaufgabe eine Zahl um ${change} größer und die andere um ${change} kleiner wird, bleibt das Ergebnis gleich. Prüfe mit zwei eigenen verschiedenen Beispielen. Alle Zahlen und Ergebnisse sollen zwischen 1 und 100 bleiben. Begründe, ob die Regel immer gilt, solange beide Zahlen größer als 0 bleiben.`
       item.lines = []
       item.solution = `Die Regel gilt, wenn keine negative Zahl entsteht. Beispiele: ${a} + ${b} = ${a + b} und ${a + change} + ${b - change} = ${a + b}; 30 + 20 = 50 und ${30 + change} + ${20 - change} = 50. Genau dieselbe Menge wird von einem Summanden zum anderen verschoben; die Gesamtmenge ändert sich nicht. Andere zwei verschiedene zulässige Beispiele gelten. Beispiele allein ersetzen die allgemeine Begründung nicht; Materialhandlung oder Zeichnung mit Erklärung ist zulässig.`
     }

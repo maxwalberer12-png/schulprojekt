@@ -1,3 +1,5 @@
+import { rowDensityChoices } from './taskRowDensity'
+import { supportsTaskGraphicSize, taskGraphicColumns } from './taskGraphicSize'
 import { isLocalLanguageType } from './generators/englisch/localTaskContract'
 import { hasWorkGrid, workGridRows, workGridPrefix } from './mathWorkGrid'
 import type { GeneratedTask } from '@/types/tools'
@@ -243,6 +245,9 @@ function getWordProblemLayout(
  * damit Teilaufgaben-Splits bevorzugt an vollständigen Rasterzeilen erfolgen.
  */
 export function getMathTaskGridCols(task: GeneratedTask, countOverride?: number): number {
+  if (supportsTaskGraphicSize(task.type || '')) return taskGraphicColumns(task)
+  if (task.rowDensity && rowDensityChoices(task.type || '').includes(task.rowDensity)) return task.rowDensity
+  if (task.paginationGridCols) return task.paginationGridCols
   if (/^hsu_/.test(task.type || '') || isLocalLanguageType(task.type)) return 1
   // German sections use independent exercises, never the math fallback's three-item rows.
   if (/^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || '')) return 1
@@ -796,9 +801,11 @@ function createTaskSlice(
   return {
     ...task,
     title: isContinuation ? `${baseTitle} (Fortsetzung)` : task.title,
+    paginationGridCols: getMathTaskGridCols(task),
     instruction: isContinuation ? '' : task.instruction,
     items,
     ...(task.workGridRows ? { workGridRows: task.workGridRows.slice(start, end), workGridItemOffset: (task.workGridItemOffset || 0) + start } : {}),
+    ...(task.graphicStyleKeys ? { graphicStyleKeys: task.graphicStyleKeys.slice(start, end) } : {}),
     ...(hasSolutions ? { solutionItems } : {}),
   }
 }
@@ -1016,6 +1023,9 @@ function rebalanceMathPages(
 
 export interface MathPaginationOptions {
   isTwoPageMode?: boolean
+  /** Fill each page before continuing; never rebalance rows backwards. */
+  fillPagesSequentially?: boolean
+
   page1Budget?: number
   subsequentBudget?: number
   minMeaningfulPageHeight?: number
@@ -1076,7 +1086,7 @@ export function paginateMathTasks(
       const fitCount = findFittingItemCount(remainingTask, remainingBudgetOnPage, false)
 
       let shouldSplitInFall2a = fitCount > 0
-      if (shouldSplitInFall2a && i === allTasks.length - 1 && taskH <= SUBSEQUENT_BUDGET) {
+      if (!options.fillPagesSequentially && shouldSplitInFall2a && i === allTasks.length - 1 && taskH <= SUBSEQUENT_BUDGET) {
         const remSlice = createTaskSlice(remainingTask, fitCount, remainingTask.items.length, true)
         const remH = estimateMathTaskHeight(remSlice)
         if (currentHeight >= MIN_PAGE_HEIGHT && remH < Math.min(MIN_PAGE_HEIGHT, 440)) {
@@ -1150,49 +1160,16 @@ export function paginateMathTasks(
     resultPages.push(currentPage)
   }
 
-  // Im 2-Seiten-Modus:
-  // 1) Eine einzelne Seite wird NUR dann auf 2 Seiten aufgeteilt, wenn beide Seiten
-  //    dadurch sinnvoll gefüllt sind (>= MIN_PAGE_HEIGHT). Eine normal gefüllte Einzel-A4-Seite
-  //    (<= 900px) wird nicht mehr pauschal nach Blockanzahl in zwei halbleere Seiten zerschnitten.
-  if (isTwoPageMode && resultPages.length === 1 && resultPages[0].length > 1) {
-    const singlePageTasks = resultPages[0]
-    const totalH = estimateMathPageHeight(singlePageTasks)
-    if (totalH >= MIN_PAGE_HEIGHT * 2) {
-      let bestSplitIdx = -1
-      let bestDiff = Infinity
-      for (let splitIdx = 1; splitIdx < singlePageTasks.length; splitIdx++) {
-        const p1 = singlePageTasks.slice(0, splitIdx)
-        const p2 = singlePageTasks.slice(splitIdx)
-        const h1 = estimateMathPageHeight(p1)
-        const h2 = estimateMathPageHeight(p2)
-        if (
-          h1 >= MIN_PAGE_HEIGHT &&
-          h2 >= MIN_PAGE_HEIGHT &&
-          h1 <= PAGE1_BUDGET &&
-          h2 <= SUBSEQUENT_BUDGET
-        ) {
-          const diff = Math.abs(h1 - h2)
-          if (diff < bestDiff) {
-            bestDiff = diff
-            bestSplitIdx = splitIdx
-          }
-        }
-      }
-      if (bestSplitIdx > 0) {
-        return [
-          singlePageTasks.slice(0, bestSplitIdx),
-          singlePageTasks.slice(bestSplitIdx),
-        ]
-      }
-    }
-  }
+  // Additional pages are created only by actual overflow, never by the mode alone.
 
-  // 2) Rückwärts gerichteter Ausgleich über alle benachbarten Seitenpaare
+  // Optional backward balancing for legacy callers; the interactive preview
+  // fills pages sequentially instead of moving already fitting rows away.
+  // Rückwärts gerichteter Ausgleich über alle benachbarten Seitenpaare
   //    (verhindert fast leere Restseiten am Ende mehrseitiger Blätter, sowohl durch
   //    Verschieben ganzer Aufgabenblöcke als auch durch zeilenbündige Teilung mehrzeiliger
   //    teilbarer Blöcke unter Wahrung von Reihenfolge, Lösungszuordnung und Abschnittstiteln).
-  if (resultPages.length >= 2) {
-    return rebalanceMathPages(
+  if (!options.fillPagesSequentially && resultPages.length >= 2) {
+      return rebalanceMathPages(
       resultPages,
       PAGE1_BUDGET,
       SUBSEQUENT_BUDGET,
@@ -1358,6 +1335,8 @@ export function measureMathTaskHeightWithSnapshot(
       : Math.min(26, baseHeaderH)
   const headerH = Math.max(16, (isCont ? contHeaderH : baseHeaderH) - stageHeaderSaved)
 
+  const sizedGraphics = supportsTaskGraphicSize(task.type || '')
+  if (sizedGraphics && targetCount === measuredItemCount && !isCont) return Math.ceil(measured.totalHeightPx)
   const individualHeights = measured.itemHeightsByPrefixPx
   if (individualHeights && task.items.length) {
     const heights = task.items.slice(0, targetCount).map((item, index) => {
@@ -1366,6 +1345,13 @@ export function measureMathTaskHeightWithSnapshot(
       return prefix ? individualHeights[prefix] : undefined
     })
     if (heights.length === targetCount && heights.every(height => typeof height === 'number' && height > 0)) {
+      if (task.rowDensity || sizedGraphics) {
+        const columns = getMathTaskGridCols(task)
+        let rowsHeight = 0
+        for (let i = 0; i < heights.length; i += columns) rowsHeight += Math.max(...heights.slice(i, i + columns) as number[])
+        const graphicSpacing = sizedGraphics ? 12 + Math.max(0, Math.ceil(heights.length / columns) - 1) * 12 : 0
+        return Math.ceil(headerH + rowsHeight + graphicSpacing)
+      }
       return Math.ceil(headerH + heights.reduce<number>((sum, height) => sum + (height || 0), 0))
     }
   }
@@ -1714,7 +1700,7 @@ export function reflowMathPagesFromMeasurements(
       )
 
       let shouldSplitInFall2a = fitCount > 0
-      if (shouldSplitInFall2a && i === allTasks.length - 1 && taskH <= SUBSEQUENT_BUDGET) {
+      if (!options.fillPagesSequentially && shouldSplitInFall2a && i === allTasks.length - 1 && taskH <= SUBSEQUENT_BUDGET) {
         const remSlice = createTaskSlice(remainingTask, fitCount, remainingTask.items.length, true)
         const remH = measureMathTaskHeightWithSnapshot(
           remSlice,
@@ -1807,45 +1793,10 @@ export function reflowMathPagesFromMeasurements(
     resultPages.push(currentPage)
   }
 
-  if (isTwoPageMode && resultPages.length === 1 && resultPages[0].length > 1) {
-    const singlePageTasks = resultPages[0]
-    const totalH = measureMathPageHeightWithSnapshot(
-      singlePageTasks,
-      snapshot,
-      compactionStage
-    )
-    if (totalH >= MIN_PAGE_HEIGHT * 2) {
-      let bestSplitIdx = -1
-      let bestDiff = Infinity
-      for (let splitIdx = 1; splitIdx < singlePageTasks.length; splitIdx++) {
-        const p1 = singlePageTasks.slice(0, splitIdx)
-        const p2 = singlePageTasks.slice(splitIdx)
-        const h1 = measureMathPageHeightWithSnapshot(p1, snapshot, compactionStage)
-        const h2 = measureMathPageHeightWithSnapshot(p2, snapshot, compactionStage)
-        if (
-          h1 >= MIN_PAGE_HEIGHT &&
-          h2 >= MIN_PAGE_HEIGHT &&
-          h1 <= PAGE1_BUDGET &&
-          h2 <= SUBSEQUENT_BUDGET
-        ) {
-          const diff = Math.abs(h1 - h2)
-          if (diff < bestDiff) {
-            bestDiff = diff
-            bestSplitIdx = splitIdx
-          }
-        }
-      }
-      if (bestSplitIdx > 0) {
-        return [
-          singlePageTasks.slice(0, bestSplitIdx),
-          singlePageTasks.slice(bestSplitIdx),
-        ]
-      }
-    }
-  }
+  // Additional pages are created only by actual overflow, never by the mode alone.
 
-  if (resultPages.length >= 2) {
-    return rebalanceMathPagesWithSnapshot(
+  if (!options.fillPagesSequentially && resultPages.length >= 2) {
+      return rebalanceMathPagesWithSnapshot(
       resultPages,
       PAGE1_BUDGET,
       SUBSEQUENT_BUDGET,
@@ -2049,6 +2000,7 @@ export function inspectMathWorksheetLayout(
     subsequentBudget: subsequentBudgetPx,
     taskGap: taskGapPx,
   } = resolveMathBudgetsFromSnapshot(snapshot, optionsObj, chosenStage)
+
 
   const pageHeightsPx = chosenPages.map((page) =>
     measureMathPageHeightWithSnapshot(page, snapshot, chosenStage)

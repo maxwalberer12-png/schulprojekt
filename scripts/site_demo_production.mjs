@@ -1,0 +1,8 @@
+import fs from 'node:fs';import path from 'node:path';import {spawn,spawnSync} from 'node:child_process';
+const out='C:/Users/maxwa/AppData/Local/hermes/cache/scratch/site-demo-production';fs.mkdirSync(out,{recursive:true});
+const kill=pid=>spawnSync('taskkill',['/PID',String(pid),'/T','/F'],{stdio:'ignore'});
+const run=(args,env={})=>new Promise((r,j)=>{const p=spawn(process.execPath,args,{env:{...process.env,...env},stdio:'inherit'});p.on('error',j);p.on('exit',code=>code===0?r():j(Error(args.join(' ')+' exit '+code)))});
+const ready=async url=>{for(let i=0;i<180;i++){try{if((await fetch(url,{signal:AbortSignal.timeout(2000)})).status===200)return}catch{}await new Promise(r=>setTimeout(r,500))}throw Error('No HTTP 200 '+url)};
+const pid=Number(process.env.SITE_DEV_PID);if(!Number.isSafeInteger(pid)||pid<=0)throw Error('Set verified project dev parent SITE_DEV_PID');let prod;
+try{kill(pid);await run(['node_modules/next/dist/bin/next','build']);const log=fs.openSync(path.join(out,'production.log'),'w');prod=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','3210'],{stdio:['ignore',log,log]});fs.closeSync(log);await ready('http://localhost:3210');await run(['tests/site_demo.test.mjs'],{QA_BASE_URL:'http://localhost:3210',DEMO_EVIDENCE:out});
+}finally{if(prod?.pid)kill(prod.pid);const log=fs.openSync(path.join(out,'dev-restarted.log'),'w');const dev=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','-p','3000'],{detached:true,stdio:['ignore',log,log]});fs.closeSync(log);dev.unref();await ready('http://localhost:3000');console.log('Restored localhost:3000 HTTP 200; dev PID '+dev.pid)}

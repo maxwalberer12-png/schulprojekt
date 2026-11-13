@@ -1,4 +1,5 @@
 'use client'
+import { BasicTablesBlock } from './BasicTablesBlock'
 import { renderLocalLanguageTask } from '../englisch/LocalLanguageTaskDispatcher'
 import { isLocalLanguageType } from '../../lib/generators/englisch/localTaskContract'
 import { renderHsuTask } from '../sachunterricht/HsuTaskDispatcher'
@@ -64,6 +65,11 @@ import { FuturZeitstufen4Section } from '@/components/deutsch/klasse4/FuturZeits
 import { AdjektiveSteigern4Section } from '@/components/deutsch/klasse4/AdjektiveSteigern4Section'
 import { PronomenPraepositionen4Section } from '@/components/deutsch/klasse4/PronomenPraepositionen4Section'
 import { Lesetext4KlasseSection } from '@/components/deutsch/klasse4/Lesetext4KlasseSection'
+import { rowDensityChoices } from '@/lib/taskRowDensity'
+import { supportsTaskGraphicSize } from '@/lib/taskGraphicSize'
+import { SizedArithmeticGraphics } from './SizedArithmeticGraphics'
+import { decorateTaskGraphics } from './StyledInstructionalGraphics'
+import { supportsTaskGraphicStyle } from '@/lib/taskGraphicStyle'
 import type { ComponentType } from 'react'
 import type { DeutschRenderOptions } from '@/components/ArbeitsblattPreviewTypes'
 import { renderWorksheetItem, renderSolutionItem } from "./items/WorksheetItemRenderers"
@@ -4316,6 +4322,19 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if (supportsTaskGraphicSize(task.type || '')) return <SizedArithmeticGraphics task={task} colorMode={colorMode} solution={isSolution} />
+  if (task.type?.startsWith('basic_')) return <BasicTablesBlock task={task} solution={isSolution} />
+  if (task.rowDensity && rowDensityChoices(task.type || '').includes(task.rowDensity)) {
+    return <div className="grid gap-3 my-1.5" data-row-density={task.rowDensity} data-density-graphic="true" style={{ gridTemplateColumns: `repeat(${task.rowDensity}, minmax(0, 1fr))` }}>
+      {task.items.map((_, index) => {
+        const single = { ...workGridSingleTask(task, index), graphicStyleKeys: task.graphicStyleKeys?.slice(index, index + 1), rowDensity: undefined, paginationGridCols: 1 }
+        return <div key={index} data-density-item data-math-measure-item={workGridPrefix(task, index)} className="min-w-0 break-inside-avoid">
+          {renderMathTask(single, colorMode, isSolution, deutschOptions)}
+          {workGridRows(task, index) > 0 && <MathWorkGrid rows={workGridRows(task, index)} />}
+        </div>
+      })}
+    </div>
+  }
   if (isLocalLanguageType(task.type)) return renderLocalLanguageTask(task,colorMode,isSolution)
   const hsu = renderHsuTask(task, colorMode, isSolution)
   if (hsu) return hsu
@@ -4325,7 +4344,6 @@ export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', i
     {renderStudentTask(workGridSingleTask(task, index), colorMode)}
     <MathWorkGrid rows={workGridRows(task, index)} />
   </div>)}</div>
-  return isSolution ? renderSolutionTask(task, colorMode) : renderStudentTask(task, colorMode)
+  const content = isSolution ? renderSolutionTask(task, colorMode) : renderStudentTask(task, colorMode)
+  return supportsTaskGraphicStyle(task.type || '') ? decorateTaskGraphics(content, task, colorMode) : content
 }
-
-

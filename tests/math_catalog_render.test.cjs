@@ -40,7 +40,7 @@ try {
       const max = getMathTaskMaxCount(topic.klasse, type, 'ui', topic.id);
       for (const count of new Set([1, max])) {
         const label = `${topic.id}/${type}/n${count}`;
-        const data = generateUniversalMathArbeitsblatt({
+        const data = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},
           grade: topic.klasse, thema: topic.id, selectedTaskTypes: [type],
           taskCounts: { [type]: count },
         });

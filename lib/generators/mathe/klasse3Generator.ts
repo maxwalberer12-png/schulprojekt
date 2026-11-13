@@ -1260,39 +1260,7 @@ export function generateWuerfelgebaeudeTask(count = 2): GeneratedTask {
   }
 }
 
-export function generateAchsensymmetrieK3Task(count = 2): GeneratedTask {
-  // Verwendet die bestehende bewährte Achsensymmetrie-Komponente am 8x8 Gitternetz
-  return {
-    id: 1,
-    type: 'achsensymmetrie',
-    title: 'Achsensymmetrie (am Gitternetz)',
-    instruction:
-      'Spiegle die gezeichnete Figur an der roten Spiegelachse und vervollständige das symmetrische Bild.',
-    items: [
-      {
-        prefix: 'a)',
-        axisCol: 4,
-        points: [
-          { x: 1, y: 1 },
-          { x: 3, y: 1 },
-          { x: 3, y: 5 },
-          { x: 1, y: 4 },
-        ],
-      },
-      {
-        prefix: 'b)',
-        axisCol: 4,
-        points: [
-          { x: 2, y: 2 },
-          { x: 3, y: 1 },
-          { x: 3, y: 6 },
-          { x: 1, y: 6 },
-        ],
-      },
-    ].slice(0, count),
-    solutionItems: ['a) Gespiegelt an Achse Spalte 4', 'b) Gespiegelt an Achse Spalte 4'].slice(0, count),
-  }
-}
+export { generateAchsensymmetrieK3Task } from './achsensymmetrieK3Generator'
 
 export interface RechtWinkelItemData {
   prefix: string

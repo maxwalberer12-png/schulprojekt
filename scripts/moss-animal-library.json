@@ -1,0 +1,21 @@
+{
+  "output": "scratch/moss-animal-library",
+  "seedBase": 10112100,
+  "subjects": [
+    ["11-katze", "Katze", "one single friendly ginger domestic cat sitting, full body, exactly four anatomically natural legs and one long tail, two triangular ears, simple kind face"],
+    ["12-hund", "Hund", "one single friendly small brown dog sitting in three quarter view, floppy ears, full body, anatomically natural four legs and one tail, no collar or accessories"],
+    ["13-hase", "Hase", "one single brown rabbit sitting in side three quarter view, full body, two long ears, one small round tail, natural rabbit anatomy, no food or accessories"],
+    ["14-fuchs", "Fuchs", "one single red fox sitting in three quarter view, full body, two pointed ears, natural four legs and exactly one bushy tail with white tip, white chest, no accessories"],
+    ["15-igel", "Igel", "one single European brown hedgehog seen from the side, complete body with short dark brown spines, short pointed snout, one visible black eye, four short natural legs, no food or accessories"],
+    ["16-eichhoernchen", "Eichhörnchen", "one single red squirrel sitting in side three quarter view, full body, one large bushy curled tail, two tufted ears, small empty forepaws, no acorn, no nuts or accessories"],
+    ["17-eule", "Eule", "one single friendly brown owl standing upright, full body frontal view, two natural folded wings, two feet, round eyes, no glasses, no book, no branch or accessories"],
+    ["18-frosch", "Frosch", "one single green frog sitting, full body in front three quarter view, exactly four naturally arranged frog legs, two large eyes, friendly simple natural face, no lily pad or accessories"],
+    ["19-schildkroete", "Schildkröte", "one single green land tortoise walking in side three quarter view, full body, one domed olive brown shell with simple scute pattern, four short legs, one head and one short tail, no accessories"],
+    ["20-fisch", "Fisch", "one single orange goldfish in strict side view, full body, one visible eye, one fan shaped tail, natural fins, no water, no bubbles, no aquarium or accessories"],
+    ["21-biene", "Biene", "one single honey bee in side three quarter view, one head, one thorax and one yellow black striped abdomen, six short legs attached to the thorax, two antennae, translucent light blue wings, natural recognizable insect proportions, no face decoration, no flower, no honey or accessories"],
+    ["22-marienkaefer", "Marienkäfer", "one single seven spot ladybird beetle viewed from above, one oval red pair of closed wing covers with seven black spots, small black head, six short black legs, exactly two short antennae, no flower, no leaf or accessories"],
+    ["23-sonnenblume", "Sonnenblume", "one single sunflower plant with one yellow flower head, brown center, one green stem and two green leaves, full plant visible, no roots, no soil, no flowerpot, no watering can or accessories"],
+    ["24-karotte", "Karotte", "one single orange carrot with a small attached natural green leafy top, complete carrot visible, diagonal orientation, simple root silhouette, no soil or accessories"],
+    ["25-buch", "Buch", "one single closed red hardcover school book in three quarter view with a cream page block visible, completely blank red cover and blank spine, no symbols, no lettering, no bookmark or accessories"]
+  ]
+}

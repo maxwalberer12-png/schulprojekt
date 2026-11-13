@@ -13,7 +13,7 @@ export function generateMultiplicationReasoning(count: number, mode: MathDemandM
   for (let i = 0; i < Math.max(1, Math.min(24, Math.floor(count) || 1)); i++) {
     const level = mode === 'mixed' ? levels[i % 3] : mode, slot = counters[level]++
     const factor = division ? 2 + Math.floor(Math.random() * 9) : [2, 5, 10][slot % 3]
-    const groups = level === 'AB_I' && slot % 4 === 0 ? 0 : 2 + Math.floor(Math.random() * 8), product = factor * groups
+    const groups = 2 + Math.floor(Math.random() * 8), product = factor * groups
     const item: ReasoningItem<MultiplicationData> = { prefix: `${String.fromCharCode(97 + i)})`, level, variant: '', prompt: '', lines: [], solution: '', space: level === 'AB_I' ? 0 : 144, data: { factor, groups, product } }
     if (level === 'AB_I') {
       item.variant = division ? 'divide' : 'multiply'
@@ -51,14 +51,14 @@ export function generateMultiplicationReasoning(count: number, mode: MathDemandM
     } else if (slot % 2 === 0) {
       const target = division ? [12, 18, 24, 36][Math.floor(Math.random() * 4)] : [10, 20, 30, 40][Math.floor(Math.random() * 4)]
       const pairs: string[] = []
-      for (let a = division ? 1 : 0; a <= 10; a++) for (let b = 0; b <= 10; b++) if (a * b === target && (division || [2, 5, 10].includes(a))) pairs.push(division ? `${target} : ${a} = ${b}` : `${a} · ${b} = ${target}`)
+      for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) if (a * b === target && (division || [2, 5, 10].includes(a))) pairs.push(division ? `${target} : ${a} = ${b}` : `${a} · ${b} = ${target}`)
       item.variant = 'allFacts'; item.data.target = target; item.space = 208
-      item.prompt = division ? `Finde alle Aufgaben ${target} : □ = □, bei denen die beiden gesuchten Zahlen ganze Zahlen von 1 bis 10 sind. Es darf kein Rest bleiben. Ordne deine Versuche und erkläre, warum keine passende Aufgabe fehlt.` : `Finde alle Malaufgaben mit Ergebnis ${target}. Die erste Zahl darf nur 2, 5 oder 10 sein; die zweite Zahl muss zwischen 0 und 10 liegen. Ordne deine Aufgaben und erkläre, warum keine fehlt.`
-      item.solution = `Alle Aufgaben: ${pairs.join('; ')}. ${division ? 'Prüfe jeden möglichen Teiler von 1 bis 10 und behalte nur Aufgaben ohne Rest mit Ergebnis höchstens 10.' : 'Prüfe die drei erlaubten ersten Zahlen 2, 5 und 10. Behalte nur ganzzahlige zweite Zahlen zwischen 0 und 10.'} Andere vollständige Ordnungen und nachvollziehbare Begründungen gelten.`
+      item.prompt = division ? `Finde alle Aufgaben ${target} : □ = □, bei denen die beiden gesuchten Zahlen ganze Zahlen von 1 bis 10 sind. Es darf kein Rest bleiben. Ordne deine Versuche und erkläre, warum keine passende Aufgabe fehlt.` : `Finde alle Malaufgaben mit Ergebnis ${target}. Die erste Zahl darf nur 2, 5 oder 10 sein; die zweite Zahl muss zwischen 1 und 10 liegen. Ordne deine Aufgaben und erkläre, warum keine fehlt.`
+      item.solution = `Alle Aufgaben: ${pairs.join('; ')}. ${division ? 'Prüfe jeden möglichen Teiler von 1 bis 10 und behalte nur Aufgaben ohne Rest mit Ergebnis höchstens 10.' : 'Prüfe die drei erlaubten ersten Zahlen 2, 5 und 10. Behalte nur ganzzahlige zweite Zahlen zwischen 1 und 10.'} Andere vollständige Ordnungen und nachvollziehbare Begründungen gelten.`
     } else {
       item.variant = 'doubleClaim'; item.space = 208
-      item.prompt = division ? 'Behauptung: Wenn ich bei einer Geteiltaufgabe die erste Zahl und den Teiler verdopple, bleibt das Ergebnis gleich. Prüfe mit zwei eigenen Beispielen ohne Rest, mit Zahlen bis 100 und einem Teiler bis 10. Begründe mit gleich großen Gruppen. Der Teiler darf nie 0 sein.' : 'Behauptung: Wenn ich bei einer Malaufgabe die zweite Zahl verdopple, verdoppelt sich das Ergebnis. Prüfe mit zwei verschiedenen Aufgaben aus der 2er-, 5er- oder 10er-Reihe. Die zweite Zahl soll vor und nach dem Verdoppeln zwischen 0 und 10 liegen. Begründe mit Gruppen oder einer Zeichnung.'
-      item.solution = division ? 'Die Regel gilt. Beispiele: 12 : 2 = 6 und 24 : 4 = 6; 15 : 3 = 5 und 30 : 6 = 5. Doppelt so viele Plättchen auf doppelt so viele gleich große Gruppen verteilt ergeben gleich viele je Gruppe. Andere zwei zulässige Beispiele gelten. Beispiele allein ersetzen die Begründung nicht.' : 'Die Regel gilt. Beispiele: 2 · 3 = 6 und 2 · 6 = 12; 5 · 4 = 20 und 5 · 8 = 40. Doppelt so viele gleich große Gruppen ergeben die doppelte Gesamtmenge. Andere zwei zulässige Beispiele gelten, auch solche mit 0. Beispiele allein ersetzen die Begründung nicht.'
+      item.prompt = division ? 'Behauptung: Wenn ich bei einer Geteiltaufgabe die erste Zahl und den Teiler verdopple, bleibt das Ergebnis gleich. Prüfe mit zwei eigenen Beispielen ohne Rest, mit Zahlen bis 100 und einem Teiler bis 10. Begründe mit gleich großen Gruppen. Der Teiler darf nie 0 sein.' : 'Behauptung: Wenn ich bei einer Malaufgabe die zweite Zahl verdopple, verdoppelt sich das Ergebnis. Prüfe mit zwei verschiedenen Aufgaben aus der 2er-, 5er- oder 10er-Reihe. Die zweite Zahl soll vor und nach dem Verdoppeln zwischen 1 und 10 liegen. Begründe mit Gruppen oder einer Zeichnung.'
+      item.solution = division ? 'Die Regel gilt. Beispiele: 12 : 2 = 6 und 24 : 4 = 6; 15 : 3 = 5 und 30 : 6 = 5. Doppelt so viele Plättchen auf doppelt so viele gleich große Gruppen verteilt ergeben gleich viele je Gruppe. Andere zwei zulässige Beispiele gelten. Beispiele allein ersetzen die Begründung nicht.' : 'Die Regel gilt. Beispiele: 2 · 3 = 6 und 2 · 6 = 12; 5 · 4 = 20 und 5 · 8 = 40. Doppelt so viele gleich große Gruppen ergeben die doppelte Gesamtmenge. Andere zwei zulässige Beispiele gelten. Beispiele allein ersetzen die Begründung nicht.'
     }
     items.push(item)
   }

@@ -3,10 +3,10 @@
 export function ArbeitsblattPrintStyles() {
   return (
 <style jsx global>{`
-        #arbeitsblatt-print-area[data-math-sheet="true"] { position: relative; --math-gap: 12px; min-width: 794px; width: 794px; flex-shrink: 0; align-self: flex-start; margin: 0 auto; }
-        #arbeitsblatt-print-area[data-math-compaction-stage="1"] { --math-gap: 8px; }
-        #arbeitsblatt-print-area[data-math-compaction-stage="2"] { --math-gap: 6px; }
-        #arbeitsblatt-print-area[data-math-sheet="true"] .arbeitsblatt-page {
+        :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-sheet="true"] { position: relative; --math-gap: 12px; min-width: 794px; width: 794px; flex-shrink: 0; align-self: flex-start; margin: 0 auto; }
+        :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-compaction-stage="1"] { --math-gap: 8px; }
+        :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-compaction-stage="2"] { --math-gap: 6px; }
+        :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-sheet="true"] .arbeitsblatt-page {
           width: 794px !important; min-width: 794px; max-width: 794px !important;
           height: 1122px; min-height: 1122px; box-sizing: border-box;
           padding: 38px 45.5px 44px; border: 0; outline: 1px solid #d1d5db;
@@ -16,6 +16,16 @@ export function ArbeitsblattPrintStyles() {
         .math-scope .arbeitsblatt-footer { flex-shrink: 0; margin-top: 8px !important; padding-top: 6px !important; }
         .math-scope .math-task-stack { display: flex; flex-direction: column; gap: var(--math-gap); }
         .math-scope .math-task-stack > .task-block { margin-top: 0 !important; margin-bottom: 0 !important; display: flow-root; }
+        .math-scope .task-block[data-pagination-grid-cols] > .grid:not([data-row-density]) { grid-template-columns: repeat(var(--pagination-grid-cols), minmax(0, 1fr)) !important; }
+        .math-scope [data-row-density] > * { min-width: 0; }
+        .math-scope [data-density-item] * { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+        .math-scope [data-density-item] [class~="flex"] { flex-wrap: wrap !important; min-width: 0; }
+        .math-scope [data-density-item] > .grid > * { width: 100%; min-width: 0; }
+        .math-scope [data-density-item] > .grid { grid-template-columns: minmax(0, 1fr) !important; }
+        .math-scope [data-density-graphic="true"] > * { width: 100%; justify-self: stretch; }
+        .math-scope [data-density-graphic="true"] svg:not([data-work-grid-rows]) { width: 100% !important; height: auto !important; max-width: 100% !important; max-height: 680px !important; }
+        .math-scope [data-task-graphic-frame] > * { width: 100%; }
+        .math-scope [data-task-graphic-frame] svg { width: 100% !important; height: auto !important; max-width: 100% !important; }
         .math-scope [data-task-header], .math-scope [data-math-page-chrome] { display: flow-root; }
         .math-scope [class~="sm:col-span-2"] { grid-column:span 2 / span 2 !important; }
         .math-scope [class~="sm:flex-nowrap"] { flex-wrap:nowrap !important; }
@@ -97,7 +107,7 @@ export function ArbeitsblattPrintStyles() {
             margin: 0 !important;
             padding: 0 !important;
           }
-          #arbeitsblatt-print-area {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) {
             position: static !important;
             left: auto !important;
             top: auto !important;
@@ -115,7 +125,7 @@ export function ArbeitsblattPrintStyles() {
             background: transparent !important;
           }
           .arbeitsblatt-page {
-            position: static !important;
+            position: relative !important;
             visibility: visible !important;
             pointer-events: auto !important;
             box-shadow: none !important;
@@ -132,14 +142,14 @@ export function ArbeitsblattPrintStyles() {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
-          #arbeitsblatt-print-area[data-math-sheet="true"] {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-sheet="true"] {
             display: block !important;
             width: 703px !important;
             min-width: 703px;
             max-width: 703px !important;
             margin: 0 auto !important;
           }
-          #arbeitsblatt-print-area[data-math-sheet="true"] .arbeitsblatt-page {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-sheet="true"] .arbeitsblatt-page {
             width: 703px !important;
             min-width: 703px;
             max-width: 703px !important;
@@ -158,17 +168,17 @@ export function ArbeitsblattPrintStyles() {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
-          #arbeitsblatt-print-area .arbeitsblatt-page.math-measure-only,
-          #arbeitsblatt-print-area .arbeitsblatt-page.hidden,
-          #arbeitsblatt-print-area[data-math-sheet="true"] .math-measure-only {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) .arbeitsblatt-page.math-measure-only,
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) .arbeitsblatt-page.hidden,
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-sheet="true"] .math-measure-only {
             display: none !important;
             break-before: auto !important;
             page-break-before: auto !important;
           }
-          #arbeitsblatt-print-area[data-math-print-ready="false"] .arbeitsblatt-page {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-print-ready="false"] .arbeitsblatt-page {
             display: none !important;
           }
-          #arbeitsblatt-print-area[data-math-print-ready="false"]::before {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-print-ready="false"]::before {
             content: "Druck noch nicht freigegeben. Bitte zur Vorschau zurückkehren und den Aufgabenumfang oder Seitenmodus prüfen.";
             display: block;
             visibility: visible;
@@ -180,14 +190,14 @@ export function ArbeitsblattPrintStyles() {
             padding-top: 0 !important;
           }
           /* Multi-page visibility in print: force visible regardless of screen-hidden */
-          #arbeitsblatt-print-area .arbeitsblatt-page[data-screen-hidden="true"] {
-            position: static !important;
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) .arbeitsblatt-page[data-screen-hidden="true"] {
+            position: relative !important;
             visibility: visible !important;
             pointer-events: auto !important;
           }
           /* Enforce view visibility contract in print */
-          #arbeitsblatt-print-area[data-math-print-both="false"][data-math-active-view="student"] .arbeitsblatt-page[data-math-view="solution"],
-          #arbeitsblatt-print-area[data-math-print-both="false"][data-math-active-view="solution"] .arbeitsblatt-page[data-math-view="student"] {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-print-both="false"][data-math-active-view="student"] .arbeitsblatt-page[data-math-view="solution"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-print-both="false"][data-math-active-view="solution"] .arbeitsblatt-page[data-math-view="student"] {
             display: none !important;
           }
           /* Suppress unwanted print artifacts */
@@ -203,22 +213,22 @@ export function ArbeitsblattPrintStyles() {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
-          #arbeitsblatt-print-area[data-math-sheet="true"] .arbeitsblatt-footer,
-          #arbeitsblatt-print-area.is-math-sheet .arbeitsblatt-footer,
-          #arbeitsblatt-print-area.math-scope .arbeitsblatt-footer {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-math-sheet="true"] .arbeitsblatt-footer,
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]).is-math-sheet .arbeitsblatt-footer,
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]).math-scope .arbeitsblatt-footer {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
             margin-top: 8px !important;
             padding-top: 6px !important;
           }
           /* Neutralize interactive hover/focus rings on contenteditable */
-          #arbeitsblatt-print-area [contenteditable] {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [contenteditable] {
             outline: none !important;
             box-shadow: none !important;
             background: transparent !important;
           }
           /* Isolate the worksheet from fixed-height/overflow-hidden app ancestors. */
-          body:has(#arbeitsblatt-print-area) *:has(#arbeitsblatt-print-area) {
+          body:has(:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])) *:has(:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])) {
             display: block !important;
             position: static !important;
             width: auto !important;
@@ -232,85 +242,101 @@ export function ArbeitsblattPrintStyles() {
             padding: 0 !important;
             transform: none !important;
           }
-          body:has(#arbeitsblatt-print-area) *:not(#arbeitsblatt-print-area):not(#arbeitsblatt-print-area *):not(:has(#arbeitsblatt-print-area)) {
+          body:has(:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])) *:not(:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])):not(:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) *):not(:has(:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]))) {
             display: none !important;
           }
           /* Scoped B/W print styles for TASK-007A */
-          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page,
-          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page * {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page,
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page * {
             color: #000000 !important;
             text-decoration-color: #000000 !important;
             border-color: #222222 !important;
           }
           /* SVG artwork keeps its fill/stroke distinctions; only hue is removed. */
-          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page svg {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page svg {
             filter: grayscale(1);
           }
-          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page svg text {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page svg text {
             fill: #000000 !important;
           }
+          /* Styled arithmetic containers use native neutral vector paint in B/W.
+             Keep classic output unchanged; never distort measurement SVGs. */
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-graphic-style]:not([data-graphic-style="classic"]) svg {
+            filter: none;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-graphic-style]:not([data-graphic-style="classic"]) svg [stroke] {
+            stroke: #222222;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-graphic-style]:not([data-graphic-style="classic"]) svg:not([data-illustrated-object]) :is(rect, path, polygon)[fill]:not([fill="none"]) {
+            fill: #ffffff;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-graphic-style]:not([data-graphic-style="classic"]) svg circle[fill="#334155"] { fill: #333333; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-graphic-style]:not([data-graphic-style="classic"]) svg circle[fill="#cbd5e1"] { fill: #cccccc; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-graphic-style-type="rechendreiecke"]:not([data-graphic-style="classic"]) svg circle[fill="#eff6ff"] { fill: #ffffff; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-illustrated-object] [data-instructional-core] path[fill="#f1f5f9"] { fill: #f1f1f1; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-illustrated-object] [data-instructional-core] [fill="#eff6ff"] { fill: #ffffff; }
           /* Puzzle SVGs have an exclusively neutral palette already. Preserve searchable
              vector text instead of rasterizing their letters through a grayscale filter. */
-          #arbeitsblatt-print-area[data-color-mode="bw"] .arbeitsblatt-page [data-local-puzzle] svg {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .arbeitsblatt-page [data-local-puzzle] svg {
             filter: none;
           }
           /* Neutralize tinted UI grays without erasing light/dark task fills. */
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-50"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-50"] { background-color: #fafafa !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-100"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-100"] { background-color: #f5f5f5 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-200"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-200"] { background-color: #e5e5e5 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-300"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-300"] { background-color: #d4d4d4 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-400"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-400"] { background-color: #a3a3a3 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-500"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-500"] { background-color: #737373 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-600"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-600"] { background-color: #525252 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-700"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-700"] { background-color: #404040 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-800"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-800"] { background-color: #262626 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-900"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-900"] { background-color: #171717 !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-slate-950"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-gray-950"] { background-color: #0a0a0a !important; }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-emerald-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-blue-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-green-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-teal-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-cyan-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-indigo-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-purple-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-violet-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-amber-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-yellow-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-red-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-orange-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-pink-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="bg-rose-"] {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-50"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-50"] { background-color: #fafafa !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-100"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-100"] { background-color: #f5f5f5 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-200"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-200"] { background-color: #e5e5e5 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-300"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-300"] { background-color: #d4d4d4 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-400"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-400"] { background-color: #a3a3a3 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-500"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-500"] { background-color: #737373 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-600"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-600"] { background-color: #525252 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-700"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-700"] { background-color: #404040 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-800"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-800"] { background-color: #262626 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-900"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-900"] { background-color: #171717 !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-950"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-950"] { background-color: #0a0a0a !important; }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-emerald-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-blue-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-green-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-teal-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-cyan-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-indigo-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-purple-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-violet-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-amber-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-yellow-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-red-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-orange-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-pink-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-rose-"] {
             background-color: #ffffff !important;
           }
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-emerald-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-blue-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-green-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-teal-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-cyan-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-indigo-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-purple-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-violet-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-amber-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-yellow-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-red-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-orange-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-pink-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-rose-"],
-          #arbeitsblatt-print-area[data-color-mode="bw"] [class*="border-slate-"] {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-emerald-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-blue-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-green-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-teal-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-cyan-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-indigo-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-purple-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-violet-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-amber-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-yellow-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-red-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-orange-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-pink-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-rose-"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="border-slate-"] {
             border-color: #000000 !important;
           }
-          #arbeitsblatt-print-area[data-color-mode="bw"] .task-illustration {
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] .task-illustration {
             filter: grayscale(100%) !important;
             -webkit-filter: grayscale(100%) !important;
           }

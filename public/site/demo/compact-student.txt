@@ -1,0 +1,40 @@
+1. Rechenhäuser: Zahlen zerlegen
+Zerlege die Zahl im Dach. In jedem Stockwerk müssen beide Zahlen zusammen die Dachzahl ergeben.
+Schul-Assistent Grundschule · LehrplanPLUS
+Seite 1
+Zahlzerlegung & Verliebte Zahlen zur 10 (ZR 10)
+a)
+6
+2
+5
+4
+3
+b)
+7
+2
+4
+6
+3
+c)
+9
+2
+8
+7
+5
+d)
+5
+4
+2
+1
+e)
+10
+5
+7
+4
+1
+f)
+8
+6
+4
+7
+6

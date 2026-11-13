@@ -20,7 +20,7 @@ try {
       assert.equal(task.type, type); assert.equal(task.items.length, count); assert.equal(task.solutionItems.length, count)
       if (mode === 'mixed' && count >= 3) assert.equal(new Set(task.items.map(x => x.level)).size, 3)
       task.items.forEach((item, index) => {
-        assert([item.a, item.b, item.result].every(n => Number.isInteger(n) && n >= 0 && n <= 10))
+        assert([item.a, item.b, item.result].every(n => Number.isInteger(n) && n > 0 && n <= 10))
         assert.equal(item.result, calc(item.a, item.b, item.operation))
         if (mode !== 'mixed') assert.equal(item.level, mode)
         variants.add(item.variant)
@@ -50,7 +50,7 @@ try {
           assert(task.solutionItems[index].includes(truth ? 'ist richtig' : 'ist falsch'))
           assert.notDeepEqual(item.examples[0], item.examples[1])
           for (const e of item.examples) {
-            assert(Object.values(e).every(n => n >= 0 && n <= 10))
+            assert(Object.values(e).every(n => n > 0 && n <= 10))
             assert.equal(e.result, calc(e.a, e.b, item.operation))
             assert.equal(e.changedA - e.a, item.change); assert.equal(e.changedB - e.b, item.change)
             assert.equal(e.changedResult, calc(e.changedA, e.changedB, item.operation))
@@ -75,9 +75,7 @@ try {
       }
     }
     const mental = generateUniversalMathArbeitsblatt({ grade: 1, thema: topic, selectedTaskTypes: ['kopfrechnen'], tasksPerLevel: 6 }).tasks[0]
-    assert(/(?:0 \+ \d+|\d+ \+ 0) =/.test(mental.solutionItems[2]))
-    assert(/(\d+) - \1 = 0/.test(mental.solutionItems[3]))
-    assert(/\d+ - 0 =/.test(mental.solutionItems[5]))
+    assert(mental.solutionItems.every(solution => !/(?:\b0 [+-]|[+-] 0 =|= 0$)/.test(solution)), 'No forced zero cases')
     for (const solution of mental.solutionItems) {
       const m = solution.match(/\) (\d+) ([+-]) (\d+) = (\d+)/)
       assert(m); assert.equal(calc(+m[1], +m[3], m[2]), +m[4])
@@ -92,4 +90,4 @@ assert(!generateUniversalMathArbeitsblatt({ grade: 1, thema: topic }).tasks.some
 const cache = new Map(), sheet = mode => generateUniversalMathArbeitsblatt({ grade: 1, thema: topic, selectedTaskTypes: [type], demandMode: mode })
 updateWorksheet(sheet('AB_III'), cache)
 assert(updateWorksheet(sheet('AB_I'), cache).tasks[0].items.every(x => x.level === 'AB_I'))
-console.log(`Plus/minus AB checks passed: ${checked} items, ${allPairs} exhaustive claim checks; 200 seeds, all modes/counts, zero cases and rendering`)
+console.log(`Plus/minus AB checks passed: ${checked} items, ${allPairs} exhaustive claim checks; 200 seeds, all modes/counts, positive tasks and rendering`)

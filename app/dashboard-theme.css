@@ -1,0 +1,83 @@
+/* App chrome only. Worksheet/blank paper retain their original light palette.
+   Screen-only rules cannot affect the PDF/print contract. */
+@media screen {
+  [data-dashboard-theme="light"] {
+    color-scheme: light;
+    background-color: #f3ecdf;
+    --dashboard-muted-foreground: #736753;
+    --dashboard-panel: #faf6ee;
+    --dashboard-muted: #eee5d6;
+    --dashboard-border: #d9cfbe;
+  }
+  [data-dashboard-theme="light"] :is(.bg-white, [class*="bg-white/"], .bg-gray-50, .bg-slate-50, .bg-stone-50, .bg-zinc-50):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *) {
+    background-color: var(--dashboard-panel);
+  }
+  [data-dashboard-theme="light"] :is(.bg-gray-100, .bg-slate-100, .bg-stone-100, .bg-zinc-100, [class*="bg-slate-50/"], [class*="bg-gray-50/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *) {
+    background-color: var(--dashboard-muted);
+  }
+  [data-dashboard-theme="light"] :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100, .border-slate-200, .border-slate-300):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *) {
+    border-color: var(--dashboard-border);
+  }
+  [data-dashboard-theme="light"] :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *) {
+    background-color: #fffcf5;
+    border-color: var(--dashboard-border);
+  }
+  [data-dashboard-theme="light"] .preview-extras {
+    background-color: var(--dashboard-panel);
+    border-color: var(--dashboard-border);
+  }
+  [data-dashboard-theme="dark"] {
+    color-scheme: dark;
+    color: #e5edf8;
+    background-color: #0b1220;
+    --dashboard-muted-foreground: #b8c7da;
+    --dashboard-panel: #131e2e;
+    --dashboard-muted: #1c2a3d;
+    --dashboard-border: #3b4d65;
+  }
+
+  [data-dashboard-theme="dark"] :is(.bg-white, [class*="bg-white/"], .bg-gray-50, .bg-slate-50, .bg-stone-50, .bg-zinc-50):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4]) {
+    background-color: var(--dashboard-panel);
+  }
+  [data-dashboard-theme="dark"] :is(.bg-gray-100, .bg-slate-100, .bg-stone-100, .bg-zinc-100, [class*="bg-slate-50/"], [class*="bg-gray-50/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4]) {
+    background-color: var(--dashboard-muted);
+  }
+  [data-dashboard-theme="dark"] :is(.text-gray-800, .text-gray-900, .text-gray-950, .text-slate-800, .text-slate-900, .text-slate-950):not(.arbeitsblatt-page, .arbeitsblatt-page *) {
+    color: #eef3fb;
+  }
+  [data-dashboard-theme="dark"] :is(.text-gray-400, .text-gray-500, .text-gray-600, .text-gray-700, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700):not(.arbeitsblatt-page, .arbeitsblatt-page *) {
+    color: #b8c7da;
+  }
+  [data-dashboard-theme="dark"] :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100, .border-slate-200, .border-slate-300):not(.arbeitsblatt-page, .arbeitsblatt-page *) {
+    border-color: var(--dashboard-border);
+  }
+  [data-dashboard-theme="dark"] :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])):not(.arbeitsblatt-page, .arbeitsblatt-page *) {
+    color: #edf3fc;
+    background-color: #101c2c;
+    border-color: #526681;
+  }
+  [data-dashboard-theme="dark"] :is(input, textarea)::placeholder {
+    color: #94a8c2;
+  }
+  [data-dashboard-theme="dark"] :is(.bg-blue-50, .bg-blue-100, [class*="bg-blue-50/"], [class*="bg-blue-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #172f50; }
+  [data-dashboard-theme="dark"] :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, [class*="text-blue-950"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #a7ccff; }
+  [data-dashboard-theme="dark"] :is(.border-blue-100, .border-blue-200):not(.arbeitsblatt-page, .arbeitsblatt-page *) { border-color: #34547a; }
+  [data-dashboard-theme="dark"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #14382d; }
+  [data-dashboard-theme="dark"] :is(.text-green-600, .text-green-700, .text-green-800, .text-emerald-600, .text-emerald-700, .text-emerald-800):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #9de6bd; }
+  [data-dashboard-theme="dark"] :is(.bg-amber-50, .bg-yellow-50, [class*="bg-amber-50/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #3b2d17; }
+  [data-dashboard-theme="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #f8d38b; }
+  [data-dashboard-theme="dark"] :is(.bg-red-50, .bg-rose-50):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #41232d; }
+  [data-dashboard-theme="dark"] :is(.text-red-600, .text-red-700, .text-red-800, .text-rose-600, .text-rose-700):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #ffb4bd; }
+  [data-dashboard-theme="dark"] :is(button, a):is([class*="hover:bg-gray-50"], [class*="hover:bg-gray-100"], [class*="hover:bg-blue-50"]):hover:not(.arbeitsblatt-page, .arbeitsblatt-page *) {
+    background-color: #263950;
+    color: #eef3fb;
+  }
+  [data-dashboard-theme="dark"] .preview-extras { background-color: var(--dashboard-panel); border-color: var(--dashboard-border); }
+  [data-dashboard-theme="dark"] :focus-visible { outline-color: #8cbcff; }
+  [data-dashboard-theme="dark"] :is(.generator-settings, .worksheet-viewport, aside) { scrollbar-color: #607590 #131e2e; }
+  [data-dashboard-theme="dark"] :is(.arbeitsblatt-page, [data-blank-a4]) {
+    color-scheme: light;
+    color: #111827;
+    background-color: #fff;
+  }
+}

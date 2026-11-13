@@ -150,9 +150,9 @@ try{for(let seed=1;seed<=100;seed++){
 assert.equal(variants.size,5);assert.equal(claims.size,4)
 assert.throws(()=>gen({grade:1,thema:'k1_zr20_mit_uebergang',selectedTaskTypes:[type]}),/nur für Klasse 1/)
 
-// Assert actual boundary 0/10 double and 0/20 dividend half from existing production outputs
-assert(routineDoubleSeen.has(0) && routineDoubleSeen.has(10), 'AB_I double domain must cover actual boundaries 0 and 10')
-assert(routineHalfSeen.has(0) && routineHalfSeen.has(20), 'AB_I half dividend domain (2*n) must cover actual boundaries 0 and 20')
+// Positive exercise domain: 1..10 double and 2..20 dividend half.
+assert(!routineDoubleSeen.has(0) && routineDoubleSeen.has(1) && routineDoubleSeen.has(10), 'AB_I double domain must cover 1..10 without zero')
+assert(!routineHalfSeen.has(0) && routineHalfSeen.has(2) && routineHalfSeen.has(20), 'AB_I half dividend domain covers 2..20 without zero')
 
 // Negative probe & corruption harness reusing captured samples from seed 1..100
 {

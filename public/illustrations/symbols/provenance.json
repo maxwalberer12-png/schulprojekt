@@ -1,0 +1,283 @@
+[
+  {
+    "id": "pfeil-rechts",
+    "title": "Pfeil rechts",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Richtung",
+      "rechts",
+      "Verbinden",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/pfeil-rechts.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "pfeil-rechts.png",
+    "editableVector": true
+  },
+  {
+    "id": "pfeil-links",
+    "title": "Pfeil links",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Richtung",
+      "links",
+      "Verbinden",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/pfeil-links.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "pfeil-links.png",
+    "editableVector": true
+  },
+  {
+    "id": "pfeil-oben",
+    "title": "Pfeil oben",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Richtung",
+      "oben",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/pfeil-oben.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "pfeil-oben.png",
+    "editableVector": true
+  },
+  {
+    "id": "pfeil-unten",
+    "title": "Pfeil unten",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Richtung",
+      "unten",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/pfeil-unten.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "pfeil-unten.png",
+    "editableVector": true
+  },
+  {
+    "id": "doppelpfeil-waagerecht",
+    "title": "Doppelpfeil waagerecht",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Doppelpfeil",
+      "waagerecht",
+      "Vergleichen",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/doppelpfeil-waagerecht.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "doppelpfeil-waagerecht.png",
+    "editableVector": true
+  },
+  {
+    "id": "doppelpfeil-senkrecht",
+    "title": "Doppelpfeil senkrecht",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Doppelpfeil",
+      "senkrecht",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/doppelpfeil-senkrecht.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "doppelpfeil-senkrecht.png",
+    "editableVector": true
+  },
+  {
+    "id": "bogenpfeil-rechts",
+    "title": "Bogenpfeil rechts",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Bogen",
+      "gebogen",
+      "rechts",
+      "Rechenweg",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/bogenpfeil-rechts.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "bogenpfeil-rechts.png",
+    "editableVector": true
+  },
+  {
+    "id": "bogenpfeil-links",
+    "title": "Bogenpfeil links",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Bogen",
+      "gebogen",
+      "links",
+      "Rechenweg",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/bogenpfeil-links.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "bogenpfeil-links.png",
+    "editableVector": true
+  },
+  {
+    "id": "winkelpfeil",
+    "title": "Winkelpfeil rechts",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "Winkel",
+      "rechts",
+      "Zuordnen",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/winkelpfeil.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "winkelpfeil.png",
+    "editableVector": true
+  },
+  {
+    "id": "pfeil-gestrichelt",
+    "title": "Pfeil gestrichelt",
+    "category": "Pfeile & Verbindungen",
+    "tags": [
+      "Pfeil",
+      "gestrichelt",
+      "Verbinden",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/pfeil-gestrichelt.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "pfeil-gestrichelt.png",
+    "editableVector": true
+  },
+  {
+    "id": "haken",
+    "title": "Häkchen",
+    "category": "Symbole & Markierungen",
+    "tags": [
+      "richtig",
+      "fertig",
+      "Haken",
+      "Kontrolle",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/haken.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "haken.png",
+    "editableVector": true
+  },
+  {
+    "id": "kreuz",
+    "title": "Kreuz",
+    "category": "Symbole & Markierungen",
+    "tags": [
+      "falsch",
+      "Kreuz",
+      "Kontrolle",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/kreuz.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "kreuz.png",
+    "editableVector": true
+  },
+  {
+    "id": "ausrufezeichen",
+    "title": "Ausrufezeichen",
+    "category": "Symbole & Markierungen",
+    "tags": [
+      "wichtig",
+      "Achtung",
+      "Hinweis",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/ausrufezeichen.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "ausrufezeichen.png",
+    "editableVector": true
+  },
+  {
+    "id": "fragezeichen",
+    "title": "Fragezeichen",
+    "category": "Symbole & Markierungen",
+    "tags": [
+      "Frage",
+      "nachdenken",
+      "Hilfe",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/fragezeichen.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "fragezeichen.png",
+    "editableVector": true
+  },
+  {
+    "id": "stern",
+    "title": "Stern",
+    "category": "Symbole & Markierungen",
+    "tags": [
+      "Stern",
+      "Zusatzaufgabe",
+      "Belohnung",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/stern.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "stern.png",
+    "editableVector": true
+  },
+  {
+    "id": "herz",
+    "title": "Herz",
+    "category": "Symbole & Markierungen",
+    "tags": [
+      "Herz",
+      "Lob",
+      "Lieblingsaufgabe",
+      "Einzelobjekt",
+      "transparent",
+      "Vektorgrafik"
+    ],
+    "src": "/illustrations/symbols/herz.svg",
+    "method": "original-geometric-svg",
+    "rasterCopy": "herz.png",
+    "editableVector": true
+  }
+]

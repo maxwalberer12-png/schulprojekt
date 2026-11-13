@@ -35,18 +35,14 @@ export function generatePlusMinusInvestigation(count: number, mode: MathDemandMo
     let item!: PlusMinusInvestigation
     let key = ''
     for (let attempt = 0; attempt < 100; attempt++) {
-      let a = randomInt(10), b = randomInt(10 - a)
+      let a = 1 + randomInt(8), b = 1 + randomInt(9 - a)
       const operation: '+' | '-' = level === 'AB_II'
         ? slot % 3 === 1 && Math.floor(slot / 3) % 2 === 0 ? '-' : '+'
         : slot % 2 === 0 || (level === 'AB_I' && slot % 6 === 3) ? '+' : '-'
       if (operation === '-') [a, b] = [a + b, a]
       item = { level, variant: 'routine', a, b, operation, result: calculate(a, b, operation), missing: 'result' }
       if (level === 'AB_I') {
-        const n = randomInt(10)
         switch (slot % 6) {
-          case 0: item = { ...item, a: n, b: 0, operation: '+', result: n }; break
-          case 1: item = { ...item, a: n, b: 0, operation: '-', result: n }; break
-          case 2: item = { ...item, a: n, b: n, operation: '-', result: 0 }; break
           case 3: item.missing = 'a'; break
           case 4: item.missing = 'b'; break
           case 5: item.missing = Math.floor(slot / 6) % 2 === 0 ? 'b' : 'a'; break
@@ -67,10 +63,10 @@ export function generatePlusMinusInvestigation(count: number, mode: MathDemandMo
         const actualChange = operation === '+' ? change * 2 : 0
         const claimedChange = randomInt(1) ? actualChange : change
         const candidates: PlusMinusExample[] = []
-        for (let x = 0; x <= 10 - change; x++) for (let y = 0; y <= 10 - change; y++) {
+        for (let x = 1; x <= 10 - change; x++) for (let y = 1; y <= 10 - change; y++) {
           const result = calculate(x, y, operation)
           const changedResult = calculate(x + change, y + change, operation)
-          if (result >= 0 && result <= 10 && changedResult >= 0 && changedResult <= 10) {
+          if (result > 0 && result <= 10 && changedResult > 0 && changedResult <= 10) {
             candidates.push({ a: x, b: y, result, changedA: x + change, changedB: y + change, changedResult })
           }
         }

@@ -54,11 +54,12 @@ require.extensions['.tsx'] = (mod, filename) => {
   mod._compile(compileTypeScript(source, filename), filename)
 }
 
+require.extensions['.css'] = () => {} // Styles are bundled by Next, not executed in Node SSR.
 const { TOOLS } = require('@/config/tools.config')
 const ToolDetailClientModule = require('@/components/dashboard/ToolDetailClient')
 const ToolDetailClient = ToolDetailClientModule.default || ToolDetailClientModule
 
-const worksheetTool = TOOLS.find((t) => t.id === 'arbeitsblatt-generator') || TOOLS[0]
+const worksheetTool = TOOLS.find((t) => t.id === 'aufgaben-differenziert') || TOOLS[0]
 assert.ok(worksheetTool, 'Arbeitsblatt-Generator Tool must exist in tools.config')
 
 console.log('--- 1. Testing SSR HTML of ToolDetailClient ---')
@@ -69,8 +70,8 @@ const primaryGroupMatches = ssrHtml.match(/data-primary-decision-group/g) || []
 console.log(`Found ${primaryGroupMatches.length} primary decision groups with data-primary-decision-group`)
 assert.strictEqual(
   primaryGroupMatches.length,
-  4,
-  `Expected exactly 4 primary decision groups with data-primary-decision-group, found ${primaryGroupMatches.length}`
+  3,
+  `Expected exactly 3 primary decision groups with data-primary-decision-group, found ${primaryGroupMatches.length}`
 )
 
 // Verify primary elements exist outside <details>
@@ -79,15 +80,18 @@ const beforeFirstDetails = detailsSplit[0]
 assert.ok(beforeFirstDetails.includes('id="fach"'), 'Fach select must be outside <details>')
 assert.ok(beforeFirstDetails.includes('id="klasse"'), 'Klasse select must be outside <details>')
 assert.ok(beforeFirstDetails.includes('id="thema"'), 'Thema select must be outside <details>')
-assert.ok(beforeFirstDetails.includes('1 DIN-A4-Seite (Kompakt)'), '1 DIN-A4-Seite must be in primary area outside <details>')
-assert.ok(beforeFirstDetails.includes('Mehrere DIN-A4-Seiten') || beforeFirstDetails.includes('2 Seiten (Ausführlich)'), 'Mehrere DIN-A4-Seiten button must be in primary area outside <details>')
-assert.ok(beforeFirstDetails.includes('Anzahl '), 'Active task chips with count input must be in primary area outside <details>')
+const footer = ssrHtml.slice(ssrHtml.indexOf('<footer'))
+assert.ok(footer.includes('data-page-footer') && footer.includes('data-add-page') && footer.includes('data-remove-page'), 'Page +/- controls must be in their own footer')
+assert.ok(ssrHtml.indexOf('<footer') > ssrHtml.lastIndexOf('</details>'), 'Page footer must remain outside all disclosures')
+assert.ok(!beforeFirstDetails.includes('1 DIN-A4-Seite (Kompakt)'), 'No manual page-mode choice')
+assert.ok(beforeFirstDetails.includes('data-task-type-cards'), 'Task selection stays in primary area outside <details>')
+assert.ok(!beforeFirstDetails.includes('Anzahl '), 'Fresh editor has no selected task count inputs')
 
 // b) Keyboard-accessible accordions (<details>/<summary>) present and initially closed
 assert.ok(ssrHtml.includes('<details'), 'Must contain at least one <details> accordion')
 assert.ok(ssrHtml.includes('<summary'), 'Must contain <summary> tag for keyboard accessibility')
 // Initial state: details should not be open
-assert.doesNotMatch(ssrHtml, /<details\b[^>]*\sopen(?:\s|=|>)/, 'Alle Accordions müssen unabhängig von der Attributreihenfolge geschlossen starten')
+assert.doesNotMatch(ssrHtml.replace(/<details[^>]*data-worksheet-actions-rail[^>]*>/g, ''), /<details\b[^>]*\sopen(?:\s|=|>)/, 'Advanced settings start closed; document tools may remain visible')
 
 // c) No required fields inside <details>
 for (let i = 1; i < detailsSplit.length; i++) {
@@ -158,7 +162,7 @@ const { parseTaskTypeSelection } = require('@/lib/taskTypeSelection')
 assert.ok(typeof getMathTaskMaxCount === 'function', 'getMathTaskMaxCount should be exported')
 assert.ok(MATH_UI_TOPICS, 'MATH_UI_TOPICS should be exported')
 assert.strictEqual(getMathTaskMaxCount(1, 'wuerfelnetze'), 4, 'Würfelnetze max count should be 4')
-assert.strictEqual(getMathTaskMaxCount(1, 'achsensymmetrie_k3'), 2, 'Achsensymmetrie K3 max count should be 2')
+assert.strictEqual(getMathTaskMaxCount(3, 'achsensymmetrie_k3'), 24, 'Varied K3 symmetry exercises allow up to 24 items')
 assert.strictEqual(getMathTaskMaxCount(1, 'addition'), 24, 'Default task max count should be 24')
 
 // --- 3. Production registries: default configuration consistency (not React state transitions) ---

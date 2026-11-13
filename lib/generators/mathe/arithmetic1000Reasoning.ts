@@ -39,13 +39,13 @@ export function generateArithmetic1000Reasoning(count: number, mode: MathDemandM
     } else if (slot % 2 === 0) {
       const total = rand(6, 10) * 100
       item.variant = 'allHundredPairs'; item.space = 224; item.data.total = total
-      item.prompt = `Finde alle Plusaufgaben mit Ergebnis ${total}, deren beide Zahlen volle Hunderter sind. Die 0 zählt mit. Vertauschte Zahlen zählen als verschiedene Aufgaben. Ordne deine Aufgaben und begründe, warum keine fehlt.`
-      const pairs = Array.from({ length: total / 100 + 1 }, (_, k) => `${k * 100} + ${total - k * 100} = ${total}`)
-      item.solution = `Alle Aufgaben: ${pairs.join('; ')}. Die erste Zahl nimmt alle vollen Hunderter von 0 bis ${total} an; die zweite ist jeweils die Ergänzung. Damit sind alle ${pairs.length} Aufgaben erfasst. Andere vollständige Ordnungen mit nachvollziehbarer Begründung gelten.`
+      item.prompt = `Finde alle Plusaufgaben mit Ergebnis ${total}, deren beide Zahlen volle Hunderter sind. Beide Zahlen müssen größer als 0 sein. Vertauschte Zahlen zählen als verschiedene Aufgaben. Ordne deine Aufgaben und begründe, warum keine fehlt.`
+      const pairs = Array.from({ length: total / 100 - 1 }, (_, k) => `${(k + 1) * 100} + ${total - (k + 1) * 100} = ${total}`)
+      item.solution = `Alle Aufgaben: ${pairs.join('; ')}. Die erste Zahl nimmt alle vollen Hunderter von 100 bis ${total - 100} an; die zweite ist jeweils die Ergänzung. Damit sind alle ${pairs.length} Aufgaben erfasst. Andere vollständige Ordnungen mit nachvollziehbarer Begründung gelten.`
     } else {
       const change = rand(1, 9) * 10
       item.variant = 'differenceClaim'; item.space = 224; item.data = { a: a + b, b, result: a, operation: '−', change }
-      item.prompt = `Behauptung: Wenn bei einer Minusaufgabe beide Zahlen um ${change} größer werden, bleibt das Ergebnis gleich. Prüfe mit zwei eigenen verschiedenen Beispielen. Alle Zahlen sollen zwischen 0 und 1.000 bleiben; es darf kein negatives Ergebnis entstehen. Begründe die Regel allgemein. Was geschieht, wenn nur die erste Zahl um ${change} größer wird?`
+      item.prompt = `Behauptung: Wenn bei einer Minusaufgabe beide Zahlen um ${change} größer werden, bleibt das Ergebnis gleich. Prüfe mit zwei eigenen verschiedenen Beispielen. Alle Zahlen und Ergebnisse sollen zwischen 1 und 1.000 bleiben. Begründe die Regel allgemein. Was geschieht, wenn nur die erste Zahl um ${change} größer wird?`
       item.solution = `Die Behauptung gilt: ${a + b} − ${b} = ${a} und ${a + b + change} − ${b + change} = ${a}; 700 − 100 = 600 und ${700 + change} − ${100 + change} = 600. Beide Zahlen verschieben sich gleich weit; ihr Abstand bleibt gleich. Wird nur die erste Zahl erhöht, wächst das Ergebnis um ${change}: ${a + b + change} − ${b} = ${a + change}. Andere zwei verschiedene zulässige Beispiele gelten. Beispiele allein ersetzen die allgemeine Begründung nicht; eine passende Zeichnung mit Erklärung gilt.`
     }
     items.push(item)

@@ -1,0 +1,15 @@
+Self-hosted public-site fonts
+
+Newsreader (variable upright, optical size and weight)
+Source: https://github.com/google/fonts/tree/main/ofl/newsreader
+Downloaded file: https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/Newsreader%5Bopsz,wght%5D.ttf
+Local file: newsreader.ttf
+License: SIL Open Font License 1.1, reproduced in Newsreader-OFL.txt
+
+Manrope (variable upright, weight)
+Source: https://github.com/google/fonts/tree/main/ofl/manrope
+Downloaded file: https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf
+Local file: manrope.ttf
+License: SIL Open Font License 1.1, reproduced in Manrope-OFL.txt
+
+Downloaded November 11, 2026. Unmodified upstream TTF files. Fonts are requested only from /site/fonts/ by components/site/site.module.css; no runtime Google Fonts request. No generator/global font changes.

@@ -208,6 +208,7 @@ async function runIntegrationHarness() {
     const cdp = new CDPClient(ws)
     await cdp.send('Page.enable')
     await cdp.send('Runtime.enable')
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false })
     const cpuRate = Number(process.env.TOOLBAR_TEST_CPU_RATE || 1)
     if (cpuRate > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate })
 
@@ -239,11 +240,16 @@ async function runIntegrationHarness() {
     console.log('Grade handler ready before interaction:', await cdp.eval(gradeHydration))
     await wait(gradeHydration)
     await select('klasse', '1. Klasse')
+    for (const index of [0, 1, 4]) {
+      await cdp.eval(`document.querySelectorAll('[data-task-type-card]')[${index}]?.querySelector('button[aria-pressed="false"]')?.click()`)
+      await sleep(250)
+    }
+    if (await cdp.eval(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Arbeitsblatt generieren')?.disabled===false`)) await click('Arbeitsblatt generieren')
     await wait('!!document.querySelector("#arbeitsblatt-print-area")')
     await wait('document.querySelector("#arbeitsblatt-print-area").dataset.mathPrintReady==="true"')
     await sleep(400)
 
-    await click('Mehrere DIN-A4-Seiten')
+    assert(await cdp.eval(`!document.querySelector('[data-primary-decision-group="4"]')`), 'Automatic page overflow replaces the manual mode switch')
     await cdp.eval(`(() => { const i = document.querySelector('.generator-settings input[aria-label^="Anzahl "]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, String(i.max || "12")); i.dispatchEvent(new Event("input", { bubbles: true })); })()`)
     await sleep(1200)
     await wait('document.querySelectorAll("[data-math-view=student]").length>1')
@@ -257,15 +263,16 @@ async function runIntegrationHarness() {
 
     // Verify we are on page 2 (data-math-page-index='2' and not hidden)
     const currentPageIndex = await cdp.eval(`(() => {
-      const visible = document.querySelector('.arbeitsblatt-page:not([data-screen-hidden="true"])');
+      const visible = [...document.querySelectorAll('.arbeitsblatt-page:not([data-screen-hidden="true"])')].find(p => { const r=p.getBoundingClientRect(),v=document.querySelector('.worksheet-viewport').getBoundingClientRect(); return r.top>=v.top-20 && r.top<v.bottom });
       return visible ? visible.dataset.mathPageIndex : null;
     })()`)
+
     assert.equal(currentPageIndex, '2', 'Must be on page 2 (non-first page)')
 
     // Extract visible tasks on selected page 2 in student mode
     const getVisibleTaskDetails = async () => {
       return await cdp.eval(`(() => {
-        const visiblePage = document.querySelector('.arbeitsblatt-page:not([data-screen-hidden="true"])');
+        const visiblePage = [...document.querySelectorAll('.arbeitsblatt-page:not([data-screen-hidden="true"])')].find(p => { const r=p.getBoundingClientRect(),v=document.querySelector('.worksheet-viewport').getBoundingClientRect(); return r.top>=v.top-20 && r.top<v.bottom });
         if (!visiblePage) return [];
         const blocks = [...visiblePage.querySelectorAll('.task-block')];
         return blocks.map(b => ({
@@ -317,13 +324,13 @@ async function runIntegrationHarness() {
     assert.equal(solutionToolbar[1].pressed, 'true', 'Solution button must have exact aria-pressed="true" when solution is active')
 
     const pageAfterSolutionToggle = await cdp.eval(`(() => {
-      const visible = document.querySelector('.arbeitsblatt-page:not([data-screen-hidden="true"])');
+      const visible = [...document.querySelectorAll('.arbeitsblatt-page:not([data-screen-hidden="true"])')].find(p => { const r=p.getBoundingClientRect(),v=document.querySelector('.worksheet-viewport').getBoundingClientRect(); return r.top>=v.top-20 && r.top<v.bottom });
       return visible ? visible.dataset.mathPageIndex : null;
     })()`)
     assert.equal(pageAfterSolutionToggle, '2', 'Page selection must remain on non-first page (Page 2) after toggling to solution')
 
     const viewAfterSolutionToggle = await cdp.eval(`(() => {
-      const visible = document.querySelector('.arbeitsblatt-page:not([data-screen-hidden="true"])');
+      const visible = [...document.querySelectorAll('.arbeitsblatt-page:not([data-screen-hidden="true"])')].find(p => { const r=p.getBoundingClientRect(),v=document.querySelector('.worksheet-viewport').getBoundingClientRect(); return r.top>=v.top-20 && r.top<v.bottom });
       return visible ? visible.dataset.mathView : null;
     })()`)
     assert.equal(viewAfterSolutionToggle, 'solution', 'Rendered view must update to solution')
@@ -338,6 +345,7 @@ async function runIntegrationHarness() {
     // Toggle back solution -> student via native keyboard Space/Enter
     await cdp.eval(`(() => {
       const group = document.querySelector('[role="group"][aria-label*="Ansichtsmodus"]');
+      const menu = document.querySelector('.global-worksheet-menu'); if (menu) menu.open = true;
       const studBtn = [...group.querySelectorAll('button')].find(b => b.textContent.includes('Schülerblatt'));
       studBtn.focus();
     })()`)
@@ -350,7 +358,7 @@ async function runIntegrationHarness() {
     assert.equal(backStudentToolbar[1].pressed, 'false', 'Solution button must have exact aria-pressed="false"')
 
     const pageAfterBackToggle = await cdp.eval(`(() => {
-      const visible = document.querySelector('.arbeitsblatt-page:not([data-screen-hidden="true"])');
+      const visible = [...document.querySelectorAll('.arbeitsblatt-page:not([data-screen-hidden="true"])')].find(p => { const r=p.getBoundingClientRect(),v=document.querySelector('.worksheet-viewport').getBoundingClientRect(); return r.top>=v.top-20 && r.top<v.bottom });
       return visible ? visible.dataset.mathPageIndex : null;
     })()`)
     assert.equal(pageAfterBackToggle, '2', 'Page selection must remain on non-first page (Page 2) after toggling back to student')

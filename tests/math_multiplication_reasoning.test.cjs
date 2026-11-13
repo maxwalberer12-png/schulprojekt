@@ -118,7 +118,7 @@ try {
     }
   }
 } finally { Math.random = original }
-assert.equal(variants.size, 9); assert.equal(zero.size, 2)
+assert.equal(variants.size, 9); assert.equal(zero.size, 0)
 assert.deepEqual([...derivedRows].sort((a,b)=>a-b),[3,4,6,7,8,9]);assert.equal(derivationKinds.size,3)
 const kernConfig=getTopicConfig(2,'k2_einmaleins_kern');assert(kernConfig.availableTaskTypes.includes('einmaleins_quadratzahlen'))
 const squares=gen({grade:2,thema:'k2_einmaleins_kern',selectedTaskTypes:['einmaleins_quadratzahlen'],tasksPerLevel:6}).tasks[0]
@@ -175,4 +175,4 @@ for(const bad of [
   assert.notEqual(bad,renderSample.solution)
   assert.throws(()=>validateRenderedSolution(bad,renderSample.task),/Rendered answer/)
 }
-console.log(`PASS multiplicative AB: ${checked} items; core rows, zero, inverse relations, remainder bounds, complete facts and justified rules`)
+console.log(`PASS multiplicative AB: ${checked} items; core rows, positive factors, inverse relations, remainder bounds, complete facts and justified rules`)

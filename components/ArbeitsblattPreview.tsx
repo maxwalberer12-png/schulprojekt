@@ -1,6 +1,10 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { ArbeitsblattToolbar } from './ArbeitsblattToolbar'
+import { WorksheetHeaderPortal } from './WorksheetHeaderPortal'
+import { WorksheetGraphicStyleProvider, WorksheetGraphicStyleControl } from './WorksheetGraphicStyle'
+import { WorksheetStudentHeader } from './WorksheetStudentHeader'
+import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
 import { renderMathTask } from './mathe/MathTaskDispatcher'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
@@ -10,6 +14,7 @@ import { MATHE_KEY_TO_LABEL } from '@/lib/curriculum/mathe/mathTaskLabels'
 import type { ArbeitsblattPreviewProps } from './ArbeitsblattPreviewTypes'
 import { useArbeitsblattPreview } from './useArbeitsblattPreview'
 import { ArbeitsblattPrintStyles } from './ArbeitsblattPrintStyles'
+
 export type { ImagePosition } from './ArbeitsblattPreviewTypes'
 export * from "./mathe/items/WorksheetItemRenderers"
 export * from "./mathe/items/RechenformateItems"
@@ -69,6 +74,10 @@ export function formatTeacherPrintDiagnostic(error: string): string {
 }
 
 export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
+ return <WorksheetGraphicStyleProvider><StyledArbeitsblattPreview {...props} /></WorksheetGraphicStyleProvider>
+}
+
+function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
  const preview = useArbeitsblattPreview(props)
  const deutschRenderOptions = {
    useLineatur: props.formValues?.use_lineatur !== 'false',
@@ -77,19 +86,55 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
  const { totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomScale } = preview
 
   const [activePage, setActivePage] = useState(0)
+  const [toolsOpen, setToolsOpen] = useState(true)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)')
+    const update = () => setToolsOpen(!media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  const illustrations = useWorksheetIllustrations(preview.pageOwners || pages.map(() => '0'))
   const currentPage = Math.min(activePage, Math.max(0, pages.length - 1))
-  const visualHeight = Math.round(1122 * zoomScale)
+  const visualHeight = Math.ceil((1122 * pages.length + 24 * Math.max(0, pages.length - 1)) * zoomScale)
+  useEffect(() => {
+    props.onDocumentLayout?.(pages, preview.pageOwners || pages.map(() => '0'), !isMathSheet || mathPrintCheck.ready)
+  }, [pages, preview.pageOwners, isMathSheet, mathPrintCheck, props.onDocumentLayout])
+  const pageOwnersKey = JSON.stringify(preview.pageOwners || [])
+  useEffect(() => {
+    const index = preview.pageOwners?.indexOf(props.activeDocumentPage || '0') ?? 0
+    if (index >= 0) {
+      containerRef.current?.scrollTo({ top: index * (1122 + 24) * zoomScale })
+      setActivePage(index)
+    }
+  }, [props.activeDocumentPage, pageOwnersKey, zoomScale])
+  const scrollToPage = (index: number) => {
+    const next = Math.max(0, Math.min(index, pages.length - 1))
+    containerRef.current?.scrollTo({ top: next * (1122 + 24) * zoomScale })
+    setActivePage(next)
+    const owner = preview.pageOwners?.[next]
+    if (owner) props.onSelectDocumentPage?.(owner, next)
+  }
  return (
-    <div className="flex flex-col flex-1 min-h-0 h-full bg-slate-100 rounded-2xl overflow-hidden border border-gray-200">
-      {/* ── Toolbar oben mit Segmented Switcher (no-print) ───────── */}
+    <div className="worksheet-preview-layout flex flex-col flex-1 min-h-0 h-full bg-slate-100 rounded-2xl overflow-hidden border border-gray-200">
+      {/* Werkzeuge belegen unabhängig vom Inhalt denselben Platz. */}
+      <details className="worksheet-actions no-print" data-worksheet-actions-rail open={toolsOpen} onToggle={event => setToolsOpen(event.currentTarget.open)}>
+      <summary>Werkzeuge</summary>
+      {props.onCopy && <button type="button" aria-label="Arbeitsblatt kopieren" onClick={props.onCopy} className="m-3 rounded-lg border px-3 py-2 text-xs font-semibold">{props.copied ? 'Kopiert!' : 'Kopieren'}</button>}
+      <IllustrationLibrary controller={illustrations} pageIndex={currentPage} />
+      </details>
+      <WorksheetHeaderPortal view={viewTab} onView={setViewTab} onPrint={handlePrint} printDisabled={!preview.fontReady || (isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}>
+      <div className="worksheet-preview-header no-print" aria-label="Arbeitsblatt-Vorschau und Einstellungen">
       <ArbeitsblattToolbar {...preview} />
+      <WorksheetGraphicStyleControl />
 
       {/* ── Scrollbarer Bereich mit DIN-A4-Darstellung ───────────── */}
       <div className="no-print flex items-center justify-center gap-2 p-1 text-xs" role="navigation" aria-label="Seitennavigation">
-        <button type="button" aria-label="Vorherige Seite" disabled={currentPage === 0} onClick={() => setActivePage(currentPage - 1)}>Zurück</button>
+        <button type="button" aria-label="Vorherige Seite" disabled={currentPage === 0} onClick={() => scrollToPage(currentPage - 1)}>Zurück</button>
         <span role="status" aria-live="polite" aria-atomic="true">Seite {currentPage + 1} von {pages.length}</span>
-        <button type="button" aria-label="Nächste Seite" disabled={currentPage >= pages.length - 1} onClick={() => setActivePage(currentPage + 1)}>Weiter</button>
+        <button type="button" aria-label="Nächste Seite" disabled={currentPage >= pages.length - 1} onClick={() => scrollToPage(currentPage + 1)}>Weiter</button>
       </div>
+
 
         {isMathSheet && mathPrintCheck.errors.length > 0 && (
           <div
@@ -152,18 +197,20 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
             </div>
           </div>
         )}
-      <div ref={containerRef} className="worksheet-viewport flex-1 min-h-0 overflow-auto p-4 flex flex-col items-center justify-center">
         <details className="preview-extras no-print"><summary>Blatt bearbeiten</summary>
         {isMathSheet && <MathWorkGridPanel tasks={allTasks} edit={editWorkGrid} />}
         {isMathSheet && allTasks.length > 0 && <TaskIllustrationPanel tasks={allTasks} entries={taskIllustrations.entries} edit={taskIllustrations.edit} generate={taskIllustrations.generate} externalLoading={isGeneratingImage} />}
         </details>
+      </div>
+      </WorksheetHeaderPortal>
+      <div ref={containerRef} onScroll={event => setActivePage(Math.min(pages.length - 1, Math.max(0, Math.round(event.currentTarget.scrollTop / ((1122 + 24) * zoomScale)))))} className="worksheet-viewport flex-1 min-h-0 overflow-auto p-4 flex flex-col items-start justify-start">
         <div
           className="arbeitsblatt-scale-wrapper origin-top flex flex-col items-center flex-shrink-0"
           style={{
             width: `${Math.round(794 * zoomScale)}px`,
             height: `${visualHeight}px`,
             position: 'relative',
-            margin: '0 auto',
+            margin: 'auto',
           }}
         >
           <div
@@ -177,9 +224,12 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
             }}
           >
             <div
-              id="arbeitsblatt-print-area"
+              id={props.printAreaId || 'arbeitsblatt-print-area'}
+              data-worksheet-print-area="true"
               ref={printAreaRef}
               data-preview-scale={zoomScale}
+              data-worksheet-font={preview.worksheetFont}
+              data-worksheet-font-ready={String(preview.fontReady)}
               data-color-mode={colorMode}
           data-math-sheet={isMathSheet ? 'true' : undefined}
           data-math-print-ready={isMathSheet ? String(mathPrintCheck.ready && mathPrintCheck.errors.length === 0) : undefined}
@@ -211,49 +261,32 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
             return (
               <div
                 key={`student-page-${pageIdx}`}
-                aria-hidden={viewTab !== 'student' || pageIdx !== currentPage ? true : undefined}
-                data-screen-hidden={viewTab !== 'student' || pageIdx !== currentPage ? 'true' : undefined}
+                aria-hidden={viewTab !== 'student' ? true : undefined}
+                data-screen-hidden={viewTab !== 'student' ? 'true' : undefined}
                 data-math-view="student"
                 data-math-page-index={pageIdx + 1}
+                data-document-page-id={preview.pageOwners?.[pageIdx] || '0'}
+                data-document-page-active={props.activeDocumentPage === (preview.pageOwners?.[pageIdx] || '0') ? 'true' : undefined}
+                onClick={() => props.onSelectDocumentPage?.(preview.pageOwners?.[pageIdx] || '0', pageIdx)}
                 className={`
                   arbeitsblatt-page w-full max-w-[794px] bg-white text-gray-900 rounded-xs shadow-xl border border-gray-300
                   ${isMathSheet ? 'w-[794px] px-[45.5px] py-[38px] min-h-[1122px] box-border' : 'p-6 h-[1122px] min-h-[1122px]'} flex flex-col justify-between
                   ${isSubsequentPage ? 'print-page-break' : ''}
                   ${viewTab === 'solution' && !printBoth ? (isMathSheet ? 'math-measure-only' : 'hidden') : 'block'}
                 `}
-                style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}
+                style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', position: 'relative' }}
               >
+                <WorksheetIllustrationLayer controller={illustrations} pageIndex={pageIdx} colorMode={colorMode} editable={viewTab === 'student'} />
                 <div className={isMathSheet ? 'math-page-main' : undefined}>
                   {!isSubsequentPage ? (
                     <div data-math-page-chrome="first">
-                      {/* ── 1. FLACHE DOKUMENT-KOPFZEILE (Name, Datum, Klasse) ── */}
-                      <div className="border-b border-black py-1 mb-2 font-sans text-xs text-gray-900">
-                        <div className="flex justify-between items-baseline gap-4 sm:gap-6">
-                          <div className="flex items-baseline flex-1">
-                            <span className="font-semibold text-gray-950 mr-1.5">Name:</span>
-                            <div className="flex-1 border-b border-dotted border-gray-500 h-3.5" />
-                          </div>
-                          <div className="flex items-baseline w-28 sm:w-32">
-                            <span className="font-semibold text-gray-950 mr-1.5">Datum:</span>
-                            <div className="flex-1 border-b border-dotted border-gray-500 h-3.5" />
-                          </div>
-                          <div className="flex items-baseline w-20 sm:w-24">
-                            <span className="font-semibold text-gray-950 mr-1.5">Klasse:</span>
-                            <div className="flex-1 border-b border-dotted border-gray-500 h-3.5" />
-                          </div>
-                          {showNotenraster && (
-                            <div className="border border-gray-500 rounded px-1.5 py-0.5 text-right text-[10px] leading-tight flex-shrink-0">
-                              <div>Punkte: ___ / ___ P.</div>
-                              <div className="font-bold border-t border-gray-300 mt-0.5 pt-0.5">Note: ____</div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                      <WorksheetStudentHeader show={preview.showStudentHeader} showNotenraster={showNotenraster} />
 
                       {/* ── 2. KOMPAKTER BLATTTITEL (Aufgabenbereich startet ab ca. 35mm) ── */}
                       <div className="relative mb-2 flex items-center justify-between gap-3">
                         <div className="flex-1">
                           <h1
+                            onInput={event => props.onDocumentTitleChange?.(event.currentTarget.textContent || '')}
                             contentEditable={true}
                             suppressContentEditableWarning={true}
                             className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1 transition-all cursor-text"
@@ -271,29 +304,19 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                     </div>
                   ) : (
                     <div data-math-page-chrome="subsequent">
-                      {/* ── KOPFZEILE SEITE 2 (Name, Datum, Klasse) ── */}
-                      <div className="border-b border-black py-1 mb-2 font-sans text-xs text-gray-900">
-                        <div className="flex justify-between items-baseline gap-4 sm:gap-6">
-                          <div className="flex items-baseline flex-1">
-                            <span className="font-semibold text-gray-950 mr-1.5">Name:</span>
-                            <div className="flex-1 border-b border-dotted border-gray-500 h-3.5" />
-                          </div>
-                          <div className="flex items-baseline w-28 sm:w-32">
-                            <span className="font-semibold text-gray-950 mr-1.5">Datum:</span>
-                            <div className="flex-1 border-b border-dotted border-gray-500 h-3.5" />
-                          </div>
-                          <div className="flex items-baseline w-20 sm:w-24">
-                            <span className="font-semibold text-gray-950 mr-1.5">Klasse:</span>
-                            <div className="flex-1 border-b border-dotted border-gray-500 h-3.5" />
-                          </div>
-                        </div>
-                      </div>
+                      <WorksheetStudentHeader show={preview.showStudentHeader} />
 
                       {/* ── TITEL SEITE 2 (Fortsetzung) ── */}
                       <div className="relative mb-2 flex items-center justify-between gap-3">
                         <div className="flex-1">
-                          <h1 className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0">
-                            {parsed.title} <span className="text-gray-400 text-sm font-normal font-sans">(Fortsetzung)</span>
+                          <h1
+                            onInput={event => props.onDocumentTitleChange?.(event.currentTarget.textContent || '')}
+                            contentEditable={true}
+                            suppressContentEditableWarning={true}
+                            className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1 transition-all cursor-text"
+                            title="Klicken zum Bearbeiten"
+                          >
+                            {parsed.title}
                           </h1>
                         </div>
                       </div>
@@ -330,6 +353,8 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                               data-task-type={task.type}
                               data-task-item-count={Array.isArray(task.items) ? task.items.length : 1}
                               data-task-grid-cols={isMathSheet ? getMathTaskGridCols(task) : undefined}
+                              data-pagination-grid-cols={task.paginationGridCols}
+                              style={task.paginationGridCols ? { '--pagination-grid-cols': task.paginationGridCols } as CSSProperties : undefined}
                               data-task-continuation={/\(Fortsetzung\)/i.test(task.title || '') ? 'true' : 'false'}
                               data-scale-exempt={isMathSheet && isScaleExemptMathTask(task) ? 'true' : undefined}
                               data-math-oversized-task={isOversizedBlock ? 'true' : undefined}
@@ -344,12 +369,14 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
 
                         <div data-task-header="true">
                           {renderTaskIllustration(task)}
+                          {task.sourceTopicTitle && <p className="text-xs text-gray-500 mb-1" data-source-topic={task.sourceTopicId}>{task.sourceTopicTitle}</p>}
                           {/* Aufgaben-Kopf: task.id. task.title */}
                     <div className="flex items-baseline gap-1.5 mb-0.5">
                             <span className="text-sm font-bold text-gray-950 flex-shrink-0">
-                              {task.id || index + 1}.
+                              {task.documentPageId !== undefined ? allTasks.findIndex(source => source.id === task.id) + 1 : task.id || index + 1}.
                             </span>
                             <h2
+                              onInput={event => props.onTaskTextChange?.(task.id, 'title', event.currentTarget.textContent || '')}
                               contentEditable={true}
                               suppressContentEditableWarning={true}
                               className="text-sm font-bold mb-0.5 text-gray-950 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 focus:rounded px-1 -ml-1 transition-all cursor-text"
@@ -367,6 +394,7 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                           {/* Aufgabenstellung / Anweisung kursiv abgesetzt */}
                           {task.instruction && (
                             <p
+                              onInput={event => props.onTaskTextChange?.(task.id, 'instruction', event.currentTarget.textContent || '')}
                               contentEditable={true}
                               suppressContentEditableWarning={true}
                               className="italic text-xs text-gray-600 mb-1.5 leading-snug outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1"
@@ -423,8 +451,8 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
             return (
               <div
                 key={`solution-page-${pageIdx}`}
-                aria-hidden={viewTab !== 'solution' || pageIdx !== currentPage ? true : undefined}
-                data-screen-hidden={viewTab !== 'solution' || pageIdx !== currentPage ? 'true' : undefined}
+                aria-hidden={viewTab !== 'solution' ? true : undefined}
+                data-screen-hidden={viewTab !== 'solution' ? 'true' : undefined}
                 data-math-view="solution"
                 data-math-page-index={pageIdx + 1}
                 className={`
@@ -434,8 +462,9 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                   ${isSubsequentPage ? 'print-page-break' : ''}
                   ${viewTab === 'student' && !printBoth ? (isMathSheet ? 'math-measure-only' : 'hidden') : 'block'}
                 `}
-                style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}
+                style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', position: 'relative' }}
               >
+                <WorksheetIllustrationLayer controller={illustrations} pageIndex={pageIdx} colorMode={colorMode} editable={viewTab === 'solution'} />
                 <div className={isMathSheet ? 'math-page-main' : undefined}>
                   <div data-math-page-chrome={isSubsequentPage ? 'subsequent' : 'first'}>
                   {/* Kopfzeile Lösungsblatt */}
@@ -464,15 +493,18 @@ export default function ArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                           data-task-type={task.type}
                               data-task-item-count={Array.isArray(task.items) ? task.items.length : 1}
                           data-task-grid-cols={isMathSheet ? getMathTaskGridCols(task) : undefined}
+                              data-pagination-grid-cols={task.paginationGridCols}
+                              style={task.paginationGridCols ? { '--pagination-grid-cols': task.paginationGridCols } as CSSProperties : undefined}
                           data-task-continuation={/\(Fortsetzung\)/i.test(task.title || '') ? 'true' : 'false'}
                           data-scale-exempt={isMathSheet && isScaleExemptMathTask(task) ? 'true' : undefined}
                           className="task-block font-sans break-inside-avoid print:break-inside-avoid"
                         >
                     <div data-task-header="true">
                     {renderTaskIllustration(task)}
+                    {task.sourceTopicTitle && <p className="text-xs text-gray-500 mb-1" data-source-topic={task.sourceTopicId}>{task.sourceTopicTitle}</p>}
                     <div className="flex items-baseline gap-1.5 mb-0.5">
                       <span className="text-sm font-bold text-gray-950 flex-shrink-0">
-                        {task.id || index + 1}.
+                        {task.documentPageId !== undefined ? allTasks.findIndex(source => source.id === task.id) + 1 : task.id || index + 1}.
                       </span>
                       <span className="text-sm font-bold text-gray-950">{task.title}</span>
                     </div>

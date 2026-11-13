@@ -1,0 +1,38 @@
+@media screen {
+  [data-dashboard-theme="dark"] :is(.global-worksheet-controls, .global-worksheet-popover) { color: #e5edf8; }
+  #dashboard-worksheet-controls:empty { display: none; }
+  #dashboard-worksheet-controls { flex-shrink: 0; }
+  .global-worksheet-controls { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dashboard-foreground, #374151); }
+  .global-worksheet-controls :is(button, select, summary) { min-height: 30px; border: 1px solid var(--dashboard-border, #ded7cb); border-radius: 6px; background: transparent; color: inherit; padding: 5px 9px; font-size: 12px; cursor: pointer; }
+  .global-worksheet-controls :is(button, select, summary):focus-visible { outline: 2px solid #6096d7; outline-offset: 2px; }
+  .global-worksheet-controls button:disabled { opacity: .45; cursor: not-allowed; }
+  .global-worksheet-menu > summary { list-style: none; user-select: none; }
+  .global-worksheet-menu > summary::-webkit-details-marker { display: none; }
+  .global-worksheet-menu > summary::after { content: '⌄'; margin-left: 7px; opacity: .6; }
+  .global-worksheet-menu[open] > summary { background: var(--dashboard-muted, #eee5d6); }
+  .global-worksheet-popover { position: absolute; right: 16px; top: calc(100% + 6px); width: min(600px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 85px)); overflow: auto; overscroll-behavior: contain; background: var(--dashboard-panel, #faf6ee); color: var(--dashboard-foreground, #273142); border: 1px solid var(--dashboard-border, #ded7cb); border-radius: 10px; box-shadow: 0 12px 35px #0003; padding: 8px; z-index: 50; }
+  .global-worksheet-popover .worksheet-preview-header { max-height: none; overflow: visible; border: 0; background: transparent; }
+  .global-worksheet-popover .worksheet-toolbar { padding: 8px; gap: 12px; background: transparent; border: 0; box-shadow: none; justify-content: flex-start; }
+  .global-worksheet-popover .worksheet-toolbar > :first-child { display: none; }
+  .global-worksheet-popover .worksheet-toolbar p { display: none; }
+  .global-worksheet-popover .worksheet-toolbar .worksheet-font-control { width: 210px; }
+  .global-worksheet-popover .worksheet-toolbar > label { width: auto; }
+  .global-worksheet-popover .preview-extras { position: static; max-width: 100%; margin-top: 8px; background: transparent; }
+  .global-worksheet-popover .preview-extras[open] { max-height: none; overflow: visible; }
+  [data-dashboard-header]:has(.global-worksheet-menu[open]) { z-index: 25; }
+  [data-dashboard-header]:has(#dashboard-worksheet-controls[data-active]) { height: 55px; min-height: 55px; padding-top: 8px; padding-bottom: 8px; }
+  [data-dashboard-header] .dashboard-greeting p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 1050px) {
+    [data-dashboard-header]:has(#dashboard-worksheet-controls[data-active]) { gap: 8px; }
+    [data-dashboard-header]:has(#dashboard-worksheet-controls[data-active]) > .dashboard-greeting { display: none; }
+    [data-dashboard-header]:has(#dashboard-worksheet-controls[data-active]) > div:last-child { display: none; }
+    #dashboard-worksheet-controls[data-active] { margin-left: auto; }
+    .global-worksheet-controls { gap: 4px; }
+    .global-worksheet-controls :is(button, select, summary) { padding: 5px 6px; font-size: 11px; }
+    .global-worksheet-view { max-width: 98px; }
+    [data-dashboard-header]:has(#dashboard-worksheet-controls[data-active]) { padding-left: 10px; padding-right: 10px; }
+  }
+}
+@media print {
+  [data-dashboard-header], #dashboard-worksheet-controls, .worksheet-header-fallback { display: none !important; }
+}

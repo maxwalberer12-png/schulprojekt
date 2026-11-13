@@ -20,7 +20,7 @@ export const MATH_FIXED_TASK_LIMITS: Record<string, number> = {
   geometrie_koerper: 4,
   koerpernetze: 3,
   achsensymmetrie: 4,
-  achsensymmetrie_k3: 2,
+  // Klasse 3 symmetry has a repeatable varied pool and uses the default 24 limit.
   wuerfelgebaeude_bauplan: 2,
   rechte_winkel_parallelen: 4,
   laengen_messen: 8,

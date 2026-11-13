@@ -168,6 +168,8 @@ export const MATH_TOPIC_ROUTES: MathTopicRoute[] = [
       "zahlenfolgen_entdecken_k2"
     ]
   },
+  { id: 'k2_basic_multiply', grade: 2, title: 'Einmaleins · Multiplikation', types: ['basic_multiply', 'basic_multiply_missing'], defaultSelectedTypes: [] },
+  { id: 'k2_basic_divide', grade: 2, title: 'Teilen · Division', types: ['basic_divide', 'basic_divide_missing'], defaultSelectedTypes: [] },
   {
     "id": "k2_zr100_plusminus",
     "grade": 2,
@@ -310,6 +312,8 @@ export const MATH_TOPIC_ROUTES: MathTopicRoute[] = [
       "schriftlich_entdecken_k3"
     ]
   },
+  { id: 'k3_basic_multiply', grade: 3, title: 'Einmaleins · Multiplikation', types: ['basic_multiply', 'basic_multiply_missing'], defaultSelectedTypes: [] },
+  { id: 'k3_basic_divide', grade: 3, title: 'Teilen · Division', types: ['basic_divide', 'basic_divide_missing'], defaultSelectedTypes: [] },
   {
     "id": "k3_mult_div",
     "grade": 3,
@@ -424,6 +428,8 @@ export const MATH_TOPIC_ROUTES: MathTopicRoute[] = [
       "schriftlich_entdecken_k4"
     ]
   },
+  { id: 'k4_basic_multiply', grade: 4, title: 'Einmaleins · Multiplikation', types: ['basic_multiply', 'basic_multiply_missing'], defaultSelectedTypes: [] },
+  { id: 'k4_basic_divide', grade: 4, title: 'Teilen · Division', types: ['basic_divide', 'basic_divide_missing'], defaultSelectedTypes: [] },
   {
     "id": "k4_schriftlich_multiplikation",
     "grade": 4,

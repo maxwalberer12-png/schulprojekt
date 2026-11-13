@@ -1,6 +1,6 @@
 # SWARM – sequenzieller Masterplan
 
-Arbeitsmodell für die erneute Abnahme: Sol 6.1 orchestriert und prüft selbst; Gemini 3.8 Flash bearbeitet eng begrenzte Teilaufgaben derselben aktuellen Task. Die Kennzeichnungen `[STANDARD]` / `[COMPLEX]` beschreiben den Schwierigkeitsgrad, keine automatische Argon-Freigabe. Vorhandene Implementierungen bleiben erhalten. Die erneute strenge Einzelabnahme beginnt bei TASK-008; TASK-001 bis TASK-007 einschließlich Reparaturtasks behalten ihren bestehenden Abschluss.
+Arbeitsmodell für die Abnahme: Sol 6.1 implementiert, prüft und committet jede Task direkt als Single Agent. Keine Delegation an Subagents (kein Gemini Flash). Die Kennzeichnungen [STANDARD] / [COMPLEX] beschreiben den Schwierigkeitsgrad. Vorhandene Implementierungen bleiben erhalten.
 
 ## Erneute sequenzielle Abnahme auf Nutzerauftrag
 
@@ -14,7 +14,7 @@ Bekannter Ausgangsbefund: Die uncommittete Umbruchreparatur für TASK-024 ist ni
 
 Reihenfolge strikt einhalten. Nutzerfreigabe: Die unter `Files:` genannten Dateien sind der Ausgangsscope, keine harte Dateigrenze mehr. Alle zusätzlichen Projektdateien und Bereiche dürfen ohne erneute Scope-Rückfrage geändert werden, soweit dies nachweislich nötig ist, um die jeweilige aktuelle Task vollständig wie gewünscht umzusetzen und zu prüfen. Notwendige Erweiterungen und Gründe im Task-Befund dokumentieren; keine sachfremden Änderungen. Diese Freigabe ersetzt auch die bisherige Pflicht, bei mehr als drei Dateien anzuhalten. Kein Umordnen, keine neue Aufgabe, kein pauschales Abhaken. Vorhandene Implementierungen gezielt verbessern; keine Doppelstrukturen. Neue Fachdateien brauchen tatsächliche Integration, bevor eine Funktion als über die UI verfügbar gilt. Sequenzielle Abnahme, Schutz fremder Änderungen, Qualitätsprüfungen und die gesonderten Datenschutz-/Auth-/Supabase-/Kostenregeln bleiben bestehen.
 
-Für jeden Task: Architektur/Design/Projektregeln lesen → relevante Fachquellen prüfen → Typen/Logik planen → Flash mit Test-first-Implementierung beauftragen → Ergebnis selbst prüfen → `npx tsc --noEmit`, den genannten Verify-Befehl und `git diff --check` erfolgreich ausführen → Diff inhaltlich prüfen → aktuellen Task `[DONE]` setzen → nur freigegebene Dateien mit TASK-ID committen. Kein `git add .`, kein Reset/Clean, keine Supabase-/Auth-/Middleware-/Env-Änderung. Keine Tests abschwächen und keine stillen Netz-/Kostenabhängigkeiten hinzufügen.
+Für jeden Task: Architektur/Design/Projektregeln lesen → relevante Fachquellen prüfen → Typen/Logik planen → direkte Test-first-Implementierung durch Sol 6.1 (keine Subagent-Delegation) → `npx tsc --noEmit`, den genannten Verify-Befehl und `git diff --check` erfolgreich ausführen → Diff inhaltlich prüfen → aktuellen Task `[DONE]` setzen → nur freigegebene Dateien mit TASK-ID committen. Kein `git add .`, kein Reset/Clean, keine Supabase-/Auth-/Middleware-/Env-Änderung. Keine Tests abschwächen und keine stillen Netz-/Kostenabhängigkeiten hinzufügen.
 
 Jede Fachprüfung muss Aufgaben UND Lösungen unabhängig validieren, Grenzen testen und bei offenen Antworten Kriterien prüfen. Offizielle Kompetenzbezüge im Testheader oder Fachindex dokumentieren. LehrplanPLUS nutzt Doppeljahrgänge; Klassenverteilung nicht als offizielle jährliche Pflicht ausgeben. 100 % korrekte Lösungen sind Akzeptanzziel, kein durch das Setup bewiesener Zustand. Browser-/PDF-Abnahme ist ausdrücklich von Logiktests getrennt.
 
@@ -155,14 +155,14 @@ Verify: `node tests/deutsch_abschreiben.test.cjs`
 Scope: Kurze Vorlage plus genügend freie Schreibzeilen, Umlaute, lange Wörter, Lineaturwahl und kein abgeschnittener Text. Bestehenden Renderer verwenden.
 
 ## TASK-025 [DONE] [COMPLEX] Deutsch 2 Silbentrennung und Rechtschreibung
-Files: `lib/generators/deutsch/deutschGenerator2Klasse.ts`, `tests/deutsch2_rechtschreibung.test.cjs`, `faecher/deutsch/README.md`
+Files: `lib/generators/deutsch/deutschGenerator2Klasse.ts`, `tests/deutsch2_rechtschreibung.test.cjs`, `faecher/deutsch/README.md`, `components/deutsch/klasse2/Silbentrennung2Section.tsx`, `components/deutsch/klasse2/Wortbausteine2Section.tsx`, `components/deutsch/klasse2/GrossKleinschreibung2Section.tsx`
 Verify: `node tests/deutsch2_rechtschreibung.test.cjs`
-Scope: Trennstellen, Groß-/Kleinschreibung und Wortbausteine mit geprüftem Wortmaterial, eindeutigen Aufgaben und unabhängigen Erwartungslösungen.
+Scope: Trennstellen, Groß-/Kleinschreibung und Wortbausteine mit geprüftem Wortmaterial, eindeutigen Aufgaben und unabhängigen Erwartungslösungen. Vom Nutzer ausdrücklich genehmigte Ausnahme vom Drei-Dateien-Limit: die drei genannten Renderer zusätzlich reparieren. Vollständige Lösungen auch bei ausgeschalteter Lineatur, leere Schülerantwortfelder und kopierfähige S/W-Ausgabe prüfen; Farbmodus erhalten. Reproduzierten Lineatur-Defekt und bestehende S/W-Testabweichung fachlich korrekt beheben, keine Assertions abschwächen. Für die geänderte Darstellung echte Browser-/PDF-Belege erzeugen und prüfen. Andere Task-Dateien bleiben gesperrt.
 
 ## TASK-026 [DONE] [STANDARD] Deutsch 2 Wortarten-Darstellung
-Files: `components/deutsch/klasse2/NomenVerbAdjektiv2Section.tsx`, `tests/deutsch2_wortarten_render.test.cjs`, `faecher/deutsch/README.md`
+Files: `components/deutsch/klasse2/NomenVerbAdjektiv2Section.tsx`, `tests/deutsch2_wortarten_render.test.cjs`, `faecher/deutsch/README.md`, `lib/generators/deutsch/deutschGenerator2Klasse.ts`
 Verify: `node tests/deutsch2_wortarten_render.test.cjs`
-Scope: Nomen/Verb/Adjektiv im Kontext, keine ausschließlich farbliche Codierung; Schülerblatt verrät keine Klassifikation, Lösung vollständig.
+Scope: Nomen/Verb/Adjektiv im Kontext, keine ausschließlich farbliche Codierung; Schülerblatt verrät keine Klassifikation, Lösung vollständig. Vom Nutzer ausdrücklich genehmigte Ausnahme: Generator lib/generators/deutsch/deutschGenerator2Klasse.ts für echte Satzkontexte freigegeben.
 
 ## TASK-027 [DONE] [COMPLEX] Deutsch 3 Satzglieder und Umstellprobe
 Files: `lib/generators/deutsch/deutschGenerator3Klasse.ts`, `tests/deutsch3_satzglieder.test.cjs`, `faecher/deutsch/README.md`
@@ -185,9 +185,9 @@ Verify: `node tests/deutsch4_dasdass_render.test.cjs`
 Scope: Lückenkontext und Lösungsdarstellung, Nummerierung und Schreibraum sichern. Keine Antworten in sichtbaren Schüler-Markern.
 
 ## TASK-031 [DONE] [COMPLEX] Deutsch-Normalweg integrieren und lokal prüfen
-Files: `components/dashboard/ToolDetailClient.tsx`, `tests/deutsch_ui_routing.test.cjs`, `faecher/deutsch/README.md`
+Files: `components/dashboard/ToolDetailClient.tsx`, `tests/deutsch_ui_routing.test.cjs`, `faecher/deutsch/README.md`, `components/mathe/MathTaskDispatcher.tsx`, `components/ArbeitsblattPreview.tsx`, `components/ArbeitsblattPreviewTypes.ts`, `lib/curriculum/deutsch/deutsch.ts`, `lib/generators/deutsch/deutschGenerator2Klasse.ts`
 Verify: `node tests/deutsch_ui_routing.test.cjs`
-Scope: Bestehende lokalen Generatoren/Lineatur 1–4 über Klassen-/Themen-/Chipwahl erreichbar; Mischungen und Aufgabenmengen bleiben erhalten. Nur Deutsch-Zweig ändern, andere Fächer regressionsprüfen.
+Scope: Bestehende lokale Generatoren/Lineatur 1–4 über Klassen-/Themen-/Chipwahl erreichbar; Mischungen und Aufgabenmengen bleiben erhalten. Nur Deutsch-Zweig ändern, andere Fächer regressionsprüfen. Vereinbarung laut Generator und README: rechtschreibstrategien_4 bleibt reiner Generator-Vertrag ohne UI-Präsenz. Der UI-Normalweg umfasst die 11 Typen deutsch_anlaute, deutsch_silbenboegen, deutsch_koenigsbuchstaben, deutsch_abschreiben, deutsch2_silbentrennung, deutsch2_wortbausteine, deutsch2_gross_klein, deutsch2_wortarten, deutsch3_satzglieder, deutsch3_umstellprobe, deutsch4_das_dass. Die bestehenden Section-Komponenten sind standardisiert und unverändert; MathTaskDispatcher bindet sie direkt ein und reicht Lineatur/Optionen durch. Vom Nutzer genehmigte Ausnahme: Vorschau-Routing, Dispatcher, Lineaturweitergabe und fachliche Auslaut-/Lautkorrektur in lib/generators/deutsch/deutschGenerator2Klasse.ts freigegeben. tests/deutsch_ui_routing.test.cjs prüft Routing in ToolDetailClient, Dispatching in MathTaskDispatcher und SSR aller 11 Typen isoliert.
 
 ## TASK-032 [DONE] [COMPLEX] Deutsch Browser-/PDF-Abnahme
 Files: `scripts/check_deutsch_a4.mjs`, `tests/deutsch_a4_contract.test.cjs`, `faecher/deutsch/README.md`

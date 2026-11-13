@@ -1,5 +1,9 @@
 'use client'
 import { sanitizeRechendreieckMissing } from '@/lib/rechendreiecke'
+import { ArithmeticRect, ArithmeticRoof, type TaskGraphicStyle } from '../ArithmeticStyleShapes'
+import { IllustratedHouseSVG } from '../IllustratedHouseSVG'
+import { IllustratedObjectSVG } from '../IllustratedObjectSVG'
+import { PartitionedTriangleSVG } from '../PartitionedTriangleSVG'
 
 
 // ── Rechendreiecke: Visuelle SVG-Komponente für Grundschul-Arbeitsblätter ──
@@ -110,11 +114,18 @@ export function parseRechendreieckData(item: unknown, index = 0): RechendreieckD
 export interface RechendreieckItemProps {
   data: RechendreieckData
   isSolution?: boolean
+  graphicStyle?: TaskGraphicStyle
+  colorMode?: 'color' | 'bw'
 }
 
 
-export function RechendreieckItem({ data, isSolution = false }: RechendreieckItemProps) {
+export function RechendreieckItem({ data, isSolution = false, graphicStyle = 'classic', colorMode = 'color' }: RechendreieckItemProps) {
   const { inner, outer, missing, prefix, solutions } = data
+
+  if (graphicStyle === 'partitioned') return <div className="flex flex-col items-center select-none py-0.5 px-0.5 break-inside-avoid">
+    {prefix && <span className="font-bold text-gray-600 text-xs mb-0.5 self-start font-mono">{prefix}</span>}
+    <PartitionedTriangleSVG data={data} isSolution={isSolution} colorMode={colorMode} />
+  </div>
 
   // 3 Eckzahlen (Innen / Summanden): Feste Kreise an den 3 Spitzen
   // [0] oben: inner_0
@@ -143,7 +154,7 @@ export function RechendreieckItem({ data, isSolution = false }: RechendreieckIte
           {prefix}
         </span>
       )}
-      <svg
+      <IllustratedObjectSVG family="triangle" illustrated={graphicStyle === 'storybook'} colorMode={colorMode}
         width="200"
         height="160"
         viewBox="0 0 200 160"
@@ -210,7 +221,7 @@ export function RechendreieckItem({ data, isSolution = false }: RechendreieckIte
           return (
             <g key={s.key}>
               {/* Opake weiße Deckfläche, damit die graue Linie hinter gestrichelten Boxen sauber verdeckt wird */}
-              <rect
+              <ArithmeticRect colorMode={colorMode} graphicStyle={graphicStyle}
                 x={s.x - width / 2}
                 y={s.y - height / 2}
                 width={width}
@@ -218,7 +229,7 @@ export function RechendreieckItem({ data, isSolution = false }: RechendreieckIte
                 rx={4}
                 fill="white"
               />
-              <rect
+              <ArithmeticRect colorMode={colorMode} graphicStyle={graphicStyle}
                 x={s.x - width / 2}
                 y={s.y - height / 2}
                 width={width}
@@ -253,7 +264,7 @@ export function RechendreieckItem({ data, isSolution = false }: RechendreieckIte
             </g>
           )
         })}
-      </svg>
+      </IllustratedObjectSVG>
     </div>
   )
 }
@@ -374,10 +385,12 @@ export function parseRechenhausData(item: unknown, index = 0): RechenhausData | 
 export interface RechenhausItemProps {
   data: RechenhausData
   isSolution?: boolean
+  graphicStyle?: TaskGraphicStyle
+  colorMode?: 'color' | 'bw'
 }
 
 
-export function RechenhausItem({ data, isSolution = false }: RechenhausItemProps) {
+export function RechenhausItem({ data, isSolution = false, graphicStyle = 'classic', colorMode = 'color' }: RechenhausItemProps) {
   const { roof, floors, prefix } = data
   const floorHeight = 29
   const houseWidth = 100
@@ -394,15 +407,14 @@ export function RechenhausItem({ data, isSolution = false }: RechenhausItemProps
           {prefix}
         </span>
       )}
-      <svg
+      {graphicStyle === 'illustrated' ? <IllustratedHouseSVG data={data} isSolution={isSolution} colorMode={colorMode} /> : <svg
         width="120"
         height={totalSvgHeight}
         viewBox={`0 0 120 ${totalSvgHeight}`}
         className="overflow-visible"
       >
         {/* Dach (Giebel): Kompaktes Dreieck oben mit Dachzahl */}
-        <polygon
-          points={`${middleX},5 ${houseX},${5 + roofHeight} ${houseX + houseWidth},${5 + roofHeight}`}
+        <ArithmeticRoof graphicStyle={graphicStyle} middleX={middleX} houseX={houseX} width={houseWidth} height={roofHeight}
           fill="#f8fafc"
           stroke="#111827"
           strokeWidth="2"
@@ -422,7 +434,7 @@ export function RechenhausItem({ data, isSolution = false }: RechenhausItemProps
         </text>
 
         {/* Stockwerke: Hauskörper */}
-        <rect
+        <ArithmeticRect colorMode={colorMode} graphicStyle={graphicStyle}
           x={houseX}
           y={5 + roofHeight}
           width={houseWidth}
@@ -530,7 +542,7 @@ export function RechenhausItem({ data, isSolution = false }: RechenhausItemProps
             </g>
           )
         })}
-      </svg>
+      </svg>}
       {data.systematic && <div className="mt-2 max-w-[210px] text-sm leading-snug text-slate-800">
         <p>Links wird es immer 1 mehr. Was passiert rechts? Zeige es mit Plättchen und erzähle.</p>
         {isSolution && <p className="mt-1 text-emerald-700">Rechts wird es immer 1 weniger. Zusammen bleibt es {roof}.</p>}
@@ -609,10 +621,11 @@ export interface ZahlenmauerSVGProps {
   data: ZahlenmauerData
   isSolution?: boolean
   colorMode?: 'color' | 'bw'
+  graphicStyle?: TaskGraphicStyle
 }
 
 
-export function ZahlenmauerSVG({ data, isSolution = false, colorMode = 'color' }: ZahlenmauerSVGProps) {
+export function ZahlenmauerSVG({ data, isSolution = false, colorMode = 'color', graphicStyle = 'classic' }: ZahlenmauerSVGProps) {
   const { rows = 3, layers, missing, solutions, prefix } = data
   const brickWidth = 42
   const brickHeight = 26
@@ -628,7 +641,7 @@ export function ZahlenmauerSVG({ data, isSolution = false, colorMode = 'color' }
           {prefix}
         </span>
       )}
-      <svg
+      <IllustratedObjectSVG family="wall" illustrated={graphicStyle === 'storybook'} colorMode={colorMode}
         width={totalSvgWidth}
         height={totalSvgHeight}
         viewBox={`0 0 ${totalSvgWidth} ${totalSvgHeight}`}
@@ -651,7 +664,7 @@ export function ZahlenmauerSVG({ data, isSolution = false, colorMode = 'color' }
 
                 return (
                   <g key={`${r}-${c}`}>
-                    <rect
+                    <ArithmeticRect colorMode={colorMode} graphicStyle={graphicStyle}
                       x={x + 1}
                       y={y + 1}
                       width={brickWidth - 2}
@@ -689,7 +702,7 @@ export function ZahlenmauerSVG({ data, isSolution = false, colorMode = 'color' }
             </g>
           )
         })}
-      </svg>
+      </IllustratedObjectSVG>
     </div>
   )
 }

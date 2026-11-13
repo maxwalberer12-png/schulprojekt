@@ -608,15 +608,9 @@ export function generateEinmaleinsTask(
         cols = getRandomInt(2, 9)
         if (rows === cols) continue
       } else {
-        // Das vollständige kleine Einmaleins umfasst auch 0, 1 und 10.
-        // Ab drei Aufgaben kommt sicher ein Nullprodukt vor; beide
-        // Faktorpositionen wechseln, ohne die Kern-/Quadratmodi zu ändern.
-        rows = getRandomInt(0, 10)
-        cols = getRandomInt(0, 10)
-        if (i % 3 === 2) {
-          if (Math.floor(i / 3) % 2 === 0) rows = 0
-          else cols = 0
-        }
+        // Routine practice uses positive factors; zero digits elsewhere remain valid.
+        rows = getRandomInt(1, 10)
+        cols = getRandomInt(1, 10)
       }
       const key = `${rows}x${cols}`
       if (!used.has(key)) {
@@ -867,6 +861,11 @@ export interface AchsensymmetrieItemData {
   cols: number
   rows: number
   axisCol: number
+  axisDirection?: 'vertical' | 'horizontal'
+  axisRow?: number
+  closed?: boolean
+  figureName?: string
+  shapeKey?: string
   leftPoints: { x: number; y: number }[]
   reflectedPoints: { x: number; y: number }[]
 }

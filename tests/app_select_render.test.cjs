@@ -1,0 +1,6 @@
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),resolve=Module._resolveFilename;Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?path.join(root,name.slice(2)):name,...args)};
+for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,f);
+const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{AppSelect}=require('../components/AppSelect.tsx');
+const errors=[],original=console.error;let html;try{console.error=(...args)=>errors.push(args.join(' '));html=renderToStaticMarkup(React.createElement(AppSelect,{'aria-label':'Illustrationskategorie',value:'Alle',onChange:()=>{}},React.createElement('option',{value:'Alle'},'Alle (52)')))}finally{console.error=original}
+assert(!errors.some(e=>e.includes('useLayoutEffect')),errors.join('\n'));assert(html.includes('role="combobox"'));assert(html.includes('aria-label="Illustrationskategorie"'));assert(!html.includes('role="listbox"'));console.log('PASS AppSelect server render without layout-effect warning or open portal');

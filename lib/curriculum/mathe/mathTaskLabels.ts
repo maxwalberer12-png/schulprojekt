@@ -94,6 +94,10 @@ export const MATHE_KEY_TO_LABEL: Record<string, string> = {
   zehnerstangen_einer: 'Zehnerstangen & Einerwürfel (Bündeln)',
   stellenwert_ze: 'Stellenwerttafel (Z/E) & Ergänzen auf 100',
   halbschriftlich: 'Halbschriftliches Rechnen (in Schritten)',
+  basic_multiply: 'Malaufgaben – Ergebnis',
+  basic_multiply_missing: 'Malaufgaben – fehlender Faktor',
+  basic_divide: 'Geteiltaufgaben – Ergebnis',
+  basic_divide_missing: 'Geteiltaufgaben – fehlende Zahl',
   einmaleins_punktefeld: '1x1 Punktefelder (Plus- & Malaufgabe)',
   einmaleins: 'Einmaleins-Reihen & Kopfrechnen',
   division: 'Geteilt-Aufgaben (Division)',
@@ -178,6 +182,10 @@ export const MATHE_KEY_TO_LABEL: Record<string, string> = {
 }
 
 export const MATHE_LABEL_TO_KEY: Record<string, string> = {
+  'Malaufgaben – Ergebnis': 'basic_multiply',
+  'Malaufgaben – fehlender Faktor': 'basic_multiply_missing',
+  'Geteiltaufgaben – Ergebnis': 'basic_divide',
+  'Geteiltaufgaben – fehlende Zahl': 'basic_divide_missing',
   'Daten und Zufall untersuchen (AB I–III)': 'daten_entdecken_k2',
   'Sachaufgaben bis 100 untersuchen (AB I–III)': 'sachaufgaben_entdecken_k2',
   // Klasse 4 Spezifika

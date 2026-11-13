@@ -1,0 +1,33 @@
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-Italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-Medium.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-MediumItalic.woff2') format('woff2');font-style:italic;font-weight:500;font-display:swap}
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-SemiBold.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-SemiBoldItalic.woff2') format('woff2');font-style:italic;font-weight:600;font-display:swap}
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:WorksheetAndika;src:url('/fonts/andika/Andika-BoldItalic.woff2') format('woff2');font-style:italic;font-weight:700;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-Medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-RegularItalic.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-MediumItalic.ttf') format('truetype');font-style:italic;font-weight:500;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-SemiBoldItalic.ttf') format('truetype');font-style:italic;font-weight:600;font-display:swap}
+@font-face{font-family:WorksheetNunito;src:url('/fonts/nunito/Nunito-BoldItalic.ttf') format('truetype');font-style:italic;font-weight:700;font-display:swap}
+@font-face{font-family:WorksheetLexend;src:url('/fonts/lexend/Lexend-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:WorksheetLexend;src:url('/fonts/lexend/Lexend-Medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:WorksheetLexend;src:url('/fonts/lexend/Lexend-SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:WorksheetLexend;src:url('/fonts/lexend/Lexend-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:WorksheetAtkinson;src:url('/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:WorksheetAtkinson;src:url('/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:WorksheetAtkinson;src:url('/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Italic.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:WorksheetAtkinson;src:url('/fonts/atkinsonhyperlegible/AtkinsonHyperlegible-BoldItalic.ttf') format('truetype');font-style:italic;font-weight:700;font-display:swap}
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='nunito'] .arbeitsblatt-page,
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='nunito'] .arbeitsblatt-page *{font-family:WorksheetNunito,sans-serif!important}
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='lexend'] .arbeitsblatt-page,
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='lexend'] .arbeitsblatt-page *{font-family:WorksheetLexend,sans-serif!important}
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='atkinson'] .arbeitsblatt-page,
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='atkinson'] .arbeitsblatt-page *{font-family:WorksheetAtkinson,sans-serif!important}
+/* Only the paper, including its SVG lettering; never the application chrome. */
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='andika'] .arbeitsblatt-page,
+:is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-worksheet-font='andika'] .arbeitsblatt-page *{font-family:WorksheetAndika,sans-serif!important}

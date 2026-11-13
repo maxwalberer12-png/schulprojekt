@@ -77,7 +77,7 @@ assert(stylesMarkup.includes('.generator-settings { grid-column: auto !important
 
 // Print contract (HTML entity encoded > as &gt; in React SSR)
 const renderedCss = stylesMarkup.replaceAll('&gt;', '>')
-assert.match(renderedCss, /@media print\s*\{\s*\.generator-workspace, \.generator-columns, \.generator-output, \.generator-output > div, \.worksheet-viewport \{ height: auto !important; overflow: visible !important; display: block !important; \}\s*\}/, 'Must preserve exact print selectors and declarations')
+assert.match(renderedCss, /@media print\s*\{\s*\.generator-workspace, \.generator-columns, \.generator-output, \.generator-output > div, \.worksheet-preview-layout, \.worksheet-viewport \{ height: auto !important; overflow: visible !important; display: block !important; \}\s*\}/, 'Must preserve exact print selectors and declarations')
 assert(renderedCss.includes('@media (max-width: 767px)'), 'Mobile stacking must retain its existing breakpoint')
 
 console.log('PASS generator_workspace_shell.test.cjs: SSR, neutral tokens, focus-visible, layout & print contracts verified.')

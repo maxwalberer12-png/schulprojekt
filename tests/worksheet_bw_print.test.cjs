@@ -89,6 +89,12 @@ async function main() {
 
     console.log('Waiting for actual hydrated generator...')
     await wait(`(() => {const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Arbeitsblatt generieren');return b && Object.keys(b).some(k=>k.startsWith('__reactProps$') && typeof b[k]?.onClick==='function')})()`)
+    // Editor intentionally starts empty. Explicitly select a real diagram before
+    // invoking generation; do not restore the retired automatic defaults.
+    await wait(`Boolean(window.__generateAuditWorksheet && document.querySelector('[data-task-type-card="Zahlenmauern"] button[aria-pressed="false"]'))`)
+    await cdp.eval(`document.querySelector('[data-task-type-card="Zahlenmauern"] button[aria-pressed="false"]').click()`)
+    await wait(`Boolean(document.querySelector('[data-task-type-card="Zahlenmauern"] button[aria-pressed="true"]'))`)
+    await wait(`(() => {const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Arbeitsblatt generieren');return b && !b.disabled})()`)
     await cdp.eval(`([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Arbeitsblatt generieren').click())`)
     await wait('Boolean(document.querySelector("#arbeitsblatt-print-area"))')
 

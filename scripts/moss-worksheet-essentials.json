@@ -1,0 +1,22 @@
+{
+  "output": "scratch/moss-worksheet-essentials",
+  "seedBase": 111020260,
+  "subjects": [
+    ["26-schere", "Schere", "one single child-safe pair of scissors, exactly two rounded metal blades meeting at one pivot and exactly two closed orange finger loops, open slightly, no other objects"],
+    ["27-klebestift", "Klebestift", "one single closed cylindrical glue stick with a pale yellow cap attached, blue plain unmarked body, no writing, one object only"],
+    ["28-radiergummi", "Radiergummi", "one single plain coral pink rectangular school eraser, softly rounded corners, simple three quarter view, no sleeve, no marks"],
+    ["29-pinsel", "Pinsel", "one single paintbrush, natural brown pointed bristle tuft, silver ferrule, warm red wooden handle, diagonal orientation, no paint splashes"],
+    ["30-farbkasten", "Farbkasten", "one single open rectangular watercolor paint box, six simple circular paint pans in two neat rows, attached hinged lid, no brush, no writing, one connected object"],
+    ["31-lupe", "Lupe", "one single magnifying glass with a dark blue circular rim, clear very pale blue glass lens and one short wooden handle, no object inside lens"],
+    ["32-gluehbirne", "Glühbirne", "one single unlit classic light bulb with a soft pale yellow glass envelope and silver screw base, simple friendly bulb silhouette, no rays, no face"],
+    ["33-sanduhr", "Sanduhr", "one single upright hourglass with two connected clear glass chambers, warm orange sand and simple brown wooden top and bottom connected by two supports, no clock digits"],
+    ["34-puzzleteil", "Puzzleteil", "one single large turquoise jigsaw puzzle piece, flat face with one rounded outward tab on top and one rounded inward socket on the right, recognizable clean puzzle piece outline"],
+    ["35-sprechblase", "Sprechblase", "one single empty softly rounded oval speech bubble with a small tail pointing down left, bold charcoal outline and blank pure white interior, no words, no dots, no face"],
+    ["36-wolke", "Wolke", "one single small fluffy cloud with a clear medium charcoal outline and pale blue white fill, rounded soft lobes, no rain, no sun, no face"],
+    ["37-sonne", "Sonne", "one single flat golden yellow sun with a circular center and eight short broad triangular rays integrated into its silhouette, medium charcoal outline, no face, no background"],
+    ["38-baum", "Baum", "one single deciduous tree with one short brown trunk and a compact rounded green canopy, entire tree visible, no ground line, no grass, no fruit, no other objects"],
+    ["39-haus", "Haus", "one single small simple house viewed from the front with red triangular roof, cream walls, one blue door and two square blue windows, no ground, no garden, no chimney smoke"],
+    ["40-auto", "Auto", "one single small blue passenger car in clear side view facing right, exactly two visible wheels, simple rounded body and pale windows, no driver, no road"],
+    ["41-luftballon", "Luftballon", "one single red oval inflated party balloon with one small tied knot and one thin short curved charcoal string attached underneath, no other balloons, no bow, no lettering"]
+  ]
+}

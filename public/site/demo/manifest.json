@@ -1,0 +1,89 @@
+{
+  "method": "Unmodified hydrated generator UI; one generation, UI density and view switches; actual print selection; Chrome printToPDF",
+  "exports": [
+    {
+      "id": "compact-student",
+      "layout": "compact",
+      "view": "student",
+      "actualSettings": {
+        "tasksPerRow": 3,
+        "combinedPrint": false,
+        "view": "Schülerblatt"
+      },
+      "taskSignature": "7bfe16534b77df1f42dee0d345a7f9c2c5a04bbd09153e4c8e3f310caa6298f9",
+      "pdf": "compact-student.pdf",
+      "preview": "compact-student.png",
+      "sha256": "f86d31a21fbed0674abb9f10f636392cb00ce4610a2842c3890cec0117d1bd9a",
+      "pageCount": 1,
+      "pageSizePt": [
+        594.9599609375,
+        841.9199829101562
+      ],
+      "previewMethod": "Unedited first PDF page; PyMuPDF 108 dpi",
+      "previewSha256": "e9319fc6d63d1f94c5aa48530f607b03e7d56cc93c5eb0e31364c0a59c104d5d"
+    },
+    {
+      "id": "compact-solution",
+      "layout": "compact",
+      "view": "solution",
+      "actualSettings": {
+        "tasksPerRow": 3,
+        "combinedPrint": false,
+        "view": "Lösungsblatt"
+      },
+      "taskSignature": "7bfe16534b77df1f42dee0d345a7f9c2c5a04bbd09153e4c8e3f310caa6298f9",
+      "pdf": "compact-solution.pdf",
+      "preview": "compact-solution.png",
+      "sha256": "f099171152e43e37f2dfd667da4bfc93943eed3ccd06617e890408e6caa9b9c0",
+      "pageCount": 1,
+      "pageSizePt": [
+        594.9599609375,
+        841.9199829101562
+      ],
+      "previewMethod": "Unedited first PDF page; PyMuPDF 108 dpi",
+      "previewSha256": "56b26aac04327129f59683d36fb3c1bc0605b6fb334d6a826b39312502b57a70"
+    },
+    {
+      "id": "spacious-student",
+      "layout": "spacious",
+      "view": "student",
+      "actualSettings": {
+        "tasksPerRow": 2,
+        "combinedPrint": false,
+        "view": "Schülerblatt"
+      },
+      "taskSignature": "7bfe16534b77df1f42dee0d345a7f9c2c5a04bbd09153e4c8e3f310caa6298f9",
+      "pdf": "spacious-student.pdf",
+      "preview": "spacious-student.png",
+      "sha256": "20768bb9be0f2cc34b84395109940700b0f465c49d4cd691969e39f50215e46c",
+      "pageCount": 1,
+      "pageSizePt": [
+        594.9599609375,
+        841.9199829101562
+      ],
+      "previewMethod": "Unedited first PDF page; PyMuPDF 108 dpi",
+      "previewSha256": "ee807a2742f1701dde8b1eb80e2e5d9d511375cf77d7227eaf6c8f673e6894aa"
+    },
+    {
+      "id": "spacious-solution",
+      "layout": "spacious",
+      "view": "solution",
+      "actualSettings": {
+        "tasksPerRow": 2,
+        "combinedPrint": false,
+        "view": "Lösungsblatt"
+      },
+      "taskSignature": "7bfe16534b77df1f42dee0d345a7f9c2c5a04bbd09153e4c8e3f310caa6298f9",
+      "pdf": "spacious-solution.pdf",
+      "preview": "spacious-solution.png",
+      "sha256": "acf5ddaf2da296e0ae746fb409591cb651d408f6957f61d1f766cc429b2627eb",
+      "pageCount": 1,
+      "pageSizePt": [
+        594.9599609375,
+        841.9199829101562
+      ],
+      "previewMethod": "Unedited first PDF page; PyMuPDF 108 dpi",
+      "previewSha256": "46fb9c6d7ffe0a6cf9490d1fc1d100184d1f9a2b9d8a59b925516970468efbda"
+    }
+  ]
+}

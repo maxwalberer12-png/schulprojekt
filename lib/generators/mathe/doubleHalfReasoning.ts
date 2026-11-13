@@ -14,7 +14,7 @@ export function generateDoubleHalfReasoning(count: number, mode: MathDemandMode)
   const counters = { AB_I: 0, AB_II: 0, AB_III: 0 }
   for (let i = 0; i < Math.max(1, Math.min(24, Math.floor(count) || 1)); i++) {
     const level = mode === 'mixed' ? levels[i % 3] : mode, slot = counters[level]++
-    const n = rand(10), kind = slot % 2 ? 'half' : 'double'
+    const n = 1 + rand(9), kind = slot % 2 ? 'half' : 'double'
     const item: ReasoningItem = { prefix: `${String.fromCharCode(97 + i)})`, level, variant: 'routine', prompt: '', lines: [], solution: '', space: level === 'AB_I' ? 0 : 96, data: { n, mode: kind } }
     if (level === 'AB_I') {
       item.prompt = kind === 'double' ? 'Verdopple. Ergänze die Aufgabe.' : 'Halbiere. Ergänze zwei gleich große Teile.'
@@ -25,7 +25,7 @@ export function generateDoubleHalfReasoning(count: number, mode: MathDemandMode)
       item.lines = [[`${n} + ${n} = ${2 * n}`], [`Die Hälfte von ${2 * n} ist`, blank(n)]]
       item.solution = `Die Hälfte ist ${n}, weil ${2 * n} aus zwei gleich großen Teilen mit je ${n} besteht. Eine passende Zeichnung oder Materialhandlung gilt ebenfalls.`
     } else if (level === 'AB_II' && slot % 3 === 1) {
-      const a = 1 + rand(8), delta = rand(1) ? 1 : -1
+      const a = 2 + rand(7), delta = rand(1) ? 1 : -1
       item.data = { n: a, mode: 'double', delta }; item.variant = 'near'
       item.prompt = 'Nutze die bekannte Verdopplung. Warum ändert sich das Ergebnis so? Erkläre oder zeichne.'
       item.lines = [[`${a} + ${a} = ${2 * a}`], [`${a} + ${a + delta} =`, blank(2 * a + delta)]]
@@ -37,12 +37,12 @@ export function generateDoubleHalfReasoning(count: number, mode: MathDemandMode)
       item.lines = [[`Richtig: Die Hälfte von ${2 * n} ist`, blank(n)]]
       item.solution = `Richtig ist ${n}: ${n} + ${n} = ${2 * n}. Zwei Teile mit je ${wrong} ergeben ${2 * wrong} und nicht ${2 * n}. Andere passende Darstellungen und mündliche Begründungen sind zulässig.`
     } else {
-      const bases = Array.from({ length: 10 }, (_, n) => n), first = bases.splice(rand(9), 1)[0], second = bases[rand(8)]
+      const bases = Array.from({ length: 9 }, (_, n) => n + 1), first = bases.splice(rand(8), 1)[0], second = bases[rand(7)]
       const actual = kind === 'double' ? 2 : 1, claimed = rand(1) ? actual : kind === 'double' ? 1 : 0
       item.variant = 'claim'; item.space = 128; item.data = { n, mode: kind, delta: actual, claimed, examples: [first, second] }
       item.prompt = kind === 'double'
-        ? `Behauptung: Wenn eine Zahl um 1 größer wird, wird ihr Doppeltes um ${claimed} größer. Stimmt das immer? Wähle zwei verschiedene Startzahlen von 0 bis 9. Prüfe vorher und danach und begründe deine Regel.`
-        : `Behauptung: Wenn eine gerade Zahl um 2 größer wird, ${claimed ? 'wird ihre Hälfte um 1 größer' : 'bleibt ihre Hälfte gleich'}. Stimmt das immer? Wähle zwei verschiedene gerade Startzahlen von 0 bis 18. Prüfe vorher und danach und begründe deine Regel.`
+        ? `Behauptung: Wenn eine Zahl um 1 größer wird, wird ihr Doppeltes um ${claimed} größer. Stimmt das immer? Wähle zwei verschiedene Startzahlen von 1 bis 9. Prüfe vorher und danach und begründe deine Regel.`
+        : `Behauptung: Wenn eine gerade Zahl um 2 größer wird, ${claimed ? 'wird ihre Hälfte um 1 größer' : 'bleibt ihre Hälfte gleich'}. Stimmt das immer? Wähle zwei verschiedene gerade Startzahlen von 2 bis 18. Prüfe vorher und danach und begründe deine Regel.`
       item.lines = [first, second].flatMap((v, j) => [[`Beispiel ${j + 1}: Startzahl`, blank(kind === 'double' ? v : 2 * v), '→', blank(kind === 'double' ? v + 1 : 2 * v + 2)], [kind === 'double' ? 'Doppeltes vorher/nachher:' : 'Hälfte vorher/nachher:', blank(kind === 'double' ? 2 * v : v), '→', blank(kind === 'double' ? 2 * v + 2 : v + 1)]])
       const reason = kind === 'double' ? 'Zu jedem der zwei gleichen Teile kommt 1 dazu, insgesamt 2.' : 'Die zwei zusätzlichen Plättchen werden auf die zwei gleichen Teile verteilt. Jeder Teil erhält 1 dazu.'
       item.solution = `Die Behauptung ist ${claimed === actual ? 'richtig' : 'falsch'}. ${reason} Mögliche Beispiele: ${[first, second].map(v => kind === 'double' ? `${v}+${v}=${2 * v}; ${v + 1}+${v + 1}=${2 * v + 2}` : `Hälfte von ${2 * v} ist ${v} (${v}+${v}=${2 * v}); Hälfte von ${2 * v + 2} ist ${v + 1} (${v + 1}+${v + 1}=${2 * v + 2})`).join(' | ')}. Andere richtige Beispiele sind zulässig. Beispiele allein ersetzen die allgemeine Begründung nicht; Zeichnungen, Material und mündliche Erklärungen gelten ebenfalls.`

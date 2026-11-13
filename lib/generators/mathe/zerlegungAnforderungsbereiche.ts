@@ -26,9 +26,9 @@ export function generateDecompositionInvestigation(count: number, mode: MathDema
   for (let index = 0; index < safeCount; index++) {
     const level = mode === 'mixed' ? levels[index % 3] : mode
     const total = 3 + Math.floor(Math.random() * 5) // 3–7, within ZR10 with room to investigate
-    const left = level === 'AB_II' ? Math.floor(Math.random() * total) : Math.floor(Math.random() * (total + 1))
+    const left = 1 + Math.floor(Math.random() * (level === 'AB_II' ? total - 2 : total - 1))
     const right = total - left
-    const change = level === 'AB_II' ? 1 + Math.floor(Math.random() * Math.min(2, right)) : undefined
+    const change = level === 'AB_II' ? 1 + Math.floor(Math.random() * Math.min(2, right - 1)) : undefined
     items.push({ level, total, left, right, change, prefix: `${String.fromCharCode(97 + index)})` })
     if (level === 'AB_I') {
       solutionItems.push(`${left} + ${right} = ${total}`)
@@ -38,8 +38,8 @@ export function generateDecompositionInvestigation(count: number, mode: MathDema
         : `Links kommen ${change} Plättchen dazu, rechts gehen ${change} Plättchen weg.`
       solutionItems.push(`${left + change!} + ${right - change!} = ${total}. ${movement} Es werden nur Plättchen von rechts nach links verschoben, keine hinzugefügt oder weggenommen. Deshalb bleibt die Summe gleich. Auch eine passende Zeichnung oder mündliche Erklärung gilt.`)
     } else {
-      const pairs = Array.from({ length: total + 1 }, (_, a) => `${a} + ${total - a} = ${total}`)
-      solutionItems.push(`Eine mögliche Reihenfolge: ${pairs.join('; ')}. Vollständig sind ${total + 1} verschiedene Paare einschließlich der Null. Begründung: Links werden alle Zahlen von 0 bis ${total} einmal verwendet; rechts ist jeweils die Ergänzung. Andere Reihenfolgen, Zeichnungen und passende mündliche Begründungen gelten ebenfalls.`)
+      const pairs = Array.from({ length: total - 1 }, (_, i) => `${i + 1} + ${total - i - 1} = ${total}`)
+      solutionItems.push(`Eine mögliche Reihenfolge: ${pairs.join('; ')}. Vollständig sind ${total - 1} verschiedene Paare mit zwei positiven Zahlen. Begründung: Links werden alle Zahlen von 1 bis ${total - 1} einmal verwendet; rechts ist jeweils die Ergänzung. Andere Reihenfolgen, Zeichnungen und passende mündliche Begründungen gelten ebenfalls.`)
     }
   }
   return {

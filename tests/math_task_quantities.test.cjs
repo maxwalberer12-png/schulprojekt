@@ -54,14 +54,14 @@ try {
   const label=MATHE_KEY_TO_LABEL[key]||key;
   assert.equal(getMathTaskMaxCount(topic.grade,MATHE_LABEL_TO_KEY[label]||normalizeUniversalTaskType(label),'ui',topic.id),max,'The visible chip must have the same quantity limit as its real type: '+topic.id+'/'+key+' ('+label+')');
   const savedSeed=seed;seed=93115;
-  const byKey=generateUniversalMathArbeitsblatt({grade:topic.grade,thema:topic.id,selectedTaskTypes:[key],taskCounts:{[key]:max}});
+  const byKey=generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:topic.grade,thema:topic.id,selectedTaskTypes:[key],taskCounts:{[key]:max}});
   seed=93115;
-  const byLabel=generateUniversalMathArbeitsblatt({grade:topic.grade,thema:topic.id,selectedTaskTypes:[label],taskCounts:{[label]:max}});
+  const byLabel=generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:topic.grade,thema:topic.id,selectedTaskTypes:[label],taskCounts:{[label]:max}});
   seed=savedSeed;
   assert.deepEqual(byLabel.tasks,byKey.tasks,'The clicked label must generate its actual topic type: '+topic.id+'/'+key);
   assert.equal(getMathTaskMaxCount(topic.grade,key,'generator',topic.id),max,'UI and generator must agree');
   for(let count=1;count<=max;count++)for(let variant=0;variant<2;variant++) {
-   const data=generateUniversalMathArbeitsblatt({grade:topic.grade,thema:topic.id,selectedTaskTypes:[key],taskCounts:{[key]:count}});
+   const data=generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:topic.grade,thema:topic.id,selectedTaskTypes:[key],taskCounts:{[key]:count}});
    assert.equal(data.tasks.length,1);const task=data.tasks[0];const label=topic.id+'/'+key+'/'+count;
    valid(task,label);generated++;items+=task.items.length;
    if(key==='zahlenstrahl_1000')assert.equal(task.items[0].markers.length,count,label);

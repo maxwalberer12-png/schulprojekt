@@ -1,0 +1,14 @@
+.topic-native-value{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden}
+.topic-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:10px 13px;border:1px solid var(--dashboard-border,#d9cfbe);border-radius:11px;background:#fffcf5;color:#302d28;font-size:13px;font-weight:500;text-align:left;line-height:20px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.topic-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topic-trigger>svg{flex-shrink:0;color:var(--dashboard-muted-foreground,#736753)}
+.topic-trigger:hover{border-color:#b7ab99}.topic-trigger:focus-visible{outline:2px solid #7b9fc2;outline-offset:2px}.topic-trigger:disabled{opacity:.5;cursor:not-allowed}
+.topic-menu{position:fixed;z-index:10000;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:6px;border:1px solid #dcd3c5;border-radius:12px;background:#fffcf7;color:#332f29;box-shadow:0 12px 32px #352c201c,0 2px 6px #352c200a;font-family:inherit;scrollbar-width:thin;scrollbar-color:#c5bcae transparent}
+.topic-group{padding:10px 9px 5px;font-size:10px;font-weight:650;letter-spacing:.075em;color:#8a7a65;text-transform:uppercase;line-height:14px}
+.topic-menu>div:first-child .topic-group{padding-top:5px}
+.topic-option{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:6px;font-size:12px;line-height:17px;cursor:pointer;min-height:27px;box-sizing:border-box}
+.topic-option>span{min-width:0;overflow-wrap:anywhere}.topic-option>svg{flex-shrink:0;color:#627c8c}
+.topic-option[aria-selected=true]{background:#e9efef;color:#304b56;font-weight:550}.topic-option[data-active=true]{background:#eee9df}.topic-option[aria-selected=true][data-active=true]{background:#dde8e9}
+[data-dashboard-theme=dark] .topic-trigger{background:#101c2c;color:#edf3fc;border-color:#3b4d65}
+.topic-menu[data-dashboard-theme=dark]{background:#172232;color:#e0e7f0;border-color:#354355;box-shadow:0 12px 32px #0005;scrollbar-color:#526177 transparent}
+.topic-menu[data-dashboard-theme=dark] .topic-group{color:#94a3b8}.topic-menu[data-dashboard-theme=dark] .topic-option[data-active=true]{background:#26364a}.topic-menu[data-dashboard-theme=dark] .topic-option[aria-selected=true]{background:#293e4c;color:#c7e2e7}.topic-menu[data-dashboard-theme=dark] .topic-option>svg{color:#a8cbd1}
+@media print{.topic-menu{display:none!important}}

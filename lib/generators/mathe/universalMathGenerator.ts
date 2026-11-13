@@ -1,3 +1,4 @@
+import { generateBasicTablesTask, type BasicTablesSettings } from './basicTimesTables'
 import { NUMBER_RIDDLES, generateNumberRiddles } from './numberRiddles'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
@@ -50,7 +51,7 @@ import { generateZwanzigerfeldTask } from './zwanzigerfeldGenerator'
 import { generateAufgabenfamilienTask } from './aufgabenfamilienGenerator'
 import { generateSchuettelboxTask } from './schuettelboxGenerator'
 import { generateZehnerstoppTask } from './zehnerstoppGenerator'
-import { generateConsistentRechenhaeuser } from '@/lib/rechenhaeuser'
+import { generateConsistentRechenhaeuser, normalizeRechenhausFloors } from '@/lib/rechenhaeuser'
 import { generateRechendreiecke } from './rechendreieckGenerator'
 import { generateZahlenmauern } from './zahlenmauerGenerator'
 import { generateRechengeschichtenTask } from './rechengeschichtenGenerator'
@@ -200,7 +201,9 @@ export interface TopicConfig {
   defaultTaskTypes: string[]
   availableTaskTypes?: string[]
   demandMode?: MathDemandMode
+  basicTables?: BasicTablesSettings
   wallRows?: number
+  houseFloors?: number
 }
 
 export interface UniversalMathOptions {
@@ -208,11 +211,15 @@ export interface UniversalMathOptions {
   thema: string
   selectedTaskTypes?: string[]
   tasksPerLevel?: number
+  taskRowDensities?: Record<string, number>
+  taskGraphicSizes?: Record<string, 'small' | 'normal' | 'large'>
   taskCounts?: Record<string, number>
   colorMode?: 'color' | 'bw'
   diffModus?: string
   demandMode?: MathDemandMode
+  basicTables?: BasicTablesSettings
   wallRows?: number
+  houseFloors?: number
 }
 
 export function maxZahlenmauerRows(maxNumber: number, allowCarry = true): number {
@@ -949,15 +956,6 @@ function generateScaledKopfrechnenTask(
 
     if (grade === 1) {
       if (maxNumber <= 10) {
-        // Include a zero case in default-sized sets without replacing the regular operations.
-        if (i % 6 === 2 || i % 6 === 3 || i % 6 === 5) {
-          const n = Math.floor(Math.random() * 11)
-          const zeroCase = i % 6 === 2 ? `${Math.random() < 0.5 ? `${n} + 0` : `0 + ${n}`}` : i % 6 === 3 ? `${n} - ${n}` : `${n} - 0`
-          const result = i % 6 === 3 ? 0 : n
-          items.push(`${prefix} ${zeroCase} = ___`)
-          solutionItems.push(`${prefix} ${zeroCase} = ${result}`)
-          continue
-        }
         if (isPlus) {
           const a = Math.floor(Math.random() * 7) + 1
           const b = Math.floor(Math.random() * (10 - a)) + 1
@@ -972,17 +970,6 @@ function generateScaledKopfrechnenTask(
       } else {
         // ZR 20
         if (!allowCarry) {
-          // ohne Zehnerübergang: z. B. 12 + 3, 17 - 4, Randfälle 0, 10, 20
-          if (i % 6 === 2 || i % 6 === 5) {
-            const n = Math.floor(Math.random() * 11) + 10 // 10..20
-            const zeroCase = i % 6 === 2
-              ? (Math.random() < 0.5 ? `${n} + 0` : `0 + ${n}`)
-              : `${n} - 0`
-            const result = n
-            items.push(`${prefix} ${zeroCase} = ___`)
-            solutionItems.push(`${prefix} ${zeroCase} = ${result}`)
-            continue
-          }
           if (isPlus) {
             const a = Math.floor(Math.random() * 9) + 10 // 10..18
             const maxB = 10 - (a % 10)
@@ -1824,11 +1811,12 @@ export function generateUniversalTaskWithConfig(
       break
     }
     case 'rechenhaeuser': {
-      const gen = generateConsistentRechenhaeuser(count, maxNumber, undefined, allowCarry, false)
+      const gen = generateConsistentRechenhaeuser(count, maxNumber, undefined, allowCarry, false, topicConfig.houseFloors)
       task = {
         id: index + 1,
         type: 'rechenhaeuser',
         title: 'Rechenhäuser: Zahlen zerlegen',
+        ...(topicConfig.houseFloors ? { houseFloors: topicConfig.houseFloors } : {}),
         instruction:
           'Zerlege die Zahl im Dach. In jedem Stockwerk müssen beide Zahlen zusammen die Dachzahl ergeben.',
         items: gen.items,
@@ -1904,6 +1892,12 @@ export function buildSectionsFromSelectedTypes(
       mode: 'generator',
     })
 
+    if (normKey.startsWith('basic_')) {
+      if (!topicKeys.includes(normKey)) throw new Error('Dieser Aufgabentyp gehört nicht zum gewählten Thema.')
+      const requested = explicitFromCounts ?? tasksPerLevel ?? DEFAULT_MATH_GENERATOR_TASK_COUNT
+      const basicCount = Number.isFinite(requested) && requested > 0 ? Math.floor(requested) : specificCount
+      return { ...generateBasicTablesTask(normKey, basicCount, topicConfig.basicTables), id: idx + 1 }
+    }
     if (normKey === NUMBER_RIDDLES) {
       if (!topicKeys.includes(NUMBER_RIDDLES)) throw new Error('Zahlenrätsel sind für dieses Thema nicht verfügbar.')
       return { ...generateNumberRiddles(specificCount, parseMathDemandMode(topicConfig.demandMode), topicConfig.grade, topicConfig.maxNumber), id: idx + 1 }
@@ -2098,6 +2092,8 @@ export function generateUniversalMathArbeitsblatt(
 ): GeneratedWorksheet {
   const { grade = 1, thema, selectedTaskTypes, tasksPerLevel, taskCounts } = options
   const topicConfig = getTopicConfig(grade, thema)
+  topicConfig.basicTables = options.basicTables
+  topicConfig.houseFloors = normalizeRechenhausFloors(options.houseFloors, topicConfig.maxNumber)
   const requestedRows = Number(options.wallRows)
   topicConfig.wallRows = Number.isInteger(requestedRows) ? Math.max(3, Math.min(requestedRows, maxZahlenmauerRows(topicConfig.maxNumber, topicConfig.allowCarry))) : 3
   topicConfig.demandMode = parseMathDemandMode(options.demandMode)

@@ -10,6 +10,15 @@ export type ImagePosition =
   | 'bottom'
   | 'hidden'
 export interface ArbeitsblattPreviewProps {
+  printAreaId?: string
+  activeDocumentPage?: string
+  onDocumentTitleChange?: (title: string) => void
+  onTaskTextChange?: (id: number, field: 'title' | 'instruction', value: string) => void
+  customizationSource?: string
+  onSelectDocumentPage?: (id: string, physicalIndex?: number) => void
+  onDocumentLayout?: (pages: GeneratedTask[][], owners: string[], ready: boolean) => void
+  onCopy?: () => void
+  copied?: boolean
   worksheetVersion?: number
   rawContent: string
   toolName?: string
@@ -23,8 +32,10 @@ export interface ArbeitsblattPreviewProps {
   onRegenerateIllustration?: () => void
   onToggleIllustrationPosition?: (pos: ImagePosition) => void
   onSwitchToMultiPage?: () => void
+  onStudentHeaderChange?: (show: boolean) => void
 }
 export interface ParsedWorksheetState {
+  documentPages?: string[]
   title: string
   tasks: GeneratedTask[]
   isFallback: boolean

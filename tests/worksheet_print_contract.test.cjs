@@ -263,9 +263,13 @@ async function runIntegrationChecks() {
     await sleep(400)
 
     // 1. Switch to multi-page
-    await click('Mehrere DIN-A4-Seiten')
-    assert(await cdp.eval(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Mehrere DIN-A4-Seiten').classList.contains('bg-blue-50')`), 'Mehrblatt muss nach dem echten Klick ausgewählt sein')
-    // 2. Increase all available task count inputs in .generator-settings
+    assert(await cdp.eval(`!document.querySelector('[data-primary-decision-group="4"]')`), 'Automatic overflow has no manual compact/multipage gate')
+    await wait('!!window.__generateAuditWorksheet')
+    for (const index of [0, 1, 4]) {
+      await cdp.eval(`document.querySelectorAll('[data-task-type-card]')[${index}]?.querySelector('button[aria-pressed="false"]')?.click()`)
+      await sleep(200)
+    }
+    // 2. Increase explicitly selected task count inputs in .generator-settings
     await cdp.eval(`(() => {
       const inputs = document.querySelectorAll('.generator-settings input[aria-label^="Anzahl "]');
       inputs.forEach(i => {
@@ -387,12 +391,12 @@ async function runIntegrationChecks() {
 
     assert(studentPages1.length >= 2, 'Must have at least 2 student pages')
     // Verify screen-hidden status on screen pagination was applied
-    assert.equal(studentPages1[0].screenHidden, 'true', 'Page 1 should have data-screen-hidden="true" after switching to Page 2')
+    assert(studentPages1.every(p => p.screenHidden !== 'true'), 'All student pages remain in the scrolling screen stack after moving to page 2')
     assert(studentPages1[1].screenHidden !== 'true', 'Page 2 should not have data-screen-hidden="true"')
     for (const p of studentPages1) {
       assert.equal(p.display, 'flex', 'Student page must have display: flex in print')
       assert.equal(p.visibility, 'visible', 'Student page must be visible even if data-screen-hidden')
-      assert.equal(p.position, 'static', 'Student page must be position: static in print')
+      assert.equal(p.position, 'relative', 'Student page anchors page-local illustrations in print')
       assert.equal(p.paddingTop, '0px', 'No double padding: .arbeitsblatt-page padding must be 0px in print')
       assert.equal(p.paddingRight, '0px', 'No double padding right')
       assert.equal(p.paddingBottom, '0px', 'No double padding bottom')
@@ -446,7 +450,7 @@ async function runIntegrationChecks() {
     for (const p of solutionPages2) {
       assert.equal(p.display, 'flex', 'Solution page must have display: flex in print')
       assert.equal(p.visibility, 'visible', 'Solution page must be visible in print')
-      assert.equal(p.position, 'static', 'Solution page must be position: static in print')
+      assert.equal(p.position, 'relative', 'Solution page anchors page-local illustrations in print')
       assert.equal(p.paddingTop, '0px', 'No double padding in print')
       assert.equal(p.paddingRight, '0px', 'No double padding right')
       assert.equal(p.paddingBottom, '0px', 'No double padding bottom')
@@ -484,7 +488,7 @@ async function runIntegrationChecks() {
     for (const p of [...studentPages3, ...solutionPages3]) {
       assert.equal(p.display, 'flex', 'In printBoth mode, all student and solution pages must have display: flex in print')
       assert.equal(p.visibility, 'visible', 'All pages must be visible')
-      assert.equal(p.position, 'static', 'All pages must be position: static in print')
+      assert.equal(p.position, 'relative', 'All pages anchors page-local illustrations in print')
       assert.equal(p.paddingTop, '0px', 'No double padding top in print')
       assert.equal(p.paddingRight, '0px', 'No double padding right in print')
       assert.equal(p.paddingBottom, '0px', 'No double padding bottom in print')

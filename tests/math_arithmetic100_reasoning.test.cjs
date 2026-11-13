@@ -29,9 +29,9 @@ try {
         for (const m of item.solution.matchAll(/(\d+) ([+−]) (\d+) = (\d+)/g)) assert.equal(m[2] === '+' ? +m[1] + +m[3] : +m[1] - +m[3], +m[4])
         if (item.variant === 'allTensPairs') {
           const expected = []
-          for (let x = 0; x <= 100; x += 10) for (let y = 0; y <= 100; y += 10) if (x + y === total) expected.push([x, y])
+          for (let x = 10; x <= 100; x += 10) for (let y = 10; y <= 100; y += 10) if (x + y === total) expected.push([x, y])
           const actual = [...item.solution.matchAll(/(\d+) \+ (\d+) = (\d+)/g)].map(m => [+m[1], +m[2]])
-          assert.deepEqual(actual, expected); assert(actual.some(pair => pair[0] === 0)); assert(actual.some(pair => pair[1] === 0))
+          assert.deepEqual(actual, expected); assert(actual.every(pair => pair[0] > 0 && pair[1] > 0))
         }
         if (item.variant === 'compensateClaim') { assert(b >= change); assert(a + change <= 100); assert.equal((a + change) + (b - change), result); assert(item.solution.includes('Beispiele allein ersetzen')) }
         checked++

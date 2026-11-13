@@ -45,7 +45,7 @@ export function generateSchuettelboxTask(
 
   if (isVerliebteZahlen) {
     // Feste Summe 10
-    const numbers = Array.from({ length: 11 }, (_, n) => n)
+    const numbers = Array.from({ length: 9 }, (_, n) => n + 1)
     const shuffled = shuffleArray(numbers)
 
     for (let i = 0; i < count; i++) {

@@ -1,4 +1,5 @@
 'use client'
+import { inspectDocumentLayout } from '@/lib/worksheetDocument'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { canAddWorkGrid, normalizeWorkGridRows, hasWorkGrid, workGridSingleTask } from '@/lib/mathWorkGrid'
 import { Sparkles } from 'lucide-react'
@@ -9,6 +10,7 @@ import { isMathWorksheet, usesMeasuredWorksheetLayout, isCompositeSingleMathTask
 import type { ImagePosition, ArbeitsblattPreviewProps, ParsedWorksheetState } from './ArbeitsblattPreviewTypes'
 
 export function useArbeitsblattPreview({
+  printAreaId = 'arbeitsblatt-print-area',
   worksheetVersion = 0,
   rawContent,
   formValues = {},
@@ -19,11 +21,39 @@ export function useArbeitsblattPreview({
   onRegenerateIllustration,
   onToggleIllustrationPosition,
   onSwitchToMultiPage,
+  onStudentHeaderChange,
+  customizationSource,
 }: ArbeitsblattPreviewProps) {
   // ── Umschalter: [ 📝 Schülerblatt (Standard) | 🔑 Lösungsblatt ] ──
+  const [showStudentHeader, setShowStudentHeader] = useState(formValues.show_student_header !== 'false')
+  useEffect(() => { setShowStudentHeader(formValues.show_student_header !== 'false') }, [formValues.show_student_header])
+  const changeStudentHeader = (show: boolean) => {
+    setShowStudentHeader(show)
+    onStudentHeaderChange?.(show)
+  }
   const [viewTab, setViewTab] = useState<'student' | 'solution'>('student')
   const [printBoth, setPrintBoth] = useState(false)
   const [colorMode, setColorMode] = useState<'color' | 'bw'>('color')
+  const [worksheetFont, setWorksheetFont] = useState<'standard' | 'andika' | 'nunito' | 'lexend' | 'atkinson'>('standard')
+  const [fontReady, setFontReady] = useState(true)
+  const [fontError, setFontError] = useState('')
+  const changeWorksheetFont = (font: 'standard' | 'andika' | 'nunito' | 'lexend' | 'atkinson') => {
+    setFontReady(font === 'standard')
+    setFontError('')
+    setWorksheetFont(font)
+  }
+  useEffect(() => {
+    if (worksheetFont === 'standard') { setFontReady(true); return }
+    let cancelled = false
+    const family = { andika: 'WorksheetAndika', nunito: 'WorksheetNunito', lexend: 'WorksheetLexend', atkinson: 'WorksheetAtkinson' }[worksheetFont]
+    const loads = [400, 500, 600, 700].flatMap(weight => ['normal', 'italic'].map(style =>
+      document.fonts.load(`${style} ${weight} 16px ${family}`, 'ÄÖÜäöüß 0123456789 a g')))
+    Promise.all(loads).then(faces => {
+      if (faces.some(face => face.length === 0)) throw new Error('Schriftdatei nicht verfügbar')
+      if (!cancelled) setFontReady(true)
+    }).catch(() => { if (!cancelled) setFontError('Die gewählte Schrift konnte nicht geladen werden. Bitte Standard wählen oder erneut versuchen.') })
+    return () => { cancelled = true }
+  }, [worksheetFont])
   const printAreaRef = useRef<HTMLDivElement | null>(null)
   const [measureBothMathViews, setMeasureBothMathViews] = useState(false)
   const measurePassRef = useRef<number>(0)
@@ -465,6 +495,7 @@ export function useArbeitsblattPreview({
 
             const isMathSubjectSheet = isMathWorksheet(formValues) || /^hsu_/.test(rawType) || isLocalLanguageType(rawType)
             const specificCount = (() => {
+              if (typeof tRec.sourceTopicId === 'string' || typeof tRec.documentPageId === 'string') return undefined
               if (!taskCounts || Object.keys(taskCounts).length === 0) {
                 return isMathSubjectSheet ? undefined : tasksPerLevel
               }
@@ -511,16 +542,26 @@ export function useArbeitsblattPreview({
               id,
               type,
               title: taskTitle,
+              ...(typeof tRec.sourceTopicId === 'string' ? { sourceTopicId: tRec.sourceTopicId } : {}),
+              ...(typeof tRec.sourceTopicTitle === 'string' ? { sourceTopicTitle: tRec.sourceTopicTitle } : {}),
+              ...(typeof tRec.documentPageId === 'string' ? { documentPageId: tRec.documentPageId } : {}),
+              ...(Array.isArray(tRec.workGridRows) ? { workGridRows: tRec.workGridRows.map(value => typeof value === 'number' ? Math.max(0, Math.min(40, Math.floor(value))) : 0) } : {}),
+              ...(typeof tRec.workGridItemOffset === 'number' ? { workGridItemOffset: tRec.workGridItemOffset } : {}),
+              ...(typeof tRec.rowDensity === 'number' ? { rowDensity: tRec.rowDensity } : {}),
+              ...(tRec.graphicSize === 'small' || tRec.graphicSize === 'normal' || tRec.graphicSize === 'large' ? { graphicSize: tRec.graphicSize as GeneratedTask['graphicSize'] } : {}),
+              ...(Array.isArray(tRec.graphicStyleKeys) ? { graphicStyleKeys: tRec.graphicStyleKeys.map(String) } : {}),
+              ...(typeof tRec.paginationGridCols === 'number' ? { paginationGridCols: tRec.paginationGridCols } : {}),
               instruction,
               items,
               ...(solutionItems ? { solutionItems } : {}),
             }
           })
 
-          if (parsedTasks.length > 0) {
+          if (parsedTasks.length > 0 || Array.isArray(rec.documentPages)) {
             return {
               title,
               tasks: parsedTasks,
+              ...(Array.isArray(rec.documentPages) ? { documentPages: rec.documentPages.filter((id): id is string => typeof id === 'string') } : {}),
               isFallback: false,
               rawFallback: '',
             }
@@ -541,8 +582,16 @@ export function useArbeitsblattPreview({
     }
   }, [rawContent, formValues, taskCounts])
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
+    if (!fontReady) return
+    await document.fonts.ready
     const area = printAreaRef.current
+    const images = Array.from(area?.querySelectorAll<HTMLImageElement>('img') || [])
+    await Promise.all(images.map(image => image.decode().catch(() => undefined)))
+    if (images.some(image => !image.naturalWidth)) {
+      window.alert('Ein Bild konnte nicht geladen werden. Bitte entferne es oder füge es erneut ein, bevor du druckst.')
+      return
+    }
     if (area?.dataset.mathSheet === 'true' && area.dataset.mathPrintReady !== 'true') return
     window.print()
   }
@@ -580,7 +629,7 @@ export function useArbeitsblattPreview({
     formValues.seitenumfang?.toLowerCase().includes('ausführlich')
   )
   const isSinglePageMode = !isTwoPageMode
-  const workGridSource = JSON.stringify([worksheetVersion, formValues.fach, formValues.klasse, formValues.thema])
+  const workGridSource = customizationSource || JSON.stringify([worksheetVersion, formValues.fach, formValues.klasse, formValues.thema])
   const [workGridState, setWorkGridState] = useState<{ source: string; rows: Record<string, { values: number[]; signatures: string[] }> }>({ source: '', rows: {} })
   const workGridRevision = workGridState.source === workGridSource ? JSON.stringify(workGridState.rows) : ''
   const allTasks = useMemo(() => parsed.tasks.map(task => {
@@ -601,7 +650,7 @@ export function useArbeitsblattPreview({
     })
   }
   const taskIllustrations = useTaskIllustrations(
-    JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, worksheetVersion]),
+    customizationSource || JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, worksheetVersion]),
     formValues.fach || '', formValues.thema || '', formValues.bild_stil || 'vektor', allTasks
   )
   const renderTaskIllustration = (task: GeneratedTask) => {
@@ -613,8 +662,8 @@ export function useArbeitsblattPreview({
   }
   // Historical name: physical layout only; subject-specific parsing still uses isMathWorksheet.
   const isMathSheet = useMemo(
-    () => usesMeasuredWorksheetLayout(formValues, allTasks),
-    [formValues, allTasks]
+    () => Boolean(parsed.documentPages?.length) || usesMeasuredWorksheetLayout(formValues, allTasks),
+    [formValues, allTasks, parsed.documentPages]
   )
 
   // ── Didaktische Höhenschätzung für dynamische Inhalts-Budgetierung ──
@@ -796,6 +845,7 @@ export function useArbeitsblattPreview({
     setMathPrintCheck({ ready: false, errors: [] })
   }, [
     rawContent,
+    showStudentHeader,
     formValues.thema,
     formValues.klasse,
     formValues.seitenumfang,
@@ -803,18 +853,20 @@ export function useArbeitsblattPreview({
     taskCountsKey,
     taskIllustrations.revision,
     workGridRevision,
+    worksheetFont,
+    fontReady,
   ])
 
   const mathLayout = useMemo(() => {
-    if (!isMathSheet || allTasks.length === 0) return null
-    return inspectMathWorksheetLayout(allTasks, { isTwoPageMode }, mathDomSnapshot)
-  }, [isMathSheet, allTasks, isTwoPageMode, mathDomSnapshot])
+    if (!isMathSheet || (allTasks.length === 0 && !parsed.documentPages?.length)) return null
+    return inspectDocumentLayout(allTasks, parsed.documentPages, { isTwoPageMode, fillPagesSequentially: true }, mathDomSnapshot)
+  }, [isMathSheet, allTasks, parsed.documentPages, isTwoPageMode, mathDomSnapshot])
 
   const pages = useMemo(() => {
-    if (allTasks.length === 0) return [[]]
+    if (allTasks.length === 0) return mathLayout?.pages || [[]]
 
     if (isMathSheet) {
-      return mathLayout ? mathLayout.pages : paginateMathTasks(allTasks, { isTwoPageMode })
+      return mathLayout ? mathLayout.pages : paginateMathTasks(allTasks, { isTwoPageMode, fillPagesSequentially: true })
     }
 
     // Verbindliche Druckhöhen-Budgets (in CSS-Pixeln bei 96 DPI):
@@ -895,18 +947,13 @@ export function useArbeitsblattPreview({
       resultPages.push(currentPage)
     }
 
-    // Wenn der Nutzer explizit den 2-Seiten-Modus gewählt hat und das Blatt bisher nur 1 Seite hat:
-    if (isTwoPageMode && resultPages.length === 1 && allTasks.length > 1) {
-      const splitIndex = Math.ceil(allTasks.length / 2)
-      return [allTasks.slice(0, splitIndex), allTasks.slice(splitIndex)]
-    }
 
     return resultPages
   }, [allTasks, isTwoPageMode, isMathSheet, mathLayout])
 
   // ── Nachgelagerte DOM-Messung im echten DIN-A4-Druckmaßstab (Mathematik) ──
   useEffect(() => {
-    if (typeof window === 'undefined' || !isMathSheet || allTasks.length === 0) return
+    if (typeof window === 'undefined' || !isMathSheet || allTasks.length === 0 || !fontReady) return
     // Bound reflow; unresolved layouts stay visibly blocked instead of printing unchecked.
     // Geometry is checked on every change, even when the reflow limit was reached.
 
@@ -1101,12 +1148,13 @@ export function useArbeitsblattPreview({
             existing?.continuationHeaderHeightPx || 0,
             20
           )
-          const bodyHeightPx = Math.max(
-            s?.bodyH || 0,
-            l?.bodyH || 0,
-            existing?.bodyHeightPx || 0,
-            16
-          )
+          // Complete current measurements replace stale, larger chunk layouts.
+          // Keeping the historical maximum permanently reserves space for rows
+          // that disappeared when pagination changed the number of columns.
+          const completeBodies = [s, l].filter(view => view?.itemCount === expectedItems)
+          const bodyHeightPx = completeBodies.length
+            ? Math.max(16, ...completeBodies.map(view => view!.bodyH))
+            : Math.max(s?.bodyH || 0, l?.bodyH || 0, existing?.bodyHeightPx || 0, 16)
           const itemCount = Math.max(
             s?.itemCount || 0,
             l?.itemCount || 0,
@@ -1238,9 +1286,11 @@ export function useArbeitsblattPreview({
     mathLayout,
     taskIllustrations.revision,
     workGridRevision,
+    worksheetFont,
+    fontReady,
   ])
 
   const totalPagesCount = pages.length
   const hasMultiplePages = totalPagesCount > 1
-  return { totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
+  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
 }

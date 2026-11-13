@@ -28,7 +28,7 @@ assert(!foldsToCube(Array.from({length:6},(_,i)=>({c:i,r:0}))),'six in a row can
 assert(!foldsToCube(Array.from({length:6},(_,i)=>({c:i%3,r:Math.floor(i/3)}))),'2x3 rectangle cannot form a cube');
 try {
  for(const topic of MATH_TOPIC_ROUTES) for(let run=0;run<40;run++) {
-  const sheet=generateUniversalMathArbeitsblatt({grade:topic.grade,thema:topic.id,selectedTaskTypes:topic.types,tasksPerLevel:6});
+  const sheet=generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:topic.grade,thema:topic.id,selectedTaskTypes:topic.types,tasksPerLevel:6});
   for(const task of sheet.tasks) for(const item of task.items||[]) {
    items++;
    assert(!/NaN|undefined|\[object Object\]/.test(JSON.stringify(item)),topic.id);
@@ -182,25 +182,25 @@ try {
  // TASK-010: Targeted Grade 1 Kopfrechnen verification across 100 deterministic runs per topic
  const stats10 = { observedOps: new Set(), seenNumbers: new Set(), seenResults: new Set() };
  for(let r=0; r<100; r++) {
-  const s = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr10_plusminus', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+  const s = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:1, thema:'k1_zr10_plusminus', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
   assertTargetTask(s.tasks[0], 'k1_zr10_plusminus', stats10);
  }
  assert(stats10.observedOps.has('+') && stats10.observedOps.has('-'), 'ZR10 must exercise both + and -');
- assert(stats10.seenNumbers.has(0) && stats10.seenNumbers.has(1) && stats10.seenNumbers.has(10), 'ZR10 boundaries 0, 1, 10 must appear');
+ assert(!stats10.seenNumbers.has(0) && stats10.seenNumbers.has(1) && stats10.seenNumbers.has(10), 'ZR10 positive domain retains 1 and 10, excludes zero operands/results');
  targetedAssertions += 2;
 
  const stats20Ohne = { observedOps: new Set(), seenNumbers: new Set(), seenResults: new Set() };
  for(let r=0; r<100; r++) {
-  const s = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_ohne_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+  const s = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:1, thema:'k1_zr20_ohne_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
   assertTargetTask(s.tasks[0], 'k1_zr20_ohne_uebergang', stats20Ohne);
  }
  assert(stats20Ohne.observedOps.has('+') && stats20Ohne.observedOps.has('-'), 'ZR20 ohne Übergang must exercise both + and -');
- assert(stats20Ohne.seenNumbers.has(0) && stats20Ohne.seenNumbers.has(1) && stats20Ohne.seenNumbers.has(10) && stats20Ohne.seenNumbers.has(20), 'ZR20 ohne Übergang boundaries 0, 1, 10, 20 must appear');
+ assert(!stats20Ohne.seenNumbers.has(0) && stats20Ohne.seenNumbers.has(1) && stats20Ohne.seenNumbers.has(10) && stats20Ohne.seenNumbers.has(20), 'ZR20 positive arithmetic retains 1/10/20 but no zero operands/results');
  targetedAssertions += 2;
 
  const stats20Mit = { observedOps: new Set(), seenNumbers: new Set(), seenResults: new Set() };
  for(let r=0; r<100; r++) {
-  const s = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_mit_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+  const s = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:1, thema:'k1_zr20_mit_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
   assertTargetTask(s.tasks[0], 'k1_zr20_mit_uebergang', stats20Mit);
  }
  assert(stats20Mit.observedOps.has('+') && stats20Mit.observedOps.has('-'), 'ZR20 mit Übergang must exercise both + and -');
@@ -208,11 +208,11 @@ try {
  targetedAssertions += 2;
 
  // Negative probes on real task copies using the SAME validator
- const realSheetOhne = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_ohne_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+ const realSheetOhne = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:1, thema:'k1_zr20_ohne_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
  const prodTaskOhne = realSheetOhne.tasks[0];
  assertTargetTask(prodTaskOhne, 'k1_zr20_ohne_uebergang');
 
- const realSheetMit = generateUniversalMathArbeitsblatt({grade:1, thema:'k1_zr20_mit_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
+ const realSheetMit = generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:1, thema:'k1_zr20_mit_uebergang', selectedTaskTypes:['kopfrechnen'], tasksPerLevel:6});
  const prodTaskMit = realSheetMit.tasks[0];
  assertTargetTask(prodTaskMit, 'k1_zr20_mit_uebergang');
 
@@ -275,7 +275,7 @@ try {
  ];
  for(const sel of testSelections){
   const thema = sel.includes('zehnerstopp') ? 'k1_zr20_mit_uebergang' : sel.includes('analogieaufgaben') ? 'k1_zr20_ohne_uebergang' : 'k1_zr10_plusminus';
-  const s=generateUniversalMathArbeitsblatt({grade:1,thema,selectedTaskTypes:sel,tasksPerLevel:4});
+  const s=generateUniversalMathArbeitsblatt({basicTables:{rows:[1,2,3,4,5,6,7,8,9,10],factorMax:10},grade:1,thema,selectedTaskTypes:sel,tasksPerLevel:4});
   assert.deepEqual(s.tasks.map(t=>t.type), sel, 'Exact selection order preserved');
   assert(s.tasks.every((t,idx)=>t.id===idx+1), 'Consecutive task IDs');
   checked += sel.length + 1;

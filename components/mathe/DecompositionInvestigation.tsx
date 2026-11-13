@@ -19,10 +19,10 @@ export function DecompositionInvestigationBlock({ task, isSolution = false, colo
         <p className="text-xl">{item.left + (item.change || 1)} + {isSolution ? item.right - (item.change || 1) : box} = {item.total}</p>
       </>}
       {item.level === 'AB_III' && <>
-        <p>Finde alle Zerlegungen der {item.total} in zwei Zahlen, auch die Zerlegungen mit 0. Vertauschte Zahlen zählen als verschiedene Paare.</p>
+        <p>Finde alle Zerlegungen der {item.total} in zwei Zahlen größer als 0. Vertauschte Zahlen zählen als verschiedene Paare.</p>
         <p>Ordne deine Paare so, dass du keines vergisst. Warum sind es alle? Erkläre oder zeichne.</p>
         {!isSolution && <div className="grid grid-cols-2 gap-2">
-          {Array.from({ length: item.total + 1 }, (_, row) => <p key={row} className="text-xl whitespace-nowrap">{box} + {box} = {item.total}</p>)}
+          {Array.from({ length: item.total - 1 }, (_, row) => <p key={row} className="text-xl whitespace-nowrap">{box} + {box} = {item.total}</p>)}
         </div>}
       </>}
       {isSolution && item.level !== 'AB_I' ? <p className={colorMode === 'bw' ? 'text-black' : 'text-emerald-800'}>{String(task.solutionItems?.[index] || '')}</p>
