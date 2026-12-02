@@ -3,119 +3,93 @@
   color: #2b1413;
   font-family: var(--font-fraunces), Georgia, 'Times New Roman', serif;
   background-image:
-    radial-gradient(rgba(43, 20, 19, 0.14) 1px, transparent 1px);
-  background-size: 32px 32px;
+    radial-gradient(rgba(43, 20, 19, 0.22) 1.2px, transparent 1.2px),
+    radial-gradient(rgba(247, 237, 184, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px, 52px 52px;
+  background-position: 0 0, 13px 13px;
 }
 
-.displayFont {
-  font-family: var(--font-caprasimo), Georgia, serif;
+.oiFont {
+  font-family: var(--font-oi), Impact, 'Arial Black', sans-serif;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.015em;
 }
 
 .frauncesFont {
   font-family: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  font-variation-settings: 'SOFT' 40;
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
 }
 
-.editorialCard {
-  border: 1.5px solid #2b1413;
-  box-shadow: 0 3px 0 #2b1413, 0 14px 30px -18px rgba(43, 20, 19, 0.45);
+.retroTextShadow {
+  text-shadow: 3px 3px 0px #2b1413;
 }
 
-.editorialCardSoft {
-  border: 1.5px solid rgba(43, 20, 19, 0.85);
-  box-shadow: 0 2px 0 rgba(43, 20, 19, 0.85), 0 12px 24px -16px rgba(43, 20, 19, 0.35);
+.retroTextShadowLg {
+  text-shadow: 4px 4px 0px #2b1413;
 }
 
-.editorialButton {
+.retroCard {
+  border: 3px solid #2b1413;
+  box-shadow: 5px 5px 0px #2b1413;
+}
+
+.retroCardLg {
+  border: 3px solid #2b1413;
+  box-shadow: 7px 7px 0px #2b1413;
+}
+
+.retroButton {
+  border: 3px solid #2b1413;
+  box-shadow: 4px 4px 0px #2b1413;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.retroButton:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0px #2b1413;
+}
+
+.retroButton:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #2b1413;
+}
+
+.stickerShadow {
+  filter: drop-shadow(3px 4px 0px rgba(43, 20, 19, 0.55));
+}
+
+.washiTape {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(214, 69, 69, 0.72) 0px,
+    rgba(214, 69, 69, 0.72) 6px,
+    rgba(247, 237, 184, 0.92) 6px,
+    rgba(247, 237, 184, 0.92) 12px
+  );
   border: 2px solid #2b1413;
-  box-shadow: 0 3px 0 #2b1413;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 150ms ease;
+  box-shadow: 2px 2px 0px rgba(43, 20, 19, 0.45);
 }
 
-.editorialButton:hover {
-  transform: translateY(-1.5px);
-  box-shadow: 0 5px 0 #2b1413;
+.washiTapeBlue {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(130, 173, 209, 0.85) 0px,
+    rgba(130, 173, 209, 0.85) 6px,
+    rgba(247, 237, 184, 0.92) 6px,
+    rgba(247, 237, 184, 0.92) 12px
+  );
+  border: 2px solid #2b1413;
+  box-shadow: 2px 2px 0px rgba(43, 20, 19, 0.45);
 }
 
-.editorialButton:active {
-  transform: translateY(1.5px);
-  box-shadow: 0 1px 0 #2b1413;
-}
-
-/* Authentisches DIN-A4-Blatt im Generator-Stil */
-.a4Sheet {
-  background-color: #ffffff;
-  color: #18181b;
-  border: 1.5px solid #2b1413;
-  box-shadow: 0 4px 0 #2b1413, 0 18px 34px -18px rgba(43, 20, 19, 0.55);
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.a4Sheet:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 10px 0 #2b1413, 0 26px 44px -16px rgba(43, 20, 19, 0.65);
-}
-
-/* Sanfte Einblend-Animation bei Lenis-Sprung zur Zielsektion */
-@keyframes sectionFocusReveal {
-  0% {
-    opacity: 0.72;
-    transform: translateY(14px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.sectionReveal {
-  animation: sectionFocusReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Sanftes Aufploppen der Eulen-Fragen */
-@keyframes pillPopIn {
-  0% {
-    opacity: 0;
-    transform: translateY(8px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.pillPop {
-  animation: pillPopIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes bubbleFadeIn {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.bubbleFade {
-  animation: bubbleFadeIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .a4Sheet,
-  .editorialButton,
-  .sectionReveal,
-  .pillPop,
-  .bubbleFade {
-    animation: none !important;
-    transition: none !important;
-    transform: none !important;
-  }
+.washiTapeGreen {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(125, 173, 134, 0.88) 0px,
+    rgba(125, 173, 134, 0.88) 6px,
+    rgba(216, 195, 173, 0.95) 6px,
+    rgba(216, 195, 173, 0.95) 12px
+  );
+  border: 2px solid #2b1413;
+  box-shadow: 2px 2px 0px rgba(43, 20, 19, 0.45);
 }
