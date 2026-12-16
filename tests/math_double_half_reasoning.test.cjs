@@ -132,7 +132,7 @@ try{for(let seed=1;seed<=100;seed++){
   }
  }
  const defaults=gen({grade:1,thema:topic,tasksPerLevel:20});assert.equal(defaults.tasks.length,2)
- const cards=defaults.tasks[0].items;assert.equal(new Set(cards.filter(x=>x.mode==='verdoppeln').map(x=>x.n)).size,10);assert(cards.some(x=>x.mode==='verdoppeln'&&x.n===1));assert(cards.some(x=>x.mode==='halbieren'&&x.n===2))
+ assert.deepEqual(defaults.tasks.map(t=>t.type),['verdoppeln_einzeln','halbieren_einzeln']);const cards=defaults.tasks.flatMap(t=>t.items);assert.equal(new Set(cards.filter(x=>x.mode==='verdoppeln').map(x=>x.n)).size,10);assert(cards.some(x=>x.mode==='verdoppeln'&&x.n===1));assert(cards.some(x=>x.mode==='halbieren'&&x.n===2))
  for(const card of cards){
    if(card.mode==='halbieren'){
      assert.equal(card.n%2,0,`Karten-Halbierung muss gerade Zahl sein, erhalten: ${card.n}`);assert(card.n>=2&&card.n<=20)
@@ -203,4 +203,52 @@ assert(!routineHalfSeen.has(0) && routineHalfSeen.has(2) && routineHalfSeen.has(
   assert.throws(() => validateRenderedSolution(htmlSentinelAnswer, sampleTaskForSSR), /Rendered answers do not match/)
 }
 
+const {renderMathTask}=require('../components/mathe/MathTaskDispatcher.tsx')
+const {updateWorksheet}=require('../lib/worksheetUpdate.ts')
+const mixed=['AB_I','AB_II','AB_III']
+for (const card of ['verdoppeln_einzeln','halbieren_einzeln','kopfrechnen']) {
+  const make=levels=>gen({grade:1,thema:topic,selectedTaskTypes:[card],taskDemandPlans:{[card]:levels}})
+  const cache=new Map()
+  const before=updateWorksheet(make(mixed),cache).tasks[0]
+  const after=updateWorksheet(make(['AB_I','AB_III','AB_III']),cache).tasks[0]
+  assert.equal(after.items[1].plannedDemandLevel,'AB_III')
+  for(const i of [0,2]){
+    assert.deepEqual(before.items[i],after.items[i])
+    assert.equal(before.solutionItems[i],after.solutionItems[i])
+  }
+  if(card==='kopfrechnen')assert.equal(new Set(before.items.map(x=>x.data.mode)).size,2)
+  for(const levels of [mixed,...mixed.map(level=>Array(24).fill(level))]){
+    const task=make(levels).tasks[0]
+    assert.equal(task.type,card)
+    assert.deepEqual(task.items.map(x=>x.plannedDemandLevel),levels)
+    for(const [i,x] of task.items.entries()){
+      const {mode,n,delta,claimed,examples}=x.data
+      assert.equal(task.solutionItems[i],x.solution)
+      assert(n>=1&&n<=10)
+      if(card!=='kopfrechnen')assert.equal(mode,card==='halbieren_einzeln'?'half':'double')
+      const answers=x.lines.flat().filter(s=>typeof s==='object').map(s=>Number(s.answer))
+      assert(answers.every(a=>Number.isInteger(a)&&a>=0&&a<=20))
+      if(x.level==='AB_I')assert.deepEqual(answers,[mode==='double'?2*n:n])
+      else if(x.level==='AB_II'){
+        assert.deepEqual(answers,[mode==='double'?2*n+delta:n])
+        assert(x.space>=96)
+        validateOpenAnswerCriteria(x)
+      }else{
+        assert.equal(new Set(examples).size,2)
+        assert.deepEqual(answers,examples.flatMap(v=>mode==='double'?[v,v+1,2*v,2*v+2]:[2*v,2*v+2,v,v+1]))
+        assert(x.solution.includes(claimed===(mode==='double'?2:1)?'ist richtig':'ist falsch'))
+        assert(x.space>=128)
+      }
+    }
+    for(const color of ['color','bw']){
+      const pupil=render(renderMathTask(task,color,false)),solution=render(renderMathTask(task,color,true))
+      assert.equal((pupil.match(/data-math-measure-item=/g)||[]).length,levels.length)
+      assert(!/data-reasoning-blank="true"[^>]*>\d/.test(pupil))
+      assert(!pupil.includes('Die Behauptung ist richtig'))
+      assert.deepEqual(Array.from(solution.matchAll(/data-reasoning-blank="true"[^>]*>(\d+)/g),m=>m[1]),
+        task.items.flatMap(x=>x.lines.flat().filter(s=>typeof s==='object').map(s=>s.answer)))
+    }
+  }
+}
+console.log('PASS 225 planned items across three cards, arithmetic, hidden answers, rendering and single changes')
 console.log(`PASS doubling/halving: ${count} AB items; all variants, claims, answer hiding, boundary pools, even halving, visible representations and open answer criteria verified.`)

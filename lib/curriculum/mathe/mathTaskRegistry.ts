@@ -1,0 +1,611 @@
+import type { MathCompetency } from './mathCompetencies'
+import { MATH_DEMAND_TASK_LABELS } from './mathDemand'
+import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
+
+export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
+export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
+export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel'
+type References = [MathCompetency, ...MathCompetency[]]
+
+function card(type: string, ...competencies: References) {
+  return {
+    type, label: MATHE_KEY_TO_LABEL[type] || type, competencies,
+    blockLabel: MATH_DEMAND_TASK_LABELS[type] as string | undefined,
+    individual: false, legacyOnly: false, review: false,
+  }
+}
+function planned(type: PlannedType, ...refs: References) {
+  return { ...card(type, ...refs), individual: true }
+}
+function legacy(type: string, ...refs: References) {
+  return { ...card(type, ...refs), legacyOnly: true }
+}
+// Wiederholung aus dem früheren Doppeljahrgang, kein eigener M3/4-Nachweis.
+function review(type: string, ...refs: References) {
+  return { ...card(type, ...refs), review: true }
+}
+
+export interface MathTopicModule {
+  id: string
+  grade: 1 | 2 | 3 | 4
+  title: string
+  maxNumber: number
+  allowCarry: boolean
+  defaultSelectedTypes?: string[]
+  defaultCount?: number
+  cards: ReturnType<typeof card>[]
+}
+
+// Reihenfolge ist die Kartenreihenfolge. Zuordnungen sind Prüfziele, keine Freigaben.
+export const MATH_TASK_REGISTRY: MathTopicModule[] = [
+  {
+    id: 'k1_zr10_zerlegung', grade: 1, title: 'Zahlzerlegung & Verliebte Zahlen zur 10 (ZR 10)',
+    maxNumber: 10, allowCarry: false,
+    cards: [
+      planned('schuettelboxen', 'M1/2 1.1/6'),
+      planned('rechenhaeuser', 'M1/2 1.1/6'),
+      planned('rechendreiecke', 'M1/2 1.1/6'),
+      planned('zahlenmauern', 'M1/2 1.1/6'),
+      planned('zwanzigerfeld', 'M1/2 1.1/6', 'M1/2 1.1/3'),
+      planned('kopfrechnen', 'M1/2 1.1/6', 'M1/2 1.2/2'),
+      legacy('zerlegung_entdecken', 'M1/2 1.1/6'),
+    ],
+  },
+  {
+    id: 'k1_zr10_plusminus', grade: 1, title: 'Plus- und Minusaufgaben im ZR 10',
+    maxNumber: 10, allowCarry: false,
+    cards: [
+      planned('kopfrechnen', 'M1/2 1.2/2'),
+      planned('groesser_kleiner_gleich', 'M1/2 1.1/2'),
+      planned('nachbarzahlen', 'M1/2 1.1/2'),
+      planned('aufgabenfamilien', 'M1/2 1.2/1'),
+      card('plusminus_entdecken', 'M1/2 1.2/5', 'M1/2 1.2/6'),
+    ],
+  },
+  {
+    id: 'k1_zr20_orientierung', grade: 1, title: 'Orientierung im ZR 20 (Vorgänger, Nachfolger, Zahlen vergleichen)',
+    maxNumber: 20, allowCarry: true, defaultCount: 2,
+    cards: [
+      planned('nachbarzahlen', 'M1/2 1.1/2'),
+      planned('groesser_kleiner_gleich', 'M1/2 1.1/2'),
+      planned('zahlenstrahl_20', 'M1/2 1.1/2'),
+      card('orientierung_entdecken', 'M1/2 1.1/2'),
+    ],
+  },
+  {
+    id: 'k1_zr20_ohne_uebergang', grade: 1, title: 'Plus und Minus ohne Zehnerübergang (ZR 20)',
+    maxNumber: 20, allowCarry: false,
+    cards: [
+      planned('kopfrechnen', 'M1/2 1.2/2', 'M1/2 1.2/5', 'M1/2 1.2/6'),
+      planned('analogieaufgaben', 'M1/2 1.2/2', 'M1/2 1.2/7'),
+      planned('zahlenmauern', 'M1/2 1.2/2', 'M1/2 1.2/7'),
+      planned('rechendreiecke', 'M1/2 1.2/2', 'M1/2 1.2/7'),
+      planned('rechenhaeuser', 'M1/2 1.1/6', 'M1/2 1.2/7'),
+      card('ohne_uebergang_entdecken', 'M1/2 1.2/2', 'M1/2 1.2/5'),
+    ],
+  },
+  {
+    id: 'k1_zr20_verdoppeln_halbieren', grade: 1, title: 'Verdoppeln und Halbieren bis 20',
+    maxNumber: 20, allowCarry: true, defaultCount: 2,
+    cards: [
+      planned('verdoppeln_einzeln', 'M1/2 1.2/2', 'M1/2 1.2/5', 'M1/2 1.2/7'),
+      planned('halbieren_einzeln', 'M1/2 1.2/2', 'M1/2 1.2/6', 'M1/2 1.2/7'),
+      planned('kopfrechnen', 'M1/2 1.2/2', 'M1/2 1.2/5', 'M1/2 1.2/7'),
+      card('verdoppeln_entdecken', 'M1/2 1.2/5'),
+    ],
+  },
+  {
+    id: 'k1_zr20_mit_uebergang', grade: 1, title: 'Mit Zehnerübergang (Zehnerstopp über die 10)',
+    maxNumber: 20, allowCarry: true,
+    cards: [
+      planned('zehnerstopp', 'M1/2 1.2/5', 'M1/2 1.2/6'),
+      planned('aufgabenfamilien', 'M1/2 1.2/1', 'M1/2 1.2/5'),
+      planned('zahlenmauern', 'M1/2 1.2/2', 'M1/2 1.2/7'),
+      planned('rechendreiecke', 'M1/2 1.2/2', 'M1/2 1.2/7'),
+      card('zehneruebergang_entdecken', 'M1/2 1.2/5', 'M1/2 1.2/6'),
+    ],
+  },
+  {
+    id: 'k1_geld', grade: 1, title: 'Größen: Geld – Euro und Cent bis 20 €',
+    maxNumber: 20, allowCarry: true,
+    cards: [
+      card('geld_zaehlen', 'M1/2 3.1/3'),
+      card('geld_rechnen', 'M1/2 3.2/3'),
+      card('geld_vergleich', 'M1/2 3.2/2'),
+      card('geld_entdecken', 'M1/2 3.2/3', 'M1/2 3.3/2'),
+    ],
+  },
+  {
+    id: 'k1_groessen_zeit', grade: 1, title: 'Größen: Zeit & Uhrzeit (volle Stunden, Wochentage)',
+    maxNumber: 20, allowCarry: true,
+    cards: [
+      card('uhrzeit_ablesen', 'M1/2 3.1/6'),
+      card('uhrzeit_zeichnen', 'M1/2 3.1/6'),
+      card('wochentage', 'M1/2 3.1/6'),
+      card('zeit_entdecken', 'M1/2 3.1/6'),
+    ],
+  },
+  {
+    id: 'k1_geometrie_formen', grade: 1, title: 'Geometrie: Formen erkennen & Musterreihen',
+    maxNumber: 20, allowCarry: true,
+    cards: [
+      card('geometrie_formen_zaehlen', 'M1/2 2.2/3'),
+      card('geometrie_muster', 'M1/2 2.4/2'),
+      card('punktgitter_figuren', 'M1/2 2.3/1'),
+      card('punktgitter_spiegeln', 'M1/2 2.3/3'),
+      card('formen_entdecken', 'M1/2 2.2/1', 'M1/2 2.2/2', 'M1/2 2.2/4', 'M1/2 2.2/5', 'M1/2 2.2/6', 'M1/2 2.2/7', 'M1/2 2.3/2', 'M1/2 2.4/1', 'M1/2 2.1/4'),
+    ],
+  },
+  {
+    id: 'k1_geometrie_lage', grade: 1, title: 'Geometrie: Raum- & Lagebeziehungen (3x3-Gitter, Pfeile)',
+    maxNumber: 20, allowCarry: true,
+    cards: [
+      card('raum_gitter_orientierung', 'M1/2 2.1/1'),
+      card('raum_pfeile_zaehlen', 'M1/2 2.1/2'),
+      card('raum_gitter_zeichnen', 'M1/2 2.1/2'),
+      card('lage_entdecken', 'M1/2 2.1/1', 'M1/2 2.1/2', 'M1/2 2.1/3'),
+    ],
+  },
+  {
+    id: 'k1_daten_strichlisten', grade: 1, title: 'Daten & Zufall: Strichlisten & Zählen',
+    maxNumber: 20, allowCarry: true,
+    cards: [
+      card('strichliste_ablesen', 'M1/2 4.1/2'),
+      card('strichliste_zeichnen', 'M1/2 4.1/1'),
+      card('strichliste_zaehlen', 'M1/2 4.1/1'),
+      card('daten_entdecken', 'M1/2 4.1/1', 'M1/2 4.1/3', 'M1/2 4.2/1', 'M1/2 4.2/2'),
+    ],
+  },
+  {
+    id: 'k1_sachaufgaben', grade: 1, title: 'Rechengeschichten & Sachaufgaben im ZR 20',
+    maxNumber: 20, allowCarry: true,
+    cards: [
+      planned('sachaufgaben', 'M1/2 1.3/1', 'M1/2 1.3/2', 'M1/2 1.3/3'),
+      card('sachaufgaben_entdecken', 'M1/2 1.3/1', 'M1/2 1.3/2', 'M1/2 1.3/3', 'M1/2 1.3/4', 'M1/2 1.3/5'),
+    ],
+  },
+  {
+    id: 'k2_zr100_orientierung', grade: 2, title: 'Orientierung im Hunderterraum & Stellenwerte (Z/E)',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('zahlenkreuz_k2', 'M1/2 1.1/2'),
+      card('stellenwertraetsel_k2', 'M1/2 1.1/4'),
+      card('nachbarzehner_einzeln_k2', 'M1/2 1.1/2'),
+      card('hunderterfeld_zaehlen', 'M1/2 1.1/3'),
+      card('hunderterfeld_ergaenzen100', 'M1/2 1.1/6'),
+      card('zehnerstangen_einer', 'M1/2 1.1/4'),
+      card('stellenwert_ze_einzeln', 'M1/2 1.1/4'),
+      card('ergaenzen100', 'M1/2 1.1/6'),
+      card('nachbarzahlen_k2', 'M1/2 1.1/2'),
+      card('stellenwerte_entdecken_k2', 'M1/2 1.1/1', 'M1/2 1.1/3', 'M1/2 1.1/4', 'M1/2 1.1/5'),
+    ],
+  },
+  {
+    id: 'k2_zahlenfolgen_zahlenstrahl', grade: 2, title: 'Zahlenfolgen, Nachbarzahlen und Vergleiche bis 100',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('zahlenfolgen', 'M1/2 1.1/2'),
+      card('nachbarzahlen_k2', 'M1/2 1.1/2'),
+      card('groesser_kleiner_gleich', 'M1/2 1.1/2'),
+      card('zahlenfolgen_entdecken_k2', 'M1/2 1.1/2', 'M1/2 1.2/7'),
+    ],
+  },
+  {
+    id: 'k2_basic_multiply', grade: 2, title: 'Einmaleins · Multiplikation',
+    maxNumber: 100, allowCarry: true, defaultSelectedTypes: [],
+    cards: [
+      card('basic_multiply', 'M1/2 1.2/3'),
+      card('basic_multiply_missing', 'M1/2 1.2/3'),
+    ],
+  },
+  {
+    id: 'k2_basic_divide', grade: 2, title: 'Teilen · Division',
+    maxNumber: 100, allowCarry: true, defaultSelectedTypes: [],
+    cards: [
+      card('basic_divide', 'M1/2 1.2/3'),
+      card('basic_divide_missing', 'M1/2 1.2/3'),
+    ],
+  },
+  {
+    id: 'k2_zr100_plusminus', grade: 2, title: 'Addition & Subtraktion (Halbschriftlich & Zehnerübergang)',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('halbschriftlich_addition_k2', 'M1/2 1.2/5'),
+      card('halbschriftlich_subtraktion_k2', 'M1/2 1.2/5'),
+      card('kopfrechnen_k2', 'M1/2 1.2/2'),
+      card('zahlenmauern', 'M1/2 1.2/2'),
+      card('plusminus_entdecken_k2', 'M1/2 1.2/5', 'M1/2 1.2/6'),
+    ],
+  },
+  {
+    id: 'k2_einmaleins_kern', grade: 2, title: 'Kleines 1×1: Kernaufgaben & Punktefelder',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('einmaleins_punktefeld', 'M1/2 1.2/1'),
+      card('einmaleins', 'M1/2 1.2/3'),
+      card('einmaleins_kernaufgaben', 'M1/2 1.2/3'),
+      card('einmaleins_quadratzahlen', 'M1/2 1.2/3'),
+      card('einmaleins_tauschaufgaben', 'M1/2 1.2/4'),
+      card('einmaleins_entdecken_k2', 'M1/2 1.2/3', 'M1/2 1.2/4'),
+    ],
+  },
+  {
+    id: 'k2_division_umkehr', grade: 2, title: 'Division & Division mit Rest (Aufgabenfamilien)',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('division', 'M1/2 1.2/1'),
+      card('division_rest', 'M1/2 1.2/1'),
+      card('einmaleins_umkehr', 'M1/2 1.2/3'),
+      card('division_entdecken_k2', 'M1/2 1.2/4', 'M1/2 1.2/6'),
+    ],
+  },
+  {
+    id: 'k2_geld_komma', grade: 2, title: 'Größen: Geld mit Komma (€/ct) & Rückgeld',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('geld_komma', 'M1/2 3.2/3'),
+      card('geld_rueckgeld', 'M1/2 3.2/3'),
+      card('geld_vergleich_k2', 'M1/2 3.2/2'),
+      card('geld_entdecken_k2', 'M1/2 3.1/3', 'M1/2 3.2/3', 'M1/2 3.3/2'),
+    ],
+  },
+  {
+    id: 'k2_laengen_messen', grade: 2, title: 'Größen: Längen messen & vergleichen (m und cm)',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('laengen_messen', 'M1/2 3.1/2'),
+      card('laengen_umrechnen', 'M1/2 3.1/4'),
+      card('laengen_vergleich', 'M1/2 3.2/2'),
+      card('laengen_entdecken_k2', 'M1/2 3.1/1', 'M1/2 3.1/2', 'M1/2 3.1/5', 'M1/2 3.2/1', 'M1/2 3.1/4', 'M1/2 3.3/2'),
+    ],
+  },
+  {
+    id: 'k2_uhrzeit_kalender', grade: 2, title: 'Größen: Uhrzeit, Zeitspannen & Kalender',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('uhrzeit_ablesen_k2', 'M1/2 3.1/6'),
+      card('uhrzeit_zeichnen_k2', 'M1/2 3.1/6'),
+      card('zeitspannen_k2', 'M1/2 3.1/6'),
+      card('kalender_datum', 'M1/2 3.1/6'),
+      card('zeit_entdecken_k2', 'M1/2 3.1/6', 'M1/2 3.3/1', 'M1/2 3.1/2', 'M1/2 3.1/4', 'M1/2 3.2/2', 'M1/2 3.3/3'),
+    ],
+  },
+  {
+    id: 'k2_geometrie_koerper', grade: 2, title: 'Geometrie: Körperformen, Netze & Achsensymmetrie',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('geometrie_koerper', 'M1/2 2.2/5'),
+      card('koerpernetze', 'M1/2 2.2/6'),
+      card('achsensymmetrie', 'M1/2 2.3/2'),
+      card('koerper_symmetrie_entdecken_k2', 'M1/2 2.2/2', 'M1/2 2.2/6', 'M1/2 2.3/2', 'M1/2 2.3/3'),
+    ],
+  },
+  {
+    id: 'k2_flaechen_umfaenge', grade: 2, title: 'Geometrie: Flächen und Randlängen handelnd vergleichen',
+    maxNumber: 100, allowCarry: true, defaultSelectedTypes: ['flaechen_rand_entdecken_k2'],
+    cards: [
+      card('flaechen_rand_entdecken_k2', 'M1/2 2.5/1', 'M1/2 2.5/2'),
+    ],
+  },
+  {
+    id: 'k2_daten_kombinatorik', grade: 2, title: 'Daten, Häufigkeiten & Kombinatorik',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('diagramm_k2', 'M1/2 4.1/2'),
+      card('tabelle_k2', 'M1/2 4.1/2'),
+      card('kombinatorik_k2', 'M1/2 1.3/6'),
+      card('daten_entdecken_k2', 'M1/2 4.1/1', 'M1/2 4.1/3', 'M1/2 4.2/1', 'M1/2 4.2/2'),
+    ],
+  },
+  {
+    id: 'k2_sachaufgaben', grade: 2, title: 'Text- & Sachaufgaben im ZR 100',
+    maxNumber: 100, allowCarry: true,
+    cards: [
+      card('sachaufgaben_k2', 'M1/2 1.3/2'),
+      card('sachaufgaben_entdecken_k2', 'M1/2 1.3/1', 'M1/2 1.3/3', 'M1/2 1.3/4', 'M1/2 1.3/5', 'M1/2 1.3/6', 'M1/2 3.3/1', 'M1/2 3.3/2', 'M1/2 3.3/3'),
+    ],
+  },
+  {
+    id: 'k3_zr1000_orientierung', grade: 3, title: 'Orientierung im ZR 1.000 & Stellenwerttafel (HZE)',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('stellenwert_hze_einzeln', 'M3/4 1.1/3'),
+      card('zahlwoerter_k3', 'M3/4 1.1/3'),
+      card('dienes_tausender', 'M3/4 1.1/3'),
+      card('nachbarzahlen_k3', 'M3/4 1.1/1'),
+      card('zahlenstrahl_1000', 'M3/4 1.1/1'),
+      card('runden_zehner_k3', 'M3/4 1.1/1'),
+      card('runden_hunderter_k3', 'M3/4 1.1/1'),
+      card('zahlen_vergleichen_k3', 'M3/4 1.1/1'),
+      card('zahlen_ordnen_k3', 'M3/4 1.1/1'),
+      card('orientierung_entdecken_k3', 'M3/4 1.1/2', 'M3/4 1.1/3', 'M3/4 1.1/4', 'M3/4 1.1/5'),
+    ],
+  },
+  {
+    id: 'k3_zr1000_halbschriftlich', grade: 3, title: 'Halbschriftliche Addition & Subtraktion',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('halbschriftlich_addition_k3', 'M3/4 1.2/4'),
+      card('halbschriftlich_subtraktion_k3', 'M3/4 1.2/4'),
+      card('kopfrechnen_k3', 'M3/4 1.2/3'),
+      card('zahlenmauern_k3', 'M3/4 1.2/3'),
+      card('plusminus_entdecken_k3', 'M3/4 1.2/4', 'M3/4 1.2/5', 'M3/4 1.2/8'),
+    ],
+  },
+  {
+    id: 'k3_zr1000_schriftlich', grade: 3, title: 'Schriftliche Addition & Subtraktion (im Raster)',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('schriftlich_addition', 'M3/4 1.2/6'),
+      card('schriftlich_subtraktion', 'M3/4 1.2/6'),
+      card('schriftlich_fehlende_ziffern', 'M3/4 1.2/6'),
+      card('ueberschlag_kontrolle', 'M3/4 1.2/7'),
+      card('schriftlich_entdecken_k3', 'M3/4 1.2/6', 'M3/4 1.2/7'),
+    ],
+  },
+  {
+    id: 'k3_basic_multiply', grade: 3, title: 'Einmaleins · Multiplikation',
+    maxNumber: 1000, allowCarry: true, defaultSelectedTypes: [],
+    cards: [
+      card('basic_multiply', 'M3/4 1.2/1'),
+      card('basic_multiply_missing', 'M3/4 1.2/1'),
+    ],
+  },
+  {
+    id: 'k3_basic_divide', grade: 3, title: 'Teilen · Division',
+    maxNumber: 1000, allowCarry: true, defaultSelectedTypes: [],
+    cards: [
+      card('basic_divide', 'M3/4 1.2/1'),
+      card('basic_divide_missing', 'M3/4 1.2/1'),
+    ],
+  },
+  {
+    id: 'k3_mult_div', grade: 3, title: 'Multiplikation & Division (Zehner-1×1 & halbschriftlich)',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('zehner_einmaleins', 'M3/4 1.2/2'),
+      card('halbschriftlich_multiplikation', 'M3/4 1.2/4'),
+      card('halbschriftlich_division', 'M3/4 1.2/4'),
+      card('mult_div_entdecken_k3', 'M3/4 1.2/2', 'M3/4 1.2/3', 'M3/4 1.2/4', 'M3/4 1.2/8', 'M3/4 1.2/9'),
+    ],
+  },
+  {
+    id: 'k3_geometrie', grade: 3, title: 'Geometrie: Körpernetze, Würfelgebäude & Baupläne',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('wuerfelnetze', 'M3/4 2.2/3'),
+      card('wuerfelgebaeude_bauplan', 'M3/4 2.1/3'),
+      card('achsensymmetrie_k3', 'M3/4 2.3/3'),
+      card('rechte_winkel_parallelen', 'M3/4 2.2/5'),
+      card('geometrie_entdecken_k3', 'M3/4 2.1/3', 'M3/4 2.1/4', 'M3/4 2.2/1', 'M3/4 2.2/2', 'M3/4 2.2/3', 'M3/4 2.2/4', 'M3/4 2.2/5', 'M3/4 2.3/1', 'M3/4 2.3/2', 'M3/4 2.4/1', 'M3/4 2.4/2', 'M3/4 2.5/1'),
+    ],
+  },
+  {
+    id: 'k3_groessen_laengen', grade: 3, title: 'Größen: Längen (mm, cm, m, km) & Kommaschreibweise',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('laengen_umrechnen_einzeln_k3', 'M3/4 3.1/3'),
+      card('laengen_ergaenzen_km', 'M3/4 3.1/3'),
+      card('laengen_komma_k3', 'M3/4 3.1/2'),
+      card('rechnen_laengen', 'M3/4 3.3/2'),
+      card('laengen_entdecken_k3', 'M3/4 3.1/1', 'M3/4 3.2/1', 'M3/4 3.2/2'),
+    ],
+  },
+  {
+    id: 'k3_groessen_gewichte', grade: 3, title: 'Größen: Gewichte (g, kg, t) & Waagen',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('gewichte_umrechnen_einzeln_k3', 'M3/4 3.1/3'),
+      card('gewichte_ergaenzen_kg', 'M3/4 3.1/3'),
+      card('waagen_gewicht', 'M3/4 3.1/1'),
+      card('waagen_ergaenzen_kg', 'M3/4 3.1/3'),
+      card('gewichte_entdecken_k3', 'M3/4 3.1/1', 'M3/4 3.2/1', 'M3/4 3.2/2'),
+    ],
+  },
+  {
+    id: 'k3_groessen_hohlmasse', grade: 3, title: 'Größen: Hohlmaße (ml, l) & Messbecher',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('messbecher_fuellstand', 'M3/4 3.1/1'),
+      card('hohlmasse_ergaenzen_liter', 'M3/4 3.1/3'),
+      card('hohlmasse_entdecken_k3', 'M3/4 3.1/1', 'M3/4 3.2/1', 'M3/4 3.2/2'),
+    ],
+  },
+  {
+    id: 'k3_groessen_zeit', grade: 3, title: 'Größen: Zeit (Sekunden, Minuten, Stunden, Zeitspannen)',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('zeitpunkt_zeitdauer', 'M3/4 3.1/4'),
+      card('zeiteinheiten_k3', 'M3/4 3.1/3'),
+      card('zeit_entdecken_k3', 'M3/4 3.1/4', 'M3/4 3.3/1'),
+    ],
+  },
+  {
+    id: 'k3_groessen_geld', grade: 3, title: 'Größen: Geld (schriftliches Rechnen mit Komma)',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('geld_schriftlich', 'M3/4 3.3/2'),
+      card('geld_entdecken_k3', 'M3/4 3.3/2', 'M3/4 3.3/4'),
+    ],
+  },
+  {
+    id: 'k3_daten_zufall', grade: 3, title: 'Daten, Diagramme & Wahrscheinlichkeit',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('balkendiagramm_k3', 'M3/4 4.1/2'),
+      card('wahrscheinlichkeit_k3', 'M3/4 4.2/1'),
+      card('kombinatorik_baumdiagramm', 'M3/4 1.3/7'),
+      card('daten_entdecken_k3', 'M3/4 4.1/1', 'M3/4 4.1/3', 'M3/4 4.1/4', 'M3/4 4.1/5', 'M3/4 4.2/1', 'M3/4 4.2/2'),
+    ],
+  },
+  {
+    id: 'k3_sachaufgaben', grade: 3, title: 'Sachaufgaben im ZR 1.000 (Frage, Rechnung, Antwort)',
+    maxNumber: 1000, allowCarry: true,
+    cards: [
+      card('sachaufgaben_k3', 'M3/4 1.3/2'),
+      card('sachaufgaben_entdecken_k3', 'M3/4 1.3/1', 'M3/4 1.3/2', 'M3/4 1.3/3', 'M3/4 1.3/4', 'M3/4 1.3/5', 'M3/4 1.3/7'),
+    ],
+  },
+  {
+    id: 'k4_zr1m_orientierung', grade: 4, title: 'Orientierung im ZR bis 1.000.000 & Stellenwerttafel (M bis E)',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('stellenwert_million', 'M3/4 1.1/3'),
+      card('runden', 'M3/4 1.1/1'),
+      card('groesser_kleiner_gleich', 'M3/4 1.1/1'),
+      card('orientierung_entdecken_k4', 'M3/4 1.1/1', 'M3/4 1.1/2', 'M3/4 1.1/3', 'M3/4 1.1/4', 'M3/4 1.1/5'),
+    ],
+  },
+  {
+    id: 'k4_zr1m_schriftlich_add_sub', grade: 4, title: 'Schriftliche Addition & Subtraktion bis 1.000.000',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('schriftlich_addition', 'M3/4 1.2/6'),
+      card('schriftlich_subtraktion', 'M3/4 1.2/6'),
+      card('ueberschlag_kontrolle', 'M3/4 1.2/7'),
+      card('schriftlich_entdecken_k4', 'M3/4 1.2/6', 'M3/4 1.2/7'),
+    ],
+  },
+  {
+    id: 'k4_basic_multiply', grade: 4, title: 'Einmaleins · Multiplikation',
+    maxNumber: 1000000, allowCarry: true, defaultSelectedTypes: [],
+    cards: [
+      card('basic_multiply', 'M3/4 1.2/1'),
+      card('basic_multiply_missing', 'M3/4 1.2/1'),
+    ],
+  },
+  {
+    id: 'k4_basic_divide', grade: 4, title: 'Teilen · Division',
+    maxNumber: 1000000, allowCarry: true, defaultSelectedTypes: [],
+    cards: [
+      card('basic_divide', 'M3/4 1.2/1'),
+      card('basic_divide_missing', 'M3/4 1.2/1'),
+    ],
+  },
+  {
+    id: 'k4_schriftlich_multiplikation', grade: 4, title: 'Schriftliche Multiplikation (mehrstellig im Raster)',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('schriftlich_multiplikation', 'M3/4 1.2/6'),
+      card('multiplikation_entdecken_k4', 'M3/4 1.2/6', 'M3/4 1.2/7', 'M3/4 1.2/8'),
+    ],
+  },
+  {
+    id: 'k4_schriftlich_division', grade: 4, title: 'Schriftliche Division (mehrstellig im Raster)',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('schriftlich_division', 'M3/4 1.2/6'),
+      card('division_entdecken_k4', 'M3/4 1.2/6', 'M3/4 1.2/7'),
+    ],
+  },
+  {
+    id: 'k4_flaeche_umfang', grade: 4, title: 'Geometrie: Flächeninhalt & Umfang (Rechteck & Quadrat)',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      review('flaecheninhalt_einzeln', 'M1/2 2.5/1'),
+      review('umfang_einzeln', 'M1/2 2.5/2'),
+      card('flaechen_entdecken_k4', 'M3/4 2.1/2', 'M3/4 2.2/5', 'M3/4 2.1/1'),
+    ],
+  },
+  {
+    id: 'k4_geometrie_koerper', grade: 4, title: 'Geometrie: Körperformen & Raumvorstellung',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('geometrie_koerper', 'M3/4 2.2/1'),
+      card('raum_entdecken_k4', 'M3/4 2.1/3', 'M3/4 2.1/4', 'M3/4 2.5/1'),
+    ],
+  },
+  {
+    id: 'k4_groessen_laengen', grade: 4, title: 'Größen: Große Längeneinheiten mit Komma (km, m, dm, cm, mm)',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('laengen_komma_k4', 'M3/4 3.1/2'),
+      card('laengen_umrechnen_k4', 'M3/4 3.1/3'),
+      card('rechnen_laengen_k4', 'M3/4 3.3/2'),
+      card('laengen_entdecken_k4', 'M3/4 3.1/1', 'M3/4 3.2/1', 'M3/4 3.2/2'),
+    ],
+  },
+  {
+    id: 'k4_groessen_gewichte', grade: 4, title: 'Größen: Gewichte & Bruchteile (t, kg, g)',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('gewichte_umrechnen_k4', 'M3/4 3.1/3'),
+      card('bruchteile_groessen_k4', 'M3/4 3.2/3'),
+      card('rechnen_gewichte_k4', 'M3/4 3.3/2'),
+      card('gewichte_entdecken_k4', 'M3/4 3.1/3', 'M3/4 3.2/3'),
+    ],
+  },
+  {
+    id: 'k4_groessen_hohlmasse', grade: 4, title: 'Größen: Hohlmaße & gemischte Einheiten',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('gewichte_hohlmasse', 'M3/4 3.1/3'),
+      card('hohlmasse_entdecken_k4', 'M3/4 3.1/3', 'M3/4 3.2/3'),
+    ],
+  },
+  {
+    id: 'k4_daten_tabellen', grade: 4, title: 'Daten, Tabellen & Diagramme',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('tabellen', 'M3/4 4.1/2'),
+      card('daten_entdecken_k4', 'M3/4 4.1/1', 'M3/4 4.1/2', 'M3/4 4.1/3', 'M3/4 4.1/4', 'M3/4 4.1/5'),
+    ],
+  },
+  {
+    id: 'k4_sachaufgaben_komplex', grade: 4, title: 'Komplexe mehrschrittige Sachaufgaben',
+    maxNumber: 1000000, allowCarry: true,
+    cards: [
+      card('sachaufgaben_k4', 'M3/4 1.3/2'),
+      card('sachaufgaben_entdecken_k4', 'M3/4 1.3/1', 'M3/4 1.3/2', 'M3/4 1.3/3', 'M3/4 1.3/4', 'M3/4 1.3/5', 'M3/4 1.3/6', 'M3/4 3.3/2', 'M3/4 3.3/3'),
+    ],
+  },
+  {
+    id: 'k1_zahlenraetsel', grade: 1, title: 'Zahlenrätsel (bis 20)',
+    maxNumber: 20, allowCarry: true, defaultSelectedTypes: ['zahlenraetsel'],
+    cards: [
+      planned('kopfrechnen', 'M1/2 1.2/2'),
+      planned('zahlenraetsel', 'M1/2 1.2/7'),
+    ],
+  },
+  {
+    id: 'k2_zahlenraetsel', grade: 2, title: 'Zahlenrätsel (bis 100)',
+    maxNumber: 100, allowCarry: true, defaultSelectedTypes: ['zahlenraetsel'],
+    cards: [
+      card('kopfrechnen', 'M1/2 1.2/2'),
+      card('zahlenraetsel', 'M1/2 1.2/7'),
+    ],
+  },
+  {
+    id: 'k3_zahlenraetsel', grade: 3, title: 'Zahlenrätsel (bis 1.000)',
+    maxNumber: 1000, allowCarry: true, defaultSelectedTypes: ['zahlenraetsel'],
+    cards: [
+      card('kopfrechnen', 'M3/4 1.2/3'),
+      card('zahlenraetsel', 'M3/4 1.2/8', 'M3/4 1.2/9'),
+    ],
+  },
+  {
+    id: 'k4_zahlenraetsel', grade: 4, title: 'Zahlenrätsel (bis 1.000.000)',
+    maxNumber: 1000000, allowCarry: true, defaultSelectedTypes: ['zahlenraetsel'],
+    cards: [
+      card('kopfrechnen', 'M3/4 1.2/3'),
+      card('zahlenraetsel', 'M3/4 1.2/8', 'M3/4 1.2/9'),
+    ],
+  },
+  {
+    id: 'k1_zr10_zahlenraetsel', grade: 1, title: 'Zahlenrätsel (bis 10)',
+    maxNumber: 10, allowCarry: false, defaultSelectedTypes: ['zahlenraetsel'],
+    cards: [
+      planned('kopfrechnen', 'M1/2 1.2/2'),
+      planned('zahlenraetsel', 'M1/2 1.2/7'),
+    ],
+  },
+]
+
+const byId = new Map(MATH_TASK_REGISTRY.map(topic => [topic.id, topic]))
+export function mathTopicModule(id: string) {
+  return byId.get(id)
+}
+export function mathCard(id: string, type: string) {
+  return byId.get(id)?.cards.find(entry => entry.type === type || entry.label === type)
+}

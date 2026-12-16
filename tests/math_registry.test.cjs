@@ -1,0 +1,63 @@
+const assert = require('node:assert/strict')
+const { report } = require('../scripts/math_registry_report.cjs')
+const fs = require('node:fs')
+const path = require('node:path')
+const Module = require('node:module')
+const ts = require('typescript')
+const root = path.resolve(__dirname, '..')
+const resolve = Module._resolveFilename
+Module._resolveFilename = function (name, ...args) {
+  return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args)
+}
+require.extensions['.ts'] = (mod, filename) => mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'),
+  { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, filename)
+
+const { MATH_TASK_REGISTRY: topics, mathCard } = require('../lib/curriculum/mathe/mathTaskRegistry.ts')
+const { MATH_UI_TOPICS } = require('../lib/curriculum/mathe/mathUiTopics.ts')
+const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('../lib/mathTaskDemandPlan.ts')
+const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
+const data = report()
+assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
+  [[14,57,30,13], [15,59,0,13], [15,59,0,13], [14,37,0,12]])
+assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
+assert.equal(data.competencies.length, 109)
+const expected = {
+  k1_zr10_zerlegung: ['schuettelboxen','rechenhaeuser','rechendreiecke','zahlenmauern','zwanzigerfeld','kopfrechnen'],
+  k1_zr10_plusminus: ['kopfrechnen','groesser_kleiner_gleich','nachbarzahlen','aufgabenfamilien'],
+  k1_zr20_orientierung: ['nachbarzahlen','groesser_kleiner_gleich','zahlenstrahl_20'],
+  k1_zr20_ohne_uebergang: ['kopfrechnen','analogieaufgaben','zahlenmauern','rechendreiecke','rechenhaeuser'],
+  k1_zahlenraetsel: ['kopfrechnen','zahlenraetsel'],
+  k1_zr10_zahlenraetsel: ['kopfrechnen','zahlenraetsel'],
+  k1_sachaufgaben: ['sachaufgaben'],
+  k1_zr20_mit_uebergang: ['zehnerstopp','aufgabenfamilien','zahlenmauern','rechendreiecke'],
+  k1_zr20_verdoppeln_halbieren: ['verdoppeln_einzeln','halbieren_einzeln','kopfrechnen'],
+}
+const levels = ['AB_I','AB_II','AB_III']
+for (const t of topics) {
+  const ui = MATH_UI_TOPICS.find(u => u.id === t.id)
+  const config = getTopicConfig(t.grade, t.id)
+  assert.equal(config.maxNumber, ui.zahlenraum)
+  assert.equal(config.allowCarry, t.allowCarry)
+  assert.deepEqual(config.availableTaskTypes, ui.erlaubteAufgabentypen)
+  assert.equal(new Set(ui.erlaubteAufgabentypen).size, t.cards.length)
+  assert.deepEqual(t.cards.filter(c => c.individual).map(c => c.type), expected[t.id] || [])
+  for (const c of t.cards) {
+    assert.equal(mathCard(t.id, c.label), c)
+    assert.equal(c.legacyOnly, c.type === 'zerlegung_entdecken')
+    assert.ok(c.competencies.length)
+    for (const ref of c.competencies) {
+      assert.ok(data.competencies.some(entry => entry.ref === ref), ref)
+      assert.ok(ref.startsWith(t.grade <= 2 || c.review ? 'M1/2 ' : 'M3/4 '), ref)
+    }
+    assert.equal(supports(t.grade, t.title, c.type), c.individual)
+    assert.equal(supports(t.grade, t.id, c.type), c.individual)
+    if (!c.individual) continue
+    const sheet = generate({ grade: t.grade, thema: t.id, selectedTaskTypes: [c.type], taskDemandPlans: { [c.type]: levels } })
+    assert.deepEqual(sheet.tasks[0].items.map(mathTaskDemandLevel), levels)
+  }
+}
+assert.equal(supports(2, 'k1_zr10_zerlegung', 'kopfrechnen'), false)
+assert.equal(supports(1, 'k1_zr20_mit_uebergang', 'kopfrechnen'), false)
+assert.equal(supports(1, 'unbekannt', 'kopfrechnen'), false)
+assert.deepEqual(report([]).competencies.filter(c => c.cards.length), [])
+console.log('PASS registry, curriculum links, legacy visibility, 30 individual AB plans and exclusions')

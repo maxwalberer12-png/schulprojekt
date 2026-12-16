@@ -58,8 +58,8 @@ try {
 assert.equal(variants.size, 6); assert.equal(sums.size, 3)
 for (const boundary of [1000, '199->200', '200->199', '999->1000', '1000->999']) assert(boundaries.has(boundary), String(boundary))
 const config = getTopicConfig(3, topic)
-assert.deepEqual(config.defaultTaskTypes, ['stellenwert_hze', 'dienes_tausender', 'nachbarzahlen_k3'])
-assert(config.availableTaskTypes.includes('groesser_kleiner_ordnen_k3'))
+assert.deepEqual(config.defaultTaskTypes, ['stellenwert_hze_einzeln', 'zahlwoerter_k3', 'dienes_tausender'])
+assert(config.availableTaskTypes.includes('zahlen_vergleichen_k3'));assert(config.availableTaskTypes.includes('zahlen_ordnen_k3'))
 const selected = ['groesser_kleiner_ordnen_k3', type]
 assert.deepEqual(gen({ grade: 3, thema: topic, selectedTaskTypes: selected, tasksPerLevel: 3 }).tasks.map(t => t.type), selected)
 for (const [grade, thema] of [[2, 'k2_zr100_orientierung'], [3, 'k3_zr1000_halbschriftlich'], [4, 'k4_zr1m_orientierung']]) assert.throws(() => gen({ grade, thema, selectedTaskTypes: [type] }), /nur für Klasse 3/)

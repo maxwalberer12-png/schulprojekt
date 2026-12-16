@@ -44,3 +44,51 @@ export function generateWordProblemReasoning(count: number, mode: MathDemandMode
   }
   return { id: 1, type: WORD_PROBLEM_REASONING, title: `Sachaufgaben untersuchen · ${mode === 'mixed' ? 'AB I–III gemischt' : mode.replace('_', ' ')}`, instruction: 'Lies oder lass dir vorlesen. Nutze Plättchen oder Zeichnungen. Du darfst deine Erklärung erzählen.', items, solutionItems: items.map(item => item.solution) }
 }
+
+const scenes = [
+  ['Auf dem Hof spielen', 'Kinder', 'kommen dazu', 'gehen rein'],
+  ['Auf dem Ast sitzen', 'Vögel', 'fliegen dazu', 'fliegen weg'],
+  ['Im Bus sitzen', 'Kinder', 'steigen ein', 'steigen aus'],
+  ['Im Teich schwimmen', 'Enten', 'schwimmen dazu', 'schwimmen weg'],
+  ['Auf der Wiese stehen', 'Schafe', 'kommen dazu', 'laufen weg'],
+  ['Auf der Bank sitzen', 'Kinder', 'setzen sich dazu', 'stehen auf'],
+] as const
+
+export function generateStoryPlan(levels: Exclude<MathDemandMode,'mixed'>[]): GeneratedTask {
+  const offset = Math.floor(Math.random()*scenes.length)
+  const slots = { AB_I: 0, AB_II: 0, AB_III: 0 }
+  const items = levels.map((level,i) => {
+    const slot = slots[level]++
+    const [where, noun, more, less] = scenes[(offset+i)%scenes.length]
+    const a = 5 + Math.floor(Math.random()*8)
+    const b = 2 + Math.floor(Math.random()*Math.min(a-3,7))
+    const total = a+b
+    const common = {prefix:String.fromCharCode(97+i)+')', level, plannedDemandLevel:level, data:{a,b,total}}
+    if(level==='AB_I'){
+      const add = slot%2===0
+      const result = add ? total : a
+      const equation = add ? `${a} + ${b} = ${total}` : `${total} − ${b} = ${a}`
+      return {...common,variant:add?'join':'remove',space:0,
+        prompt:`${where} ${add?a:total} ${noun}. ${b} ${add?more:less}. Wie viele ${noun} sind jetzt da?`,
+        lines:[['Rechnung',blank(equation,208),'Jetzt sind es',blank(result),noun+'.']],
+        solution:`${equation}. Jetzt sind es ${result} ${noun}.`}
+    }
+    if(level==='AB_II'){
+      if(slot%2===0) return {...common,variant:'missingStart',space:64,
+        prompt:`${where} einige ${noun}. ${b} ${more}. Jetzt sind es ${total}. Wie viele waren vorher da? Rechne. Du kannst auch zeichnen.`,
+        lines:[['Rechnung',blank(`${total} − ${b} = ${a}`,208),'Vorher waren es',blank(a),noun+'.']],
+        solution:`Probe: ${a} + ${b} = ${total}. Auch Ergänzen ist richtig.`}
+      return {...common,variant:'storyError',space:64,
+        prompt:`${where} ${a} ${noun}. ${b} ${less}. Kim rechnet ${a} + ${b}. Streiche das falsche Zeichen durch. Rechne richtig.`,
+        lines:[['Rechnung',blank(`${a} − ${b} = ${a-b}`,208),'Es bleiben',blank(a-b),noun+'.']],
+        solution:`Es werden weniger. Deshalb passt Minus.`}
+    }
+    if(slot%2===0) return {...common,variant:'ownQuestions',space:176,
+      prompt:`Im Korb sind ${a} Äpfel und ${b} Birnen. Stelle zwei verschiedene Rechenfragen. Erzähle sie. Zeichne oder rechne.`,
+      lines:[],solution:`Beispiele: Wie viele Früchte sind es? ${a} + ${b} = ${total}. Wie viele Äpfel sind es mehr? ${a} − ${b} = ${a-b}. Andere passende Fragen und Lösungen gelten auch.`}
+    return {...common,variant:'invent',space:176,
+      prompt:`Erfinde zu ${total} − ${b} eine Geschichte. Zeichne sie. Was passiert mit den ${b}? Erzähle und rechne.`,
+      lines:[],solution:`Beispiel: ${where} ${total} ${noun}. ${b} ${less}. Es bleiben ${a} ${noun}. ${total} − ${b} = ${a}. Andere passende Geschichten gelten auch.`}
+  })
+  return {id:1,type:'sachaufgaben',title:'Rechengeschichten bis 20',instruction:'Lies oder lass dir vorlesen. Markiere die Zahlen.',items,solutionItems:items.map(x=>x.solution)}
+}

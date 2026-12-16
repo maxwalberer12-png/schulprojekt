@@ -57,5 +57,69 @@ try{
 }finally{Math.random=original}
 assert.equal(variants.size,5);assert.equal(holes.size,6);assert.equal(claims.size,4);assert(highTriangle);assert(boundary20)
 assert.deepEqual(getTopicConfig(1,topic).defaultTaskTypes,['kopfrechnen','analogieaufgaben','zahlenmauern'])
+const {updateWorksheet}=require('../lib/worksheetUpdate.ts')
+const {renderMathTask}=require('../components/mathe/MathTaskDispatcher.tsx')
+const cards=['kopfrechnen','analogieaufgaben','zahlenmauern','rechendreiecke','rechenhaeuser']
+const plan=['AB_I','AB_II','AB_III','AB_II','AB_III','AB_I']
+const make=(card,levels)=>generate({grade:1,thema:topic,selectedTaskTypes:[card],taskDemandPlans:{[card]:levels}})
+const checkFact=f=>valid(f.a,f.b,f.operation,f.result)
+for(const card of cards){
+  const cache=new Map()
+  const before=updateWorksheet(make(card,plan),cache).tasks[0]
+  const after=updateWorksheet(make(card,plan.map((level,i)=>i===1?'AB_III':level)),cache).tasks[0]
+  assert.equal(after.items[1].plannedDemandLevel,'AB_III')
+  for(const i of [0,2,3,4,5]){
+    assert.deepEqual(before.items[i],after.items[i])
+    assert.deepEqual(before.solutionItems[i],after.solutionItems[i])
+  }
+  for(const solution of [true,false]) for(const color of ['color','bw']){
+    const html=render(renderMathTask(before,color,solution))
+    assert.deepEqual(Array.from(html.matchAll(/data-demand-level="(AB_I+)"/g),m=>m[1]),plan,card)
+    for(const item of before.items)assert(html.includes('data-math-measure-item="'+item.prefix+'"'),card)
+    assert(!/NaN|undefined|\[object Object\]/.test(html))
+    if(!solution)assert(!html.includes(before.solutionItems[2]))
+  }
+  for(const level of ['AB_I','AB_II','AB_III']){
+    const task=make(card,Array(24).fill(level)).tasks[0]
+    assert.equal(task.items.length,24)
+    assert.equal(task.solutionItems.length,24)
+    for(const [i,x] of task.items.entries()){
+      assert.equal(x.plannedDemandLevel,level)
+      assert.equal(x.prefix,String.fromCharCode(97+i)+')')
+      if(x.noCarryPlan){
+        checkFact(x)
+        if(x.smallA!==undefined)valid(x.smallA,x.b,x.operation,x.smallResult)
+        if(x.variant==='error')assert.notEqual(x.wrongResult,x.result)
+        if(x.variant==='pair')assert.equal(x.a,x.smallA+10)
+        if(x.variant==='allPairs')assert.deepEqual(x.examples.map(e=>e.a),Array.from({length:x.result-9},(_,j)=>j+10))
+        for(const e of x.examples||[]){
+          checkFact(e)
+          if(x.variant==='claim')valid(e.a+10,e.b,e.operation,e.result+10)
+        }
+      }else if(level==='AB_I')assert(x.routineItem)
+      else {
+        assert(x.answers.flat().some(n=>n>10))
+        for(const row of x.answers){
+          const [a,b,c,d,e,f]=row
+          if(card==='zahlenmauern'){
+            valid(a,b,'+',d);valid(b,c,'+',e);valid(d,e,'+',f)
+          }else if(card==='rechendreiecke'){
+            valid(a,b,'+',d);valid(b,c,'+',e);valid(c,a,'+',f)
+          }else for(let j=1;j<row.length;j+=2)valid(row[j],row[j+1],'+',a)
+        }
+        if(level==='AB_III'&&card==='zahlenmauern'){
+          const roof=x.answers[0][5]
+          assert.deepEqual(x.answers.map(row=>row[0]),Array.from({length:roof-11},(_,j)=>j+10))
+          assert(x.answers.every(row=>row[1]===1&&row[5]===roof))
+        }
+        if(level==='AB_III'&&card==='rechenhaeuser'){
+          const roof=x.answers[0][0]
+          assert.deepEqual(x.answers.flatMap(row=>row.filter((_,j)=>j%2)),Array.from({length:roof-9},(_,j)=>j+10))
+        }
+      }
+    }
+  }
+}
+console.log('PASS five planned cards, 360 entries, diagrams, rendering and isolated changes')
 for(const wrong of ['k1_zr10_plusminus','k1_zr20_mit_uebergang'])assert.throws(()=>generate({grade:1,thema:wrong,selectedTaskTypes:[type]}),/nur für Klasse 1/)
 console.log(`No-carry checks passed: ${checked} AB items, ${proofs} exhaustive analogy checks, triangle random/fallback regressions and original defaults`)

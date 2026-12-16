@@ -16,6 +16,10 @@ export const K1_SHORT_ORIENTATION_MAX_TASK_COUNT = 24
 
 /** Existing fixed content pools are real limits, not an A4 capacity estimate. */
 export const MATH_FIXED_TASK_LIMITS: Record<string, number> = {
+  messbecher_fuellstand: 5,
+  hohlmasse_ergaenzen_liter: 4,
+  punktgitter_figuren: 3,
+  punktgitter_spiegeln: 1,
   geometrie_punktgitter: 4,
   geometrie_koerper: 4,
   koerpernetze: 3,

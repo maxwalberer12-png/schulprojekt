@@ -7,7 +7,8 @@ export interface PlusMinusExample { a: number; b: number; result: number; change
 export interface PlusMinusInvestigation {
   prefix?: string
   level: Level
-  variant: 'routine' | 'inverse' | 'error' | 'compare' | 'claim'
+  variant: 'routine' | 'inverse' | 'error' | 'compare' | 'claim' | 'neighbor'
+  discoverRule?: boolean
   a: number
   b: number
   operation: '+' | '-'
@@ -23,14 +24,14 @@ export interface PlusMinusInvestigation {
 const randomInt = (max: number) => Math.floor(Math.random() * (max + 1))
 const calculate = (a: number, b: number, operation: '+' | '-') => operation === '+' ? a + b : a - b
 
-export function generatePlusMinusInvestigation(count: number, mode: MathDemandMode): GeneratedTask {
+export function generatePlusMinusInvestigation(count: number, mode: MathDemandMode, plan?: Level[]): GeneratedTask {
   const items: PlusMinusInvestigation[] = [], solutionItems: string[] = []
   const used = new Set<string>()
   const counters: Record<Level, number> = { AB_I: 0, AB_II: 0, AB_III: 0 }
   const levels: Level[] = ['AB_I', 'AB_II', 'AB_III']
   const safeCount = Math.max(1, Math.min(24, Math.floor(count) || 1))
   for (let index = 0; index < safeCount; index++) {
-    const level = mode === 'mixed' ? levels[index % 3] : mode
+    const level = plan?.[index] ?? (mode === 'mixed' ? levels[index % 3] : mode)
     const slot = counters[level]++
     let item!: PlusMinusInvestigation
     let key = ''
@@ -38,7 +39,7 @@ export function generatePlusMinusInvestigation(count: number, mode: MathDemandMo
       let a = 1 + randomInt(8), b = 1 + randomInt(9 - a)
       const operation: '+' | '-' = level === 'AB_II'
         ? slot % 3 === 1 && Math.floor(slot / 3) % 2 === 0 ? '-' : '+'
-        : slot % 2 === 0 || (level === 'AB_I' && slot % 6 === 3) ? '+' : '-'
+        : (plan && level === 'AB_III' ? Math.floor(slot / 2) % 2 === 0 : slot % 2 === 0 || (level === 'AB_I' && slot % 6 === 3)) ? '+' : '-'
       if (operation === '-') [a, b] = [a + b, a]
       item = { level, variant: 'routine', a, b, operation, result: calculate(a, b, operation), missing: 'result' }
       if (level === 'AB_I') {
@@ -50,6 +51,9 @@ export function generatePlusMinusInvestigation(count: number, mode: MathDemandMo
       } else if (level === 'AB_II') {
         if (slot % 3 === 0) {
           item = { ...item, operation: '+', result: a + b, variant: 'inverse' }
+        } else if (slot % 3 === 1 && plan) {
+          if (operation === '+' && a + b === 10) b--
+          item = { ...item, b, result: calculate(a, b, operation), variant: 'neighbor', change: 1 }
         } else if (slot % 3 === 1) {
           const wrongResult = item.result === 10 ? 9 : item.result === 0 ? 1 : item.result + (randomInt(1) ? 1 : -1)
           item = { ...item, variant: 'error', wrongResult }
@@ -72,17 +76,21 @@ export function generatePlusMinusInvestigation(count: number, mode: MathDemandMo
         }
         const first = candidates.splice(randomInt(candidates.length - 1), 1)[0]
         const second = candidates[randomInt(candidates.length - 1)]
-        item = { ...item, variant: 'claim', change, actualChange, claimedChange, examples: [first, second] }
+        item = { ...item, variant: 'claim', change, actualChange, claimedChange, examples: [first, second],
+          ...(plan && slot % 2 === 1 ? { discoverRule: true } : {}) }
       }
       key = JSON.stringify(item)
       if (!used.has(key)) break
     }
     used.add(key)
-    items.push({ ...item, prefix: `${String.fromCharCode(97 + index)})` })
+    items.push({ ...item, ...(plan ? { plannedDemandLevel: level } : {}), prefix: `${String.fromCharCode(97 + index)})` })
     if (item.variant === 'routine') {
       solutionItems.push(`${item.a} ${item.operation} ${item.b} = ${item.result}`)
     } else if (item.variant === 'inverse') {
       solutionItems.push(`${item.result} - ${item.a} = ${item.b}. Von der Gesamtmenge werden ${item.a} weggenommen. Übrig bleiben ${item.b}. Die Plusaufgabe wird rückgängig gemacht. Eine passende Zeichnung oder mündliche Erklärung gilt ebenfalls.`)
+    } else if (item.variant === 'neighbor') {
+      const minus = item.operation === '-'
+      solutionItems.push(`${item.a} ${item.operation} ${item.b + 1} = ${item.result + (minus ? -1 : 1)}. ${minus ? 'Du nimmst eins mehr weg. Deshalb bleibt eins weniger übrig.' : 'Du legst eins mehr dazu. Deshalb ist die Summe um eins größer.'}`)
     } else if (item.variant === 'error') {
       solutionItems.push(`Richtig: ${item.a} ${item.operation} ${item.b} = ${item.result}. Die behauptete ${item.wrongResult} ist um 1 ${item.wrongResult! > item.result ? 'zu groß' : 'zu klein'}. Ein möglicher Zählfehler; seine Ursache ist aus dem Ergebnis allein nicht eindeutig. Eine passende Darstellung oder Probe zur Begründung genügt.`)
     } else if (item.variant === 'compare') {

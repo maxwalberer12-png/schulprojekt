@@ -1,7 +1,10 @@
 'use client'
+import { requireWorksheetExportLogin } from '@/lib/worksheetExportAccess'
 import { inspectDocumentLayout } from '@/lib/worksheetDocument'
 import { useState, useMemo, useEffect, useRef } from 'react'
+import { useWorksheetHistoryParticipant } from './WorksheetHistory'
 import { canAddWorkGrid, normalizeWorkGridRows, hasWorkGrid, workGridSingleTask } from '@/lib/mathWorkGrid'
+import { mathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
 import { Sparkles } from 'lucide-react'
 import { GeneratedTask } from '@/types/tools'
 import { useTaskIllustrations } from '@/components/TaskIllustrations'
@@ -21,14 +24,35 @@ export function useArbeitsblattPreview({
   onRegenerateIllustration,
   onToggleIllustrationPosition,
   onSwitchToMultiPage,
+  identityFields: controlledIdentityFields,
+  onIdentityFieldsChange,
   onStudentHeaderChange,
   customizationSource,
 }: ArbeitsblattPreviewProps) {
   // ── Umschalter: [ 📝 Schülerblatt (Standard) | 🔑 Lösungsblatt ] ──
-  const [showStudentHeader, setShowStudentHeader] = useState(formValues.show_student_header !== 'false')
-  useEffect(() => { setShowStudentHeader(formValues.show_student_header !== 'false') }, [formValues.show_student_header])
+  // Document-only header settings: deliberately excluded from generation/cache inputs.
+  const [localIdentityFields, setLocalIdentityFields] = useState(() => ({
+    name: { visible: formValues.show_student_header !== 'false', text: '' },
+    klasse: { visible: formValues.show_student_header !== 'false', text: '' },
+    datum: { visible: formValues.show_student_header !== 'false', text: '' },
+  }))
+  const identityFields = controlledIdentityFields ?? localIdentityFields
+  const setIdentityFields = (fields: typeof identityFields) => {
+    setLocalIdentityFields(fields)
+    onIdentityFieldsChange?.(fields)
+  }
+  const showStudentHeader = Object.values(identityFields).some(field => field.visible)
+  useEffect(() => {
+    if (controlledIdentityFields) return
+    setLocalIdentityFields(fields => Object.fromEntries(Object.entries(fields).map(([key, field]) =>
+      [key, { ...field, visible: formValues.show_student_header !== 'false' }])) as typeof fields)
+  }, [formValues.show_student_header, controlledIdentityFields])
+  const changeIdentityField = (key: keyof typeof identityFields, change: Partial<{ visible: boolean; text: string }>) => {
+    setIdentityFields({ ...identityFields, [key]: { ...identityFields[key], ...change } })
+  }
   const changeStudentHeader = (show: boolean) => {
-    setShowStudentHeader(show)
+    setIdentityFields(Object.fromEntries(Object.entries(identityFields).map(([key, field]) =>
+      [key, { ...field, visible: show }])) as typeof identityFields)
     onStudentHeaderChange?.(show)
   }
   const [viewTab, setViewTab] = useState<'student' | 'solution'>('student')
@@ -38,6 +62,7 @@ export function useArbeitsblattPreview({
   const [fontReady, setFontReady] = useState(true)
   const [fontError, setFontError] = useState('')
   const changeWorksheetFont = (font: 'standard' | 'andika' | 'nunito' | 'lexend' | 'atkinson') => {
+    if (font === worksheetFont) return
     setFontReady(font === 'standard')
     setFontError('')
     setWorksheetFont(font)
@@ -583,6 +608,7 @@ export function useArbeitsblattPreview({
   }, [rawContent, formValues, taskCounts])
 
   const handlePrint = async () => {
+    if (!await requireWorksheetExportLogin()) return
     if (!fontReady) return
     await document.fonts.ready
     const area = printAreaRef.current
@@ -631,6 +657,11 @@ export function useArbeitsblattPreview({
   const isSinglePageMode = !isTwoPageMode
   const workGridSource = customizationSource || JSON.stringify([worksheetVersion, formValues.fach, formValues.klasse, formValues.thema])
   const [workGridState, setWorkGridState] = useState<{ source: string; rows: Record<string, { values: number[]; signatures: string[] }> }>({ source: '', rows: {} })
+  useWorksheetHistoryParticipant('preview-options', { worksheetFont, colorMode, printBoth, imagePosition, workGridState }, saved => {
+    changeWorksheetFont(saved.worksheetFont)
+    setColorMode(saved.colorMode); setPrintBoth(saved.printBoth)
+    setImagePosition(saved.imagePosition); setWorkGridState(saved.workGridState)
+  })
   const workGridRevision = workGridState.source === workGridSource ? JSON.stringify(workGridState.rows) : ''
   const allTasks = useMemo(() => parsed.tasks.map(task => {
     const saved = workGridState.source === workGridSource ? workGridState.rows[String(task.id)] : undefined
@@ -846,6 +877,7 @@ export function useArbeitsblattPreview({
   }, [
     rawContent,
     showStudentHeader,
+    identityFields,
     formValues.thema,
     formValues.klasse,
     formValues.seitenumfang,
@@ -1066,11 +1098,13 @@ export function useArbeitsblattPreview({
             prev.headerH = Math.max(prev.headerH, headerH)
           }
           prev.bodyH += bodyH
+          const plannedBlock = allTasks.find(task => String(task.id) === taskId)?.items.some(mathTaskDemandLevel)
           for (const itemEl of Array.from(blockEl.querySelectorAll<HTMLElement>('[data-math-measure-item], [data-hsu-exercise], [data-local-exercise]'))) {
             const prefix = itemEl.getAttribute('data-math-measure-item') || itemEl.getAttribute('data-hsu-exercise') || itemEl.getAttribute('data-local-exercise')
             const height = itemEl.getBoundingClientRect().height / scale
             // Reserve the 16px sibling gap even for a chunk's first item. Never average a calendar with a short question.
-            if (prefix && height > 0) prev.itemHeights[prefix] = Math.max(prev.itemHeights[prefix] || 0, Math.ceil(height) + 16)
+            // Planned blocks account for their row gaps when assembling a page.
+            if (prefix && height > 0) prev.itemHeights[prefix] = Math.max(prev.itemHeights[prefix] || 0, Math.ceil(height) + (plannedBlock ? 0 : 16))
           }
           const grid = blockEl.querySelector<HTMLElement>(':scope > .grid')
           if (grid) {
@@ -1292,5 +1326,5 @@ export function useArbeitsblattPreview({
 
   const totalPagesCount = pages.length
   const hasMultiplePages = totalPagesCount > 1
-  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
+  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, identityFields, changeIdentityField, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
 }

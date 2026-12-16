@@ -1,0 +1,1542 @@
+{
+  "scope": "Mathematics task cards; independent routine formats, not every subquestion or reasoning variant",
+  "auditedTopicTypePairs": 197,
+  "splitSourceTypes": 15,
+  "separateCards": 31,
+  "additionalLabelCorrections": 12,
+  "items": [
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zerlegung",
+      "type": "schuettelboxen",
+      "label": "Schüttelboxen (Zahlzerlegung)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zerlegung",
+      "type": "rechenhaeuser",
+      "label": "Rechenhäuser",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zerlegung",
+      "type": "rechendreiecke",
+      "label": "Rechendreiecke",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zerlegung",
+      "type": "zahlenmauern",
+      "label": "Zahlenmauern",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zerlegung",
+      "type": "zwanzigerfeld",
+      "label": "Zwanzigerfeld / Punktefeld",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zerlegung",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zerlegung",
+      "type": "zerlegung_entdecken",
+      "label": "Zerlegungen untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_plusminus",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_plusminus",
+      "type": "groesser_kleiner_gleich",
+      "label": "Größer/Kleiner/Gleich (< > =)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_plusminus",
+      "type": "nachbarzahlen",
+      "label": "Nachbarzahlen & Zahlenstrahl",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_plusminus",
+      "type": "aufgabenfamilien",
+      "label": "Tausch- & Umkehraufgaben",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_plusminus",
+      "type": "plusminus_entdecken",
+      "label": "Plus und Minus untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_orientierung",
+      "type": "nachbarzahlen",
+      "label": "Nachbarzahlen & Zahlenstrahl",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_orientierung",
+      "type": "groesser_kleiner_gleich",
+      "label": "Größer/Kleiner/Gleich (< > =)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_orientierung",
+      "type": "zahlenstrahl_20",
+      "label": "Zahlenstrahl ablesen (bis 20)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_orientierung",
+      "type": "orientierung_entdecken",
+      "label": "Zahlen bis 20 untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_ohne_uebergang",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_ohne_uebergang",
+      "type": "analogieaufgaben",
+      "label": "Analogieaufgaben (Zwerg & Riese)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_ohne_uebergang",
+      "type": "zahlenmauern",
+      "label": "Zahlenmauern",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_ohne_uebergang",
+      "type": "rechendreiecke",
+      "label": "Rechendreiecke",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_ohne_uebergang",
+      "type": "rechenhaeuser",
+      "label": "Rechenhäuser",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_ohne_uebergang",
+      "type": "ohne_uebergang_entdecken",
+      "label": "Ohne Zehnerübergang untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_verdoppeln_halbieren",
+      "type": "verdoppeln_halbieren",
+      "label": "Verdoppeln und Halbieren",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "verdoppeln_einzeln",
+          "label": "Verdoppeln"
+        },
+        {
+          "type": "halbieren_einzeln",
+          "label": "Halbieren"
+        }
+      ]
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_verdoppeln_halbieren",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_verdoppeln_halbieren",
+      "type": "verdoppeln_entdecken",
+      "label": "Verdoppeln und Halbieren untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_mit_uebergang",
+      "type": "zehnerstopp",
+      "label": "Zehnerstopp (Rechnen in 2 Schritten)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_mit_uebergang",
+      "type": "aufgabenfamilien",
+      "label": "Tausch- & Umkehraufgaben",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_mit_uebergang",
+      "type": "zahlenmauern",
+      "label": "Zahlenmauern",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_mit_uebergang",
+      "type": "rechendreiecke",
+      "label": "Rechendreiecke",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr20_mit_uebergang",
+      "type": "zehneruebergang_entdecken",
+      "label": "Zehnerübergang untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geld",
+      "type": "geld_zaehlen",
+      "label": "Münzen & Scheine zählen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geld",
+      "type": "geld_rechnen",
+      "label": "Rechnen mit Geld (€ & ct)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geld",
+      "type": "geld_vergleich",
+      "label": "Geldbeträge vergleichen & Rückgeld",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geld",
+      "type": "geld_entdecken",
+      "label": "Geld untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_groessen_zeit",
+      "type": "uhrzeit_ablesen",
+      "label": "Analoge Uhren ablesen (volle Stunden)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_groessen_zeit",
+      "type": "uhrzeit_zeichnen",
+      "label": "Stundenzeiger einzeichnen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_groessen_zeit",
+      "type": "wochentage",
+      "label": "Wochentage (gestern, heute, morgen)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_groessen_zeit",
+      "type": "zeit_entdecken",
+      "label": "Zeit und Wochentage untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_formen",
+      "type": "geometrie_formen_zaehlen",
+      "label": "Grundformen erkennen & zählen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_formen",
+      "type": "geometrie_muster",
+      "label": "Geometrische Musterreihen fortsetzen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_formen",
+      "type": "geometrie_punktgitter",
+      "label": "Figuren & Spiegelbilder am Punktgitter",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "punktgitter_figuren",
+          "label": "Figuren am Punktgitter zeichnen"
+        },
+        {
+          "type": "punktgitter_spiegeln",
+          "label": "Spiegelbilder am Punktgitter zeichnen"
+        }
+      ]
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_formen",
+      "type": "formen_entdecken",
+      "label": "Formen und Muster untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_lage",
+      "type": "raum_gitter_orientierung",
+      "label": "3x3-Gitter (links, rechts, oben, unten)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_lage",
+      "type": "raum_pfeile_zaehlen",
+      "label": "Pfeile nach links, rechts, oben und unten",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_lage",
+      "type": "raum_gitter_zeichnen",
+      "label": "Formen nach Anweisung zeichnen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_geometrie_lage",
+      "type": "lage_entdecken",
+      "label": "Lage und Wege untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_daten_strichlisten",
+      "type": "strichliste_ablesen",
+      "label": "Strichlisten ablesen (5er-Bündel)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_daten_strichlisten",
+      "type": "strichliste_zeichnen",
+      "label": "Strichlisten selbst zeichnen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_daten_strichlisten",
+      "type": "strichliste_zaehlen",
+      "label": "Objekte zählen & Häufigkeitstabelle",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_daten_strichlisten",
+      "type": "daten_entdecken",
+      "label": "Daten untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_sachaufgaben",
+      "type": "sachaufgaben",
+      "label": "Text-/Sachaufgaben (Rechengeschichten)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_sachaufgaben",
+      "type": "sachaufgaben_entdecken",
+      "label": "Sachaufgaben untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_orientierung",
+      "type": "hundertertafel",
+      "label": "Hundertertafel & Zahlenkreuz",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "zahlenkreuz_k2",
+          "label": "Zahlenkreuze an der Hundertertafel"
+        },
+        {
+          "type": "stellenwertraetsel_k2",
+          "label": "Zehner-Einer-Zahlenrätsel"
+        },
+        {
+          "type": "nachbarzehner_einzeln_k2",
+          "label": "Nachbarzehner bestimmen"
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_orientierung",
+      "type": "hunderterfeld_punkte",
+      "label": "Hunderterfeld (Punktefeld 10x10)",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "hunderterfeld_zaehlen",
+          "label": "Punkte am Hunderterfeld zählen"
+        },
+        {
+          "type": "hunderterfeld_ergaenzen100",
+          "label": "Am Hunderterfeld auf 100 ergänzen"
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_orientierung",
+      "type": "zehnerstangen_einer",
+      "label": "Zehnerstangen & Einerwürfel (Bündeln)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_orientierung",
+      "type": "stellenwert_ze",
+      "label": "Stellenwerttafel (Z/E) & Ergänzen auf 100",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "stellenwert_ze_einzeln",
+          "label": "Zehner und Einer bestimmen"
+        },
+        {
+          "type": "ergaenzen100",
+          "label": "Auf 100 ergänzen"
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_orientierung",
+      "type": "nachbarzahlen_k2",
+      "label": "Nachbarzahlen & Zahlenstrahl (ZR 100)",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_orientierung",
+      "type": "stellenwerte_entdecken_k2",
+      "label": "Stellenwerte bis 100 untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zahlenfolgen_zahlenstrahl",
+      "type": "zahlenfolgen",
+      "label": "Zahlenfolgen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zahlenfolgen_zahlenstrahl",
+      "type": "nachbarzahlen_k2",
+      "label": "Nachbarzahlen & Zahlenstrahl (ZR 100)",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zahlenfolgen_zahlenstrahl",
+      "type": "groesser_kleiner_gleich",
+      "label": "Größer/Kleiner/Gleich (< > =)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zahlenfolgen_zahlenstrahl",
+      "type": "zahlenfolgen_entdecken_k2",
+      "label": "Zahlenfolgen bis 100 untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_basic_multiply",
+      "type": "basic_multiply",
+      "label": "Malaufgaben – Ergebnis",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_basic_multiply",
+      "type": "basic_multiply_missing",
+      "label": "Malaufgaben – fehlender Faktor",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_basic_divide",
+      "type": "basic_divide",
+      "label": "Geteiltaufgaben – Ergebnis",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_basic_divide",
+      "type": "basic_divide_missing",
+      "label": "Geteiltaufgaben – fehlende Zahl",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_plusminus",
+      "type": "halbschriftlich",
+      "label": "Halbschriftliches Rechnen (in Schritten)",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "halbschriftlich_addition_k2",
+          "label": "Halbschriftliche Addition (ZR 100)"
+        },
+        {
+          "type": "halbschriftlich_subtraktion_k2",
+          "label": "Halbschriftliche Subtraktion (ZR 100)"
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_plusminus",
+      "type": "kopfrechnen_k2",
+      "label": "Kopfrechnen (ZR 100)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_plusminus",
+      "type": "zahlenmauern",
+      "label": "Zahlenmauern",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zr100_plusminus",
+      "type": "plusminus_entdecken_k2",
+      "label": "Plus und Minus bis 100 untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_einmaleins_kern",
+      "type": "einmaleins_punktefeld",
+      "label": "1x1 Punktefelder (Plus- & Malaufgabe)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_einmaleins_kern",
+      "type": "einmaleins",
+      "label": "Einmaleins-Reihen & Kopfrechnen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_einmaleins_kern",
+      "type": "einmaleins_kernaufgaben",
+      "label": "Kernaufgaben (1x, 2x, 5x, 10x)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_einmaleins_kern",
+      "type": "einmaleins_quadratzahlen",
+      "label": "Quadratzahlen (1x1)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_einmaleins_kern",
+      "type": "einmaleins_tauschaufgaben",
+      "label": "Tauschaufgaben (1x1)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_einmaleins_kern",
+      "type": "einmaleins_entdecken_k2",
+      "label": "Einmaleins-Kernaufgaben untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_division_umkehr",
+      "type": "division",
+      "label": "Geteilt-Aufgaben (Division)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_division_umkehr",
+      "type": "division_rest",
+      "label": "Division mit Rest (Einführung)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_division_umkehr",
+      "type": "einmaleins_umkehr",
+      "label": "Tausch- & Umkehraufgaben (1x1)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_division_umkehr",
+      "type": "division_entdecken_k2",
+      "label": "Division und Umkehrung untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geld_komma",
+      "type": "geld_komma",
+      "label": "Geldbeträge in Kommaschreibweise",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geld_komma",
+      "type": "geld_rueckgeld",
+      "label": "Rechnen mit Geld & Rückgeld (Kassenbon)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geld_komma",
+      "type": "geld_vergleich_k2",
+      "label": "Geldbeträge vergleichen (< > =)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geld_komma",
+      "type": "geld_entdecken_k2",
+      "label": "Geld bis 100 Euro untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_laengen_messen",
+      "type": "laengen_messen",
+      "label": "Strecken mit dem Lineal messen (cm)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_laengen_messen",
+      "type": "laengen_umrechnen",
+      "label": "Längen umrechnen (m & cm)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_laengen_messen",
+      "type": "laengen_vergleich",
+      "label": "Längen vergleichen & berechnen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_laengen_messen",
+      "type": "laengen_entdecken_k2",
+      "label": "Längen messen und untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_uhrzeit_kalender",
+      "type": "uhrzeit_ablesen_k2",
+      "label": "Uhrzeiten ablesen (Viertel, Halb, 5-Minuten)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_uhrzeit_kalender",
+      "type": "uhrzeit_zeichnen_k2",
+      "label": "Zeiger einzeichnen (Stunde & Minute)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_uhrzeit_kalender",
+      "type": "zeitspannen_k2",
+      "label": "Zeitspannen & Zeitdauer berechnen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_uhrzeit_kalender",
+      "type": "kalender_datum",
+      "label": "Kalender & Datum lesen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_uhrzeit_kalender",
+      "type": "zeit_entdecken_k2",
+      "label": "Zeit und Kalender untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geometrie_koerper",
+      "type": "geometrie_koerper",
+      "label": "Geometrische Körper (Steckbriefe: Ecken, Kanten, Flächen)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geometrie_koerper",
+      "type": "koerpernetze",
+      "label": "Körpernetze & Würfelgebäude",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geometrie_koerper",
+      "type": "achsensymmetrie",
+      "label": "Achsensymmetrie (Spiegelbilder am Gitter)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_geometrie_koerper",
+      "type": "koerper_symmetrie_entdecken_k2",
+      "label": "Körper und Symmetrie untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_flaechen_umfaenge",
+      "type": "flaechen_rand_entdecken_k2",
+      "label": "Flächen und Randlängen untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_daten_kombinatorik",
+      "type": "diagramm_k2",
+      "label": "Säulendiagramm / Balkendiagramm ablesen",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_daten_kombinatorik",
+      "type": "tabelle_k2",
+      "label": "Tabellen & Strichlisten auswerten",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_daten_kombinatorik",
+      "type": "kombinatorik_k2",
+      "label": "Kombinatorik & Zufallsexperimente",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_daten_kombinatorik",
+      "type": "daten_entdecken_k2",
+      "label": "Daten und Zufall untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_sachaufgaben",
+      "type": "sachaufgaben_k2",
+      "label": "Text-/Sachaufgaben",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_sachaufgaben",
+      "type": "sachaufgaben_entdecken_k2",
+      "label": "Sachaufgaben bis 100 untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_orientierung",
+      "type": "stellenwert_hze",
+      "label": "Stellenwerttafel (H | Z | E) & Zahlwörter",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "stellenwert_hze_einzeln",
+          "label": "Stellenwerttafel (H | Z | E)"
+        },
+        {
+          "type": "zahlwoerter_k3",
+          "label": "Zahlwörter schreiben (bis 1.000)"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_orientierung",
+      "type": "dienes_tausender",
+      "label": "Tausenderbuch & Hunderterplatten (Dienes)",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_orientierung",
+      "type": "nachbarzahlen_k3",
+      "label": "Nachbarzahlen (Vorgänger, Nachbarzehner, Nachbarhunderter)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_orientierung",
+      "type": "zahlenstrahl_1000",
+      "label": "Zahlenstrahl bis 1.000",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_orientierung",
+      "type": "runden_k3",
+      "label": "Runden auf Zehner und Hunderter",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "runden_zehner_k3",
+          "label": "Auf Zehner runden (bis 1.000)"
+        },
+        {
+          "type": "runden_hunderter_k3",
+          "label": "Auf Hunderter runden (bis 1.000)"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_orientierung",
+      "type": "groesser_kleiner_ordnen_k3",
+      "label": "Größer/Kleiner/Gleich & Zahlen ordnen",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "zahlen_vergleichen_k3",
+          "label": "Zahlen vergleichen (<, >, =) bis 1.000"
+        },
+        {
+          "type": "zahlen_ordnen_k3",
+          "label": "Zahlen ordnen bis 1.000"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_orientierung",
+      "type": "orientierung_entdecken_k3",
+      "label": "Zahlen bis 1.000 untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_halbschriftlich",
+      "type": "halbschriftlich_k3",
+      "label": "Halbschriftliche Addition & Subtraktion (ZR 1.000)",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "halbschriftlich_addition_k3",
+          "label": "Halbschriftliche Addition (ZR 1.000)"
+        },
+        {
+          "type": "halbschriftlich_subtraktion_k3",
+          "label": "Halbschriftliche Subtraktion (ZR 1.000)"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_halbschriftlich",
+      "type": "kopfrechnen_k3",
+      "label": "Kopfrechnen mit Hundertern & Zehnern",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_halbschriftlich",
+      "type": "zahlenmauern_k3",
+      "label": "Zahlenmauern (ZR 1.000)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_halbschriftlich",
+      "type": "plusminus_entdecken_k3",
+      "label": "Plus und Minus bis 1.000 untersuchen (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_schriftlich",
+      "type": "schriftlich_addition",
+      "label": "Schriftliche Addition (im Kästchenraster)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_schriftlich",
+      "type": "schriftlich_subtraktion",
+      "label": "Schriftliche Subtraktion (im Kästchenraster)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_schriftlich",
+      "type": "schriftlich_fehlende_ziffern",
+      "label": "Fehlende Ziffern in schriftlichen Aufgaben",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_schriftlich",
+      "type": "ueberschlag_kontrolle",
+      "label": "Überschlagsrechnung & Kontrolle",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zr1000_schriftlich",
+      "type": "schriftlich_entdecken_k3",
+      "label": "Schriftliches Rechnen untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_basic_multiply",
+      "type": "basic_multiply",
+      "label": "Malaufgaben – Ergebnis",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_basic_multiply",
+      "type": "basic_multiply_missing",
+      "label": "Malaufgaben – fehlender Faktor",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_basic_divide",
+      "type": "basic_divide",
+      "label": "Geteiltaufgaben – Ergebnis",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_basic_divide",
+      "type": "basic_divide_missing",
+      "label": "Geteiltaufgaben – fehlende Zahl",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_mult_div",
+      "type": "zehner_einmaleins",
+      "label": "Zehner-Einmaleins (z.B. 4 · 60, 240 : 6)",
+      "classification": "retained-explicit-multiplication-division-scope"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_mult_div",
+      "type": "halbschriftlich_multiplikation",
+      "label": "Halbschriftliche Multiplikation (in Schritten)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_mult_div",
+      "type": "halbschriftlich_division",
+      "label": "Halbschriftliche Division (mit und ohne Rest)",
+      "classification": "retained-explicit-multiplication-division-scope"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_mult_div",
+      "type": "mult_div_entdecken_k3",
+      "label": "Mal und Geteilt bis 1.000 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_geometrie",
+      "type": "wuerfelnetze",
+      "label": "Würfelnetze & Quadernetze erkennen",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_geometrie",
+      "type": "wuerfelgebaeude_bauplan",
+      "label": "Würfelgebäude & Baupläne (Wie viele Würfel?)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_geometrie",
+      "type": "achsensymmetrie_k3",
+      "label": "Achsensymmetrie (am Gitternetz)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_geometrie",
+      "type": "rechte_winkel_parallelen",
+      "label": "Rechte Winkel & Parallele Linien",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_geometrie",
+      "type": "geometrie_entdecken_k3",
+      "label": "Geometrie in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_laengen",
+      "type": "laengen_umrechnen_k3",
+      "label": "Einheiten umrechnen (mm, cm, m, km)",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "laengen_umrechnen_einzeln_k3",
+          "label": "Längeneinheiten umrechnen (mm, cm, m, km)"
+        },
+        {
+          "type": "laengen_ergaenzen_km",
+          "label": "Auf 1 km ergänzen"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_laengen",
+      "type": "laengen_komma_k3",
+      "label": "Kommaschreibweise bei Längen (z.B. 1,45 m)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_laengen",
+      "type": "rechnen_laengen",
+      "label": "Rechnen mit Längen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_laengen",
+      "type": "laengen_entdecken_k3",
+      "label": "Längen in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_gewichte",
+      "type": "gewichte_umrechnen_k3",
+      "label": "Gewichte umrechnen & bis 1 kg ergänzen (g, kg, t)",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "gewichte_umrechnen_einzeln_k3",
+          "label": "Gewichte umrechnen (g, kg, t)"
+        },
+        {
+          "type": "gewichte_ergaenzen_kg",
+          "label": "Auf 1 kg ergänzen"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_gewichte",
+      "type": "waagen_ablesen",
+      "label": "Waagen ablesen & Gewichte vergleichen",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "waagen_gewicht",
+          "label": "Gewicht an der Waage bestimmen"
+        },
+        {
+          "type": "waagen_ergaenzen_kg",
+          "label": "Gewichtsangaben auf 1 kg ergänzen"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_gewichte",
+      "type": "gewichte_entdecken_k3",
+      "label": "Gewichte in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_hohlmasse",
+      "type": "messbecher_ablesen",
+      "label": "Hohlmaße umrechnen & Messbecher ablesen (ml, l)",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "messbecher_fuellstand",
+          "label": "Messbecher ablesen (ml)"
+        },
+        {
+          "type": "hohlmasse_ergaenzen_liter",
+          "label": "Auf 1 Liter ergänzen"
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_hohlmasse",
+      "type": "hohlmasse_entdecken_k3",
+      "label": "Hohlmaße in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_zeit",
+      "type": "zeitpunkt_zeitdauer",
+      "label": "Zeitpunkt & Zeitdauer berechnen",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_zeit",
+      "type": "zeiteinheiten_k3",
+      "label": "Zeiteinheiten umrechnen (s, min, h)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_zeit",
+      "type": "zeit_entdecken_k3",
+      "label": "Zeit in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_geld",
+      "type": "geld_schriftlich",
+      "label": "Schriftliches Rechnen mit Geldbeträgen (€ mit Komma)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_groessen_geld",
+      "type": "geld_entdecken_k3",
+      "label": "Geld in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_daten_zufall",
+      "type": "balkendiagramm_k3",
+      "label": "Balken- & Säulendiagramme auswerten",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_daten_zufall",
+      "type": "wahrscheinlichkeit_k3",
+      "label": "Wahrscheinlichkeit (sicher, möglich, unmöglich)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_daten_zufall",
+      "type": "kombinatorik_baumdiagramm",
+      "label": "Kombinatorik (Baumdiagramm / Möglichkeiten)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_daten_zufall",
+      "type": "daten_entdecken_k3",
+      "label": "Daten und Zufall in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_sachaufgaben",
+      "type": "sachaufgaben_k3",
+      "label": "Text-/Sachaufgaben",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_sachaufgaben",
+      "type": "sachaufgaben_entdecken_k3",
+      "label": "Sachaufgaben in Klasse 3 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_orientierung",
+      "type": "stellenwert_million",
+      "label": "Stellenwerttafel (M bis E)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_orientierung",
+      "type": "runden",
+      "label": "Runden & Stellenwerte",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_orientierung",
+      "type": "groesser_kleiner_gleich",
+      "label": "Größer/Kleiner/Gleich (< > =)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_orientierung",
+      "type": "orientierung_entdecken_k4",
+      "label": "Zahlen bis 1.000.000 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_schriftlich_add_sub",
+      "type": "schriftlich_addition",
+      "label": "Schriftliche Addition (im Kästchenraster)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_schriftlich_add_sub",
+      "type": "schriftlich_subtraktion",
+      "label": "Schriftliche Subtraktion (im Kästchenraster)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_schriftlich_add_sub",
+      "type": "ueberschlag_kontrolle",
+      "label": "Überschlagsrechnung & Kontrolle",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zr1m_schriftlich_add_sub",
+      "type": "schriftlich_entdecken_k4",
+      "label": "Schriftliches Rechnen bis 1.000.000 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_basic_multiply",
+      "type": "basic_multiply",
+      "label": "Malaufgaben – Ergebnis",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_basic_multiply",
+      "type": "basic_multiply_missing",
+      "label": "Malaufgaben – fehlender Faktor",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_basic_divide",
+      "type": "basic_divide",
+      "label": "Geteiltaufgaben – Ergebnis",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_basic_divide",
+      "type": "basic_divide_missing",
+      "label": "Geteiltaufgaben – fehlende Zahl",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_schriftlich_multiplikation",
+      "type": "schriftlich_multiplikation",
+      "label": "Schriftliche Multiplikation (im Kästchenraster)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_schriftlich_multiplikation",
+      "type": "multiplikation_entdecken_k4",
+      "label": "Multiplikation in Klasse 4 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_schriftlich_division",
+      "type": "schriftlich_division",
+      "label": "Schriftliche Division (im Kästchenraster)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_schriftlich_division",
+      "type": "division_entdecken_k4",
+      "label": "Division in Klasse 4 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_flaeche_umfang",
+      "type": "flaeche_umfang",
+      "label": "Flächeninhalt & Umfang (Rechteck & Quadrat)",
+      "classification": "separated-independent-exercises",
+      "separatedTypes": [
+        {
+          "type": "flaecheninhalt_einzeln",
+          "label": "Flächeninhalt berechnen (Rechteck und Quadrat)"
+        },
+        {
+          "type": "umfang_einzeln",
+          "label": "Umfang berechnen (Rechteck und Quadrat)"
+        }
+      ]
+    },
+    {
+      "grade": 4,
+      "topic": "k4_flaeche_umfang",
+      "type": "flaechen_entdecken_k4",
+      "label": "Flächen, Maßstab und Kreis untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_geometrie_koerper",
+      "type": "geometrie_koerper",
+      "label": "Geometrische Körper (Steckbriefe: Ecken, Kanten, Flächen)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_geometrie_koerper",
+      "type": "raum_entdecken_k4",
+      "label": "Ansichten und Drehungen untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_laengen",
+      "type": "laengen_komma_k4",
+      "label": "Kommaschreibweise bei Längen (z.B. 2,35 m, 1,5 km)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_laengen",
+      "type": "laengen_umrechnen_k4",
+      "label": "Große Längeneinheiten umrechnen (km, m, dm, cm, mm)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_laengen",
+      "type": "rechnen_laengen_k4",
+      "label": "Rechnen mit Längen (mit Komma)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_laengen",
+      "type": "laengen_entdecken_k4",
+      "label": "Längen in Klasse 4 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_gewichte",
+      "type": "gewichte_umrechnen_k4",
+      "label": "Gewichte umrechnen (t, kg, g)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_gewichte",
+      "type": "bruchteile_groessen_k4",
+      "label": "Bruchteile von Größen (z.B. ½ kg = 500 g, ¼ t = 250 kg)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_gewichte",
+      "type": "rechnen_gewichte_k4",
+      "label": "Rechnen mit Gewichten (t, kg, g)",
+      "classification": "retained-related-or-single-exercise"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_gewichte",
+      "type": "gewichte_entdecken_k4",
+      "label": "Gewichte in Klasse 4 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_hohlmasse",
+      "type": "gewichte_hohlmasse",
+      "label": "Gewichte & Hohlmaße (g, kg, t / l, ml)",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_groessen_hohlmasse",
+      "type": "hohlmasse_entdecken_k4",
+      "label": "Hohlmaße in Klasse 4 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_daten_tabellen",
+      "type": "tabellen",
+      "label": "Tabellen & Diagramme",
+      "classification": "accurate-label-correction"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_daten_tabellen",
+      "type": "daten_entdecken_k4",
+      "label": "Daten und Zufall in Klasse 4 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_sachaufgaben_komplex",
+      "type": "sachaufgaben_k4",
+      "label": "Text-/Sachaufgaben zu Größen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_sachaufgaben_komplex",
+      "type": "sachaufgaben_entdecken_k4",
+      "label": "Sachaufgaben in Klasse 4 untersuchen",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zahlenraetsel",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zahlenraetsel",
+      "type": "zahlenraetsel",
+      "label": "Zahlenrätsel (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zahlenraetsel",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 2,
+      "topic": "k2_zahlenraetsel",
+      "type": "zahlenraetsel",
+      "label": "Zahlenrätsel (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zahlenraetsel",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 3,
+      "topic": "k3_zahlenraetsel",
+      "type": "zahlenraetsel",
+      "label": "Zahlenrätsel (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zahlenraetsel",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 4,
+      "topic": "k4_zahlenraetsel",
+      "type": "zahlenraetsel",
+      "label": "Zahlenrätsel (AB I–III)",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zahlenraetsel",
+      "type": "kopfrechnen",
+      "label": "Kopfrechnen / Grundrechenarten",
+      "classification": "intentional-domain-variety"
+    },
+    {
+      "grade": 1,
+      "topic": "k1_zr10_zahlenraetsel",
+      "type": "zahlenraetsel",
+      "label": "Zahlenrätsel (AB I–III)",
+      "classification": "intentional-domain-variety"
+    }
+  ]
+}

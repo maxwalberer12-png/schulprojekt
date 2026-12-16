@@ -1,0 +1,631 @@
+[
+  {
+    "type": "nachbarzahlen",
+    "grade": 1,
+    "topic": "k1_zr20_orientierung",
+    "label": "Nachbarzahlen (Vorgänger und Nachfolger)",
+    "old": "Nachbarzahlen & Zahlenstrahl",
+    "baseline": {
+      "id": 1,
+      "type": "nachbarzahlen",
+      "title": "Nachbarzahlen (Vorgänger und Nachfolger)",
+      "instruction": "Bestimme die Nachbarzahlen und trage sie in die Lücken ein.",
+      "items": [
+        "a) ___ , 19 , ___",
+        "b) ___ , 1 , ___",
+        "c) ___ , 5 , ___"
+      ],
+      "solutionItems": [
+        "a) 18 , 19 , 20",
+        "b) 0 , 1 , 2",
+        "c) 4 , 5 , 6"
+      ]
+    }
+  },
+  {
+    "type": "nachbarzahlen_k2",
+    "grade": 2,
+    "topic": "k2_zr100_orientierung",
+    "label": "Nachbarzahlen (Vorgänger, Nachfolger, Nachbarzehner)",
+    "old": "Nachbarzahlen & Zahlenstrahl (ZR 100)",
+    "baseline": {
+      "id": 1,
+      "type": "nachbarzahlen_k2",
+      "title": "Nachbarzahlen & Nachbarzehner im ZR 100",
+      "instruction": "Trage zu jeder Zahl die Nachbarzehner sowie Vorgänger und Nachfolger in die Tabelle ein.",
+      "items": [
+        {
+          "prefix": "a)",
+          "num": 32,
+          "prevTen": 30,
+          "prev": 31,
+          "next": 33,
+          "nextTen": 40
+        },
+        {
+          "prefix": "b)",
+          "num": 83,
+          "prevTen": 80,
+          "prev": 82,
+          "next": 84,
+          "nextTen": 90
+        },
+        {
+          "prefix": "c)",
+          "num": 51,
+          "prevTen": 50,
+          "prev": 50,
+          "next": 52,
+          "nextTen": 60
+        }
+      ],
+      "solutionItems": [
+        "a) Nachbarzehner: 30 | Vorgänger: 31 | ZAHL: 32 | Nachfolger: 33 | Nachbarzehner: 40",
+        "b) Nachbarzehner: 80 | Vorgänger: 82 | ZAHL: 83 | Nachfolger: 84 | Nachbarzehner: 90",
+        "c) Nachbarzehner: 50 | Vorgänger: 50 | ZAHL: 51 | Nachfolger: 52 | Nachbarzehner: 60"
+      ]
+    }
+  },
+  {
+    "type": "geld_vergleich",
+    "grade": 1,
+    "topic": "k1_geld",
+    "label": "Geldbeträge vergleichen (Euro oder Cent)",
+    "old": "Geldbeträge vergleichen & Rückgeld",
+    "baseline": {
+      "id": 1,
+      "type": "geld_vergleich",
+      "title": "Geldbeträge vergleichen (< > =)",
+      "instruction": "Vergleiche die Geldbeträge. Setze <, > oder = ein.",
+      "items": [
+        {
+          "prefix": "a)",
+          "leftTerm": "8 € + 5 €",
+          "leftVal": 13,
+          "operator": ">",
+          "rightTerm": "12 €",
+          "rightVal": 12,
+          "unit": "€"
+        },
+        {
+          "prefix": "b)",
+          "leftTerm": "19 ct - 8 ct",
+          "leftVal": 11,
+          "operator": ">",
+          "rightTerm": "9 ct",
+          "rightVal": 9,
+          "unit": "ct"
+        },
+        {
+          "prefix": "c)",
+          "leftTerm": "7 € + 9 €",
+          "leftVal": 16,
+          "operator": "=",
+          "rightTerm": "16 €",
+          "rightVal": 16,
+          "unit": "€"
+        }
+      ],
+      "solutionItems": [
+        "a) 8 € + 5 € > 12 €",
+        "b) 19 ct - 8 ct > 9 ct",
+        "c) 7 € + 9 € = 16 €"
+      ]
+    }
+  },
+  {
+    "type": "dienes_tausender",
+    "grade": 3,
+    "topic": "k3_zr1000_orientierung",
+    "label": "Dienes-Material ablesen (H, Z, E)",
+    "old": "Tausenderbuch & Hunderterplatten (Dienes)",
+    "baseline": {
+      "id": 1,
+      "type": "dienes_tausender",
+      "title": "Tausenderbuch & Hunderterplatten (Dienes)",
+      "instruction": "Zähle die Hunderterplatten (H), Zehnerstangen (Z) und Einerwürfel (E) ab und bilde die dreistellige Zahl.",
+      "items": [
+        {
+          "prefix": "a)",
+          "number": 319,
+          "platten": 3,
+          "stangen": 1,
+          "wuerfel": 9
+        },
+        {
+          "prefix": "b)",
+          "number": 838,
+          "platten": 8,
+          "stangen": 3,
+          "wuerfel": 8
+        },
+        {
+          "prefix": "c)",
+          "number": 514,
+          "platten": 5,
+          "stangen": 1,
+          "wuerfel": 4
+        }
+      ],
+      "solutionItems": [
+        "a) 3 Hunderterplatten + 1 Zehnerstangen + 9 Einerwürfel = 319",
+        "b) 8 Hunderterplatten + 3 Zehnerstangen + 8 Einerwürfel = 838",
+        "c) 5 Hunderterplatten + 1 Zehnerstangen + 4 Einerwürfel = 514"
+      ]
+    }
+  },
+  {
+    "type": "wuerfelnetze",
+    "grade": 3,
+    "topic": "k3_geometrie",
+    "label": "Würfelnetze erkennen",
+    "old": "Würfelnetze & Quadernetze erkennen",
+    "baseline": {
+      "id": 1,
+      "type": "wuerfelnetze",
+      "title": "Würfelnetze erkennen",
+      "instruction": "Prüfe die abgebildeten Flächennetze aus 6 Quadraten. Entsteht beim Falten ein echter geschlossener Würfel? Kreuze an: [ Ja ] / [ Nein ].",
+      "items": [
+        {
+          "prefix": "a)",
+          "name": "Netz 1 (Kreuz-Form)",
+          "squares": [
+            {
+              "c": 2,
+              "r": 0
+            },
+            {
+              "c": 0,
+              "r": 1
+            },
+            {
+              "c": 1,
+              "r": 1
+            },
+            {
+              "c": 2,
+              "r": 1
+            },
+            {
+              "c": 3,
+              "r": 1
+            },
+            {
+              "c": 2,
+              "r": 2
+            }
+          ],
+          "isValid": true
+        },
+        {
+          "prefix": "b)",
+          "name": "Netz 2 (Treppen-Form)",
+          "squares": [
+            {
+              "c": 0,
+              "r": 0
+            },
+            {
+              "c": 1,
+              "r": 0
+            },
+            {
+              "c": 1,
+              "r": 1
+            },
+            {
+              "c": 2,
+              "r": 1
+            },
+            {
+              "c": 2,
+              "r": 2
+            },
+            {
+              "c": 3,
+              "r": 2
+            }
+          ],
+          "isValid": true
+        },
+        {
+          "prefix": "c)",
+          "name": "Netz 3 (Block-Fehler)",
+          "squares": [
+            {
+              "c": 0,
+              "r": 0
+            },
+            {
+              "c": 1,
+              "r": 0
+            },
+            {
+              "c": 0,
+              "r": 1
+            },
+            {
+              "c": 1,
+              "r": 1
+            },
+            {
+              "c": 2,
+              "r": 1
+            },
+            {
+              "c": 3,
+              "r": 1
+            }
+          ],
+          "isValid": false
+        }
+      ],
+      "solutionItems": [
+        "a) Netz 1 (Kreuz-Form): JA (echtes Würfelnetz)",
+        "b) Netz 2 (Treppen-Form): JA (echtes Würfelnetz)",
+        "c) Netz 3 (Block-Fehler): NEIN (kein Würfelnetz)"
+      ]
+    }
+  },
+  {
+    "type": "balkendiagramm_k3",
+    "grade": 3,
+    "topic": "k3_daten_zufall",
+    "label": "Säulendiagramme auswerten (Klasse 3)",
+    "old": "Balken- & Säulendiagramme auswerten",
+    "baseline": {
+      "id": 1,
+      "type": "balkendiagramm_k3",
+      "title": "Balken- & Säulendiagramme auswerten",
+      "instruction": "Lies die Häufigkeiten am Säulendiagramm (Schulweg von 800 Kindern) ab und beantworte die Fragen.",
+      "items": [
+        {
+          "title": "Schulweg der Schulkinder",
+          "categories": [
+            {
+              "label": "Bus",
+              "value": 130
+            },
+            {
+              "label": "Fahrrad",
+              "value": 320
+            },
+            {
+              "label": "Zu Fuß",
+              "value": 200
+            },
+            {
+              "label": "Auto",
+              "value": 150
+            }
+          ],
+          "maxValue": 400,
+          "stepY": 100,
+          "unit": "Kinder",
+          "questions": [
+            {
+              "id": "a)",
+              "question": "Wie viele Kinder fahren mit dem Bus?",
+              "answer": "130 Kinder"
+            },
+            {
+              "id": "b)",
+              "question": "Welches Verkehrsmittel wird am seltensten genutzt?",
+              "answer": "Bus mit 130 Kindern"
+            },
+            {
+              "id": "c)",
+              "question": "Wie viele Kinder kommen umweltfreundlich zu Fuß oder mit dem Rad?",
+              "answer": "200 + 320 = 520 Kinder"
+            }
+          ]
+        }
+      ],
+      "solutionItems": [
+        "a) Bus: 130 Kinder",
+        "b) Seltenstes Verkehrsmittel: Bus mit 130 Kindern",
+        "c) Zu Fuß + Rad: 200 + 320 = 520 Kinder"
+      ]
+    }
+  },
+  {
+    "type": "gewichte_hohlmasse",
+    "grade": 4,
+    "topic": "k4_groessen_hohlmasse",
+    "label": "Hohlmaße umrechnen (l, ml)",
+    "old": "Gewichte & Hohlmaße (g, kg, t / l, ml)",
+    "baseline": {
+      "id": 1,
+      "type": "gewichte_hohlmasse",
+      "title": "Hohlmaße: Liter und Milliliter",
+      "instruction": "Rechne die Hohlmaße um. 1 l = 1.000 ml.",
+      "items": [
+        {
+          "prefix": "a)",
+          "category": "hohlmass",
+          "prompt": "a) 1750 ml = [___] l [___] ml",
+          "solution": "a) 1750 ml = 1 l 750 ml"
+        },
+        {
+          "prefix": "b)",
+          "category": "hohlmass",
+          "prompt": "b) 2 l 300 ml = [___] ml",
+          "solution": "b) 2 l 300 ml = 2300 ml"
+        },
+        {
+          "prefix": "c)",
+          "category": "hohlmass",
+          "prompt": "c) 3300 ml = [___] l [___] ml",
+          "solution": "c) 3300 ml = 3 l 300 ml"
+        }
+      ],
+      "solutionItems": [
+        "a) 1750 ml = 1 l 750 ml",
+        "b) 2 l 300 ml = 2300 ml",
+        "c) 3300 ml = 3 l 300 ml"
+      ]
+    }
+  },
+  {
+    "type": "tabellen",
+    "grade": 4,
+    "topic": "k4_daten_tabellen",
+    "label": "Säulendiagramme auswerten",
+    "old": "Tabellen & Diagramme",
+    "baseline": {
+      "id": 1,
+      "type": "tabellen",
+      "title": "Daten & Diagramme: Säulendiagramm auswerten",
+      "instruction": "Lies die Häufigkeiten aus dem Säulendiagramm ab und beantworte die Fragen vollständig.",
+      "items": [
+        {
+          "title": "Lieblingssportarten der 20 Kinder der Klasse",
+          "categories": [
+            {
+              "label": "Turnen",
+              "value": 1
+            },
+            {
+              "label": "Schwimmen",
+              "value": 8
+            },
+            {
+              "label": "Basketball",
+              "value": 6
+            },
+            {
+              "label": "Reiten",
+              "value": 3
+            },
+            {
+              "label": "Handball",
+              "value": 2
+            }
+          ],
+          "maxValue": 11,
+          "unit": "Kinder",
+          "questions": [
+            {
+              "id": "a)",
+              "question": "Welche Sportart ist am beliebtesten und wie viele Kinder wählen sie?",
+              "answer": "Schwimmen (8 Kinder)"
+            },
+            {
+              "id": "b)",
+              "question": "Wie viele Kinder haben sich insgesamt für Schwimmen oder Basketball entschieden?",
+              "answer": "14 Kinder (8 + 6 = 14)"
+            },
+            {
+              "id": "c)",
+              "question": "Wie viele Kinder mehr wählen Schwimmen als Turnen?",
+              "answer": "7 Kinder (8 - 1 = 7)"
+            }
+          ]
+        }
+      ],
+      "solutionItems": [
+        "a) Welche Sportart ist am beliebtesten und wie viele Kinder wählen sie? -> Antwort: Schwimmen (8 Kinder)",
+        "b) Wie viele Kinder haben sich insgesamt für Schwimmen oder Basketball entschieden? -> Antwort: 14 Kinder (8 + 6 = 14)",
+        "c) Wie viele Kinder mehr wählen Schwimmen als Turnen? -> Antwort: 7 Kinder (8 - 1 = 7)"
+      ]
+    }
+  },
+  {
+    "type": "diagramm_k2",
+    "grade": 2,
+    "topic": "k2_daten_kombinatorik",
+    "label": "Säulendiagramme ablesen",
+    "old": "Säulendiagramm / Balkendiagramm ablesen",
+    "baseline": {
+      "id": 1,
+      "type": "diagramm_k2",
+      "title": "Säulendiagramm ablesen: Lieblingstiere",
+      "instruction": "Schau dir das Säulendiagramm an und beantworte die Fragen.",
+      "items": [
+        {
+          "title": "Lieblingstiere der Klasse 2a",
+          "categories": [
+            {
+              "label": "Hund",
+              "article": "Der",
+              "plural": "Hunde",
+              "color": "#3b82f6",
+              "count": 5
+            },
+            {
+              "label": "Katze",
+              "article": "Die",
+              "plural": "Katzen",
+              "color": "#10b981",
+              "count": 11
+            },
+            {
+              "label": "Pferd",
+              "article": "Das",
+              "plural": "Pferde",
+              "color": "#f59e0b",
+              "count": 7
+            },
+            {
+              "label": "Hase",
+              "article": "Der",
+              "plural": "Hasen",
+              "color": "#ec4899",
+              "count": 10
+            }
+          ],
+          "questions": [
+            {
+              "question": "a) Wie viele Kinder mögen Hunde am liebsten?",
+              "solution": "5 Kinder"
+            },
+            {
+              "question": "b) Welches Tier wurde am häufigsten gewählt?",
+              "solution": "Die Katze (11 Stimmen)"
+            },
+            {
+              "question": "c) Welches Tier wurde am seltensten gewählt?",
+              "solution": "Der Hund (5 Stimmen)"
+            },
+            {
+              "question": "d) Wie viele Kinder haben insgesamt abgestimmt?",
+              "solution": "33 Kinder"
+            }
+          ]
+        }
+      ],
+      "solutionItems": [
+        "a) Wie viele Kinder mögen Hunde am liebsten? → 5 Kinder",
+        "b) Welches Tier wurde am häufigsten gewählt? → Die Katze (11 Stimmen)",
+        "c) Welches Tier wurde am seltensten gewählt? → Der Hund (5 Stimmen)",
+        "d) Wie viele Kinder haben insgesamt abgestimmt? → 33 Kinder"
+      ]
+    }
+  },
+  {
+    "type": "kombinatorik_k2",
+    "grade": 2,
+    "topic": "k2_daten_kombinatorik",
+    "label": "Kombinationsmöglichkeiten finden",
+    "old": "Kombinatorik & Zufallsexperimente",
+    "baseline": {
+      "id": 1,
+      "type": "kombinatorik_k2",
+      "title": "Kombinatorik: Verschiedene Möglichkeiten",
+      "instruction": "Finde alle Möglichkeiten und berechne die Gesamtzahl der Kombinationen.",
+      "items": [
+        {
+          "prefix": "a)",
+          "problemText": "Leon hat 2 verschiedene T-Shirts (rot, grün) und 3 verschiedene Hosen (blau, grau, weiß). Wie viele verschiedene Outfits kann Leon anziehen?",
+          "itemsA": [
+            "Rotes T-Shirt",
+            "Grünes T-Shirt"
+          ],
+          "itemsB": [
+            "Blaue Hose",
+            "Graue Hose",
+            "Weiße Hose"
+          ],
+          "solutionCount": 6
+        }
+      ],
+      "solutionItems": [
+        "a) 2 T-Shirts · 3 Hosen = 6 verschiedene Outfits."
+      ]
+    }
+  },
+  {
+    "type": "koerpernetze",
+    "grade": 2,
+    "topic": "k2_geometrie_koerper",
+    "label": "Körperwissen: Netze und Eigenschaften",
+    "old": "Körpernetze & Würfelgebäude",
+    "baseline": {
+      "id": 1,
+      "type": "koerpernetze",
+      "title": "Körpernetze & Ansichten",
+      "instruction": "Beantworte die Fragen zu den Körpernetzen und Ansichten.",
+      "items": [
+        {
+          "prefix": "a)",
+          "shapeName": "Würfel",
+          "question": "Aus wie vielen quadratischen Flächen besteht ein Würfelnetz?",
+          "options": [
+            "4 Quadrate",
+            "6 Quadrate",
+            "8 Quadrate"
+          ],
+          "solution": "6 Quadrate"
+        },
+        {
+          "prefix": "b)",
+          "shapeName": "Quader",
+          "question": "Welche Flächen hat ein Quader?",
+          "options": [
+            "6 Rechtecke (oder 4 Rechtecke und 2 Quadrate)",
+            "4 Dreiecke",
+            "2 Kreise"
+          ],
+          "solution": "6 Rechtecke (oder 4 Rechtecke und 2 Quadrate)"
+        },
+        {
+          "prefix": "c)",
+          "shapeName": "Kugel",
+          "question": "Hat eine Kugel Ecken oder Kanten?",
+          "options": [
+            "Nein, eine Kugel hat 0 Ecken und 0 Kanten.",
+            "Ja, 1 Kante.",
+            "Ja, 8 Ecken."
+          ],
+          "solution": "Nein, eine Kugel hat 0 Ecken und 0 Kanten."
+        }
+      ],
+      "solutionItems": [
+        "a) Aus wie vielen quadratischen Flächen besteht ein Würfelnetz? → Antwort: 6 Quadrate",
+        "b) Welche Flächen hat ein Quader? → Antwort: 6 Rechtecke (oder 4 Rechtecke und 2 Quadrate)",
+        "c) Hat eine Kugel Ecken oder Kanten? → Antwort: Nein, eine Kugel hat 0 Ecken und 0 Kanten."
+      ]
+    }
+  },
+  {
+    "type": "tabelle_k2",
+    "grade": 2,
+    "topic": "k2_daten_kombinatorik",
+    "label": "Tabellen auswerten",
+    "old": "Tabellen & Strichlisten auswerten",
+    "baseline": {
+      "id": 1,
+      "type": "tabelle_k2",
+      "title": "Tabelle auswerten: Pausenobst",
+      "instruction": "Lies die Werte aus der Tabelle ab und beantworte die Fragen zur Obstmenge.",
+      "items": [
+        {
+          "prefix": "a)",
+          "fruit": "Äpfel",
+          "count": 8
+        },
+        {
+          "prefix": "b)",
+          "fruit": "Bananen",
+          "count": 16
+        },
+        {
+          "prefix": "c)",
+          "fruit": "Birnen",
+          "count": 11
+        },
+        {
+          "prefix": "d)",
+          "fruit": "Erdbeeren",
+          "count": 9
+        }
+      ],
+      "solutionItems": [
+        "a) Äpfel: 8 Stück",
+        "b) Bananen: 16 Stück",
+        "c) Birnen: 11 Stück",
+        "d) Erdbeeren: 9 Stück"
+      ]
+    }
+  }
+]

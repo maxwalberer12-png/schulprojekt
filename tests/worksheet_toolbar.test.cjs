@@ -73,6 +73,8 @@ const { ArbeitsblattToolbar } = loadComponent(toolbarPath)
 
 // 1. Accessibility, Aria-pressed, Non-color active indicators, Focus styles, Labels
 const baseProps = {
+  identityFields: { name: { visible: false, text: '' }, klasse: { visible: false, text: '' }, datum: { visible: false, text: '' } },
+  changeIdentityField: () => {},
   totalPagesCount: 2,
   viewTab: 'student',
   setViewTab: () => {},
@@ -208,7 +210,7 @@ async function runIntegrationHarness() {
     const cdp = new CDPClient(ws)
     await cdp.send('Page.enable')
     await cdp.send('Runtime.enable')
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false })
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 650, deviceScaleFactor: 1, mobile: false })
     const cpuRate = Number(process.env.TOOLBAR_TEST_CPU_RATE || 1)
     if (cpuRate > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate })
 
@@ -254,6 +256,7 @@ async function runIntegrationHarness() {
     await sleep(1200)
     await wait('document.querySelectorAll("[data-math-view=student]").length>1')
 
+    await cdp.eval(`document.querySelector('[data-sheet-options]').open=true`)
     // Select a non-first page (Page 2) by clicking 'Nächste Seite' button
     await cdp.eval(`(() => {
       const nextBtn = document.querySelector('button[aria-label="Nächste Seite"]');
@@ -267,6 +270,7 @@ async function runIntegrationHarness() {
       return visible ? visible.dataset.mathPageIndex : null;
     })()`)
 
+    if(currentPageIndex!=='2') console.log('Page navigation diagnostics',await cdp.eval(`(()=>{const v=document.querySelector('.worksheet-viewport');return {scroll:v.scrollTop,height:v.clientHeight,scrollHeight:v.scrollHeight,scale:document.querySelector('[data-worksheet-print-area]').dataset.previewScale,pages:[...document.querySelectorAll('[data-math-view="student"]')].map(p=>({top:p.getBoundingClientRect().top,index:p.dataset.mathPageIndex,owner:p.dataset.documentPageId})),viewport:v.getBoundingClientRect().toJSON(),footer:document.querySelector('[data-page-footer]').textContent}})()`))
     assert.equal(currentPageIndex, '2', 'Must be on page 2 (non-first page)')
 
     // Extract visible tasks on selected page 2 in student mode

@@ -25,6 +25,16 @@ Nutzerauftrag vom 23.10.2026: fehlende Anforderungen eigenständig ergänzen. Di
 
 ## 3. Fachliche und didaktische Eignung
 
+### Alltagseinsatz in Klasse 1–4
+
+- [ ] Die erste Zeile sagt, was das Kind tun soll. Bei neuen Formaten zeigt ein gelöstes Beispiel den Ablauf, ohne die Entdeckung vorwegzunehmen.
+- [ ] Klasse 1 nutzt kurze Sätze, Bilder und Felder direkt an der Aufgabe. Markieren, Legen, Zeichnen und mündliches Erklären sind möglich, soweit das Lernziel es erlaubt.
+- [ ] Klasse 2 bietet bei Bedarf Satzanfänge und übersichtliche Zwischenschritte. In Klasse 3 und 4 wächst die Selbstständigkeit durch eigene Wege, Vergleiche und Kontrollen.
+- [ ] Die Zahl der Antwortfelder passt zur Aufgabe. Bei offenen Aufgaben sind Beispiele als solche erkennbar. Fachliche Hinweise zur Bewertung gehören auf das Lösungsblatt.
+- [ ] Für die tägliche Übung eine realistische kurze Auswahl auf einer Seite prüfen. Ausführliche Forscheraufträge separat anbieten. Keine Pflichtmischung aller drei Anforderungsbereiche.
+
+### Fachprüfung
+
 - [ ] Thema, Lernziel, Klassenstufe und Zahlenraum passen zu jedem ausgewählten Typ; Schwierigkeit entsteht durch Denkaufwand, nicht durch unnötig schwere Sprache.
 - [ ] Arbeitsauftrag benennt eindeutig, was zu tun ist, wo die Antwort hingehört und welche Hilfsmittel erlaubt/nötig sind.
 - [ ] Aufgaben sind lösbar und Angaben vollständig; bei mehreren richtigen Antworten werden angemessene Kriterien statt einer angeblich einzigen Lösung angegeben.

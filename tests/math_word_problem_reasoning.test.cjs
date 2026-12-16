@@ -43,3 +43,35 @@ assert.equal(variants.size, 6)
 assert.deepEqual(getTopicConfig(1, topic).defaultTaskTypes, ['sachaufgaben'])
 assert.throws(() => gen({ grade: 1, thema: 'k1_geld', selectedTaskTypes: [type] }), /nur für Klasse 1/)
 console.log(`PASS word problems AB: ${checked} items; matching operations, error explanations, own questions, missing information, alternative answers and pupil rendering`)
+
+const {renderMathTask}=require('../components/mathe/MathTaskDispatcher.tsx')
+const levels=['AB_I','AB_I','AB_I','AB_I','AB_II','AB_II','AB_III','AB_III']
+const scenes=new Set()
+for(let i=0;i<100;i++){
+  const task=gen({grade:1,thema:topic,selectedTaskTypes:['sachaufgaben'],taskDemandPlans:{sachaufgaben:levels}}).tasks[0]
+  assert.deepEqual(task.items.map(x=>x.plannedDemandLevel),levels)
+  assert.deepEqual(task.items.map(x=>x.variant),['join','remove','join','remove','missingStart','storyError','ownQuestions','invent'])
+  for(const [j,x] of task.items.entries()){
+    const {a,b,total}=x.data
+    assert(a>b&&b>=2&&a+b===total&&total<=20)
+    const expected=[a+' + '+b+' = '+total,total+' − '+b+' = '+a,a+' + '+b+' = '+total,total+' − '+b+' = '+a,total+' − '+b+' = '+a,a+' − '+b+' = '+(a-b)]
+    if(j<6){
+      const answers=x.lines.flat().filter(s=>typeof s==='object').map(s=>s.answer)
+      assert.deepEqual(answers,[expected[j],expected[j].split(' = ')[1]])
+    }else{
+      assert(x.space>=160)
+      assert(x.solution.includes(j===6?a+' + '+b+' = '+total:total+' − '+b+' = '+a))
+    }
+    assert.equal(x.solution,task.solutionItems[j])
+    if(j<4)scenes.add(x.prompt.split(/\d/)[0])
+  }
+  if(!i)for(const color of ['bw','color']){
+    const student=render(renderMathTask(task,color,false)),answer=render(renderMathTask(task,color,true))
+    assert.equal((student.match(/data-reasoning-blank="true"/g)||[]).length,12)
+    assert(!student.includes('Beispiele:'))
+    assert(answer.includes('Beispiele:'))
+    assert(!/AB[ _]I/.test(student.replace(/<[^>]+>/g,'')))
+  }
+}
+assert(scenes.size>=4)
+console.log('PASS 800 planned stories, equations, answers and open tasks')

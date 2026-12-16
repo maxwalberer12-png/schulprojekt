@@ -54,3 +54,49 @@ try {
 assert.equal(seen.size,6)
 const out=path.resolve(root,'output/math/zahlenraetsel');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'catalog-a4-plan.json'),JSON.stringify(plans,null,2))
 console.log(`PASS Zahlenrätsel: ${checked} Aufgaben, 5 Zahlenräume, 4 AB-Modi; unabhängige Kandidatensuche, Rechenschritte, Grenzen, Render und Auswahl`)
+
+const {renderMathTask}=require('../components/mathe/MathTaskDispatcher.tsx')
+for(const [topic,max] of [['k1_zahlenraetsel',20],['k1_zr10_zahlenraetsel',10]]) {
+ for(const card of ['kopfrechnen','zahlenraetsel']){
+  for(const level of ['AB_I','AB_II','AB_III']){
+   const task=gen({grade:1,thema:topic,selectedTaskTypes:[card],taskDemandPlans:{[card]:Array(24).fill(level)}}).tasks[0]
+   assert.equal(task.items.length,24)
+   for(const [i,item] of task.items.entries()){
+    assert.equal(item.plannedDemandLevel,level)
+    assert.equal(item.solution,task.solutionItems[i])
+    const lines=item.lines.map(line=>line.map(x=>typeof x==='string'?x:x.answer).join(' '))
+    const calc=(a,op,b)=>op==='+'?a+b:a-b
+    for(const line of lines){
+     const numbers=Array.from(line.matchAll(/\d+/g),m=>Number(m[0]))
+     assert(numbers.every(n=>n>=0&&n<=max))
+     if(item.variant==='chain'||item.variant==='backwards'){
+      const [a,b,c,d,e]=numbers, signs=line.match(/[+−]/g)
+      assert.equal(calc(a,signs[0],b),c)
+      assert.equal(calc(c,signs[1],d),e)
+     }else if(item.variant==='choose'){
+      const matches=numbers.filter(n=>n%2===Number(item.prompt.includes('ungerade')))
+      assert.equal(matches.length,1)
+      assert(item.solution.startsWith(matches[0]+' passt'))
+     }else assert.equal(calc(numbers[0],line.includes('+')?'+':'−',numbers[1]),numbers[2])
+    }
+    if(item.variant==='pairs'){
+     const target=Number(item.prompt.match(/Ergebnis (\d+)/)[1])
+     const expected=[]
+     for(let a=0;a<=max;a++)for(let b=a;b<=max;b++)if(a+b===target)expected.push(a+' + '+b+' = '+target)
+     assert.deepEqual(lines,expected)
+    }
+    if(item.variant==='own'){
+     const n=Number(item.prompt.match(/ist (\d+)/)[1])
+     assert(item.solution.includes('Nur '+n+' passt'))
+     assert(item.space>=120)
+    }
+   }
+   for(const solution of [true,false]){
+    const html=render(renderMathTask(task,'bw',solution))
+    assert.equal((html.match(/data-math-measure-item=/g)||[]).length,24)
+    if(!solution)assert(!/data-reasoning-blank="true"[^>]*>\d/.test(html))
+   }
+  }
+ }
+}
+console.log('PASS 288 individual puzzle items, ranges, inverse chains, pairs, clues and hidden answers')

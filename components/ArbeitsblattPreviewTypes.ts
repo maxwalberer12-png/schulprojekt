@@ -1,4 +1,5 @@
 import type { GeneratedTask } from '@/types/tools'
+import type { WorksheetIdentityFields } from './WorksheetStudentHeader'
 export interface DeutschRenderOptions {
   useLineatur?: boolean
   silbenschriftAktiv?: boolean
@@ -32,6 +33,8 @@ export interface ArbeitsblattPreviewProps {
   onRegenerateIllustration?: () => void
   onToggleIllustrationPosition?: (pos: ImagePosition) => void
   onSwitchToMultiPage?: () => void
+  identityFields?: WorksheetIdentityFields
+  onIdentityFieldsChange?: (fields: WorksheetIdentityFields) => void
   onStudentHeaderChange?: (show: boolean) => void
 }
 export interface ParsedWorksheetState {

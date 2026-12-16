@@ -37,13 +37,13 @@ const taskArea = html => {
 };
 assert(types(1, 'Rechengeschichten & Sachaufgaben im ZR 20').includes('sachaufgaben'));
 assert(types(2, 'Zahlenfolgen, Nachbarzahlen und Vergleiche bis 100').includes('zahlenfolgen'));
-assert(types(3, 'Halbschriftliche Addition & Subtraktion').includes('halbschriftlich_k3'));
+assert(types(3, 'Halbschriftliche Addition & Subtraktion').includes('halbschriftlich_addition_k3'));assert(types(3, 'Halbschriftliche Addition & Subtraktion').includes('halbschriftlich_subtraktion_k3'));
 assert(!types(3, 'Halbschriftliche Addition & Subtraktion').includes('schriftlich_addition'));
 assert(types(3, 'Multiplikation & Division (Zehner-1×1 & halbschriftlich)').includes('halbschriftlich_division'));
 assert.deepEqual(types(3, 'Größen: Geld (schriftliches Rechnen mit Komma)'), ['geld_schriftlich']);
 assert.deepEqual(types(4, 'Komplexe mehrschrittige Sachaufgaben'), ['sachaufgaben_k4']);
 assert(!getTopicConfig(2, 'Kleines 1x1: Alle Reihen & Division (ohne Rest)').availableTaskTypes.includes('division_rest'));
-assert(types(3, 'Größen: Gewichte (g, kg, t) & Hohlmaße (ml, l)').includes('messbecher_ablesen'));
+assert(getTopicConfig(3, 'Größen: Gewichte (g, kg, t) & Hohlmaße (ml, l)').availableTaskTypes.includes('messbecher_fuellstand'));
 assert(types(3, 'Größen: Zeitspannen, Zeitpunkt & Geld (Kommaschreibweise)').includes('geld_schriftlich'));
 for(const topic of MATH_TOPIC_ROUTES) {
  assert(MATH_UI_TOPICS.some(t=>t.id===topic.id && t.klasse===topic.grade),'audit topics must be selectable in the normal UI');

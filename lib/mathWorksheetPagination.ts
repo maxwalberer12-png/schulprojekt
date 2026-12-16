@@ -2,6 +2,8 @@ import { rowDensityChoices } from './taskRowDensity'
 import { supportsTaskGraphicSize, taskGraphicColumns } from './taskGraphicSize'
 import { isLocalLanguageType } from './generators/englisch/localTaskContract'
 import { hasWorkGrid, workGridRows, workGridPrefix } from './mathWorkGrid'
+import { SEPARATED_MATH_TASKS } from './separatedMathTasks'
+import { demandSpan, isRelationDemandType, mathTaskDemandLevel } from './mathTaskDemandPlan'
 import type { GeneratedTask } from '@/types/tools'
 
 export const MATH_PAGE1_BUDGET = 900
@@ -245,6 +247,7 @@ function getWordProblemLayout(
  * damit Teilaufgaben-Splits bevorzugt an vollständigen Rasterzeilen erfolgen.
  */
 export function getMathTaskGridCols(task: GeneratedTask, countOverride?: number): number {
+  if (task.items.some(mathTaskDemandLevel)) return 1
   if (supportsTaskGraphicSize(task.type || '')) return taskGraphicColumns(task)
   if (task.rowDensity && rowDensityChoices(task.type || '').includes(task.rowDensity)) return task.rowDensity
   if (task.paginationGridCols) return task.paginationGridCols
@@ -277,6 +280,8 @@ export function getMathTaskGridCols(task: GeneratedTask, countOverride?: number)
   if (task.type === 'orientierung_entdecken' || task.type === 'zahlenstrahl_20') return 1
   if (task.type === 'zerlegung_entdecken' || task.type === 'plusminus_entdecken') return 1
   if (hasWorkGrid(task)) return 1
+  const separated = SEPARATED_MATH_TASKS[task.type || '']
+  if (separated) return separated.renderer === 'verdoppeln_halbieren' ? 3 : 2
   const itemCount =
     countOverride !== undefined
       ? countOverride
@@ -1336,7 +1341,7 @@ export function measureMathTaskHeightWithSnapshot(
   const headerH = Math.max(16, (isCont ? contHeaderH : baseHeaderH) - stageHeaderSaved)
 
   const sizedGraphics = supportsTaskGraphicSize(task.type || '')
-  if (sizedGraphics && targetCount === measuredItemCount && !isCont) return Math.ceil(measured.totalHeightPx)
+  if ((sizedGraphics || task.items.some(mathTaskDemandLevel)) && targetCount === measuredItemCount && !isCont) return Math.ceil(measured.totalHeightPx)
   const individualHeights = measured.itemHeightsByPrefixPx
   if (individualHeights && task.items.length) {
     const heights = task.items.slice(0, targetCount).map((item, index) => {
@@ -1345,11 +1350,30 @@ export function measureMathTaskHeightWithSnapshot(
       return prefix ? individualHeights[prefix] : undefined
     })
     if (heights.length === targetCount && heights.every(height => typeof height === 'number' && height > 0)) {
-      if (task.rowDensity || sizedGraphics) {
+      if (task.items.some(mathTaskDemandLevel)) {
+        const rows: number[] = []
+        let used = 0
+        const carry = (task.items[0] as {carryPlan?:boolean})?.carryPlan
+        const capacity = task.type === 'zwanzigerfeld' ? 3 : 4
+        heights.forEach((height, index) => {
+          const span = Math.min(capacity, demandSpan(task.type || '', task.items[index]))
+          if (!used || used + span > capacity) {
+            rows.push(height!)
+            used = span
+          } else {
+            rows[rows.length - 1] = Math.max(rows[rows.length - 1], height!)
+            used += span
+          }
+        })
+        const rowGap = !carry && task.type && isRelationDemandType(task.type) ? 4 : 8
+        return Math.ceil(headerH + rows.reduce((sum, height) => sum + height, 0) + Math.max(0, rows.length - 1) * rowGap)
+      }
+      const separatedGrid = Boolean(SEPARATED_MATH_TASKS[task.type || ''] && !SEPARATED_MATH_TASKS[task.type || ''].renderer)
+      if (task.rowDensity || sizedGraphics || separatedGrid) {
         const columns = getMathTaskGridCols(task)
         let rowsHeight = 0
         for (let i = 0; i < heights.length; i += columns) rowsHeight += Math.max(...heights.slice(i, i + columns) as number[])
-        const graphicSpacing = sizedGraphics ? 12 + Math.max(0, Math.ceil(heights.length / columns) - 1) * 12 : 0
+        const graphicSpacing = sizedGraphics || separatedGrid ? 12 + Math.max(0, Math.ceil(heights.length / columns) - 1) * 12 : 0
         return Math.ceil(headerH + rowsHeight + graphicSpacing)
       }
       return Math.ceil(headerH + heights.reduce<number>((sum, height) => sum + (height || 0), 0))

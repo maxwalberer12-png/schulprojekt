@@ -1,23 +1,21 @@
 import type { LehrplanEintrag } from './lehrplanplus_mathe'
-import { MATH_TOPIC_ROUTES } from './mathTopicRoutes'
+import { mathDomain, MATH_COMPETENCIES } from './mathCompetencies'
+import { MATH_TASK_REGISTRY } from './mathTaskRegistry'
 
-/** UI and generator share the same existing topic identities. Not a coverage certificate. */
-export const MATH_UI_TOPICS: LehrplanEintrag[] = MATH_TOPIC_ROUTES.map(topic => {
-  const bereich: LehrplanEintrag['bereich'] = /daten|zufall/.test(topic.id) ? 'Daten und Zufall'
-    : /geometrie|flaeche|koerper/.test(topic.id) ? 'Raum und Form'
-    : /groessen|geld|laengen|uhrzeit/.test(topic.id) ? 'Größen und Messen'
-    : 'Zahlen und Operationen'
+export const MATH_UI_TOPICS: LehrplanEintrag[] = MATH_TASK_REGISTRY.map(topic => {
+  const refs = Array.from(new Set(topic.cards.filter(card => !card.legacyOnly).flatMap(card => card.competencies)))
+  const bereich = mathDomain(refs[0])
   return {
     id: topic.id,
-    klasse: topic.grade as 1 | 2 | 3 | 4,
+    klasse: topic.grade,
     bereich,
     titel: topic.title,
-    kompetenzText: `Übungen zum Schwerpunkt „${topic.title}“.`,
+    kompetenzText: refs.map(ref => MATH_COMPETENCIES[ref]).join(' · '),
     keywords: [topic.id, topic.title.toLowerCase()],
-    zahlenraum: topic.id.startsWith('k1_zr10_') ? 10 : [0, 20, 100, 1000, 1000000][topic.grade],
+    zahlenraum: topic.maxNumber,
     erlaubteOperationen: topic.grade === 1 ? ['+', '-'] : ['+', '-', '*', '/'],
     verboteneOperationen: topic.grade === 1 ? ['*', '/'] : [],
     didaktischeRegeln: [],
-    erlaubteAufgabentypen: [...topic.types],
+    erlaubteAufgabentypen: topic.cards.map(card => card.type),
   }
 })

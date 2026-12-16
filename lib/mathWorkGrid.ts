@@ -1,4 +1,5 @@
 import type { GeneratedTask } from '@/types/tools'
+import { SEPARATED_MATH_TASKS } from './separatedMathTasks'
 
 const routineTypes = new Set(['kopfrechnen', 'kopfrechnen_k2', 'kopfrechnen_k3', 'halbschriftlich', 'halbschriftlich_k3', 'halbschriftlich_multiplikation', 'halbschriftlich_division', 'zehner_einmaleins', 'einmaleins', 'division', 'division_rest', 'sachaufgabe', 'sachaufgaben', 'sachaufgaben_k3', 'sachaufgaben_k4', 'textaufgabe', 'textaufgaben', 'rechengeschichten', 'rechnen_laengen', 'rechnen_laengen_k4', 'rechnen_gewichte_k4', 'geld_rechnen', 'geld_rueckgeld'])
 const reasoningTypes = new Set(['schriftlich_entdecken_k3', 'schriftlich_entdecken_k4', 'plusminus_entdecken_k3', 'plusminus_entdecken_k2', 'mult_div_entdecken_k3', 'multiplikation_entdecken_k4', 'division_entdecken_k4', 'sachaufgaben_entdecken', 'sachaufgaben_entdecken_k2', 'sachaufgaben_entdecken_k3', 'sachaufgaben_entdecken_k4', 'laengen_entdecken_k4', 'gewichte_entdecken_k4', 'hohlmasse_entdecken_k4'])
@@ -6,7 +7,8 @@ const arithmeticVariants = new Set(['carry', 'unbundle', 'carryMillion', 'unbund
 
 export function canAddWorkGrid(task: GeneratedTask, index: number): boolean {
   if (!task.items || index < 0 || index >= task.items.length) return false
-  const type = (task.type || '').toLowerCase()
+  const rawType = (task.type || '').toLowerCase()
+  const type = SEPARATED_MATH_TASKS[rawType]?.source || rawType
   if (routineTypes.has(type)) return true
   const item = task.items[index]
   return reasoningTypes.has(type) && typeof item === 'object' && item !== null && arithmeticVariants.has(String((item as { variant?: string }).variant))

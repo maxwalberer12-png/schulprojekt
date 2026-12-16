@@ -4,10 +4,11 @@ import type { NumberLine20Item, OrientationInvestigation } from '@/lib/generator
 const box = <span className="inline-block w-8 h-8 border border-dashed border-slate-500 align-middle" />
 type Props = { task: GeneratedTask; isSolution?: boolean; colorMode?: 'color' | 'bw' }
 
-export function NumberLine20Block({ task, isSolution = false, colorMode = 'color' }: Props) {
-  return <div className="space-y-4 text-base">{(task.items as NumberLine20Item[]).map((item, index) => <div key={index} className="break-inside-avoid" data-number-line-20="true">
-    <p>{item.prefix || `${String.fromCharCode(97 + index)})`} Zahl: {isSolution ? <span className={colorMode === 'bw' ? '' : 'text-emerald-800'}>{item.target}</span> : box}</p>
-    <svg viewBox="0 0 640 90" className="w-full" role="img" aria-label="Zahlenstrahl mit Einerstrichen und einem Ablesepfeil">
+export function NumberLine20Block({ task, isSolution = false, colorMode = 'color', compact = false }: Props & { compact?: boolean }) {
+  return <div className="space-y-4 text-base">{(task.items as NumberLine20Item[]).map((item, index) => <div key={index}
+    className={compact ? 'flex items-center gap-2 break-inside-avoid' : 'break-inside-avoid'} data-number-line-20="true">
+    <p className={compact ? 'order-last whitespace-nowrap' : undefined}>{item.prefix || `${String.fromCharCode(97 + index)})`} Zahl: {isSolution ? <span className={colorMode === 'bw' ? '' : 'text-emerald-800'}>{item.target}</span> : box}</p>
+    <svg viewBox="0 0 640 90" className={compact ? 'min-w-0 flex-1' : 'w-full'} role="img" aria-label="Zahlenstrahl mit Einerstrichen und einem Ablesepfeil">
       <line x1="20" y1="45" x2="630" y2="45" stroke="currentColor" strokeWidth="2" />
       <path d="M 623 40 L 630 45 L 623 50" fill="none" stroke="currentColor" strokeWidth="2" />
       {Array.from({ length: 21 }, (_, n) => <g key={n}>

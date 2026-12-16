@@ -24,14 +24,20 @@ const checks = [
 ];
 for (const [name, args] of checks) {
   const start = Date.now();
-  const child = spawnSync(process.execPath, args, {
-    cwd: root, windowsHide: true, encoding: 'utf8', timeout: 180000,
-    maxBuffer: 8 * 1024 * 1024, env: { ...process.env, QA_REPORT_DIR: reportDir },
-  });
+  // Large SSR diagnostics must not terminate a successful suite with ENOBUFS.
+  const log = fs.openSync(path.join(reportDir, name.replace(/[^a-zA-Z0-9._-]/g, '_') + '.log'), 'w');
+  let child;
+  try {
+    child = spawnSync(process.execPath, args, {
+      cwd: root, windowsHide: true, timeout: 180000, stdio: ['ignore', log, log],
+      env: { ...process.env, QA_REPORT_DIR: reportDir },
+    });
+    if (child.error) fs.writeSync(log, String(child.error));
+  } finally {
+    fs.closeSync(log);
+  }
   const passed = child.status === 0 && !child.error;
   results.push({ name, passed, durationMs: Date.now() - start });
-  fs.writeFileSync(path.join(reportDir, name.replace(/[^a-zA-Z0-9._-]/g, '_') + '.log'),
-    (child.stdout || '') + (child.stderr || '') + (child.error ? String(child.error) : ''));
   console.log(`${passed ? 'PASS' : 'FAIL'} ${name}`);
 }
 const failed = results.filter(result => !result.passed);

@@ -3,7 +3,7 @@
 .task-type-card[data-selected=true]{border-color:var(--type-card-accent);background:var(--type-card-selected);box-shadow:0 0 0 1px color-mix(in srgb,var(--type-card-accent) 12%,transparent)}
 .task-type-card-select{display:block;width:100%;padding:8px;text-align:left;cursor:pointer;color:inherit}
 .task-type-card-select:hover .task-type-card-heading{color:var(--type-card-accent)}
-.task-type-card-preview{display:flex;position:relative;height:104px;align-items:center;justify-content:center;overflow:hidden;background:#fff;border:1px solid #e7ecf2;border-radius:7px;pointer-events:none;color:#111827}
+.task-type-card-preview{display:flex;position:relative;height:104px;margin-inline:-5px;align-items:center;justify-content:center;overflow:hidden;background:#fff;border:1px solid #e7ecf2;border-radius:7px;pointer-events:none;color:#111827}
 .task-type-card-art{display:block;position:absolute;width:210px;min-width:210px;transform-origin:top left;flex-shrink:0;font-family:Arial,sans-serif;color:#111827}
 .task-type-card-art>.grid{grid-template-columns:minmax(0,1fr)!important;margin:0!important}
 .task-type-card-art>.grid>:not(:first-child){display:none}

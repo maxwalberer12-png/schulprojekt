@@ -1,4 +1,6 @@
 'use client'
+import { SEPARATED_MATH_TASKS } from '@/lib/separatedMathTasks'
+import { SeparatedMathBlock } from './SeparatedMathBlock'
 import { BasicTablesBlock } from './BasicTablesBlock'
 import { renderLocalLanguageTask } from '../englisch/LocalLanguageTaskDispatcher'
 import { isLocalLanguageType } from '../../lib/generators/englisch/localTaskContract'
@@ -69,6 +71,10 @@ import { rowDensityChoices } from '@/lib/taskRowDensity'
 import { supportsTaskGraphicSize } from '@/lib/taskGraphicSize'
 import { SizedArithmeticGraphics } from './SizedArithmeticGraphics'
 import { decorateTaskGraphics } from './StyledInstructionalGraphics'
+import { SchuettelboxDemandBlock } from './SchuettelboxDemandBlock'
+import { isDecompositionDemandType, isRelationDemandType, mathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
+import { RelationPlanBlock } from './RelationPlanBlock'
+import { DecompositionPlanBlock } from './DecompositionPlanBlock'
 import { supportsTaskGraphicStyle } from '@/lib/taskGraphicStyle'
 import type { ComponentType } from 'react'
 import type { DeutschRenderOptions } from '@/components/ArbeitsblattPreviewTypes'
@@ -4322,6 +4328,37 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if ((task.type === 'sachaufgaben' || task.type === 'zahlenraetsel' || (task.items[0] as {puzzlePlan?:boolean})?.puzzlePlan) && task.items.some(mathTaskDemandLevel)) {
+    return <MathReasoningBlock task={task} isSolution={isSolution} colorMode={colorMode} measureItems />
+  }
+  if ((task.items[0] as { doubleHalfPlan?: boolean })?.doubleHalfPlan || (task.items[0] as {carryPlan?:boolean})?.carryPlan) {
+    return <MathReasoningBlock task={task} isSolution={isSolution} colorMode={colorMode} measureItems />
+  }
+  if (task.type && isRelationDemandType(task.type) && task.items.some(mathTaskDemandLevel)) {
+    return <RelationPlanBlock task={task} solution={isSolution}
+      renderRoutine={routine => routine.type === 'zahlenstrahl_20'
+        ? <NumberLine20Block task={routine} isSolution={isSolution} colorMode={colorMode} compact />
+        : renderMathTask(routine, colorMode, isSolution, deutschOptions)} />
+  }
+  if (task.type && isDecompositionDemandType(task.type) && task.items.some(mathTaskDemandLevel)) {
+    return <DecompositionPlanBlock task={task} type={task.type} solution={isSolution} colorMode={colorMode}
+      renderRoutine={routine => {
+        if (routine.type === 'rechendreiecke') {
+          const data = parseRechendreieckData(routine.items[0], 0)
+          if (data) return decorateTaskGraphics(<RechendreieckItem data={data} isSolution={isSolution} colorMode={colorMode} />, routine, colorMode)
+        }
+        if (routine.type === 'zwanzigerfeld') {
+          const data = parseZwanzigerfeldItemData(routine.items[0], 0)
+          if (data) return decorateTaskGraphics(<ZwanzigerfeldCard data={data} isSolution={isSolution} colorMode={colorMode} />, routine, colorMode)
+        }
+        return renderMathTask(routine, colorMode, isSolution, deutschOptions)
+      }} />
+  }
+  if (task.type === 'schuettelboxen' && task.items.some(mathTaskDemandLevel)) return <SchuettelboxDemandBlock task={task} solution={isSolution} colorMode={colorMode} />
+  if ((task.type === 'kopfrechnen' || task.type === 'analogieaufgaben') && (task.items[0] as { noCarryPlan?: boolean })?.noCarryPlan) {
+    return <NoCarryInvestigationBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if (task.type === 'kopfrechnen' && task.items.some(mathTaskDemandLevel)) return <PlusMinusInvestigationBlock task={task} isSolution={isSolution} colorMode={colorMode} planned />
   if (supportsTaskGraphicSize(task.type || '')) return <SizedArithmeticGraphics task={task} colorMode={colorMode} solution={isSolution} />
   if (task.type?.startsWith('basic_')) return <BasicTablesBlock task={task} solution={isSolution} />
   if (task.rowDensity && rowDensityChoices(task.type || '').includes(task.rowDensity)) {
@@ -4335,6 +4372,10 @@ export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', i
       })}
     </div>
   }
+  const separated = SEPARATED_MATH_TASKS[task.type || '']
+  if (separated) return separated.renderer
+    ? <div data-separated-type={task.type}>{renderMathTask({ ...task, type: separated.renderer }, colorMode, isSolution, deutschOptions)}</div>
+    : <SeparatedMathBlock task={task} colorMode={colorMode} solution={isSolution} />
   if (isLocalLanguageType(task.type)) return renderLocalLanguageTask(task,colorMode,isSolution)
   const hsu = renderHsuTask(task, colorMode, isSolution)
   if (hsu) return hsu

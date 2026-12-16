@@ -60,7 +60,7 @@ try {
 } finally {Math.random=original}
 assert.equal(variants.size,7)
 const config=getTopicConfig(4,topic)
-assert.deepEqual(config.defaultTaskTypes,['flaeche_umfang'])
+assert.deepEqual(config.defaultTaskTypes,['flaecheninhalt_einzeln','umfang_einzeln'])
 const selected=[type,'flaeche_umfang']
 assert.deepEqual(gen({grade:4,thema:topic,selectedTaskTypes:selected,tasksPerLevel:3}).tasks.map(t=>t.type),[type,'flaeche_umfang'])
 for(const [grade,thema] of [[2,'k2_zr100_orientierung'],[3,'k3_zr1000_schriftlich'],[4,'k4_zr1m_orientierung']]) assert.throws(()=>gen({grade,thema,selectedTaskTypes:[type]}),/nur für Klasse 4/)

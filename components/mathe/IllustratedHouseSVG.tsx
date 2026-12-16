@@ -33,7 +33,7 @@ export function IllustratedHouseSVG({ data, isSolution, colorMode }: { data: Rec
         {(['left', 'right'] as const).map((side, column) => {
           const x = column ? 212 : 78
           const y = 151 + index * 74
-          const missing = floor.missing === side
+          const missing = floor.missing === side || floor.missing === 'both'
           const blank = missing && !isSolution
           return <g key={side} transform={`translate(${x} ${y})`} data-house-window={side} data-house-answer={blank ? 'blank' : missing ? 'solution' : 'given'}>
             <g data-house-detail="shutters">{[-20, 73].map(offset => <g key={offset} transform={`translate(${offset} -2)`}>

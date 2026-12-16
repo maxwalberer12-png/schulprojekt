@@ -23,9 +23,17 @@ const generate=async()=>{await cdp.eval(`(()=>{const b=[...document.querySelecto
 assert(await cdp.eval(`!!document.querySelector('[data-add-math-topic]')`),'Worksheet needs an add-topic action');
 await cdp.eval(`(()=>{const b=[...document.querySelectorAll('.generator-settings button')].find(b=>b.textContent.trim()==='Mehrere DIN-A4-Seiten');b?.click()})()`);await sleep(150);
 await selectOnly('Kopfrechnen',6);const first=await generate();
+const quickHeader=await cdp.eval(`(()=>{const b=document.querySelector('[data-student-header-quick-toggle]');if(!b)return null;const r=b.getBoundingClientRect();return {width:r.width,height:r.height}})()`);assert(quickHeader?.width>0&&quickHeader.height>0,'Name/Klasse/Datum toggle must be directly visible without opening Blattoptionen');
+await cdp.eval(`document.querySelector('[data-student-header-quick-toggle]').click()`);await sleep(400);assert(await cdp.eval(`!!document.querySelector('[data-student-identity-line]')`),'Quick toggle shows identity fields');
+await cdp.eval(`document.querySelector('[data-student-header-quick-toggle]').click()`);await sleep(400);assert.equal(await cdp.eval(`document.querySelectorAll('[data-student-identity-line]').length`),0,'Quick toggle hides identity fields');
 const pin=async()=>{await cdp.eval(`document.querySelector('[data-add-math-topic]').click()`);await sleep(350)};
 await pin();
-await chooseTopic('Plus und Minus ohne');await selectOnly('Kopfrechnen',2);await sleep(600);
+await chooseTopic('Plus und Minus ohne');await sleep(650);
+assert.equal(await cdp.eval(`document.querySelectorAll('[data-task-type-card][data-selected="true"]').length`),0,'A new topic must start without selected tasks');
+const pendingTopic=await rawSheet();assert(pendingTopic?.tasks?.length,'Switching to an empty new topic must keep the existing worksheet visible');
+assert.deepEqual(pendingTopic.tasks.map(t=>t.items),first.tasks.map(t=>t.items),'Pending topic preserves existing numbers');
+assert(await cdp.eval(`document.querySelector('[data-math-view="student"] .task-block')?.getBoundingClientRect().height>0`),'Existing tasks remain rendered before selecting a new task');
+await selectOnly('Kopfrechnen',2);await sleep(600);
 await wait(`document.querySelector('#arbeitsblatt-print-area')?.dataset.mathPrintReady==='true'`);
 let mixed=await rawSheet();assert.equal(mixed.tasks.length,2,'Both topics must be retained');
 assert.deepEqual(mixed.tasks[0].items,first.tasks[0].items,'Adding a topic must not reroll existing tasks');
@@ -37,7 +45,8 @@ await wait(`document.querySelector('#arbeitsblatt-print-area')?.dataset.mathPrin
 mixed=await rawSheet();assert.equal(mixed.tasks.length,3);assert.deepEqual(mixed.tasks.slice(0,2),firstTwo,'Adding a third area preserves both earlier task blocks and complete solutions');
 assert.equal(new Set(mixed.tasks.map(t=>t.id)).size,mixed.tasks.length);
 const originalMix=JSON.stringify(mixed.tasks);
-await cdp.eval(`document.querySelector('[data-student-header-toggle]').click()`);await sleep(650);await wait(`document.querySelector('#arbeitsblatt-print-area')?.dataset.mathPrintReady==='true'`);
+await cdp.eval(`(()=>{const menu=document.querySelector('.global-worksheet-menu');if(menu)menu.open=true})()`);await sleep(100);
+await cdp.eval(`(()=>{const input=document.querySelector('[data-student-header-toggle]');if(input.checked)input.click()})()`);await sleep(650);await wait(`document.querySelector('#arbeitsblatt-print-area')?.dataset.mathPrintReady==='true'`);
 assert.equal(JSON.stringify((await rawSheet()).tasks),originalMix,'Identity option preserves the entire multi-topic sheet');
 assert.equal(await cdp.eval(`document.querySelectorAll('[data-student-identity-line]').length`),0);
 await shot('mixed-math-student');
