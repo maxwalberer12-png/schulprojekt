@@ -5,6 +5,7 @@ import { generateGeometrySpacePlan, isGeometrySpacePlanType } from './geometrySp
 import { generateMoneyPlan, isMoneyPlanType } from './moneyPlans'
 import { generateTimePlan, isTimePlanType } from './timePlans'
 import { generateTallyPlan, isTallyPlanType } from './tallyPlans'
+import { generateZr100OrientationPlan, isZr100OrientationPlanType } from './zr100OrientationPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -1933,6 +1934,9 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isZr100OrientationPlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateZr100OrientationPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isTimePlanType(normKey) && topicKeys.includes(TIME_REASONING)) {
       return { ...generateTimePlan(normKey, demandPlan), id: idx + 1 }
     }
