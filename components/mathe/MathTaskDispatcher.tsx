@@ -23,6 +23,7 @@ import { PlusMinusInvestigationBlock } from '@/components/mathe/PlusMinusInvesti
 import { NumberLine20Block, OrientationInvestigationBlock } from '@/components/mathe/OrientationInvestigation'
 import { NoCarryInvestigationBlock } from '@/components/mathe/NoCarryInvestigation'
 import { MathReasoningBlock } from '@/components/mathe/MathReasoningBlock'
+import { GeometryFormsPlanBlock } from '@/components/mathe/GeometryFormsPlanBlock'
 import { WuerfelnetzItemData, FahrplanItemData } from '@/lib/generators/mathe/klasse3Generator'
 import { AnlauteSection } from '@/components/deutsch/AnlauteSection'
 import { SilbenboegenSection } from '@/components/deutsch/SilbenboegenSection'
@@ -4328,6 +4329,9 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if ((task.items[0] as { geometryFormsPlan?: boolean })?.geometryFormsPlan && task.items.some(mathTaskDemandLevel)) {
+    return <GeometryFormsPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
   if ((task.type === 'sachaufgaben' || task.type === 'zahlenraetsel' || (task.items[0] as {puzzlePlan?:boolean})?.puzzlePlan) && task.items.some(mathTaskDemandLevel)) {
     return <MathReasoningBlock task={task} isSolution={isSolution} colorMode={colorMode} measureItems />
   }

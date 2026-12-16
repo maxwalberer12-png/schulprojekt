@@ -17,8 +17,8 @@ for(let grade=1;grade<=4;grade++) {
   await wait(`document.querySelectorAll('[data-task-type-card]').length>0 && [...document.querySelectorAll('.task-type-card-art')].every(e=>e.dataset.fitted==='true')`);
   const cards=await cdp.eval(`(()=>{return [...document.querySelectorAll('[data-task-type-card]')].map(c=>{const a=c.querySelector('.task-type-card-art'),p=c.querySelector('.task-type-card-preview').getBoundingClientRect();const rs=[...a.querySelectorAll('svg,input,canvas,img')].filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect());a.querySelectorAll('*').forEach(n=>{const s=getComputedStyle(n);if(!n.textContent.trim()&&!n.closest('svg')&&parseFloat(s.borderWidth)>0&&n.getClientRects().length)rs.push(n.getBoundingClientRect())});const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('svg'))continue;const r=document.createRange();r.selectNodeContents(n);rs.push(...r.getClientRects())}const visible=rs.filter(r=>r.width&&r.height);return {type:c.dataset.taskTypeCard,nonempty:visible.length>0,fitted:a.dataset.fitted,clipped:visible.some(r=>r.left<p.left+2||r.right>p.right-2||r.top<p.top+2||r.bottom>p.bottom-2),overflow:c.scrollWidth>c.clientWidth+1}})})()`);
   assert(cards.every(c=>c.nonempty&&c.fitted==='true'&&!c.clipped&&!c.overflow),`${grade}/${topics[i]}: ${JSON.stringify(cards)}`);
-  if (grade === 1 && i < 9) {
-    const expected = [6, 4, 3, 5, 3, 4, 1, 2, 2][i];
+  if (grade === 1 && i < 10) {
+    const expected = [6, 4, 3, 5, 3, 4, 1, 2, 2, 4][i];
     for (let j = 0; j < cards.length; j++) {
       const selector = `document.querySelectorAll('[data-task-type-card]')[${j}]`;
       await cdp.eval(`${selector}.querySelector('.task-type-card-select').click()`);

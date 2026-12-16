@@ -9,8 +9,9 @@ const doubling = process.argv.includes('--double-half')
 const carry = process.argv.includes('--carry')
 const story = process.argv.includes('--story')
 const puzzle = process.argv.includes('--puzzle10') ? 10 : process.argv.includes('--puzzle20') ? 20 : 0
-const topic = puzzle ? 'Zahlenrätsel (bis '+puzzle+')' : story ? 'Rechengeschichten &' : carry ? 'Mit Zehnerübergang' : doubling ? 'Verdoppeln und Halbieren bis 20' : 'ohne Zehnerübergang'
-const out = puzzle ? 'output/math/puzzle'+puzzle : story ? 'output/math/story' : carry ? 'output/math/carry' : doubling ? 'output/math/double-half' : 'output/math/no-carry'
+const forms = process.argv.includes('--forms')
+const topic = forms ? 'Formen erkennen & Musterreihen' : puzzle ? 'Zahlenrätsel (bis '+puzzle+')' : story ? 'Rechengeschichten &' : carry ? 'Mit Zehnerübergang' : doubling ? 'Verdoppeln und Halbieren bis 20' : 'ohne Zehnerübergang'
+const out = forms ? 'output/math/forms' : puzzle ? 'output/math/puzzle'+puzzle : story ? 'output/math/story' : carry ? 'output/math/carry' : doubling ? 'output/math/double-half' : 'output/math/no-carry'
 await ensureServerRunning()
 const port = await getFreePort(10211)
 const chrome = spawn(CHROME_PATH, ['--headless=new', `--remote-debugging-port=${port}`, 'about:blank'], {windowsHide:true, stdio:'ignore'})
@@ -34,8 +35,8 @@ try {
   }
   await wait("document.querySelector('.task-type-card-art[data-fitted=true]')")
   await cdp.eval(`(()=>{const s=document.querySelector('#thema');s.value=[...s.options].find(o=>o.textContent.includes('${topic}')).value;s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
-  await wait(puzzle ? "document.querySelector('[data-task-type-card^=Zahlenrätsel]')" : story ? "document.querySelector('[data-task-type-card*=Rechengeschichten]')" : carry ? "document.querySelector('[data-task-type-card^=Zehnerstopp]')" : doubling ? "document.querySelector('[data-task-type-card=Verdoppeln]')" : "document.querySelector('[data-task-type-card^=Analogieaufgaben]')")
-  const types = puzzle ? ['kopfrechnen','zahlenraetsel'] : story ? ['sachaufgaben'] : carry ? ['zehnerstopp','aufgabenfamilien','zahlenmauern','rechendreiecke'] : doubling ? ['verdoppeln_einzeln','halbieren_einzeln','kopfrechnen'] : ['kopfrechnen','analogieaufgaben','zahlenmauern','rechendreiecke','rechenhaeuser']
+  await wait(forms ? "document.querySelector('[data-task-type-card^=Grundformen]')" : puzzle ? "document.querySelector('[data-task-type-card^=Zahlenrätsel]')" : story ? "document.querySelector('[data-task-type-card*=Rechengeschichten]')" : carry ? "document.querySelector('[data-task-type-card^=Zehnerstopp]')" : doubling ? "document.querySelector('[data-task-type-card=Verdoppeln]')" : "document.querySelector('[data-task-type-card^=Analogieaufgaben]')")
+  const types = forms ? ['geometrie_formen_zaehlen','geometrie_muster','punktgitter_figuren','punktgitter_spiegeln'] : puzzle ? ['kopfrechnen','zahlenraetsel'] : story ? ['sachaufgaben'] : carry ? ['zehnerstopp','aufgabenfamilien','zahlenmauern','rechendreiecke'] : doubling ? ['verdoppeln_einzeln','halbieren_einzeln','kopfrechnen'] : ['kopfrechnen','analogieaufgaben','zahlenmauern','rechendreiecke','rechenhaeuser']
   const count = types.length * 3
   for(let i=0;i<types.length;i++){
     const card = `document.querySelectorAll('[data-task-type-card]')[${i}]`

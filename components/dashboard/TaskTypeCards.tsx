@@ -120,7 +120,7 @@ export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densit
             <button type="button" aria-label={`Mehr ${type}`} title={`1 Aufgabe mehr (Max: ${max})`} disabled={count >= max} onClick={() => onAdjust(type, 1)}><Plus size={13}/></button>
           </div></>}
           {demandEnabled && onDemandPlan && <TaskDemandControls title={titles[key] || type} plan={demandPlan}
-            count={count} maximum={max} onChange={plan => onDemandPlan(key, plan)}>
+            count={count} maximum={Math.max(max, 24)} onChange={plan => onDemandPlan(key, plan)}>
             {key === 'schuettelboxen' && onGraphicSize && <label className="grid gap-1">Boxgröße für AB III
               <select aria-label="Aufgabengröße Schüttelboxen" className="rounded-md border border-slate-300 bg-white px-2 py-1"
                 value={graphicSizes[rowDensityTypeKey(type)] || 'normal'} onChange={event => onGraphicSize(type, event.target.value)}>

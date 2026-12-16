@@ -1,5 +1,11 @@
 # Mathematik Klasse 1–4
 
+## Phase 2 · Klasse 1 · Thema 10 – Formen und Musterreihen
+
+Grundformen erkennen & zählen, geometrische Musterreihen fortsetzen, Figuren am Punktgitter zeichnen und Spiegelbilder am Punktgitter zeichnen bieten individuelle AB-Mengen (AB I–III), Kurzübung (4× AB I + 1× AB II) und Einzelwechsel. Insgesamt 34 Thema-Karten-Paare mit Einzelwahl laut `npm run report:math`. Alle vier Karten nutzen ausschließlich die vorhandenen S/W-tauglichen Geometrie-Komponenten (`EbeneFormSVG`, `PatternShapeSVG`, `GeobrettSVG`) ohne freie Illustrations-SVGs und ohne farbabhaengige Hinweise; der Untersuchungsblock `formen_entdecken` bleibt separat erhalten.
+
+`node tests/math_geometry_forms_plan.test.cjs` prüft 1.120 geplante Aufgaben mit unabhängiger Polygon-, Muster- und Achsenspiegelungsprüfung; `math_geometry_reasoning.test.cjs` (4.800 Einträge), Register, getrennte Formate, Labels, Typprüfung und Browserkatalog (`node tests/task_type_cards_coverage.test.mjs`: 58 Themen, 212 Karten, 34 Kurzübungen je auf einer A4-Vorschauseite, null Konsolenfehler) bestanden. `node tests/math_no_carry_cards.test.mjs --forms --pdf` prüfte 1/1/1 auf allen vier Karten (12 Aufgaben) in beiden Ansichten, Einzelwechsel mit elf unveränderten Nachbarlösungen sowie technische PDF-Geometrie (je 3 A4-Seiten in `output/math/forms/`). Lokale Drucksimulation ohne angemeldeten Export und visuelle Einzelabnahme. Nächster Einstieg ist Thema 11 (`k1_geometrie_lage`, Raum- und Lagebeziehungen).
+
 ## Phase 2 · Klasse 1 · Themen 8 und 9 – Zahlenrätsel
 
 Kopfrechnen und Zahlenrätsel bis 20 und bis 10 haben Einzelwahl und Kurzübung. 30 Thema-Karten-Paare mit Einzelwahl. Die bisherige Blockwahl bleibt ohne Einzelplan erhalten.
@@ -66,8 +72,8 @@ Nächster Einstieg ist Thema 4. Vor der Freischaltung den auf „bis 10“ festg
 | 7 | Rechengeschichten und Sachaufgaben | AB-Auswahl und Kurzübung, je eine A4-Seite im geprüften Fall. |
 | 8 | Zahlenrätsel bis 20 | Zwei Karten mit Einzelwahl und Kurzübung. |
 | 9 | Zahlenrätsel bis 10 | Zwei Karten mit Einzelwahl und Kurzübung. |
-| 10 | Formen und Musterreihen | Nächster Einstieg. |
-| 11 | Raum- und Lagebeziehungen | Offen. |
+| 10 | Formen und Musterreihen | Vier Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe mit drei A4-Seiten je Ansicht; alle vier Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
+| 11 | Raum- und Lagebeziehungen | Nächster Einstieg. |
 | 12 | Geld | Offen. |
 | 13 | Zeit und Uhrzeit | Offen. |
 | 14 | Strichlisten und Zählen | Offen. |

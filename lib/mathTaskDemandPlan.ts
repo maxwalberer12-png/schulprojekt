@@ -39,8 +39,13 @@ export function mathTaskDemandLevel(item: unknown) {
 
 // Width in quarters of the printable row. Keep the same spans on both sheets.
 export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
-  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; diagrams?:unknown[]; examples?:number}
+  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; diagrams?:unknown[]; examples?:number}
   const level = mathTaskDemandLevel(raw)
+  if (item.geometryFormsPlan) {
+    if (type === 'geometrie_muster') return 4
+    if (type === 'geometrie_formen_zaehlen') return level === 'AB_I' ? 2 : 4
+    return level === 'AB_III' ? 4 : 2
+  }
   if (item.puzzlePlan) return item.variant === 'calculate' ? 1 : 2
   if (type === 'sachaufgaben' || item.carryPlan) return 2
   if (level === 'AB_I') {

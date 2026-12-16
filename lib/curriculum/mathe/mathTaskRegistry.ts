@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -130,10 +130,10 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k1_geometrie_formen', grade: 1, title: 'Geometrie: Formen erkennen & Musterreihen',
     maxNumber: 20, allowCarry: true,
     cards: [
-      card('geometrie_formen_zaehlen', 'M1/2 2.2/3'),
-      card('geometrie_muster', 'M1/2 2.4/2'),
-      card('punktgitter_figuren', 'M1/2 2.3/1'),
-      card('punktgitter_spiegeln', 'M1/2 2.3/3'),
+      planned('geometrie_formen_zaehlen', 'M1/2 2.2/3'),
+      planned('geometrie_muster', 'M1/2 2.4/2'),
+      planned('punktgitter_figuren', 'M1/2 2.3/1'),
+      planned('punktgitter_spiegeln', 'M1/2 2.3/3'),
       card('formen_entdecken', 'M1/2 2.2/1', 'M1/2 2.2/2', 'M1/2 2.2/4', 'M1/2 2.2/5', 'M1/2 2.2/6', 'M1/2 2.2/7', 'M1/2 2.3/2', 'M1/2 2.4/1', 'M1/2 2.1/4'),
     ],
   },

@@ -889,6 +889,8 @@ export function GeobrettSVG({
   targetShape,
   solutionGridPoints = [],
   givenGridPoints = [],
+  proposedGridPoints = [],
+  leftSolutionGridPoints = [],
   isSymmetry = false,
   cols = 5,
   rows = 5,
@@ -898,6 +900,8 @@ export function GeobrettSVG({
   targetShape: 'Quadrat' | 'Rechteck' | 'Dreieck' | 'Spiegelbild'
   solutionGridPoints?: Array<{ x: number; y: number }>
   givenGridPoints?: Array<{ x: number; y: number }>
+  proposedGridPoints?: Array<{ x: number; y: number }>
+  leftSolutionGridPoints?: Array<{ x: number; y: number }>
   isSymmetry?: boolean
   cols?: number
   rows?: number
@@ -921,6 +925,14 @@ export function GeobrettSVG({
     .join(' ')
 
   const givenPoints = givenGridPoints
+    .map((pt) => `${16 + pt.x * 22},${16 + pt.y * 22}`)
+    .join(' ')
+
+  const proposedPoints = proposedGridPoints
+    .map((pt) => `${16 + pt.x * 22},${16 + pt.y * 22}`)
+    .join(' ')
+
+  const leftSolPoints = leftSolutionGridPoints
     .map((pt) => `${16 + pt.x * 22},${16 + pt.y * 22}`)
     .join(' ')
 
@@ -959,10 +971,35 @@ export function GeobrettSVG({
         />
       )}
 
-      {/* Vorgegebene linke Figur */}
-      {isSymmetry && givenPoints && (
+      {/* Vorgegebene Figur oder Anfangsseiten */}
+      {givenPoints && (
         <polyline
           points={givenPoints}
+          fill="none"
+          stroke={isBw ? '#000000' : '#2563eb'}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+
+      {/* Zu prüfender Vorschlag (z. B. fehlerhaftes Spiegelbild in AB II) */}
+      {!isSolution && proposedPoints && (
+        <polyline
+          points={proposedPoints}
+          fill="none"
+          stroke={isBw ? '#475569' : '#64748b'}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="2 3"
+        />
+      )}
+
+      {/* Beispielhafte linke Figur in AB III Lösungsansicht */}
+      {isSolution && leftSolPoints && (
+        <polyline
+          points={leftSolPoints}
           fill="none"
           stroke={isBw ? '#000000' : '#2563eb'}
           strokeWidth="2.5"
