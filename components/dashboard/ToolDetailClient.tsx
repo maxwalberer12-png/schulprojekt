@@ -8,6 +8,7 @@ import { composeWorksheetDocument } from '@/lib/worksheetDocument'
 
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
 import { WorksheetHistoryProvider, WorksheetHistoryControls, useWorksheetHistory, useWorksheetHistoryParticipant } from '../WorksheetHistory'
+import { LocalWorksheetStorage } from '../LocalWorksheetStorage'
 import Link from 'next/link'
 import {
   ArrowLeft, Clock, Sparkles, FileText, Mail, BookOpen, Layers,
@@ -2441,6 +2442,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
         {isWorksheet && <aside data-worksheet-advanced className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
                     <WorksheetHistoryControls />
+                    <LocalWorksheetStorage />
                     <div id="worksheet-tools-slot" />
                     <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
                       <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">
