@@ -54,7 +54,7 @@ export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
   }
   if (item.moneyPlan) {
     if (item.fullWidth) return 4
-    if (type === 'geld_rechnen') return level === 'AB_III' ? 4 : 2
+    if (type === 'geld_zaehlen' || type === 'geld_rechnen') return level === 'AB_III' ? 4 : 2
     return level === 'AB_I' ? 2 : 4
   }
   if (item.puzzlePlan) return item.variant === 'calculate' ? 1 : 2

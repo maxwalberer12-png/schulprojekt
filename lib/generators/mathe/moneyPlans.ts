@@ -361,6 +361,11 @@ function buildVergleichItem(
         ? alternativeDecomposition(leftVal)
         : [decomposeGeldAmount(leftVal, unit), decomposeGeldAmount(rightVal, unit)]
     const usePieces = (itemIndex + seedOffset) % 2 === 0
+    const leftText = usePieces
+      ? undefined
+      : actualOp === '='
+        ? `${Math.floor(leftVal / 2)} ${unit} + ${leftVal - Math.floor(leftVal / 2)} ${unit}`
+        : `${leftVal} ${unit}`
     return {
       ...base,
       variant: 'compareAmounts',
@@ -368,7 +373,7 @@ function buildVergleichItem(
       prompt: '',
       leftPieces: usePieces ? leftPieces : undefined,
       rightPieces: usePieces ? rightPieces : undefined,
-      leftText: usePieces ? undefined : `${leftVal} ${unit}`,
+      leftText,
       rightText: usePieces ? undefined : `${rightVal} ${unit}`,
       leftVal,
       rightVal,
@@ -458,24 +463,6 @@ export function generateMoneyPlan(
     if (type === 'geld_rechnen') return buildRechnenItem(prefix, level, index, seedOffset)
     return buildVergleichItem(prefix, level, index, seedOffset)
   })
-
-  const isHalfWidth = (item: MoneyPlanItem) => {
-    if (item.cardType === 'geld_rechnen') return item.level === 'AB_I' || item.level === 'AB_II'
-    return item.level === 'AB_I'
-  }
-  let runStart = 0
-  while (runStart < items.length) {
-    if (!isHalfWidth(items[runStart])) {
-      runStart++
-      continue
-    }
-    let runEnd = runStart
-    while (runEnd < items.length && isHalfWidth(items[runEnd])) runEnd++
-    if ((runEnd - runStart) % 2 === 1) {
-      items[runEnd - 1].fullWidth = true
-    }
-    runStart = runEnd
-  }
 
   return {
     id: 1,

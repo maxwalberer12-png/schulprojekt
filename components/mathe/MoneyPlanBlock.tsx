@@ -107,14 +107,12 @@ export function MoneyPlanBlock({
           >
             {/* ── 1. Münzen & Scheine zählen ────────────────────────── */}
             {item.variant === 'countPieces' && item.denominations && item.total !== undefined && (
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <strong className="font-mono text-xs">{item.prefix}</strong>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {item.denominations.map((val, dIdx) => (
-                      <MoneyPiece key={dIdx} value={val} unit={item.unit} colorMode={colorMode} />
-                    ))}
-                  </div>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <strong className="font-mono text-xs">{item.prefix}</strong>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {item.denominations.map((val, dIdx) => (
+                    <MoneyPiece key={dIdx} value={val} unit={item.unit} colorMode={colorMode} />
+                  ))}
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="font-bold text-slate-600">=</span>
@@ -125,17 +123,17 @@ export function MoneyPlanBlock({
             )}
 
             {item.variant === 'payExact' && item.trayPieces && item.selectedIndices && (
-              <div className="space-y-2">
-                <p className="text-sm leading-snug">
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium leading-snug">
                   <strong>{item.prefix}</strong> {item.prompt}
                 </p>
-                <div className="flex items-center gap-2.5 flex-wrap rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 print:bg-white print:border-slate-400">
+                <div className="flex items-center gap-1.5 flex-wrap rounded-lg border border-slate-200 bg-slate-50/70 px-2 py-1.5 print:bg-white print:border-slate-400">
                   {item.trayPieces.map((val, pIdx) => {
                     const selected = isSolution && item.selectedIndices!.includes(pIdx)
                     return (
                       <div
                         key={pIdx}
-                        className={`rounded-lg p-1 ${
+                        className={`rounded-lg p-0.5 ${
                           selected
                             ? isBw
                               ? 'ring-2 ring-black bg-white'
@@ -258,9 +256,9 @@ export function MoneyPlanBlock({
 
             {/* ── 3. Geldbeträge vergleichen ────────────────────────── */}
             {item.variant === 'compareAmounts' && item.operator && (
-              <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
                 <strong className="font-mono text-xs">{item.prefix}</strong>
-                <div className="flex-1 flex items-center justify-center gap-2.5 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap">
                   {item.leftPieces ? (
                     <div className="flex items-center gap-1 flex-wrap">
                       {item.leftPieces.map((val, idx) => (
