@@ -4,7 +4,7 @@ import { inspectDocumentLayout } from '@/lib/worksheetDocument'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useWorksheetHistoryParticipant } from './WorksheetHistory'
 import { canAddWorkGrid, normalizeWorkGridRows, hasWorkGrid, workGridSingleTask } from '@/lib/mathWorkGrid'
-import { mathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
+import { mathTaskDemandLevel, splitPlannedTasksByDemandLevel } from '@/lib/mathTaskDemandPlan'
 import { Sparkles } from 'lucide-react'
 import { GeneratedTask } from '@/types/tools'
 import { useTaskIllustrations } from '@/components/TaskIllustrations'
@@ -585,7 +585,7 @@ export function useArbeitsblattPreview({
           if (parsedTasks.length > 0 || Array.isArray(rec.documentPages)) {
             return {
               title,
-              tasks: parsedTasks,
+              tasks: splitPlannedTasksByDemandLevel(parsedTasks),
               ...(Array.isArray(rec.documentPages) ? { documentPages: rec.documentPages.filter((id): id is string => typeof id === 'string') } : {}),
               isFallback: false,
               rawFallback: '',

@@ -1,4 +1,5 @@
 import { resolveMathTopicRoute } from './curriculum/mathe/mathTopicRoutes'
+import type { GeneratedTask } from '@/types/tools'
 
 import { DECOMPOSITION_DEMAND_TYPES, RELATION_DEMAND_TYPES, mathCard } from './curriculum/mathe/mathTaskRegistry'
 export { DECOMPOSITION_DEMAND_TYPES, RELATION_DEMAND_TYPES }
@@ -133,4 +134,86 @@ export function balancedDemandSpans(type: string, items: unknown[]): number[] {
   }
 
   return out
+}
+
+const AB_STAGE_META: Record<MathTaskDemandLevel, { suffix: string; instruction?: string }> = {
+  AB_I: { suffix: 'Üben' },
+  AB_II: { suffix: 'Entdecken & Anwenden', instruction: 'Nutze Zusammenhänge und löse die Aufgaben.' },
+  AB_III: { suffix: 'Knobeln & Begründen', instruction: 'Untersuche genau, begründe oder finde alle Lösungen.' },
+}
+
+function reletterItem(item: unknown, prefix: string): unknown {
+  if (typeof item === 'string') {
+    return item.replace(/^[a-z]\)\s*/i, `${prefix} `)
+  }
+  if (item && typeof item === 'object' && 'prefix' in item) {
+    return { ...(item as Record<string, unknown>), prefix }
+  }
+  return item
+}
+
+function reletterSolution(entry: string, prefix: string): string {
+  return /^[a-z]\)\s*/i.test(entry) ? entry.replace(/^[a-z]\)\s*/i, `${prefix} `) : `${prefix} ${entry}`
+}
+
+/**
+ * Splits any AB-planned task that mixes multiple demand levels (AB I / AB II / AB III)
+ * into dedicated numbered worksheet blocks (1., 2., 3.) — one per AB level — with fresh
+ * a), b), c) prefixes and clear stage-specific headings.
+ */
+export function splitPlannedTasksByDemandLevel(tasks: GeneratedTask[]): GeneratedTask[] {
+  const result: GeneratedTask[] = []
+  let nextId = 1
+
+  for (const task of tasks) {
+    const levels = task.items.map(mathTaskDemandLevel)
+    const allPlanned = task.items.length > 0 && levels.every((lvl): lvl is MathTaskDemandLevel => Boolean(lvl))
+    const distinctLevels = allPlanned
+      ? MATH_TASK_DEMAND_LEVELS.filter(lvl => levels.includes(lvl))
+      : []
+
+    if (!allPlanned || distinctLevels.length <= 1) {
+      result.push({ ...task, id: nextId++ })
+      continue
+    }
+
+    const baseTitle = task.title.replace(/\s*[–-]\s*(Üben|Entdecken\s*&\s*Anwenden|Knobeln\s*&\s*Begründen)\s*$/i, '').trim()
+
+    for (const stage of distinctLevels) {
+      const indices: number[] = []
+      levels.forEach((lvl, idx) => {
+        if (lvl === stage) indices.push(idx)
+      })
+      const meta = AB_STAGE_META[stage]
+      const stageItems = indices.map((origIdx, pos) => {
+        const prefix = `${String.fromCharCode(97 + pos)})`
+        return reletterItem(task.items[origIdx], prefix)
+      })
+      const stageSolutions = Array.isArray(task.solutionItems)
+        ? indices.map((origIdx, pos) => {
+            const prefix = `${String.fromCharCode(97 + pos)})`
+            return reletterSolution(String(task.solutionItems?.[origIdx] ?? ''), prefix)
+          })
+        : undefined
+      const stageStyleKeys = Array.isArray(task.graphicStyleKeys)
+        ? indices.map(origIdx => task.graphicStyleKeys![origIdx]).filter((k): k is string => typeof k === 'string')
+        : undefined
+      const stageWorkGridRows = Array.isArray(task.workGridRows)
+        ? indices.map(origIdx => task.workGridRows![origIdx] ?? 0)
+        : undefined
+
+      result.push({
+        ...task,
+        id: nextId++,
+        title: `${baseTitle} – ${meta.suffix}`,
+        instruction: stage === 'AB_I' ? task.instruction : (meta.instruction ?? task.instruction),
+        items: stageItems,
+        ...(stageSolutions ? { solutionItems: stageSolutions } : {}),
+        ...(stageStyleKeys && stageStyleKeys.length ? { graphicStyleKeys: stageStyleKeys } : {}),
+        ...(stageWorkGridRows ? { workGridRows: stageWorkGridRows } : {}),
+      })
+    }
+  }
+
+  return result
 }

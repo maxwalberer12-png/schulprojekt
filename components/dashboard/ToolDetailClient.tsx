@@ -1618,13 +1618,25 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       const doc: GeneratedWorksheet = { titel: documentTitle || JSON.parse(original.raw).titel, tasks }
       const labels = tasks.map(task => MATHE_KEY_TO_LABEL[task.type || ''] || DEUTSCH_KEY_TO_LABEL_MAP[task.type || ''] || task.title)
       const counts = Object.fromEntries(tasks.map((task, i) => [labels[i], task.items.length]))
-      const plansForTasks = (blocks: GeneratedTask[]) => Object.fromEntries(blocks.flatMap(task => {
-        const levels = task.items.map(mathTaskDemandLevel).filter((level): level is MathTaskDemandLevel => Boolean(level))
-        return task.type && levels.length ? [[task.type, levels]] : []
-      }))
+      const plansForTasks = (blocks: GeneratedTask[]) => {
+        const merged: Record<string, MathTaskDemandLevel[]> = {}
+        for (const task of blocks) {
+          const levels = task.items.map(mathTaskDemandLevel).filter((level): level is MathTaskDemandLevel => Boolean(level))
+          if (task.type && levels.length) merged[task.type] = [...(merged[task.type] || []), ...levels]
+        }
+        return merged
+      }
+      const countsForTasks = (blocks: GeneratedTask[]) => {
+        const merged: Record<string, number> = {}
+        for (const task of blocks) {
+          const key = task.type || ''
+          if (key) merged[key] = (merged[key] || 0) + task.items.length
+        }
+        return merged
+      }
       const topics = original.topics.flatMap(selection => {
         const matching = tasks.filter(task => task.sourceTopicId === mathTopicIdentity(selection).id)
-        return matching.length ? [{ ...selection, selectedTaskTypes: matching.map(task => task.type || ''), taskDemandPlans: plansForTasks(matching), taskCounts: Object.fromEntries(matching.map(task => [task.type || '', task.items.length])) }] : []
+        return matching.length ? [{ ...selection, selectedTaskTypes: Array.from(new Set(matching.map(task => task.type || ''))), taskDemandPlans: plansForTasks(matching), taskCounts: countsForTasks(matching) }] : []
       })
       const mixedCache: MathTopicCache = new Map()
       topics.forEach(topic => primeMathTopicCache(topic, doc, mixedCache))
