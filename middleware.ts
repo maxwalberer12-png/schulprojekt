@@ -32,23 +32,34 @@ export async function middleware(request: NextRequest) {
   // WICHTIG: Kein Code zwischen createServerClient und supabase.auth.getUser() einfügen!
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser()
 
+  const authenticatedUser = authError ? null : user
   const { pathname } = request.nextUrl
+  const allowDevAuthBypass =
+    process.env.NODE_ENV === 'development' &&
+    process.env.ALLOW_DEV_AUTH_BYPASS === 'true'
 
   // Generatorübersicht und einzelne Tools dürfen auch Gäste ausprobieren.
   const publicGenerator = pathname === '/dashboard' || /^\/dashboard\/tool\/[^/]+\/?$/.test(pathname)
-  if (pathname.startsWith('/dashboard') && !publicGenerator && !user) {
-    if (process.env.NODE_ENV === 'development') {
+  const protectedAccountRoute = pathname === '/konto' || pathname.startsWith('/konto/')
+  const protectedDashboardRoute = pathname.startsWith('/dashboard') && !publicGenerator
+
+  if ((protectedDashboardRoute || protectedAccountRoute) && !authenticatedUser) {
+    if (allowDevAuthBypass) {
       return supabaseResponse
     }
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    if (protectedAccountRoute && url.searchParams) {
+      url.searchParams.set('next', '/konto')
+    }
     return NextResponse.redirect(url)
   }
 
   // Eingeloggte Nutzer von /login weglenken
-  if (pathname === '/login' && user) {
+  if (pathname === '/login' && authenticatedUser) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)

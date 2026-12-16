@@ -13,11 +13,16 @@ Lokale Quellcodeprüfung und `npm run test:site`. Keine Freigabe für einen öff
 
 Empfehlung für den Pilotbetrieb: Neue Selbstregistrierungen im Supabase-Auth-Dienst deaktivieren, Testpersonen kontrolliert einladen. Eine bloße Entfernung der Registrierungsoberfläche genügt nicht. Vor Änderungen bestehende Nutzer und gewünschte Einladungsabläufe berücksichtigen.
 
-### Mittel: Lokaler Entwicklungsmodus umgeht die Dashboard-Anmeldung
-`middleware.ts:40-43` lässt nicht angemeldete Besucher im Entwicklungsmodus passieren. `app/dashboard/layout.tsx:17-25` erzeugt eine Entwicklungsidentität. Produktion hat diese expliziten Ausnahmen nicht. Auth-Abnahmen dürfen deshalb nicht ausschließlich gegen `next dev` stattfinden. Entscheidung für spätere Änderung: explizit aktivierbarer, standardmäßig ausgeschalteter lokaler Bypass oder vollständige Entfernung.
+### Mittel (im Code behoben): Lokaler Entwicklungsmodus umgeht die Dashboard-Anmeldung nicht mehr automatisch
+`middleware.ts` und `app/konto/page.tsx` prüfen auch im lokalen Entwicklungsmodus standardmäßig die Sitzung. Ein lokaler Bypass ist nur noch mit explizitem Opt-in (`ALLOW_DEV_AUTH_BYPASS=true` bei `NODE_ENV=development`) möglich und in Produktion wirkungslos. Auth-Abnahmen gehören dennoch zusätzlich in den Produktionsmodus (`next build && next start`).
 
-### Konto ist noch kein vollständiges Profil
-`app/konto/page.tsx` verwendet ein Client-AuthPanel. Dieses ruft getUser auf und zeigt bei fehlender Sitzung keine Kontoverwaltung. Kein eigener serverseitiger Schutz für /konto im Middleware-Matcherzweig; vorhandene Ansicht allein enthält keine nachgewiesenen fremden Kontodaten. Es fehlen ein persistentes Profilmodell und eine nachgewiesene Besitzerberechtigung dafür. Kontolöschung ist derzeit nur eine Kontaktanfrage, keine implementierte Selbstbedienung.
+### Konto: serverseitiger Schutz aktiv, Profilmodell weiterhin offen
+`middleware.ts` und `app/konto/page.tsx` schützen `/konto` jetzt serverseitig und leiten nicht angemeldete Besucher auf `/login?next=%2Fkonto` um; fehlgeschlagene `getUser()`-Prüfungen werden abgewiesen. Ein persistentes Profilmodell mit RLS und eine Selbstbedienungs-Kontolöschung bleiben weiterhin als eigener Schritt offen.
+
+### Online-Pilot-Schutz & PII-Filter gehärtet
+- `POST /api/generate` und `POST /api/generate-image` weisen abgelaufene/fehlerhafte Sitzungen (`authError || !user`) mit `401` ab und schalten lokale KI-/ComfyUI-Dienste auf Vercel bzw. bei `ALLOW_LLM_GENERATION=false` / `ALLOW_AI_IMAGE_GENERATION=false` sauber mit `503` ab.
+- `lib/pii-filter.ts` maskiert neben Vornamen auch E-Mail-Adressen, deutsche Telefonnummern, IBANs, Geburtsdaten mit Kontext, Anreden mit Nachnamen sowie Straßenadressen; auch `thema` und `kontext` durchlaufen den Filter vor jedem LLM-Aufruf. Ein heuristischer Filter ersetzt keine Datensparsamkeit.
+- `next.config.mjs` setzt grundlegende HTTP-Sicherheitsheader (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`).
 
 ### Vorhandene Schutzmechanismen
 - Dashboard prüft getUser in Middleware und Serverlayout; anonyme Benutzer werden in Produktion umgeleitet.

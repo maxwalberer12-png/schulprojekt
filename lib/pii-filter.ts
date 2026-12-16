@@ -1,30 +1,37 @@
 /**
- * PII-Filter – Maskiert personenbezogene Daten (Schülernamen) vor der LLM-Übermittlung.
+ * PII-Filter – Maskiert personenbezogene Daten vor einer LLM-Übermittlung.
  *
- * DSGVO-Anforderung: Kein Klarname darf das Backend verlassen.
- *
- * Strategie:
- *  1. Einfache Eigennamen-Heuristik (Wort mit Großbuchstabe, nicht am Satzanfang)
- *  2. Typische deutschsprachige Vornamen-Blocklist
- *  3. Ersetzt erkannte Namen durch "Kind" / "der Schüler" / "die Schülerin"
+ * Hinweis: Ein heuristischer Textfilter ersetzt keine Datensparsamkeit der
+ * Lehrkraft („keine echten Namen oder Schülerdaten eingeben“), verhindert aber
+ * versehentliche Weitergabe typischer Kontaktdaten, Anreden und Vornamen.
  */
 
-// Häufige deutsche Vornamen (Grundschul-relevant, erweiterbar)
 const KNOWN_FIRST_NAMES = new Set([
-  'emma', 'mia', 'hannah', 'sofia', 'lena', 'lea', 'julia', 'anna', 'lina', 'marie',
-  'lara', 'lisa', 'nora', 'sarah', 'laura', 'katharina', 'klara', 'nina', 'amelie',
-  'charlotte', 'franziska', 'luisa', 'paula', 'maja', 'leonie', 'jasmin', 'alina',
-  'noah', 'leon', 'luca', 'lukas', 'finn', 'felix', 'jonas', 'ben', 'jan', 'max',
-  'moritz', 'paul', 'tim', 'tom', 'nico', 'david', 'julian', 'tobias', 'fabian',
-  'philipp', 'alexander', 'simon', 'michael', 'daniel', 'christian', 'sebastian',
-  'maximilian', 'elias', 'luis', 'henry', 'oskar', 'theo', 'simon', 'niklas',
-  'cem', 'fatima', 'ayasha', 'mehmet', 'ali', 'zeynep', 'leyla', 'yusuf',
-  'mia', 'marie', 'amelie', 'ida', 'eva', 'emilia', 'lotte', 'frida',
+  'emma', 'mia', 'hannah', 'hanna', 'sofia', 'sophia', 'lena', 'lea', 'julia', 'anna',
+  'lina', 'marie', 'lara', 'lisa', 'nora', 'sarah', 'sara', 'laura', 'katharina', 'klara',
+  'clara', 'nina', 'amelie', 'charlotte', 'franziska', 'luisa', 'louisa', 'paula', 'maja',
+  'maya', 'leonie', 'jasmin', 'alina', 'ida', 'eva', 'emilia', 'lotte', 'frida', 'frieda',
+  'ella', 'mila', 'mathilda', 'matilda', 'greta', 'johanna', 'nele', 'zoe', 'elena', 'tabea',
+  'noah', 'leon', 'luca', 'lukas', 'lucas', 'finn', 'felix', 'jonas', 'ben', 'jan',
+  'max', 'moritz', 'paul', 'tim', 'tom', 'nico', 'niko', 'david', 'julian', 'tobias',
+  'fabian', 'philipp', 'alexander', 'simon', 'michael', 'daniel', 'christian', 'sebastian',
+  'maximilian', 'elias', 'luis', 'louis', 'henry', 'henri', 'oskar', 'oscar', 'theo',
+  'niklas', 'niclas', 'matteo', 'emil', 'anton', 'liam', 'jakob', 'jacob', 'moritz', 'jannik',
+  'cem', 'fatima', 'ayasha', 'aisha', 'mehmet', 'ali', 'zeynep', 'leyla', 'yusuf', 'emir',
+  'can', 'elif', 'mina', 'amir', 'omer', 'ömer',
 ])
 
+const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi
+const IBAN_RE = /\b[A-Z]{2}\d{2}(?:[ -]?\d{4}){3,6}(?:[ -]?\d{1,4})?\b/gi
+const PHONE_RE = /(?:\+49|0049|0)(?:[\s./-]*\d){6,13}\b/g
+const BIRTHDATE_RE = /\b((?:(?:geb\.?|geboren)(?:\s+am)?|geburtsdatum|geburtstag)\s*[:.]?\s*)(\d{1,2}\.\d{1,2}\.\d{2,4}|\d{4}-\d{2}-\d{2})/gi
+const SALUTATION_NAME_RE = /\b(Herrn?|Frau|Familie|Fam\.|Schüler(?:in)?|Kind)\s+([A-ZÄÖÜ][a-zäöüß-]{2,}(?:\s+[A-ZÄÖÜ][a-zäöüß-]{2,})?)/g
+const STREET_ADDRESS_RE = /\b[A-ZÄÖÜ][a-zäöüß-]+(?:straße|strasse|str\.|weg|allee|platz|gasse)\s+\d+[a-zA-Z]?\b/g
+const WORD_RE = /\b([A-ZÄÖÜ][a-zäöüß]{2,})\b/g
+
 /**
- * Maskiert erkannte Vornamen im Text.
- * Gibt den gefilterten Text und ein Log der ersetzten Namen zurück.
+ * Maskiert erkannte personenbezogene Daten im Text.
+ * Gibt den gefilterten Text und die Anzahl der Ersetzungen zurück.
  */
 export function applyPiiFilter(text: string): {
   filtered: string
@@ -36,12 +43,42 @@ export function applyPiiFilter(text: string): {
   }
 
   let replacements = 0
+  let filtered = text
 
-  // Regex: Wort mit Großbuchstabe (nicht am Satzanfang nach `. `)
-  // Erkennt Muster wie "Max hat" oder "Emma und Leon"
-  const filtered = text.replace(/\b([A-ZÄÖÜ][a-zäöüß]{2,})\b/g, (match) => {
-    const lower = match.toLowerCase()
-    if (KNOWN_FIRST_NAMES.has(lower)) {
+  filtered = filtered.replace(EMAIL_RE, () => {
+    replacements++
+    return '[E-MAIL]'
+  })
+
+  filtered = filtered.replace(IBAN_RE, () => {
+    replacements++
+    return '[IBAN]'
+  })
+
+  filtered = filtered.replace(BIRTHDATE_RE, (_match, prefix: string) => {
+    replacements++
+    return `${prefix}[DATUM]`
+  })
+
+  filtered = filtered.replace(PHONE_RE, match => {
+    const digits = match.replace(/\D/g, '')
+    if (digits.length < 7) return match
+    replacements++
+    return '[TELEFON]'
+  })
+
+  filtered = filtered.replace(STREET_ADDRESS_RE, () => {
+    replacements++
+    return '[ADRESSE]'
+  })
+
+  filtered = filtered.replace(SALUTATION_NAME_RE, (_match, salutation: string) => {
+    replacements++
+    return `${salutation} [NAME]`
+  })
+
+  filtered = filtered.replace(WORD_RE, match => {
+    if (KNOWN_FIRST_NAMES.has(match.toLowerCase())) {
       replacements++
       return '[KIND]'
     }
@@ -51,13 +88,12 @@ export function applyPiiFilter(text: string): {
   return {
     filtered,
     replacements,
-    // Warnung wenn mehr als 3 Ersetzungen: Möglicherweise viele Namen im Text
     warning: replacements > 3,
   }
 }
 
 /**
- * Wendet PII-Filter auf alle Felder eines Prompt-Objekts an.
+ * Wendet den PII-Filter auf alle Felder eines Prompt-Objekts an.
  */
 export function filterPromptFields(
   fields: Record<string, string>
@@ -80,7 +116,6 @@ export function buildPrompt(
   for (const [key, value] of Object.entries(fields)) {
     prompt = prompt.replaceAll(`{{${key}}}`, value || '(keine Angabe)')
   }
-  // Noch verbliebene Platzhalter entfernen
   prompt = prompt.replace(/\{\{[^}]+\}\}/g, '(keine Angabe)')
   return prompt
 }

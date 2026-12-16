@@ -424,7 +424,7 @@ export function createLocalWorksheetStore(
         ...validated,
         id: generateWorksheetId(),
         title: copyTitle,
-        updatedAt: new Date().toISOString(),
+        updatedAt: new Date(Math.max(Date.now(), Date.parse(validated.updatedAt) + 1)).toISOString(),
       })
       await requestToPromise(store.put(duplicated))
       return extractWorksheetSummary(duplicated)
