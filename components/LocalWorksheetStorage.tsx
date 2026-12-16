@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Check,
   ChevronDown,
@@ -32,9 +32,6 @@ import {
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
-const emptySubscribe = () => () => {}
-const emptyVersion = () => 0
-
 function formatTimestamp(iso: string): string {
   const date = new Date(iso)
   if (!Number.isFinite(date.getTime())) return ''
@@ -58,15 +55,11 @@ export function LocalWorksheetStorage({
   storage?: LocalWorksheetStore
 }) {
   const historyStore = useWorksheetHistory()
-  const revision = useSyncExternalStore(
-    historyStore?.subscribe ?? emptySubscribe,
-    historyStore?.version ?? emptyVersion,
-    emptyVersion
-  )
 
   const [status, setStatus] = useState<SaveStatus>('idle')
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null)
+  const [hasContent, setHasContent] = useState<boolean>(false)
   const [projects, setProjects] = useState<LocalWorksheetSummary[]>([])
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
   const [activeTitle, setActiveTitle] = useState<string>('')
@@ -152,70 +145,70 @@ export function LocalWorksheetStorage({
     }
   }, [refreshProjects])
 
-  const hasContent = historyStore
-    ? hasSaveableWorksheetContent(historyStore.history.snapshot())
-    : false
-
-  // Dismiss resume offer automatically if the user generates a brand-new worksheet.
-  useEffect(() => {
-    if (hasContent && pendingDraft) {
-      setPendingDraft(null)
-    }
-  }, [hasContent, pendingDraft])
-
   const requestPersistenceOnce = useCallback(() => {
     if (persistenceRequestedRef.current) return
     persistenceRequestedRef.current = true
     void storage.requestPersistence()
   }, [storage])
 
-  // Automatic debounced draft save after user edits.
+  // Subscribe to history changes asynchronously (no synchronous render storm during rapid edits).
   useEffect(() => {
-    if (!historyStore || !storage.isAvailable()) return
-    if (revision === 0) return
-    if (historyStore.history.restoring || suppressAutosaveRef.current) return
-
-    const snapshot = historyStore.history.snapshot()
-    if (!hasSaveableWorksheetContent(snapshot)) return
-
-    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current)
-    setStatus('saving')
-    setStatusMessage(null)
-
-    autosaveTimerRef.current = setTimeout(() => {
-      void (async () => {
-        try {
-          const latest = historyStore.history.snapshot()
-          if (!hasSaveableWorksheetContent(latest)) return
-          const linkedId = activeProjectIdRef.current
-          const targetId = linkedId ?? draftIdRef.current
-          const targetTitle = linkedId
-            ? activeTitleRef.current || deriveWorksheetTitle(latest)
-            : deriveWorksheetTitle(latest)
-          const project = buildProjectFromSnapshot(latest, targetId, targetTitle)
-          await storage.saveAutosave(project, linkedId)
-          if (linkedId) {
-            const summary = await storage.saveProject(project)
-            setProjects(prev => [summary, ...prev.filter(item => item.id !== summary.id)])
-          }
-          setLastSavedAt(project.updatedAt)
-          setStatus('saved')
-          setStatusMessage(null)
-          requestPersistenceOnce()
-        } catch (err) {
-          setStatus('error')
-          setStatusMessage(formatLocalStorageError(err))
+    if (!historyStore) return
+    let notifyFrame: ReturnType<typeof setTimeout> | null = null
+    const unsubscribe = historyStore.subscribe(() => {
+      if (notifyFrame) clearTimeout(notifyFrame)
+      notifyFrame = setTimeout(() => {
+        notifyFrame = null
+        const snapshot = historyStore.history.snapshot()
+        const saveable = hasSaveableWorksheetContent(snapshot)
+        setHasContent(prev => (prev === saveable ? prev : saveable))
+        if (saveable) {
+          setPendingDraft(prev => (prev ? null : prev))
         }
-      })()
-    }, 800)
+        if (!storage.isAvailable() || !saveable) return
+        if (historyStore.history.restoring || suppressAutosaveRef.current) return
 
+        if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current)
+        setStatus(prev => (prev === 'saving' ? prev : 'saving'))
+        setStatusMessage(prev => (prev === null ? prev : null))
+
+        autosaveTimerRef.current = setTimeout(() => {
+          void (async () => {
+            try {
+              const latest = historyStore.history.snapshot()
+              if (!hasSaveableWorksheetContent(latest)) return
+              const linkedId = activeProjectIdRef.current
+              const targetId = linkedId ?? draftIdRef.current
+              const targetTitle = linkedId
+                ? activeTitleRef.current || deriveWorksheetTitle(latest)
+                : deriveWorksheetTitle(latest)
+              const project = buildProjectFromSnapshot(latest, targetId, targetTitle)
+              await storage.saveAutosave(project, linkedId)
+              if (linkedId) {
+                const summary = await storage.saveProject(project)
+                setProjects(prev => [summary, ...prev.filter(item => item.id !== summary.id)])
+              }
+              setLastSavedAt(project.updatedAt)
+              setStatus('saved')
+              setStatusMessage(null)
+              requestPersistenceOnce()
+            } catch (err) {
+              setStatus('error')
+              setStatusMessage(formatLocalStorageError(err))
+            }
+          })()
+        }, 700)
+      }, 60)
+    })
     return () => {
+      unsubscribe()
+      if (notifyFrame) clearTimeout(notifyFrame)
       if (autosaveTimerRef.current) {
         clearTimeout(autosaveTimerRef.current)
         autosaveTimerRef.current = null
       }
     }
-  }, [revision, historyStore, storage, requestPersistenceOnce])
+  }, [historyStore, storage, requestPersistenceOnce])
 
   const loadIntoEditor = useCallback(
     (projectId: string | null, title: string, snapshot: Map<string, unknown>, updatedAt: string) => {
@@ -229,6 +222,7 @@ export function LocalWorksheetStorage({
       setSaveDialogOpen(false)
       setActiveProjectId(projectId)
       setActiveTitle(title)
+      setHasContent(true)
       historyStore.load(snapshot)
       setLastSavedAt(updatedAt)
       setStatus('saved')
@@ -309,6 +303,7 @@ export function LocalWorksheetStorage({
     draftIdRef.current = generateWorksheetId()
     setActiveProjectId(null)
     setActiveTitle('')
+    setHasContent(false)
     setSaveDialogOpen(false)
     setPendingDraft(null)
     historyStore.load(null)
