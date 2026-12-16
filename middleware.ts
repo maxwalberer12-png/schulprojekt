@@ -36,8 +36,9 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
-  // Geschützte Routen: /dashboard und alle Unterseiten
-  if (pathname.startsWith('/dashboard') && !user) {
+  // Generatorübersicht und einzelne Tools dürfen auch Gäste ausprobieren.
+  const publicGenerator = pathname === '/dashboard' || /^\/dashboard\/tool\/[^/]+\/?$/.test(pathname)
+  if (pathname.startsWith('/dashboard') && !publicGenerator && !user) {
     if (process.env.NODE_ENV === 'development') {
       return supabaseResponse
     }

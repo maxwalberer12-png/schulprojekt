@@ -25,6 +25,7 @@ for(const slug of ['start','funktionen','beispiele','preise','hilfe','kontakt','
   if(['impressum','datenschutz','nutzungsbedingungen'].includes(slug)) assert(html.includes('ENTWURF'))
 }
 const startHtml = renderToStaticMarkup(React.createElement(PublicPage,{slug:'start'}))
+assert(startHtml.includes('Ohne Anmeldung ausprobieren') && startHtml.includes('Drucken &amp; PDF mit Konto'), 'Explain guest creation and signed-in export before entering generator')
 assert(/href="\/login"[^>]*>Anmelden/.test(startHtml.match(/<header[\s\S]*?<\/header>/)?.[0] || ''), 'Sign in must be visible in the top navigation')
 assert(startHtml.includes('src="/site/demo/compact-student.png"'), 'Hero SSR shows a genuine generator export, not a constructed replacement')
 assert(startHtml.includes('href="/site/demo/compact-student.pdf"'), 'The currently shown original PDF is available without JavaScript')
