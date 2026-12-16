@@ -2,6 +2,7 @@ import { generateBasicTablesTask, type BasicTablesSettings } from './basicTimesT
 import { NUMBER_RIDDLES, generateNumberRiddles, generateFirstGradePuzzlePlan } from './numberRiddles'
 import { generateGeometryFormsPlan, isGeometryFormsPlanType } from './geometryFormsPlans'
 import { generateGeometrySpacePlan, isGeometrySpacePlanType } from './geometrySpacePlans'
+import { generateMoneyPlan, isMoneyPlanType } from './moneyPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -1930,6 +1931,9 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isMoneyPlanType(normKey) && topicKeys.includes(MONEY_REASONING)) {
+      return { ...generateMoneyPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isGeometrySpacePlanType(normKey) && topicKeys.includes(SPACE_REASONING)) {
       return { ...generateGeometrySpacePlan(normKey, demandPlan), id: idx + 1 }
     }

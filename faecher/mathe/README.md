@@ -1,5 +1,11 @@
 # Mathematik Klasse 1–4
 
+## Phase 2 · Klasse 1 · Thema 12 – Geld (Euro und Cent bis 20 €)
+
+Münzen & Scheine zählen, Rechnen mit Geld (€ & ct) und Geldbeträge vergleichen bieten individuelle AB-Mengen (AB I–III), Kurzübung (4× AB I + 1× AB II) und Einzelwechsel. Insgesamt 40 Thema-Karten-Paare mit Einzelwahl laut `npm run report:math`. Alle drei Karten halten strikt Zahlenraum 1–20, Einheitentrennung (€ oder ct) und echte Stückelungen (1, 2, 5, 10, 20) über die vorhandenen `MoneyPiece`-SVGs ein; bei Gleichheitsvergleichen werden unterschiedliche Stückelungen gleichen Werts gegenübergestellt. Der Untersuchungsblock `geld_entdecken` bleibt separat erhalten.
+
+`node tests/math_money_plan.test.cjs` prüft 840 geplante Aufgaben; `math_money_reasoning.test.cjs` (18.400 Einträge), Register, Typprüfung und Browserkatalog (`node tests/task_type_cards_coverage.test.mjs`: 58 Themen, 212 Karten, 40 Kurzübungen je auf einer A4-Vorschauseite, null Konsolenfehler) bestanden. `node tests/math_no_carry_cards.test.mjs --money --pdf` prüfte 1/1/1 auf allen drei Karten (9 Aufgaben) in beiden Ansichten, Einzelwechsel mit acht unveränderten Nachbarlösungen sowie technische PDF-Geometrie (je 2 A4-Seiten in `output/math/money/`); alle vier PDF-Seiten visuell als PNG geprüft. Lokale Drucksimulation ohne angemeldeten Export. Nächster Einstieg ist Thema 13 (`k1_groessen_zeit`, Zeit und Uhrzeit).
+
 ## Phase 2 · Klasse 1 · Thema 11 – Raum- und Lagebeziehungen
 
 3x3-Gitter (links, rechts, oben, unten), Pfeile nach links/rechts/oben/unten sowie Formen nach Anweisung zeichnen bieten individuelle AB-Mengen (AB I–III), Kurzübung (4× AB I + 1× AB II) und Einzelwechsel. Insgesamt 37 Thema-Karten-Paare mit Einzelwahl laut `npm run report:math`. Alle drei Karten nutzen ausschließlich die vorhandenen S/W-tauglichen Geometrie-Komponenten (`RaumSymbolSVG`, einheitlich dunkle `ArrowDirectionSVG` ohne Farbcodierung); der Untersuchungsblock `lage_entdecken` bleibt separat erhalten.
@@ -80,8 +86,8 @@ Nächster Einstieg ist Thema 4. Vor der Freischaltung den auf „bis 10“ festg
 | 9 | Zahlenrätsel bis 10 | Zwei Karten mit Einzelwahl und Kurzübung. |
 | 10 | Formen und Musterreihen | Vier Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe mit drei A4-Seiten je Ansicht; alle vier Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
 | 11 | Raum- und Lagebeziehungen | Drei Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe und visuelle Prüfung über je zwei A4-Seiten; alle drei Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
-| 12 | Geld | Nächster Einstieg. |
-| 13 | Zeit und Uhrzeit | Offen. |
+| 12 | Geld | Drei Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe und visuelle Prüfung über je zwei A4-Seiten; alle drei Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
+| 13 | Zeit und Uhrzeit | Nächster Einstieg. |
 | 14 | Strichlisten und Zählen | Offen. |
 
 Die PDF-Proben verwenden Chromiums A4-Drucklayout und die lokale Druckfreigabe der bestehenden Browser-Tests. Der angemeldete Druckweg bleibt als eigene Prüfung offen.
