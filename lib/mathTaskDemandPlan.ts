@@ -75,3 +75,52 @@ export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
   if (typeof item.examples === 'number' && item.examples > 2) return 4
   return 2
 }
+
+/**
+ * Packs a task's items into full-width 12-column A4 rows so mixed worksheets
+ * never leave awkward right-edge notches (e.g. 1+2 -> 4+8, 1+1+1 -> 4+4+4,
+ * 1+1 -> 6+6, lone text-rich AB II/III -> 12). Compact AB I cards stay neat
+ * rather than stretching sparse content across the entire page.
+ */
+export function balancedDemandSpans(type: string, items: unknown[]): number[] {
+  const baseQuarters = items.map(item => demandSpan(type, item))
+  const out = new Array<number>(items.length).fill(6)
+
+  let i = 0
+  while (i < items.length) {
+    const rowIndices: number[] = []
+    let used = 0
+    while (i < items.length) {
+      const q = baseQuarters[i]
+      if (rowIndices.length > 0 && used + q > 4) break
+      rowIndices.push(i)
+      used += q
+      i++
+      if (used >= 4) break
+    }
+
+    if (used === 4) {
+      for (const idx of rowIndices) out[idx] = baseQuarters[idx] * 3
+    } else if (used === 3) {
+      // [1, 1, 1] -> [4, 4, 4]; [1, 2] -> [4, 8]; [2, 1] -> [8, 4]
+      for (const idx of rowIndices) out[idx] = baseQuarters[idx] * 4
+    } else if (used === 2) {
+      if (rowIndices.length === 2) {
+        // [1, 1] -> [6, 6]
+        out[rowIndices[0]] = 6
+        out[rowIndices[1]] = 6
+      } else {
+        // Lone Span-2 card: expand text-rich AB II / AB III cards to full width (12),
+        // keep short AB I cards compact at half width (6) unless explicitly fullWidth.
+        const idx = rowIndices[0]
+        const level = mathTaskDemandLevel(items[idx])
+        out[idx] = level && level !== 'AB_I' ? 12 : 6
+      }
+    } else {
+      // Single narrow Span-1 item alone on a row: tidy half-width (6)
+      out[rowIndices[0]] = 6
+    }
+  }
+
+  return out
+}

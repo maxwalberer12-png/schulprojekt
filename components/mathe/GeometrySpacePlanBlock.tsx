@@ -1,7 +1,7 @@
 'use client'
 
 import type { GeneratedTask } from '@/types/tools'
-import { demandSpan } from '@/lib/mathTaskDemandPlan'
+import { balancedDemandSpans } from '@/lib/mathTaskDemandPlan'
 import type { GeometrySpacePlanItem } from '@/lib/generators/mathe/geometrySpacePlans'
 import type { PlacedGridSymbol } from '@/lib/generators/mathe/raumorientierungGenerator'
 import { ArrowDirectionSVG, RaumSymbolSVG } from './items/GeometrieItems'
@@ -168,14 +168,15 @@ export function GeometrySpacePlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as GeometrySpacePlanItem[]
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
 
   return (
     <div
       className="gap-x-4 gap-y-2 text-sm text-slate-900"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}
     >
       {items.map((item, index) => {
-        const span = demandSpan(task.type || item.cardType, item)
+        const span = spans[index]
         return (
           <div
             key={`${item.prefix}-${index}`}

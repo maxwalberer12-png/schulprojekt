@@ -1,0 +1,254 @@
+﻿[
+    {
+        "id":  "42-krokodil",
+        "title":  "Krokodil",
+        "prompt":  "Original primary school textbook illustration. one single cute friendly green cartoon crocodile head and upper body in clear side view facing right, smiling with a wide open mouth showing simple rounded white teeth, kind round eye, clean silhouette, no water, no background. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620260,
+        "promptId":  "9d0fddb6-9716-4ef6-99e5-db7f38838264",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  780162,
+                           "opaquePixels":  267176,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "43-lokomotive",
+        "title":  "Lokomotive",
+        "prompt":  "Original primary school textbook illustration. one single cheerful red and blue wooden toy steam locomotive in clear side view facing right, one small chimney, three simple yellow wheels, rounded front, no smoke, no tracks, no extra wagons. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620261,
+        "promptId":  "abc7feb6-f800-4223-9716-be8d6f7c232b",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  679567,
+                           "opaquePixels":  367623,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "44-zwerg",
+        "title":  "Zwerg",
+        "prompt":  "Original primary school textbook illustration. one single small friendly storybook garden gnome standing straight facing forward, pointed red hat, round smiling face with short white beard, blue tunic, brown boots, hands at sides, compact cute proportions, no lantern, no tools. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620262,
+        "promptId":  "00839b54-fcf5-43b6-a93a-d7b9c8d975b4",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  795283,
+                           "opaquePixels":  252328,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "45-riese",
+        "title":  "Riese",
+        "prompt":  "Original primary school textbook illustration. one single tall gentle friendly storybook giant standing straight facing forward, warm brown hair, kind smiling face, green tunic with brown belt, tall sturdy boots, arms relaxed at sides, clean full-body silhouette, no club, no props. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620263,
+        "promptId":  "9d4f17f1-9af4-40b6-9bd0-e73ae5cc15dc",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  854786,
+                           "opaquePixels":  192115,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "46-spiegel",
+        "title":  "Spiegel",
+        "prompt":  "Original primary school textbook illustration. one single simple classic oval wooden hand mirror viewed straight from the front, warm light brown wooden frame and handle, clean pale sky-blue reflective glass surface with two subtle diagonal white shine lines, no face or reflection inside. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620264,
+        "promptId":  "bc52bf4b-df61-4c42-9240-04aed333eaba",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  749530,
+                           "opaquePixels":  298162,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "47-birne",
+        "title":  "Birne",
+        "prompt":  "Original primary school textbook illustration. one single ripe yellow-green pear standing upright with one short brown stem at the top and no leaves, classic rounded pear silhouette, simple warm shading. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620265,
+        "promptId":  "79fd06b1-2b17-4ad5-9a50-ae204552b826",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  675840,
+                           "opaquePixels":  371618,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "48-banane",
+        "title":  "Banane",
+        "prompt":  "Original primary school textbook illustration. one single ripe curved golden yellow banana with small dark brown stem tip and bottom tip, clean classic crescent banana silhouette, unpeeled, no bunch. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620266,
+        "promptId":  "4079268d-2f83-4110-881d-143ff775e8ce",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  814526,
+                           "opaquePixels":  233175,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "49-sparschwein",
+        "title":  "Sparschwein",
+        "prompt":  "Original primary school textbook illustration. one single cute round pastel pink ceramic piggy bank in clear side view facing right, tiny curly tail, one dark slot on top of its back, cheerful smiling snout, four short legs, no coins around it. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620267,
+        "promptId":  "058ac4ba-8d2c-4280-95e3-d183562cd2e6",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  565096,
+                           "opaquePixels":  482511,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "50-einkaufskorb",
+        "title":  "Einkaufskorb",
+        "prompt":  "Original primary school textbook illustration. one single empty woven warm brown wicker shopping basket with one arched upright handle over the top, simple clean front three-quarter view, no groceries inside. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620268,
+        "promptId":  "f93f53c9-c39a-4091-b197-7b158b62f4c6",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  598195,
+                           "opaquePixels":  449363,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "51-wecker",
+        "title":  "Wecker",
+        "prompt":  "Original primary school textbook illustration. one single classic round red twin-bell tabletop alarm clock viewed straight from the front, two small silver bells on top, two short silver feet, blank plain cream clock face with NO hands and NO numbers. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620269,
+        "promptId":  "7d764e23-f1d8-4eab-987f-ec92e9dac244",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  631619,
+                           "opaquePixels":  415809,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "52-kalender",
+        "title":  "Kalender",
+        "prompt":  "Original primary school textbook illustration. one single simple rectangular wall flip calendar with a red top header bar and two small silver spiral rings on top, clean white page below divided into a neat light gray grid with NO letters and NO numbers. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620270,
+        "promptId":  "92c14841-b153-4051-bd8b-e9b66327e149",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  395901,
+                           "opaquePixels":  651261,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "53-lineal",
+        "title":  "Lineal",
+        "prompt":  "Original primary school textbook illustration. one single straight warm light-wood primary school ruler positioned diagonally from bottom left to top right, crisp dark tick marks along the top edge, NO numbers and NO letters. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620271,
+        "promptId":  "1e6a4b96-06ff-4abe-8363-9e7fe95cf70d",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  815621,
+                           "opaquePixels":  232043,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "54-kompass",
+        "title":  "Kompass",
+        "prompt":  "Original primary school textbook illustration. one single round brass pocket compass viewed flat from above, clean white circular dial with a simple four-pointed star needle colored red at the top and blue at the bottom, NO letters and NO numbers. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620272,
+        "promptId":  "c1035dc1-910d-4540-a13e-52d878f00685",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  640844,
+                           "opaquePixels":  406839,
+                           "hasAlpha":  true
+                       }
+    },
+    {
+        "id":  "55-klemmbrett",
+        "title":  "Klemmbrett",
+        "prompt":  "Original primary school textbook illustration. one single upright warm brown wooden clipboard viewed straight from the front with one silver metal clip at the top holding one blank white lined sheet of paper, NO writing, NO pen. Exactly ONE isolated object in the entire image, large centered complete silhouette with generous empty margins. Clean friendly hand-drawn educational clipart, confident medium charcoal outlines, restrained warm natural colors, flat color fills with very subtle shading inside the object only. Pure uniform solid white background (#ffffff). No ground, no floor, no cast shadow, no scenery, no decoration, no frame, no other objects. No text, no letters, no numbers, no watermark. Not photorealistic, not 3D. Object fully visible and not cropped.",
+        "negative":  "multiple objects, duplicate, extra object, background scenery, floor, cast shadow, text, letters, words, watermark, logo, photograph, 3d render, cropped, border",
+        "seed":  121620273,
+        "promptId":  "e878e03e-271a-49ea-825a-b3aa2f27a359",
+        "width":  1024,
+        "height":  1024,
+        "source":  "Generated locally with MOSS-Image-SFT",
+        "processing":  {
+                           "method":  "border-connected-white-matte-removal",
+                           "backgroundThreshold":  242,
+                           "transparentPixels":  373145,
+                           "opaquePixels":  674331,
+                           "hasAlpha":  true
+                       }
+    }
+]

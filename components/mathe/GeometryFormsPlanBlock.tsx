@@ -1,7 +1,7 @@
 'use client'
 
 import type { GeneratedTask } from '@/types/tools'
-import { demandSpan } from '@/lib/mathTaskDemandPlan'
+import { balancedDemandSpans } from '@/lib/mathTaskDemandPlan'
 import type { GeometryFormsPlanItem } from '@/lib/generators/mathe/geometryFormsPlans'
 import {
   EbeneFormSVG,
@@ -64,14 +64,15 @@ export function GeometryFormsPlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as GeometryFormsPlanItem[]
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
 
   return (
     <div
       className="gap-x-4 gap-y-2 text-sm text-slate-900"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}
     >
       {items.map((item, index) => {
-        const span = demandSpan(task.type || item.cardType, item)
+        const span = spans[index]
         const cardShell =
           item.variant === 'patternContinue'
             ? 'min-w-0 break-inside-avoid'

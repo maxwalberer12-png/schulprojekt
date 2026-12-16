@@ -1,5 +1,6 @@
 import type { GeneratedTask } from '@/types/tools'
 import type { PlusMinusInvestigation } from '@/lib/generators/mathe/plusminusAnforderungsbereiche'
+import { balancedDemandSpans } from '@/lib/mathTaskDemandPlan'
 
 const box = <span className="inline-block w-8 h-8 border border-dashed border-slate-500 align-middle" />
 const inlineReasoning = <div role="group" aria-label="Platz zum Zeichnen oder Begründen"
@@ -39,10 +40,13 @@ function CounterClaim({ item, solution }: { item: PlusMinusInvestigation; soluti
 export function PlusMinusInvestigationBlock({ task, isSolution = false, colorMode = 'color', planned = false }: {
   task: GeneratedTask; isSolution?: boolean; colorMode?: 'color' | 'bw'; planned?: boolean
 }) {
+  const items = task.items as PlusMinusInvestigation[]
+  const spans = planned ? balancedDemandSpans(task.type || 'kopfrechnen', items) : []
   return <div className={planned ? 'grid gap-2 text-base' : 'space-y-4 text-base'}
-    style={planned ? { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } : undefined}>
-    {(task.items as PlusMinusInvestigation[]).map((item, index) => <div key={index}
-      className={planned ? (item.variant === 'routine' ? 'flex items-center gap-2 break-inside-avoid' : 'col-span-2 min-w-0 space-y-1 break-inside-avoid') : 'space-y-2 break-inside-avoid'}
+    style={planned ? { gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' } : undefined}>
+    {items.map((item, index) => <div key={index}
+      style={planned ? { gridColumn: `span ${spans[index]}` } : undefined}
+      className={planned ? (item.variant === 'routine' ? 'flex items-center gap-2 break-inside-avoid' : 'min-w-0 space-y-1 break-inside-avoid') : 'space-y-2 break-inside-avoid'}
       data-math-measure-item={planned ? item.prefix : undefined} data-demand-level={item.level} data-demand-variant={item.variant}>
       {(!planned || item.variant === 'routine') &&
         <p className="font-semibold">{item.prefix || `${String.fromCharCode(97 + index)})`} {!planned && item.level.replace('_', ' ')}</p>}

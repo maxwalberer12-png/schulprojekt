@@ -1,7 +1,10 @@
 'use client'
 
 import type { GeneratedTask } from '@/types/tools'
-import { demandSpan } from '@/lib/mathTaskDemandPlan'
+import { balancedDemandSpans } from '@/lib/mathTaskDemandPlan'
+import { useTaskGraphicStyle } from '../WorksheetGraphicStyle'
+import { IllustratedInlineMotif } from './IllustratedTaskFrame'
+import { matchContextIllustration } from '@/lib/mathe/grade1IllustrationCatalog'
 import type { TallyPlanItem } from '@/lib/generators/mathe/tallyPlans'
 import { ShapeIconSVG, TallyMarksSVG } from './items/GeometrieItems'
 
@@ -48,14 +51,17 @@ export function TallyPlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as TallyPlanItem[]
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
+  const { style: graphicStyle } = useTaskGraphicStyle('', task.type || items[0]?.cardType || '')
+  const isIllustrated = graphicStyle === 'illustrated'
 
   return (
     <div
       className="gap-x-3 gap-y-2 text-sm text-slate-900"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}
     >
       {items.map((item, index) => {
-        const span = demandSpan(task.type || item.cardType, item)
+        const span = spans[index]
         return (
           <div
             key={`${item.prefix}-${index}`}
@@ -83,12 +89,16 @@ export function TallyPlanBlock({
                   <strong>{item.prefix}</strong> {item.prompt}
                 </p>
                 <div className="space-y-1 text-xs">
-                  {item.rows.map(row => (
-                    <div key={row.label} className="flex items-center gap-2">
-                      <span className="w-14 font-medium text-slate-700">{row.label}:</span>
-                      <TallyMarksSVG count={row.count} colorMode={colorMode} />
-                    </div>
-                  ))}
+                  {item.rows.map(row => {
+                    const motif = isIllustrated ? matchContextIllustration(row.label) : undefined
+                    return (
+                      <div key={row.label} className="flex items-center gap-2">
+                        {motif && <IllustratedInlineMotif src={motif.src} alt={motif.alt} colorMode={colorMode} size={20} />}
+                        <span className="w-14 font-medium text-slate-700">{row.label}:</span>
+                        <TallyMarksSVG count={row.count} colorMode={colorMode} />
+                      </div>
+                    )
+                  })}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs pt-0.5">
                   <span className="font-medium">Antwort:</span>

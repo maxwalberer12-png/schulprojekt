@@ -72,7 +72,7 @@ import { FuturZeitstufen4Section } from '@/components/deutsch/klasse4/FuturZeits
 import { AdjektiveSteigern4Section } from '@/components/deutsch/klasse4/AdjektiveSteigern4Section'
 import { PronomenPraepositionen4Section } from '@/components/deutsch/klasse4/PronomenPraepositionen4Section'
 import { Lesetext4KlasseSection } from '@/components/deutsch/klasse4/Lesetext4KlasseSection'
-import { rowDensityChoices } from '@/lib/taskRowDensity'
+import { rowDensityChoices, rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { supportsTaskGraphicSize } from '@/lib/taskGraphicSize'
 import { SizedArithmeticGraphics } from './SizedArithmeticGraphics'
 import { decorateTaskGraphics } from './StyledInstructionalGraphics'
@@ -80,7 +80,9 @@ import { SchuettelboxDemandBlock } from './SchuettelboxDemandBlock'
 import { isDecompositionDemandType, isRelationDemandType, mathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
 import { RelationPlanBlock } from './RelationPlanBlock'
 import { DecompositionPlanBlock } from './DecompositionPlanBlock'
-import { supportsTaskGraphicStyle } from '@/lib/taskGraphicStyle'
+import { isCoreArithmeticGraphicStyleType } from '@/lib/taskGraphicStyle'
+import { isGrade1IllustratedTaskType } from '@/lib/mathe/grade1IllustrationCatalog'
+import { IllustratedTaskSection } from './IllustratedTaskFrame'
 import type { ComponentType } from 'react'
 import type { DeutschRenderOptions } from '@/components/ArbeitsblattPreviewTypes'
 import { renderWorksheetItem, renderSolutionItem } from "./items/WorksheetItemRenderers"
@@ -4333,6 +4335,31 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  const rendered = renderMathTaskContent(task, colorMode, isSolution, deutschOptions)
+  const key = rowDensityTypeKey(task.type || '')
+  if (isGrade1IllustratedTaskType(key)) {
+    const firstItem = task.items?.[0] as { prompt?: string; text?: string; storySentence1?: string } | string | undefined
+    const sampleText =
+      typeof firstItem === 'string'
+        ? firstItem
+        : typeof firstItem?.storySentence1 === 'string'
+        ? firstItem.storySentence1
+        : typeof firstItem?.prompt === 'string'
+        ? firstItem.prompt
+        : typeof firstItem?.text === 'string'
+        ? firstItem.text
+        : ''
+    const styleKey = task.graphicStyleKeys?.[0] || `${task.documentPageId || ''}:${task.sourceTopicId || ''}:${task.id}:${key}`
+    return (
+      <IllustratedTaskSection type={key} styleKey={styleKey} colorMode={colorMode} sampleText={sampleText}>
+        {rendered}
+      </IllustratedTaskSection>
+    )
+  }
+  return rendered
+}
+
+function renderMathTaskContent(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
   if ((task.items[0] as { timePlan?: boolean })?.timePlan && task.items.some(mathTaskDemandLevel)) {
     return <TimePlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
   }
@@ -4406,5 +4433,5 @@ export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', i
     <MathWorkGrid rows={workGridRows(task, index)} />
   </div>)}</div>
   const content = isSolution ? renderSolutionTask(task, colorMode) : renderStudentTask(task, colorMode)
-  return supportsTaskGraphicStyle(task.type || '') ? decorateTaskGraphics(content, task, colorMode) : content
+  return isCoreArithmeticGraphicStyleType(task.type || '') ? decorateTaskGraphics(content, task, colorMode) : content
 }

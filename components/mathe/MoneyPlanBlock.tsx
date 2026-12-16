@@ -1,7 +1,7 @@
 'use client'
 
 import type { GeneratedTask } from '@/types/tools'
-import { demandSpan } from '@/lib/mathTaskDemandPlan'
+import { balancedDemandSpans } from '@/lib/mathTaskDemandPlan'
 import type { MoneyPlanItem } from '@/lib/generators/mathe/moneyPlans'
 import { MoneyPiece } from './items/GeldItems'
 
@@ -88,14 +88,15 @@ export function MoneyPlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as MoneyPlanItem[]
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
 
   return (
     <div
       className="gap-x-4 gap-y-2 text-sm text-slate-900"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}
     >
       {items.map((item, index) => {
-        const span = demandSpan(task.type || item.cardType, item)
+        const span = spans[index]
         return (
           <div
             key={`${item.prefix}-${index}`}
