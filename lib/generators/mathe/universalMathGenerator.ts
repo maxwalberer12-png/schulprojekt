@@ -3,6 +3,8 @@ import { NUMBER_RIDDLES, generateNumberRiddles, generateFirstGradePuzzlePlan } f
 import { generateGeometryFormsPlan, isGeometryFormsPlanType } from './geometryFormsPlans'
 import { generateGeometrySpacePlan, isGeometrySpacePlanType } from './geometrySpacePlans'
 import { generateMoneyPlan, isMoneyPlanType } from './moneyPlans'
+import { generateTimePlan, isTimePlanType } from './timePlans'
+import { generateTallyPlan, isTallyPlanType } from './tallyPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -1931,6 +1933,12 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isTimePlanType(normKey) && topicKeys.includes(TIME_REASONING)) {
+      return { ...generateTimePlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isTallyPlanType(normKey) && topicKeys.includes(DATA_REASONING)) {
+      return { ...generateTallyPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isMoneyPlanType(normKey) && topicKeys.includes(MONEY_REASONING)) {
       return { ...generateMoneyPlan(normKey, demandPlan), id: idx + 1 }
     }

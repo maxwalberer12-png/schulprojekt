@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -120,9 +120,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k1_groessen_zeit', grade: 1, title: 'Größen: Zeit & Uhrzeit (volle Stunden, Wochentage)',
     maxNumber: 20, allowCarry: true,
     cards: [
-      card('uhrzeit_ablesen', 'M1/2 3.1/6'),
-      card('uhrzeit_zeichnen', 'M1/2 3.1/6'),
-      card('wochentage', 'M1/2 3.1/6'),
+      planned('uhrzeit_ablesen', 'M1/2 3.1/6'),
+      planned('uhrzeit_zeichnen', 'M1/2 3.1/6'),
+      planned('wochentage', 'M1/2 3.1/6'),
       card('zeit_entdecken', 'M1/2 3.1/6'),
     ],
   },
@@ -151,9 +151,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k1_daten_strichlisten', grade: 1, title: 'Daten & Zufall: Strichlisten & Zählen',
     maxNumber: 20, allowCarry: true,
     cards: [
-      card('strichliste_ablesen', 'M1/2 4.1/2'),
-      card('strichliste_zeichnen', 'M1/2 4.1/1'),
-      card('strichliste_zaehlen', 'M1/2 4.1/1'),
+      planned('strichliste_ablesen', 'M1/2 4.1/2'),
+      planned('strichliste_zeichnen', 'M1/2 4.1/1'),
+      planned('strichliste_zaehlen', 'M1/2 4.1/1'),
       card('daten_entdecken', 'M1/2 4.1/1', 'M1/2 4.1/3', 'M1/2 4.2/1', 'M1/2 4.2/2'),
     ],
   },

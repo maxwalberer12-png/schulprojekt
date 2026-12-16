@@ -1,5 +1,11 @@
 # Mathematik Klasse 1–4
 
+## Phase 2 · Klasse 1 · Themen 13 und 14 – Zeit & Uhrzeit, Strichlisten & Zählen (Klasse 1 vollständig)
+
+Thema 13 (`k1_groessen_zeit`: Analoge Uhren ablesen, Uhrzeiten einzeichnen, Wochentage) und Thema 14 (`k1_daten_strichlisten`: Strichlisten ablesen, Strichlisten selbst zeichnen, Objekte zählen & Häufigkeitstabelle) bieten individuelle AB-Mengen (AB I–III), Kurzübung (4× AB I + 1× AB II) und Einzelwechsel im kompakten Arbeitsheft-Layout. Damit verfügen **alle 14 Themen der Klasse 1** über individuelle AB-I–III-Planung auf insgesamt **46 Thema-Karten-Paaren** laut `npm run report:math`. Alle sechs neuen Karten nutzen ausschließlich die vorhandenen S/W-tauglichen Komponenten (`AnalogClockSVG`, `TallyMarksSVG`, `ShapeIconSVG`) ohne neue freie Illustrations-SVGs; die Untersuchungsblöcke `zeit_entdecken` und `daten_entdecken` bleiben separat erhalten.
+
+`node tests/math_time_tally_plan.test.cjs` prüft 840 geplante Zeit- und 840 geplante Strichlisten-Aufgaben mit unabhängiger Zeiger-, Wochentags-, 5er-Bündel- und Zählprüfung. `math_time_reasoning.test.cjs` (18.400 Einträge), `math_data_reasoning.test.cjs` (2.400 Einträge), Register, Typprüfung und der vollständige Browserkatalog (`node tests/task_type_cards_coverage.test.mjs`: 58 Themen, 212 Karten, alle 46 Klasse-1-Kurzübungen je auf einer A4-Vorschauseite, null Konsolenfehler) bestanden. `node tests/math_no_carry_cards.test.mjs --time --pdf` und `--tally --pdf` prüften je 1/1/1 auf allen drei Karten (je 9 Aufgaben) in beiden Ansichten, Einzelwechsel mit acht unveränderten Nachbarlösungen sowie technische PDF-Geometrie (je 2 A4-Seiten in `output/math/time/` und `output/math/tally/`); alle acht PDF-Seiten visuell als PNG geprüft. Lokale Drucksimulation ohne angemeldeten Export; keine Gesamtlehrplanfreigabe für Klassen 2–4. Nächster Einstieg ist Klasse 2 oder der angemeldete Pilot-Exporttest.
+
 ## Phase 2 · Klasse 1 · Thema 12 – Geld (Euro und Cent bis 20 €)
 
 Münzen & Scheine zählen, Rechnen mit Geld (€ & ct) und Geldbeträge vergleichen bieten individuelle AB-Mengen (AB I–III), Kurzübung (4× AB I + 1× AB II) und Einzelwechsel. Insgesamt 40 Thema-Karten-Paare mit Einzelwahl laut `npm run report:math`. Alle drei Karten halten strikt Zahlenraum 1–20, Einheitentrennung (€ oder ct) und echte Stückelungen (1, 2, 5, 10, 20) über die vorhandenen `MoneyPiece`-SVGs ein; bei Gleichheitsvergleichen werden unterschiedliche Stückelungen gleichen Werts gegenübergestellt. Der Untersuchungsblock `geld_entdecken` bleibt separat erhalten.
@@ -87,8 +93,8 @@ Nächster Einstieg ist Thema 4. Vor der Freischaltung den auf „bis 10“ festg
 | 10 | Formen und Musterreihen | Vier Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe mit drei A4-Seiten je Ansicht; alle vier Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
 | 11 | Raum- und Lagebeziehungen | Drei Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe und visuelle Prüfung über je zwei A4-Seiten; alle drei Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
 | 12 | Geld | Drei Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe und visuelle Prüfung über je zwei A4-Seiten; alle drei Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
-| 13 | Zeit und Uhrzeit | Nächster Einstieg. |
-| 14 | Strichlisten und Zählen | Offen. |
+| 13 | Zeit und Uhrzeit | Drei Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe und visuelle Prüfung über je zwei A4-Seiten; alle drei Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
+| 14 | Strichlisten und Zählen | Drei Karten mit AB-Auswahl, Kurzübung und Einzelwechsel. Technische Druckprobe und visuelle Prüfung über je zwei A4-Seiten; alle drei Kurzübungen im Browserlauf auf je einer A4-Vorschauseite. |
 
 Die PDF-Proben verwenden Chromiums A4-Drucklayout und die lokale Druckfreigabe der bestehenden Browser-Tests. Der angemeldete Druckweg bleibt als eigene Prüfung offen.
 

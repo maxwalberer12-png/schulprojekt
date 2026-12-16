@@ -39,7 +39,7 @@ export function mathTaskDemandLevel(item: unknown) {
 
 // Width in quarters of the printable row. Keep the same spans on both sheets.
 export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
-  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
+  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
   const level = mathTaskDemandLevel(raw)
   if (item.geometryFormsPlan) {
     if (item.fullWidth) return 4
@@ -56,6 +56,14 @@ export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
     if (item.fullWidth) return 4
     if (type === 'geld_zaehlen' || type === 'geld_rechnen') return level === 'AB_III' ? 4 : 2
     return level === 'AB_I' ? 2 : 4
+  }
+  if (item.timePlan) {
+    if (type === 'wochentage') return level === 'AB_III' ? 4 : 2
+    return level === 'AB_I' ? 1 : 2
+  }
+  if (item.tallyPlan) {
+    if (type === 'strichliste_ablesen') return 2
+    return level === 'AB_III' ? 4 : 2
   }
   if (item.puzzlePlan) return item.variant === 'calculate' ? 1 : 2
   if (type === 'sachaufgaben' || item.carryPlan) return 2

@@ -26,6 +26,8 @@ import { MathReasoningBlock } from '@/components/mathe/MathReasoningBlock'
 import { GeometryFormsPlanBlock } from '@/components/mathe/GeometryFormsPlanBlock'
 import { GeometrySpacePlanBlock } from '@/components/mathe/GeometrySpacePlanBlock'
 import { MoneyPlanBlock } from '@/components/mathe/MoneyPlanBlock'
+import { TimePlanBlock } from '@/components/mathe/TimePlanBlock'
+import { TallyPlanBlock } from '@/components/mathe/TallyPlanBlock'
 import { WuerfelnetzItemData, FahrplanItemData } from '@/lib/generators/mathe/klasse3Generator'
 import { AnlauteSection } from '@/components/deutsch/AnlauteSection'
 import { SilbenboegenSection } from '@/components/deutsch/SilbenboegenSection'
@@ -4331,6 +4333,12 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if ((task.items[0] as { timePlan?: boolean })?.timePlan && task.items.some(mathTaskDemandLevel)) {
+    return <TimePlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { tallyPlan?: boolean })?.tallyPlan && task.items.some(mathTaskDemandLevel)) {
+    return <TallyPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
   if ((task.items[0] as { moneyPlan?: boolean })?.moneyPlan && task.items.some(mathTaskDemandLevel)) {
     return <MoneyPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
   }
