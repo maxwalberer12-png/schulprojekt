@@ -55,6 +55,7 @@ export interface GeometryFormsPlanItem {
   prompt: string
   solution: string
   space: number
+  fullWidth?: boolean
   // Formen zählen / sortieren
   miniShapes?: PlannedGeoMiniShape[]
   targets?: PlannedFormCountTarget[]
@@ -481,7 +482,8 @@ function buildMusterItem(
   prefix: string,
   level: MathTaskDemandLevel,
   slot: number,
-  seedOffset: number
+  seedOffset: number,
+  itemIndex: number
 ): GeometryFormsPlanItem {
   const base = {
     prefix,
@@ -491,7 +493,7 @@ function buildMusterItem(
     cardType: 'geometrie_muster' as const,
   }
 
-  const pType = PATTERN_TYPES[(slot + seedOffset) % PATTERN_TYPES.length]
+  const pType = PATTERN_TYPES[(itemIndex + seedOffset) % PATTERN_TYPES.length]
   const shapes = shuffle(ALL_PATTERN_SHAPES)
   const [A, B, C] = [shapes[0], shapes[1], shapes[2]]
 
@@ -630,8 +632,9 @@ function buildPunktgitterFigurenItem(
 function buildPunktgitterSpiegelnItem(
   prefix: string,
   level: MathTaskDemandLevel,
-  slot: number,
-  seedOffset: number
+  _slot: number,
+  seedOffset: number,
+  itemIndex: number
 ): GeometryFormsPlanItem {
   const base = {
     prefix,
@@ -645,7 +648,7 @@ function buildPunktgitterSpiegelnItem(
     gridTarget: 'Spiegelbild' as const,
   }
 
-  const shape = MIRROR_SHAPES_LEFT[(slot + seedOffset) % MIRROR_SHAPES_LEFT.length]
+  const shape = MIRROR_SHAPES_LEFT[(itemIndex + seedOffset) % MIRROR_SHAPES_LEFT.length]
   const rightExact = shape.left.map(mirrorGridPoint)
 
   if (level === 'AB_I') {
@@ -727,13 +730,30 @@ export function generateGeometryFormsPlan(
       return buildFormenZaehlenItem(prefix, level, slot, seedOffset)
     }
     if (type === 'geometrie_muster') {
-      return buildMusterItem(prefix, level, slot, seedOffset)
+      return buildMusterItem(prefix, level, slot, seedOffset, index)
     }
     if (type === 'punktgitter_figuren') {
       return buildPunktgitterFigurenItem(prefix, level, slot, seedOffset)
     }
-    return buildPunktgitterSpiegelnItem(prefix, level, slot, seedOffset)
+    return buildPunktgitterSpiegelnItem(prefix, level, slot, seedOffset, index)
   })
+
+  // Stretch a lone AB-I counting box to full width so no awkward empty half-row appears next to full-width AB II/III cards.
+  if (type === 'geometrie_formen_zaehlen') {
+    let runStart = 0
+    while (runStart < items.length) {
+      if (items[runStart].variant !== 'countBox') {
+        runStart++
+        continue
+      }
+      let runEnd = runStart
+      while (runEnd < items.length && items[runEnd].variant === 'countBox') runEnd++
+      if ((runEnd - runStart) % 2 === 1) {
+        items[runEnd - 1].fullWidth = true
+      }
+      runStart = runEnd
+    }
+  }
 
   return {
     id: 1,

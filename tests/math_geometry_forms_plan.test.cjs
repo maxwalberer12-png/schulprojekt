@@ -175,3 +175,34 @@ for (const cardType of GEOMETRY_FORMS_PLAN_TYPES) {
 }
 
 console.log(`PASS geometry forms AB I–III plans: ${checkedItems} independently verified workbook entries across all 4 cards (counting, patterns, dot-grid figures, mirror symmetry)`)
+
+// Verify polish contracts: distinct mirror shapes in 1/1/1 mix & fullWidth lone counting box (paired in Kurzübung).
+for (let r = 0; r < 10; r++) {
+  const mirrorMix = generateUniversalMathArbeitsblatt({
+    grade: 1,
+    thema: 'k1_geometrie_formen',
+    selectedTaskTypes: ['punktgitter_spiegeln'],
+    taskDemandPlans: { punktgitter_spiegeln: ['AB_I', 'AB_II', 'AB_III'] },
+  }).tasks[0].items
+  const sigs = mirrorMix.map(it => JSON.stringify(it.solutionGridPoints))
+  assert.equal(new Set(sigs).size, 3, '1/1/1 mirror tasks must use 3 distinct base figures')
+
+  const loneCount = generateUniversalMathArbeitsblatt({
+    grade: 1,
+    thema: 'k1_geometrie_formen',
+    selectedTaskTypes: ['geometrie_formen_zaehlen'],
+    taskDemandPlans: { geometrie_formen_zaehlen: ['AB_I', 'AB_II', 'AB_III'] },
+  }).tasks[0].items
+  assert.equal(demandSpan('geometrie_formen_zaehlen', loneCount[0]), 4, 'Lone AB_I counting box spans full width')
+
+  const shortCount = generateUniversalMathArbeitsblatt({
+    grade: 1,
+    thema: 'k1_geometrie_formen',
+    selectedTaskTypes: ['geometrie_formen_zaehlen'],
+    taskDemandPlans: { geometrie_formen_zaehlen: ['AB_I', 'AB_I', 'AB_I', 'AB_I', 'AB_II'] },
+  }).tasks[0].items
+  for (let k = 0; k < 4; k++) {
+    assert.equal(demandSpan('geometrie_formen_zaehlen', shortCount[k]), 2, 'Paired AB_I counting boxes stay 2-column')
+  }
+}
+console.log('PASS geometry polish: distinct mirror figures across AB I-III and balanced lone/paired counting box widths')

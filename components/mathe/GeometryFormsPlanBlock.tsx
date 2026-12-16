@@ -92,7 +92,11 @@ export function GeometryFormsPlanBlock({
                 <p className="text-sm leading-snug">
                   <strong>{item.prefix}</strong> {item.prompt}
                 </p>
-                <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2 place-items-center print:bg-white print:border-slate-400">
+                <div
+                  className={`${
+                    item.fullWidth ? 'flex flex-wrap items-center justify-around gap-3' : 'grid grid-cols-4 gap-1.5 place-items-center'
+                  } rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 print:bg-white print:border-slate-400`}
+                >
                   {item.miniShapes.map((entry, sIdx) => (
                     <EbeneFormSVG
                       key={sIdx}
