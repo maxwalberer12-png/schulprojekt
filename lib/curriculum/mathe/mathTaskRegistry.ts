@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -185,9 +185,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_zahlenfolgen_zahlenstrahl', grade: 2, title: 'Zahlenfolgen, Nachbarzahlen und Vergleiche bis 100',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('zahlenfolgen', 'M1/2 1.1/2'),
-      card('nachbarzahlen_k2', 'M1/2 1.1/2'),
-      card('groesser_kleiner_gleich', 'M1/2 1.1/2'),
+      planned('zahlenfolgen', 'M1/2 1.1/2'),
+      planned('nachbarzahlen_k2', 'M1/2 1.1/2'),
+      planned('groesser_kleiner_gleich', 'M1/2 1.1/2'),
       card('zahlenfolgen_entdecken_k2', 'M1/2 1.1/2', 'M1/2 1.2/7'),
     ],
   },

@@ -59,6 +59,8 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'stellenwert_ze_einzeln',
   'ergaenzen100',
   'nachbarzahlen_k2',
+  // Klasse 2 · Thema 2: Zahlenfolgen, Nachbarzahlen & Vergleiche bis 100
+  'zahlenfolgen',
 ] as const
 
 export type Grade1IllustratedTaskType = (typeof GRADE1_ILLUSTRATED_TASK_TYPES)[number]
@@ -387,6 +389,14 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
     badgeLabel: 'Nachbar-Zug',
     accent: '#b91c1c',
     softBg: '#fef2f2',
+  },
+  zahlenfolgen: {
+    id: '43-lokomotive',
+    src: MOSS('43-lokomotive'),
+    alt: 'Zahlenfolge-Zug',
+    badgeLabel: 'Zahlenfolge-Zug',
+    accent: '#0369a1',
+    softBg: '#f0f9ff',
   },
 }
 
