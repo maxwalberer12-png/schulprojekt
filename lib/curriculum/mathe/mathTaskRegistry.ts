@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -141,9 +141,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k1_geometrie_lage', grade: 1, title: 'Geometrie: Raum- & Lagebeziehungen (3x3-Gitter, Pfeile)',
     maxNumber: 20, allowCarry: true,
     cards: [
-      card('raum_gitter_orientierung', 'M1/2 2.1/1'),
-      card('raum_pfeile_zaehlen', 'M1/2 2.1/2'),
-      card('raum_gitter_zeichnen', 'M1/2 2.1/2'),
+      planned('raum_gitter_orientierung', 'M1/2 2.1/1'),
+      planned('raum_pfeile_zaehlen', 'M1/2 2.1/2'),
+      planned('raum_gitter_zeichnen', 'M1/2 2.1/2'),
       card('lage_entdecken', 'M1/2 2.1/1', 'M1/2 2.1/2', 'M1/2 2.1/3'),
     ],
   },

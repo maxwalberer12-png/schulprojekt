@@ -18,7 +18,7 @@ const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('.
 const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
 const data = report()
 assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
-  [[14,57,34,13], [15,59,0,13], [15,59,0,13], [14,37,0,12]])
+  [[14,57,37,13], [15,59,0,13], [15,59,0,13], [14,37,0,12]])
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
 assert.equal(data.competencies.length, 109)
 const expected = {
@@ -32,6 +32,7 @@ const expected = {
   k1_zr20_mit_uebergang: ['zehnerstopp','aufgabenfamilien','zahlenmauern','rechendreiecke'],
   k1_zr20_verdoppeln_halbieren: ['verdoppeln_einzeln','halbieren_einzeln','kopfrechnen'],
   k1_geometrie_formen: ['geometrie_formen_zaehlen','geometrie_muster','punktgitter_figuren','punktgitter_spiegeln'],
+  k1_geometrie_lage: ['raum_gitter_orientierung','raum_pfeile_zaehlen','raum_gitter_zeichnen'],
 }
 const levels = ['AB_I','AB_II','AB_III']
 for (const t of topics) {
@@ -61,4 +62,4 @@ assert.equal(supports(2, 'k1_zr10_zerlegung', 'kopfrechnen'), false)
 assert.equal(supports(1, 'k1_zr20_mit_uebergang', 'kopfrechnen'), false)
 assert.equal(supports(1, 'unbekannt', 'kopfrechnen'), false)
 assert.deepEqual(report([]).competencies.filter(c => c.cards.length), [])
-console.log('PASS registry, curriculum links, legacy visibility, 34 individual AB plans and exclusions')
+console.log('PASS registry, curriculum links, legacy visibility, 37 individual AB plans and exclusions')
