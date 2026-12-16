@@ -52,15 +52,15 @@ export function DecompositionPlanBlock({ task, type, solution, colorMode, render
       </div>
       const diagrams = solution ? item.answers : Array.from({ length: item.examples ?? item.diagrams.length },
         (_, i) => item.diagrams[i] ?? item.diagrams[0])
-      if (item.plannedDemandLevel === 'AB_I') return <div key={index} {...wrapper} className="break-inside-avoid">
+      if (item.plannedDemandLevel === 'AB_I') return <div key={index} {...wrapper} className="min-w-0 break-inside-avoid">
         <strong>{item.prefix}</strong><Diagram type={type} values={diagrams[0]} colorMode={colorMode} />
       </div>
       const beside = diagrams.length <= 2 && type !== 'zwanzigerfeld'
-      return <div key={index} {...wrapper} className={demandSpan(type,item) === 2 ? 'col-span-2 space-y-1 break-inside-avoid' : 'col-span-full space-y-1 break-inside-avoid'}>
+      return <div key={index} {...wrapper} className={demandSpan(type,item) === 2 ? 'col-span-2 min-w-0 space-y-1 break-inside-avoid' : 'col-span-full min-w-0 space-y-1 break-inside-avoid'}>
         {!beside && <p><strong>{item.prefix} </strong>{wording(item.prompt)}</p>}
         <div className="flex flex-wrap items-start gap-3">
           {diagrams.map((diagram, i) => <Diagram key={i} type={type} values={diagram} colorMode={colorMode} />)}
-          {beside && <div className="min-w-[220px] flex-1 space-y-1">
+          {beside && <div className="min-w-0 flex-1 basis-[180px] space-y-1">
             <p><strong>{item.prefix} </strong>{wording(item.prompt)}</p>
             {solution ? <p>{wording(String(task.solutionItems?.[index] ?? ''))}</p>
               : <div role="group" aria-label="Platz für die Erklärung" className="min-h-10 border-b border-dashed border-slate-400" />}

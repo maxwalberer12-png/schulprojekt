@@ -8,27 +8,28 @@ import { useTaskGraphicStyle } from '../WorksheetGraphicStyle'
 
 type TaskView = { data: DecompositionInvestigation; solution: boolean; colorMode: 'color' | 'bw' }
 
-function MoveCounters({ data, solution, colorMode, styleKey }: TaskView & { styleKey: string }) {
+function MoveCounters({ data, solution, colorMode, styleKey, compact = false }: TaskView & { styleKey: string; compact?: boolean }) {
   const { style } = useTaskGraphicStyle(styleKey, 'schuettelboxen')
   const move = data.change || 1
   const left = data.left + move
   const right = data.right - move
-  return <div className="flex flex-wrap items-start gap-3">
-    <div className="flex items-center gap-2">
-      <div className="w-36 text-center">
-        <p className="mb-1 text-sm font-medium">Vorher</p>
-        <ShakeBoxSVG total={data.total} leftCount={data.left} rightCount={data.right} isSolution showTotal={false} width={140} colorMode={colorMode} graphicStyle={style} />
+  const boxWidth = compact ? 112 : 132
+  return <div className="flex flex-wrap items-start gap-3 rounded-lg border border-slate-200/80 bg-white/60 p-2 print:border-slate-300">
+    <div className="flex items-center gap-2 shrink-0">
+      <div className="text-center" style={{ width: boxWidth }}>
+        <p className="mb-1 text-xs font-medium">Vorher</p>
+        <ShakeBoxSVG total={data.total} leftCount={data.left} rightCount={data.right} isSolution showTotal={false} width={boxWidth} colorMode={colorMode} graphicStyle={style} />
       </div>
-      <span className="pt-6 text-xl" aria-hidden="true">→</span>
-      <div className="w-36 text-center">
-        <p className="mb-1 text-sm font-medium">Nachher</p>
-        <ShakeBoxSVG total={data.total} leftCount={solution ? left : 0} rightCount={solution ? right : 0} isSolution showTotal={false} width={140} colorMode={colorMode} graphicStyle={style} />
+      <span className="pt-5 text-lg" aria-hidden="true">→</span>
+      <div className="text-center" style={{ width: boxWidth }}>
+        <p className="mb-1 text-xs font-medium">Nachher</p>
+        <ShakeBoxSVG total={data.total} leftCount={solution ? left : 0} rightCount={solution ? right : 0} isSolution showTotal={false} width={boxWidth} colorMode={colorMode} graphicStyle={style} />
       </div>
     </div>
-    <div className="min-w-[220px] flex-1 space-y-1">
-      <p><strong>{data.prefix}</strong> Schiebe {move} Plättchen von rechts nach links. Zeichne das Ergebnis in die zweite Box. Was bleibt gleich?</p>
-      {solution ? <p>Es bleiben {data.total} Plättchen. Sie wechseln nur die Seite.</p>
-        : <div aria-label="Platz für die Erklärung" className="h-8 border-b border-slate-500" />}
+    <div className="min-w-0 flex-1 space-y-1">
+      <p className="text-sm leading-snug"><strong>{data.prefix}</strong> Schiebe {move} Plättchen von rechts nach links. Zeichne das Ergebnis in die zweite Box. Was bleibt gleich?</p>
+      {solution ? <p className="text-sm">Es bleiben {data.total} Plättchen. Sie wechseln nur die Seite.</p>
+        : <div aria-label="Platz für die Erklärung" className="h-7 border-b border-dashed border-slate-500" />}
     </div>
   </div>
 }
@@ -59,7 +60,8 @@ function CollectDecompositions({ data, solution, colorMode, styleKey, compact }:
 }
 
 export function SchuettelboxDemandBlock({ task, solution, colorMode }: { task: GeneratedTask; solution: boolean; colorMode: 'color' | 'bw' }) {
-  return <div className="grid grid-cols-4 gap-x-3 gap-y-2">
+  const compact = task.graphicSize === 'small'
+  return <div className="gap-x-3 gap-y-2.5" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
     {task.items.map((item, index) => {
       const level = mathTaskDemandLevel(item)
       const styleKey = task.graphicStyleKeys?.[index] || JSON.stringify([task.documentPageId, task.sourceTopicId, task.id, (item as { prefix?: string }).prefix])
@@ -69,12 +71,12 @@ export function SchuettelboxDemandBlock({ task, solution, colorMode }: { task: G
           ...task, items: [item],
           graphicStyleKeys: [styleKey],
         }, colorMode)
-        return <div key={data.prefix} data-demand-level={level} data-math-measure-item={data.prefix} className="min-w-0 break-inside-avoid">{graphic}</div>
+        return <div key={data.prefix} data-demand-level={level} data-math-measure-item={data.prefix} className="min-w-0 overflow-hidden break-inside-avoid">{graphic}</div>
       }
       const data = item as DecompositionInvestigation
-      return <div key={data.prefix} data-demand-level={level} data-math-measure-item={data.prefix} className={level === 'AB_III' ? 'col-span-4 space-y-1.5 break-inside-avoid' : 'col-span-2 space-y-1 break-inside-avoid'}>
-        {level === 'AB_II' ? <MoveCounters data={data} solution={solution} colorMode={colorMode} styleKey={styleKey} />
-          : <CollectDecompositions data={data} solution={solution} colorMode={colorMode} styleKey={styleKey} compact={task.graphicSize === 'small'} />}
+      return <div key={data.prefix} data-demand-level={level} data-math-measure-item={data.prefix} style={{ gridColumn: '1 / -1' }} className="min-w-0 space-y-1.5 break-inside-avoid">
+        {level === 'AB_II' ? <MoveCounters data={data} solution={solution} colorMode={colorMode} styleKey={styleKey} compact={compact} />
+          : <CollectDecompositions data={data} solution={solution} colorMode={colorMode} styleKey={styleKey} compact={compact} />}
       </div>
     })}
   </div>

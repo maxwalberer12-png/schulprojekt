@@ -81,7 +81,7 @@ export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
     if (type === 'zahlenstrahl_20') return 4
     return isRelationDemandType(type) ? 2 : 1
   }
-  if (type === 'zwanzigerfeld' || (type === 'schuettelboxen' && level === 'AB_III')) return 4
+  if (type === 'zwanzigerfeld' || type === 'schuettelboxen') return 4
   if (typeof item.examples === 'number' && item.examples > 2) return 4
   return 2
 }
