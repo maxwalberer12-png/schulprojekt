@@ -1,0 +1,8 @@
+const fs = require('node:fs')
+const assert = require('node:assert/strict')
+const css = fs.readFileSync('components/GeneratorWorkspace.tsx', 'utf8')
+const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ selector: m[1].trim(), body: m[2] }))
+const threeColumnRules = rules.filter(r => /grid-template-columns:\s*minmax\(240px,\s*300px\) minmax\(0,\s*1fr\) 260px/.test(r.body))
+assert.equal(threeColumnRules.length, 1)
+assert(threeColumnRules[0].selector.includes(':has([data-worksheet-advanced])'), 'Third column must be restricted to worksheets: other tools have no advanced panel')
+console.log('PASS worksheet workspace grid is scoped to its advanced panel')

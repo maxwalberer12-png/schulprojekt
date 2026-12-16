@@ -5,6 +5,7 @@ import type { TaskGraphicStyle } from './mathe/ArithmeticStyleShapes'
 import { TASK_GRAPHIC_STYLES, supportsTaskGraphicStyle, taskGraphicStyleChoices, resolveTaskGraphicStyle, normalizeTaskGraphicStyle } from '@/lib/taskGraphicStyle'
 import { rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { AppSelect } from './AppSelect'
+import { useWorksheetHistoryParticipant } from './WorksheetHistory'
 
 const styles = TASK_GRAPHIC_STYLES
 const defaultTypeStyles: Record<string, TaskGraphicStyle> = { rechendreiecke: 'partitioned' }
@@ -30,6 +31,9 @@ export function WorksheetGraphicStyleProvider({ children }: { children: ReactNod
     else delete next[key]
     return next
   })
+  useWorksheetHistoryParticipant('graphic-styles', { style, typeStyles, overrides }, saved => {
+    setStyle(saved.style); setTypeStyles(saved.typeStyles); setOverrides(saved.overrides)
+  }, !parent.change)
   if (parent.change) return <>{children}</>
   return <GraphicContext.Provider value={{ style, overrides, change, setStyle, typeStyles, setTypeStyle }}>{children}</GraphicContext.Provider>
 }
