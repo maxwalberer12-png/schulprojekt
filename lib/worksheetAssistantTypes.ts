@@ -1,6 +1,9 @@
 import type { MathTaskDemandLevel, MathTaskDemandPlans } from './mathTaskDemandPlan'
 
+export type AssistantSubject = 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch'
+
 export interface WorksheetAssistantCurrentState {
+  subject?: AssistantSubject
   grade: 1 | 2 | 3 | 4
   topicId?: string
   topicTitle?: string
@@ -12,12 +15,13 @@ export interface WorksheetAssistantCurrentState {
 }
 
 export interface WorksheetAssistantActionPlan {
+  subject?: AssistantSubject
   grade?: 1 | 2 | 3 | 4
   topicId?: string
   topicTitle?: string
-  /** Registry card keys to activate (replaces selection if provided) */
+  /** Registry card keys or UI labels to activate (replaces selection if provided) */
   cardKeys?: string[]
-  /** Per-card AB I / AB II / AB III demand plan */
+  /** Per-card AB I / AB II / AB III demand plan (Mathe) */
   demandPlans?: Record<string, MathTaskDemandLevel[]>
   /** Optional uniform row density 1..4 for active cards */
   rowDensity?: 1 | 2 | 3 | 4

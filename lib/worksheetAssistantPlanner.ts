@@ -1,6 +1,16 @@
 import { MATH_TASK_REGISTRY, type MathTopicModule } from './curriculum/mathe/mathTaskRegistry'
+import {
+  LEHRPLAN_DEUTSCH_KLASSE_1,
+  LEHRPLAN_DEUTSCH_KLASSE_2,
+  LEHRPLAN_DEUTSCH_KLASSE_3,
+  LEHRPLAN_DEUTSCH_KLASSE_4,
+  type DeutschThema,
+} from './curriculum/deutsch/deutsch'
+import { HSU_LABELS, HSU_TOPICS } from './curriculum/sachunterricht/hsu'
+import { ENGLISH_MATCHING_LABEL, ENGLISH_TOPICS } from './curriculum/englisch/englisch'
 import type { MathTaskDemandLevel } from './mathTaskDemandPlan'
 import type {
+  AssistantSubject,
   WorksheetAssistantActionPlan,
   WorksheetAssistantCurrentState,
 } from './worksheetAssistantTypes'
@@ -198,6 +208,101 @@ function scoreTopicAndCards(
  * Pure 0-Euro deterministic German planner for fast, reliable worksheet building
  * and editing without requiring an external LLM call.
  */
+function detectSubject(msg: string): AssistantSubject | undefined {
+  if (/\b(deutsch|wortarten|silben|anlaut|rechtschreibung|satzglieder|umstellprobe|das\s+oder\s+dass|abschreib|koenigsbuchstaben|königsbuchstaben|zeitformen|wörtliche\s+rede|woertliche\s+rede|vier\s+fälle|vier\s+faelle|reimwörter|reimwoerter)\b/i.test(msg)) {
+    return 'Deutsch'
+  }
+  if (/\b(hsu|sachunterricht|heimat|blütenpflanze|bluetenpflanze|pflanze|körperteile|koerperteile|zeitstrahl|sachwissen|jahreszeiten|wasserkreislauf|verkehr|ernährung|ernaehrung|sinne|wald|bayern)\b/i.test(msg)) {
+    return 'Sachunterricht (HSU)'
+  }
+  if (/\b(englisch|english|vocabulary|vokabeln|suchsel\s+englisch|animals|school|colours|colors|family|food|clothes|hobbies)\b/i.test(msg)) {
+    return 'Englisch'
+  }
+  if (/\b(mathe|mathematik|rechnen|einmaleins|zahlenmauer|rechenhaus|schüttelbox|schuettelbox|bruchteile|schriftlich)\b/i.test(msg)) {
+    return 'Mathematik'
+  }
+  return undefined
+}
+
+const DEUTSCH_BY_GRADE: Record<1 | 2 | 3 | 4, DeutschThema[]> = {
+  1: LEHRPLAN_DEUTSCH_KLASSE_1,
+  2: LEHRPLAN_DEUTSCH_KLASSE_2,
+  3: LEHRPLAN_DEUTSCH_KLASSE_3,
+  4: LEHRPLAN_DEUTSCH_KLASSE_4,
+}
+
+const STOP_TOKENS = new Set(['klasse', 'kl', 'fach', 'thema', 'arbeitsblatt', 'deutsch', 'englisch', 'hsu', 'sachunterricht', 'mathe', 'mathematik', 'suchsel', 'kreuzwortraetsel', 'bitte', 'mach', 'erstelle', 'fuer', 'mit', 'und', 'der', 'die', 'das'])
+function topicTokens(input: string): string[] {
+  return tokenize(input).filter(t => !STOP_TOKENS.has(t))
+}
+
+function matchDeutschTopic(msg: string, gradeHint?: 1 | 2 | 3 | 4): { grade: 1 | 2 | 3 | 4; topic: DeutschThema } | undefined {
+  const tokens = topicTokens(msg)
+  const grades: (1 | 2 | 3 | 4)[] = gradeHint ? [gradeHint] : [1, 2, 3, 4]
+  let best: { grade: 1 | 2 | 3 | 4; topic: DeutschThema; score: number } | undefined
+  for (const g of grades) {
+    for (const topic of DEUTSCH_BY_GRADE[g]) {
+      let score = 0
+      const labelNorm = normalizeText(topic.label)
+      const typesNorm = normalizeText(topic.erlaubteAufgabentypen.join(' '))
+      for (const tok of tokens) {
+        if (tok.length >= 3 && labelNorm.includes(tok)) score += 4
+        if (tok.length >= 4 && typesNorm.includes(tok)) score += 3
+      }
+      if (!best || score > best.score) best = { grade: g, topic, score }
+    }
+  }
+  if (best && best.score > 0) return { grade: best.grade, topic: best.topic }
+  const fallbackG = gradeHint || 1
+  return DEUTSCH_BY_GRADE[fallbackG][0] ? { grade: fallbackG, topic: DEUTSCH_BY_GRADE[fallbackG][0] } : undefined
+}
+
+function matchHsuTopic(msg: string, gradeHint?: 1 | 2 | 3 | 4) {
+  const tokens = topicTokens(msg)
+  const candidates = gradeHint ? HSU_TOPICS.filter(t => t.grades.includes(gradeHint)) : HSU_TOPICS
+  let best = candidates[0] || HSU_TOPICS[0]
+  let bestScore = -1
+  for (const topic of candidates) {
+    let score = 0
+    const labelNorm = normalizeText(topic.label + ' ' + topic.competence)
+    for (const tok of tokens) {
+      if (tok.length >= 3 && labelNorm.includes(tok)) score += 4
+    }
+    if (score > bestScore) {
+      bestScore = score
+      best = topic
+    }
+  }
+  const grade = (gradeHint && best.grades.includes(gradeHint) ? gradeHint : best.grades[0]) as 1 | 2 | 3 | 4
+  return { grade, topic: best }
+}
+
+function matchEnglishTopic(msg: string, gradeHint?: 1 | 2 | 3 | 4) {
+  const tokens = topicTokens(msg)
+  const grade: 3 | 4 = gradeHint === 4 ? 4 : 3
+  let best = ENGLISH_TOPICS[0]
+  let bestScore = -1
+  for (const topic of ENGLISH_TOPICS) {
+    let score = 0
+    const labelNorm = normalizeText(topic.label + ' ' + topic.id)
+    for (const tok of tokens) {
+      if (tok.length >= 3 && labelNorm.includes(tok)) score += 4
+    }
+    if (score > bestScore) {
+      bestScore = score
+      best = topic
+    }
+  }
+  const wantSearch = /\bsuchsel|wordsearch\b/i.test(msg)
+  const wantCross = /\bkreuzwort|crossword\b/i.test(msg)
+  const cards = wantSearch
+    ? ['Suchsel (Wörter finden)']
+    : wantCross
+    ? ['Kreuzworträtsel']
+    : [ENGLISH_MATCHING_LABEL]
+  return { grade, topic: best, cards }
+}
+
 export function buildLocalAssistantPlan(
   message: string,
   currentState: WorksheetAssistantCurrentState
@@ -205,13 +310,13 @@ export function buildLocalAssistantPlan(
   const plan: WorksheetAssistantActionPlan = {}
   const notes: string[] = []
 
+  const reqSubject = detectSubject(message)
   const reqGrade = detectGrade(message)
   const density = detectRowDensity(message)
   const style = detectGraphicStyle(message)
   const title = detectCustomTitle(message)
   const counts = parseDemandCounts(message)
   const msgWithoutTitle = message.replace(/(?:titel|ueberschrift|überschrift)\s*[:=]\s*["„]?[^"\n”]+["”]?/i, '').trim()
-  const match = counts.isAdditive && !reqGrade ? undefined : scoreTopicAndCards(msgWithoutTitle, reqGrade)
 
   if (density) {
     plan.rowDensity = density
@@ -225,6 +330,46 @@ export function buildLocalAssistantPlan(
     plan.documentTitle = title
     notes.push(`Titel „${title}“`)
   }
+
+  // Non-math subject routing (Deutsch, Sachunterricht/HSU, Englisch)
+  const effectiveSubject = reqSubject || currentState.subject || 'Mathematik'
+  if (reqSubject && reqSubject !== 'Mathematik') {
+    plan.subject = reqSubject
+    if (reqSubject === 'Deutsch') {
+      const m = matchDeutschTopic(msgWithoutTitle, reqGrade)
+      if (m) {
+        plan.grade = m.grade
+        plan.topicId = m.topic.id
+        plan.topicTitle = m.topic.label
+        plan.cardKeys = m.topic.erlaubteAufgabentypen.slice(0, 2)
+        notes.unshift(`Deutsch Klasse ${m.grade} · ${m.topic.label}`)
+      }
+    } else if (reqSubject === 'Sachunterricht (HSU)') {
+      const m = matchHsuTopic(msgWithoutTitle, reqGrade)
+      plan.grade = m.grade
+      plan.topicId = m.topic.id
+      plan.topicTitle = m.topic.label
+      plan.cardKeys = m.topic.types.map(t => HSU_LABELS[t] || t)
+      notes.unshift(`HSU Klasse ${m.grade} · ${m.topic.label}`)
+    } else if (reqSubject === 'Englisch') {
+      const m = matchEnglishTopic(msgWithoutTitle, reqGrade)
+      plan.grade = m.grade
+      plan.topicId = m.topic.id
+      plan.topicTitle = m.topic.label
+      plan.cardKeys = m.cards
+      notes.unshift(`Englisch Klasse ${m.grade} · ${m.topic.label}`)
+    }
+    return {
+      plan,
+      reply: `Erledigt! Ich habe umgestellt auf: ${notes.join(' · ')}.`,
+      confident: true,
+    }
+  }
+
+  const match =
+    effectiveSubject === 'Mathematik' && !(counts.isAdditive && !reqGrade)
+      ? scoreTopicAndCards(msgWithoutTitle, reqGrade)
+      : undefined
 
   if (match) {
     plan.grade = match.topic.grade

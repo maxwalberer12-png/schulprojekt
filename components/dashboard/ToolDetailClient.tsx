@@ -1714,7 +1714,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     }
     setFormValues(prev => {
       const next = { ...prev }
-      if (plan.grade || plan.topicTitle) {
+      if (plan.subject) {
+        next.fach = plan.subject
+      } else if (plan.grade || plan.topicTitle) {
         next.fach = 'Mathematik'
       }
       if (plan.grade) {
@@ -1724,7 +1726,10 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
         next.thema = plan.topicTitle
       }
       if (plan.cardKeys && plan.cardKeys.length > 0) {
-        next.aufgabentypen = plan.cardKeys.map(k => MATHE_KEY_TO_LABEL[k] || k).join(', ')
+        const isMathTarget = !plan.subject || plan.subject === 'Mathematik'
+        next.aufgabentypen = plan.cardKeys
+          .map(k => (isMathTarget ? MATHE_KEY_TO_LABEL[k] || k : k))
+          .join(', ')
       }
       if (plan.demandPlans && Object.keys(plan.demandPlans).length > 0) {
         const merged = plan.cardKeys ? plan.demandPlans : { ...readMathTaskDemandPlans(prev.task_demand_plans), ...plan.demandPlans }
@@ -2513,13 +2518,15 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
         {isWorksheet && <aside data-worksheet-advanced className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
                     <WorksheetHistoryControls />
-                    {isMath && (
+                    {isWorksheet && (
                       <WorksheetAssistantPanel
                         currentState={{
+                          subject: (formValues.fach as 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch') || 'Mathematik',
                           grade: normGrade as 1 | 2 | 3 | 4,
-                          topicId: resolveMathTopicRoute(normGrade, formValues.thema)?.id,
+                          topicId: isMath ? resolveMathTopicRoute(normGrade, formValues.thema)?.id : undefined,
                           topicTitle: formValues.thema,
                           activeCardKeys: subjectActiveTypes.map(t => {
+                            if (!isMath) return t
                             const routeId = resolveMathTopicRoute(normGrade, formValues.thema)?.id
                             return (routeId && mathCard(routeId, t)?.type) || MATHE_LABEL_TO_KEY[t] || t
                           }),

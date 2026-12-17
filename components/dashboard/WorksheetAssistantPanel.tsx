@@ -14,10 +14,10 @@ interface Props {
 }
 
 const QUICK_PROMPTS = [
-  'Klasse 1 Verliebte Zahlen: Schüttelboxen & Rechenhäuser, Illustriert',
-  'Klasse 3 Schriftliche Addition: 4 leichte, 2 mit Übertrag, 1 Knobel',
-  'Klasse 4 Bruchteile von Größen, 4 leichte und 2 mittlere, 2 pro Zeile',
-  'Noch 2 leichte Aufgaben dazu · Stil Illustriert',
+  'Klasse 3 Schriftliche Addition: 4 leichte, 2 mit Übertrag, Illustriert',
+  'Deutsch Klasse 2 Wortarten: Nomen, Verben & Adjektive',
+  'HSU Klasse 3 Teile einer Blütenpflanze',
+  'Englisch Klasse 4 Animals Suchsel',
 ]
 
 export function WorksheetAssistantPanel({ currentState, onApplyPlan }: Props) {

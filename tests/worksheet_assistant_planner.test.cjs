@@ -92,4 +92,24 @@ assert.deepEqual(sanitized.cardKeys, ['schriftlich_addition'])
 assert.deepEqual(sanitized.demandPlans.schriftlich_addition, ['AB_I', 'AB_II'])
 assert.equal(sanitized.demandPlans.halluzinierte_karte, undefined)
 
-console.log('PASS worksheet_assistant_planner (G1-G4 prompts, additive edits & strict sanitizer)')
+// 5. Cross-subject routing: Deutsch, HSU & Englisch
+const rDe = planner.buildLocalAssistantPlan('Deutsch Klasse 2 Wortarten: Nomen, Verben & Adjektive', defaultState)
+assert.equal(rDe.confident, true)
+assert.equal(rDe.plan.subject, 'Deutsch')
+assert.equal(rDe.plan.grade, 2)
+assert.equal(rDe.plan.topicId, 'k2_de_wortarten')
+
+const rHsu = planner.buildLocalAssistantPlan('HSU Klasse 3 Teile einer Blütenpflanze', defaultState)
+assert.equal(rHsu.confident, true)
+assert.equal(rHsu.plan.subject, 'Sachunterricht (HSU)')
+assert.equal(rHsu.plan.grade, 3)
+assert.equal(rHsu.plan.topicId, 'pflanze')
+
+const rEn = planner.buildLocalAssistantPlan('Englisch Klasse 4 Animals Suchsel', defaultState)
+assert.equal(rEn.confident, true)
+assert.equal(rEn.plan.subject, 'Englisch')
+assert.equal(rEn.plan.grade, 4)
+assert.equal(rEn.plan.topicId, 'animals')
+assert.deepEqual(rEn.plan.cardKeys, ['Suchsel (Wörter finden)'])
+
+console.log('PASS worksheet_assistant_planner (Mathe G1-G4, Deutsch, HSU, Englisch & sanitizer)')
