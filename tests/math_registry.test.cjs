@@ -18,7 +18,7 @@ const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('.
 const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
 const data = report()
 assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
-  [[14,57,46,13], [15,59,43,13], [15,59,43,13], [14,37,10,12]])
+  [[14,57,46,13], [15,59,43,13], [15,59,43,13], [14,37,22,12]])
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
 assert.equal(data.competencies.length, 109)
 const expected = {
@@ -66,6 +66,13 @@ const expected = {
   k4_schriftlich_multiplikation: ['schriftlich_multiplikation'],
   k4_schriftlich_division: ['schriftlich_division'],
   k4_zahlenraetsel: ['kopfrechnen','zahlenraetsel'],
+  k4_flaeche_umfang: ['flaecheninhalt_einzeln','umfang_einzeln'],
+  k4_geometrie_koerper: ['geometrie_koerper'],
+  k4_groessen_laengen: ['laengen_komma_k4','laengen_umrechnen_k4','rechnen_laengen_k4'],
+  k4_groessen_gewichte: ['gewichte_umrechnen_k4','bruchteile_groessen_k4','rechnen_gewichte_k4'],
+  k4_groessen_hohlmasse: ['gewichte_hohlmasse'],
+  k4_daten_tabellen: ['tabellen'],
+  k4_sachaufgaben_komplex: ['sachaufgaben_k4'],
 }
 const levels = ['AB_I','AB_II','AB_III']
 for (const t of topics) {

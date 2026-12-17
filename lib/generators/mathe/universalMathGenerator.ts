@@ -15,6 +15,7 @@ import { generateK3BatchBPlan, isK3BatchBType, isK3BatchBDedicatedType } from '.
 import { generateK3BatchCPlan, isK3BatchCType } from './k3MeasurePlans'
 import { generateK3BatchDPlan, isK3BatchDType } from './k3GeoDataStoryPlans'
 import { generateK4BatchAPlan, isK4BatchAType, isK4BatchADedicatedType } from './k4ArithmeticPlans'
+import { generateK4BatchBPlan, isK4BatchBType, isK4BatchBDedicatedType } from './k4MeasureGeoDataPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -643,6 +644,7 @@ export function normalizeUniversalTaskType(typeStr: string): string {
   if (isK3BatchCType(lower)) return lower
   if (isK3BatchDType(lower)) return lower
   if (isK4BatchADedicatedType(lower)) return lower
+  if (isK4BatchBDedicatedType(lower)) return lower
   if (lower === 'schriftlich_addition' || lower === 'schriftliche addition (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('addition'))) return 'schriftlich_addition'
   if (lower === 'schriftlich_subtraktion' || lower === 'schriftliche subtraktion (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('subtraktion'))) return 'schriftlich_subtraktion'
   if (lower === 'schriftlich_fehlende_ziffern' || lower.includes('fehlende ziffern') || lower.includes('kleckse')) return 'schriftlich_fehlende_ziffern'
@@ -1962,6 +1964,9 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isK4BatchBType(normKey) && topicConfig.grade === 4) {
+      return { ...generateK4BatchBPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isK4BatchAType(normKey) && topicConfig.grade === 4) {
       return { ...generateK4BatchAPlan(normKey, demandPlan), id: idx + 1 }
     }

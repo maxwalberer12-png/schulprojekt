@@ -40,8 +40,20 @@ export function mathTaskDemandLevel(item: unknown) {
 
 // Width in quarters of the printable row. Keep the same spans on both sheets.
 export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
-  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; k2GeoDataStoryPlan?:boolean; k3BatchAPlan?:boolean; k3BatchBPlan?:boolean; k3BatchCPlan?:boolean; k3BatchDPlan?:boolean; k4BatchAPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
+  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; k2GeoDataStoryPlan?:boolean; k3BatchAPlan?:boolean; k3BatchBPlan?:boolean; k3BatchCPlan?:boolean; k3BatchDPlan?:boolean; k4BatchAPlan?:boolean; k4BatchBPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
   const level = mathTaskDemandLevel(raw)
+  if (item.k4BatchBPlan) {
+    if (level === 'AB_III') return 4
+    const narrowK4B =
+      type === 'laengen_komma_k4' ||
+      type === 'laengen_umrechnen_k4' ||
+      type === 'gewichte_umrechnen_k4' ||
+      type === 'bruchteile_groessen_k4' ||
+      type === 'gewichte_hohlmasse'
+    if (level === 'AB_I') return narrowK4B ? 1 : 2
+    if (level === 'AB_II') return type === 'bruchteile_groessen_k4' || type === 'laengen_komma_k4' ? 1 : 2
+    return 4
+  }
   if (item.k4BatchAPlan) {
     if (level === 'AB_III') return 4
     const narrowK4 =
