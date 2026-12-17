@@ -614,7 +614,7 @@ export function generateDienesTausenderTask(count = 4): GeneratedTask {
   return {
     id: 1,
     type: 'dienes_tausender',
-    title: 'Tausenderbuch & Hunderterplatten (Dienes)',
+    title: 'Dienes-Material ablesen (H, Z, E)',
     instruction:
       'Zähle die Hunderterplatten (H), Zehnerstangen (Z) und Einerwürfel (E) ab und bilde die dreistellige Zahl.',
     items,
@@ -1889,7 +1889,7 @@ export function generateBalkendiagrammK3Task(): GeneratedTask {
   return {
     id: 1,
     type: 'balkendiagramm_k3',
-    title: 'Balken- & Säulendiagramme auswerten',
+    title: 'Säulendiagramme auswerten (Klasse 3)',
     instruction: `Lies die Häufigkeiten am Säulendiagramm (Schulweg von ${sum} Kindern) ab und beantworte die Fragen.`,
     items: [itemData as unknown as string],
     solutionItems: [

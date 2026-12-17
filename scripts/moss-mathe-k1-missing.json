@@ -1,0 +1,20 @@
+{
+  "output": "scratch/moss-mathe-k1-missing",
+  "seedBase": 121620260,
+  "subjects": [
+    ["42-krokodil", "Krokodil", "one single cute friendly green cartoon crocodile head and upper body in clear side view facing right, smiling with a wide open mouth showing simple rounded white teeth, kind round eye, clean silhouette, no water, no background"],
+    ["43-lokomotive", "Lokomotive", "one single cheerful red and blue wooden toy steam locomotive in clear side view facing right, one small chimney, three simple yellow wheels, rounded front, no smoke, no tracks, no extra wagons"],
+    ["44-zwerg", "Zwerg", "one single small friendly storybook garden gnome standing straight facing forward, pointed red hat, round smiling face with short white beard, blue tunic, brown boots, hands at sides, compact cute proportions, no lantern, no tools"],
+    ["45-riese", "Riese", "one single tall gentle friendly storybook giant standing straight facing forward, warm brown hair, kind smiling face, green tunic with brown belt, tall sturdy boots, arms relaxed at sides, clean full-body silhouette, no club, no props"],
+    ["46-spiegel", "Spiegel", "one single simple classic oval wooden hand mirror viewed straight from the front, warm light brown wooden frame and handle, clean pale sky-blue reflective glass surface with two subtle diagonal white shine lines, no face or reflection inside"],
+    ["47-birne", "Birne", "one single ripe yellow-green pear standing upright with one short brown stem at the top and no leaves, classic rounded pear silhouette, simple warm shading"],
+    ["48-banane", "Banane", "one single ripe curved golden yellow banana with small dark brown stem tip and bottom tip, clean classic crescent banana silhouette, unpeeled, no bunch"],
+    ["49-sparschwein", "Sparschwein", "one single cute round pastel pink ceramic piggy bank in clear side view facing right, tiny curly tail, one dark slot on top of its back, cheerful smiling snout, four short legs, no coins around it"],
+    ["50-einkaufskorb", "Einkaufskorb", "one single empty woven warm brown wicker shopping basket with one arched upright handle over the top, simple clean front three-quarter view, no groceries inside"],
+    ["51-wecker", "Wecker", "one single classic round red twin-bell tabletop alarm clock viewed straight from the front, two small silver bells on top, two short silver feet, blank plain cream clock face with NO hands and NO numbers"],
+    ["52-kalender", "Kalender", "one single simple rectangular wall flip calendar with a red top header bar and two small silver spiral rings on top, clean white page below divided into a neat light gray grid with NO letters and NO numbers"],
+    ["53-lineal", "Lineal", "one single straight warm light-wood primary school ruler positioned diagonally from bottom left to top right, crisp dark tick marks along the top edge, NO numbers and NO letters"],
+    ["54-kompass", "Kompass", "one single round brass pocket compass viewed flat from above, clean white circular dial with a simple four-pointed star needle colored red at the top and blue at the bottom, NO letters and NO numbers"],
+    ["55-klemmbrett", "Klemmbrett", "one single upright warm brown wooden clipboard viewed straight from the front with one silver metal clip at the top holding one blank white lined sheet of paper, NO writing, NO pen"]
+  ]
+}

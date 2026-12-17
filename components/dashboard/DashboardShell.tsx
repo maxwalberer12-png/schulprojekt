@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { WorksheetExportGate } from '@/components/WorksheetExportGate'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
@@ -36,7 +37,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 }
 
 interface DashboardShellProps {
-  user: User
+  user: User | null
   children: React.ReactNode
 }
 
@@ -70,10 +71,11 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
     catch { /* Saving this optional display preference must not block the UI. */ }
   }
 
-  const userInitial = (user.email ?? 'L').charAt(0).toUpperCase()
+  const userInitial = (user?.email ?? 'G').charAt(0).toUpperCase()
 
   return (
     <div data-dashboard-theme={theme} className="min-h-screen bg-slate-50 flex">
+      <WorksheetExportGate />
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -190,13 +192,13 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
               {userInitial}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-gray-900 truncate">{user.email}</p>
-              <p className="text-xs text-gray-400">Lehrkraft</p>
+              <p className="text-xs font-medium text-gray-900 truncate">{user?.email ?? 'Gast'}</p>
+              <p className="text-xs text-gray-400">{user ? 'Lehrkraft' : 'PDF-Export nach Anmeldung'}</p>
             </div>
           </div>
 
           {/* Logout */}
-          <form action="/api/auth/signout" method="POST">
+          {user ? <form action="/api/auth/signout" method="POST">
             <button
               type="submit"
               className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
@@ -204,7 +206,7 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
               <LogOut className="w-4 h-4" />
               <span>Abmelden</span>
             </button>
-          </form>
+          </form> : <Link href="/login" className="block px-3 py-2.5 text-sm text-blue-700">Anmelden</Link>}
         </div>
         </div>
       </aside>

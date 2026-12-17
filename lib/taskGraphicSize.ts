@@ -1,5 +1,6 @@
 import type { GeneratedTask } from '@/types/tools'
 import { rowDensityTypeKey } from '@/lib/taskRowDensity'
+import { mathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
 
 export type TaskGraphicSize = 'small' | 'normal' | 'large'
 export const TASK_GRAPHIC_SIZES: { value: TaskGraphicSize; label: string }[] = [
@@ -34,7 +35,7 @@ export function taskGraphicColumns(task: GeneratedTask): number {
   return Math.max(1, Math.min(4, Math.floor((703 + 12) / (taskGraphicWidth(task) + 12))))
 }
 export function applyTaskGraphicSize(task: GeneratedTask, value: unknown): GeneratedTask {
-  if (!supportsTaskGraphicSize(task.type || '')) return task
+  if (!supportsTaskGraphicSize(task.type || '') && !(task.type === 'schuettelboxen' && task.items.some(mathTaskDemandLevel))) return task
   const { paginationGridCols: _geometry, ...rest } = task
   return { ...rest, graphicSize: normalizeTaskGraphicSize(value) }
 }

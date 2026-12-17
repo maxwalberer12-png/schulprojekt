@@ -1,0 +1,173 @@
+[
+  {
+    "source": "halbschriftlich",
+    "topic": "k2_zr100_plusminus",
+    "types": {
+      "halbschriftlich_addition_k2": {
+        "field": "op",
+        "value": "+"
+      },
+      "halbschriftlich_subtraktion_k2": {
+        "field": "op",
+        "value": "-"
+      }
+    }
+  },
+  {
+    "source": "halbschriftlich_k3",
+    "topic": "k3_zr1000_halbschriftlich",
+    "types": {
+      "halbschriftlich_addition_k3": {
+        "field": "op",
+        "value": "+"
+      },
+      "halbschriftlich_subtraktion_k3": {
+        "field": "op",
+        "value": "-"
+      }
+    }
+  },
+  {
+    "source": "groesser_kleiner_ordnen_k3",
+    "topic": "k3_zr1000_orientierung",
+    "types": {
+      "zahlen_vergleichen_k3": {
+        "excludes": "Ordne"
+      },
+      "zahlen_ordnen_k3": {
+        "contains": "Ordne"
+      }
+    }
+  },
+  {
+    "source": "laengen_umrechnen_k3",
+    "topic": "k3_groessen_laengen",
+    "types": {
+      "laengen_umrechnen_einzeln_k3": {
+        "excludes": "+"
+      },
+      "laengen_ergaenzen_km": {
+        "contains": "+"
+      }
+    }
+  },
+  {
+    "source": "gewichte_umrechnen_k3",
+    "topic": "k3_groessen_gewichte",
+    "types": {
+      "gewichte_umrechnen_einzeln_k3": {
+        "excludes": "+"
+      },
+      "gewichte_ergaenzen_kg": {
+        "contains": "+"
+      }
+    }
+  },
+  {
+    "source": "geometrie_punktgitter",
+    "topic": "k1_geometrie_formen",
+    "types": {
+      "punktgitter_figuren": {
+        "max": 3
+      },
+      "punktgitter_spiegeln": {
+        "field": "isSymmetry",
+        "value": "true",
+        "max": 1
+      }
+    }
+  },
+  {
+    "source": "hunderterfeld_punkte",
+    "topic": "k2_zr100_orientierung",
+    "types": {
+      "hunderterfeld_zaehlen": {
+        "studentExcludes": "Zehner"
+      },
+      "hunderterfeld_ergaenzen100": {
+        "studentExcludes": "Zehner"
+      }
+    }
+  },
+  {
+    "source": "hundertertafel",
+    "topic": "k2_zr100_orientierung",
+    "types": {
+      "zahlenkreuz_k2": {
+        "field": "type",
+        "value": "kreuz"
+      },
+      "stellenwertraetsel_k2": {
+        "field": "type",
+        "value": "raetsel"
+      },
+      "nachbarzehner_einzeln_k2": {
+        "field": "type",
+        "value": "nachbarzehner"
+      }
+    }
+  },
+  {
+    "source": "stellenwert_hze",
+    "topic": "k3_zr1000_orientierung",
+    "types": {
+      "stellenwert_hze_einzeln": {
+        "studentExcludes": "Zahlwort"
+      },
+      "zahlwoerter_k3": {
+        "studentExcludes": "Hunderter"
+      }
+    }
+  },
+  {
+    "source": "runden_k3",
+    "topic": "k3_zr1000_orientierung",
+    "types": {
+      "runden_zehner_k3": {
+        "contains": "auf Zehner",
+        "excludes": "Hunderter"
+      },
+      "runden_hunderter_k3": {
+        "contains": "auf Hunderter",
+        "excludes": "Zehner"
+      }
+    }
+  },
+  {
+    "source": "waagen_ablesen",
+    "topic": "k3_groessen_gewichte",
+    "types": {
+      "waagen_gewicht": {
+        "studentExcludes": "1 kg"
+      },
+      "waagen_ergaenzen_kg": {
+        "studentExcludes": "Gesamtgewicht:"
+      }
+    }
+  },
+  {
+    "source": "messbecher_ablesen",
+    "topic": "k3_groessen_hohlmasse",
+    "types": {
+      "messbecher_fuellstand": {
+        "max": 5,
+        "studentExcludes": "fehlen"
+      },
+      "hohlmasse_ergaenzen_liter": {
+        "max": 4
+      }
+    }
+  },
+  {
+    "source": "flaeche_umfang",
+    "topic": "k4_flaeche_umfang",
+    "types": {
+      "flaecheninhalt_einzeln": {
+        "studentExcludes": "Umfang:"
+      },
+      "umfang_einzeln": {
+        "studentExcludes": "Fläche:"
+      }
+    }
+  }
+]

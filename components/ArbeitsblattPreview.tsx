@@ -1,14 +1,16 @@
 'use client'
 import { useEffect, useState, type CSSProperties } from 'react'
-import { ArbeitsblattToolbar } from './ArbeitsblattToolbar'
+import { ArbeitsblattToolbar, WorksheetIdentitySettings } from './ArbeitsblattToolbar'
 import { WorksheetHeaderPortal } from './WorksheetHeaderPortal'
+import { WorksheetToolsPortal } from './WorksheetToolsPortal'
 import { WorksheetGraphicStyleProvider, WorksheetGraphicStyleControl } from './WorksheetGraphicStyle'
 import { WorksheetStudentHeader } from './WorksheetStudentHeader'
+import { WorksheetEditableText } from './WorksheetEditableText'
+import { EditableTaskBody } from './EditableTaskBody'
 import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
 import { renderMathTask } from './mathe/MathTaskDispatcher'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
-import { TaskIllustrationPanel } from '@/components/TaskIllustrations'
 import { isScaleExemptMathTask, getMathTaskGridCols, MATH_A4_INNER_WIDTH_PX } from '@/lib/mathWorksheetPagination'
 import { MATHE_KEY_TO_LABEL } from '@/lib/curriculum/mathe/mathTaskLabels'
 import type { ArbeitsblattPreviewProps } from './ArbeitsblattPreviewTypes'
@@ -83,7 +85,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
    useLineatur: props.formValues?.use_lineatur !== 'false',
    silbenschriftAktiv: props.formValues?.silbenschrift_aktiv !== 'false',
  }
- const { totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomScale } = preview
+ const { totalPagesCount, setViewTab, viewTab, colorMode, activeImageUrl, imagePosition, printBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomScale } = preview
 
   const [activePage, setActivePage] = useState(0)
   const [toolsOpen, setToolsOpen] = useState(true)
@@ -118,11 +120,14 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
  return (
     <div className="worksheet-preview-layout flex flex-col flex-1 min-h-0 h-full bg-slate-100 rounded-2xl overflow-hidden border border-gray-200">
       {/* Werkzeuge belegen unabhängig vom Inhalt denselben Platz. */}
-      <details className="worksheet-actions no-print" data-worksheet-actions-rail open={toolsOpen} onToggle={event => setToolsOpen(event.currentTarget.open)}>
+      <WorksheetToolsPortal><details className="worksheet-actions no-print" data-worksheet-actions-rail open={toolsOpen} onToggle={event => setToolsOpen(event.currentTarget.open)}>
       <summary>Werkzeuge</summary>
       {props.onCopy && <button type="button" aria-label="Arbeitsblatt kopieren" onClick={props.onCopy} className="m-3 rounded-lg border px-3 py-2 text-xs font-semibold">{props.copied ? 'Kopiert!' : 'Kopieren'}</button>}
-      <IllustrationLibrary controller={illustrations} pageIndex={currentPage} />
+      <details data-sheet-options className="m-3"><summary className="text-xs font-semibold cursor-pointer">Name, Klasse und Datum</summary>
+      <div className="py-3"><WorksheetIdentitySettings {...preview} /></div>
       </details>
+      <IllustrationLibrary controller={illustrations} pageIndex={currentPage} />
+      </details></WorksheetToolsPortal>
       <WorksheetHeaderPortal view={viewTab} onView={setViewTab} onPrint={handlePrint} printDisabled={!preview.fontReady || (isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}>
       <div className="worksheet-preview-header no-print" aria-label="Arbeitsblatt-Vorschau und Einstellungen">
       <ArbeitsblattToolbar {...preview} />
@@ -199,7 +204,6 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
         )}
         <details className="preview-extras no-print"><summary>Blatt bearbeiten</summary>
         {isMathSheet && <MathWorkGridPanel tasks={allTasks} edit={editWorkGrid} />}
-        {isMathSheet && allTasks.length > 0 && <TaskIllustrationPanel tasks={allTasks} entries={taskIllustrations.entries} edit={taskIllustrations.edit} generate={taskIllustrations.generate} externalLoading={isGeneratingImage} />}
         </details>
       </div>
       </WorksheetHeaderPortal>
@@ -280,20 +284,15 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                 <div className={isMathSheet ? 'math-page-main' : undefined}>
                   {!isSubsequentPage ? (
                     <div data-math-page-chrome="first">
-                      <WorksheetStudentHeader show={preview.showStudentHeader} showNotenraster={showNotenraster} />
+                      <WorksheetStudentHeader show={preview.showStudentHeader} fields={preview.identityFields} showNotenraster={showNotenraster} />
 
                       {/* ── 2. KOMPAKTER BLATTTITEL (Aufgabenbereich startet ab ca. 35mm) ── */}
                       <div className="relative mb-2 flex items-center justify-between gap-3">
                         <div className="flex-1">
-                          <h1
-                            onInput={event => props.onDocumentTitleChange?.(event.currentTarget.textContent || '')}
-                            contentEditable={true}
-                            suppressContentEditableWarning={true}
-                            className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1 transition-all cursor-text"
-                            title="Klicken zum Bearbeiten"
-                          >
-                            {parsed.title}
-                          </h1>
+                          <WorksheetEditableText as="h1" value={parsed.title} onChange={value => props.onDocumentTitleChange?.(value)}
+                                                      className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1 transition-all cursor-text"
+                                                      title="Klicken zum Bearbeiten"
+                                                    />
                         </div>
 
                         {/* Bild oben rechts neben dem Header (max 90x90px) */}
@@ -304,20 +303,15 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                     </div>
                   ) : (
                     <div data-math-page-chrome="subsequent">
-                      <WorksheetStudentHeader show={preview.showStudentHeader} />
+                      <WorksheetStudentHeader show={preview.showStudentHeader} fields={preview.identityFields} />
 
                       {/* ── TITEL SEITE 2 (Fortsetzung) ── */}
                       <div className="relative mb-2 flex items-center justify-between gap-3">
                         <div className="flex-1">
-                          <h1
-                            onInput={event => props.onDocumentTitleChange?.(event.currentTarget.textContent || '')}
-                            contentEditable={true}
-                            suppressContentEditableWarning={true}
-                            className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1 transition-all cursor-text"
-                            title="Klicken zum Bearbeiten"
-                          >
-                            {parsed.title}
-                          </h1>
+                          <WorksheetEditableText as="h1" value={parsed.title} onChange={value => props.onDocumentTitleChange?.(value)}
+                                                      className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1 transition-all cursor-text"
+                                                      title="Klicken zum Bearbeiten"
+                                                    />
                         </div>
                       </div>
                     </div>
@@ -357,6 +351,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                               style={task.paginationGridCols ? { '--pagination-grid-cols': task.paginationGridCols } as CSSProperties : undefined}
                               data-task-continuation={/\(Fortsetzung\)/i.test(task.title || '') ? 'true' : 'false'}
                               data-scale-exempt={isMathSheet && isScaleExemptMathTask(task) ? 'true' : undefined}
+                              data-row-density-scale={task.rowDensity ? String(task.rowDensity) : undefined}
                               data-math-oversized-task={isOversizedBlock ? 'true' : undefined}
                               className="task-block font-sans break-inside-avoid print:break-inside-avoid"
                             >
@@ -375,15 +370,10 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                             <span className="text-sm font-bold text-gray-950 flex-shrink-0">
                               {task.documentPageId !== undefined ? allTasks.findIndex(source => source.id === task.id) + 1 : task.id || index + 1}.
                             </span>
-                            <h2
-                              onInput={event => props.onTaskTextChange?.(task.id, 'title', event.currentTarget.textContent || '')}
-                              contentEditable={true}
-                              suppressContentEditableWarning={true}
+                            <WorksheetEditableText as="h2" value={task.title || `Aufgabe ${index + 1}`} onChange={value => props.onTaskTextChange?.(task.id, 'title', value)}
                               className="text-sm font-bold mb-0.5 text-gray-950 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 focus:rounded px-1 -ml-1 transition-all cursor-text"
                               title="Klicken zum Bearbeiten"
-                            >
-                              {task.title || `Aufgabe ${index + 1}`}
-                            </h2>
+                            />
                             {showNotenraster && (
                               <span className="text-xs text-gray-400 ml-auto font-normal">
                                 (___ P.)
@@ -393,20 +383,21 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
 
                           {/* Aufgabenstellung / Anweisung kursiv abgesetzt */}
                           {task.instruction && (
-                            <p
-                              onInput={event => props.onTaskTextChange?.(task.id, 'instruction', event.currentTarget.textContent || '')}
-                              contentEditable={true}
-                              suppressContentEditableWarning={true}
+                            <WorksheetEditableText as="p" value={task.instruction} onChange={value => props.onTaskTextChange?.(task.id, 'instruction', value)}
                               className="italic text-xs text-gray-600 mb-1.5 leading-snug outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 rounded px-1 -ml-1"
                               title="Klicken zum Bearbeiten"
-                            >
-                              {task.instruction}
-                            </p>
+                            />
                           )}
                         </div>
 
-                        {/* Rechenhäuser ODER Rechendreiecke ODER Standard-Items */}
-                        {renderMathTask(task, colorMode, false, deutschRenderOptions)}
+                        {/* Rechenhäuser ODER Rechendreiecke ODER Standard-Items (alle Texte inline editierbar) */}
+                        <EditableTaskBody
+                          scopeKey={`${task.documentPageId ?? '0'}:${task.id ?? index}:${task.type || 'task'}:${pageIdx}`}
+                          overrides={parsed.inlineTextOverrides}
+                          onOverrideChange={props.onInlineTextOverrideChange}
+                        >
+                          {renderMathTask(task, colorMode, false, deutschRenderOptions)}
+                        </EditableTaskBody>
 
                         {/* Bild-Position: Zwischen Aufgabe 1 und 2 */}
                         {index === 0 && imagePosition === 'betweenTask1And2' && activeImageUrl && (

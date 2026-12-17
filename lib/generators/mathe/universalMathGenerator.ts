@@ -1,5 +1,21 @@
 import { generateBasicTablesTask, type BasicTablesSettings } from './basicTimesTables'
-import { NUMBER_RIDDLES, generateNumberRiddles } from './numberRiddles'
+import { NUMBER_RIDDLES, generateNumberRiddles, generateFirstGradePuzzlePlan } from './numberRiddles'
+import { generateGeometryFormsPlan, isGeometryFormsPlanType } from './geometryFormsPlans'
+import { generateGeometrySpacePlan, isGeometrySpacePlanType } from './geometrySpacePlans'
+import { generateMoneyPlan, isMoneyPlanType } from './moneyPlans'
+import { generateTimePlan, isTimePlanType } from './timePlans'
+import { generateTallyPlan, isTallyPlanType } from './tallyPlans'
+import { generateZr100OrientationPlan, isZr100OrientationPlanType } from './zr100OrientationPlans'
+import { generateZr100SeqComparePlan, isZr100SeqComparePlanType } from './zr100SequencesComparePlans'
+import { generateK2ArithmeticPlan, isK2ArithmeticPlanType } from './k2ArithmeticPlans'
+import { generateK2MeasurePlan, isK2MeasurePlanType } from './k2MeasurePlans'
+import { generateK2GeoDataStoryPlan, isK2GeoDataStoryPlanType } from './k2GeometryDataStoryPlans'
+import { generateK3BatchAPlan, isK3BatchAType } from './k3OrientationArithmeticPlans'
+import { generateK3BatchBPlan, isK3BatchBType, isK3BatchBDedicatedType } from './k3WrittenMultDivPlans'
+import { generateK3BatchCPlan, isK3BatchCType } from './k3MeasurePlans'
+import { generateK3BatchDPlan, isK3BatchDType } from './k3GeoDataStoryPlans'
+import { generateK4BatchAPlan, isK4BatchAType, isK4BatchADedicatedType } from './k4ArithmeticPlans'
+import { generateK4BatchBPlan, isK4BatchBType, isK4BatchBDedicatedType } from './k4MeasureGeoDataPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -41,6 +57,7 @@ import { DATA_100_REASONING, generateData100Reasoning } from './data100Reasoning
  */
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
+import { SEPARATED_MATH_TASKS, generateSeparatedMathTask } from '@/lib/separatedMathTasks'
 import { MATHE_KEY_TO_LABEL, MATHE_LABEL_TO_KEY } from '@/lib/curriculum/mathe/mathTaskLabels'
 import { resolveMathTopicRoute } from '@/lib/curriculum/mathe/mathTopicRoutes'
 import {
@@ -49,7 +66,11 @@ import {
 } from '@/lib/mathTaskCountPolicy'
 import { generateZwanzigerfeldTask } from './zwanzigerfeldGenerator'
 import { generateAufgabenfamilienTask } from './aufgabenfamilienGenerator'
-import { generateSchuettelboxTask } from './schuettelboxGenerator'
+import { generateSchuettelboxDemandTask, generateSchuettelboxTask } from './schuettelboxGenerator'
+import { isDecompositionDemandType, isRelationDemandType, supportsMathTaskDemandPlan, type MathTaskDemandPlans } from '@/lib/mathTaskDemandPlan'
+import { planRelationTask } from './relationDemandPlans'
+import { mathTopicModule } from '../../curriculum/mathe/mathTaskRegistry'
+import { planDecompositionTask } from './decompositionDemandPlans'
 import { generateZehnerstoppTask } from './zehnerstoppGenerator'
 import { generateConsistentRechenhaeuser, normalizeRechenhausFloors } from '@/lib/rechenhaeuser'
 import { generateRechendreiecke } from './rechendreieckGenerator'
@@ -172,12 +193,12 @@ import { PLUSMINUS_DEMAND_TASK_TYPE, generatePlusMinusInvestigation } from './pl
 import { ORIENTATION_DEMAND_TASK_TYPE, NUMBER_LINE_20_TASK_TYPE, generateOrientationInvestigation, generateNumberLine20Task } from './orientierungAnforderungsbereiche'
 import { NO_CARRY_DEMAND_TASK_TYPE, generateNoCarryInvestigation } from './ohneUebergangAnforderungsbereiche'
 import { DOUBLE_HALF_REASONING, generateDoubleHalfReasoning } from './doubleHalfReasoning'
-import { CARRY_REASONING, generateCarryReasoning } from './carryReasoning'
+import { CARRY_REASONING, generateCarryReasoning, generateCarryPlan } from './carryReasoning'
 import { MONEY_REASONING, generateMoneyReasoning } from './moneyReasoning'
 import { TIME_REASONING, generateTimeReasoning } from './timeReasoning'
 import { DATA_REASONING, generateDataReasoning } from './dataReasoning'
 import { FORMS_REASONING, SPACE_REASONING, generateGeometryReasoning } from './geometryReasoning'
-import { WORD_PROBLEM_REASONING, generateWordProblemReasoning } from './wordProblemReasoning'
+import { WORD_PROBLEM_REASONING, generateWordProblemReasoning, generateStoryPlan } from './wordProblemReasoning'
 import { PLACE_VALUE_REASONING, generatePlaceValueReasoning } from './placeValueReasoning'
 import { ORIENTATION_1000_REASONING, generateOrientation1000Reasoning } from './orientation1000Reasoning'
 import { GEOMETRY_3_REASONING, generateGeometry3Reasoning } from './geometry3Reasoning'
@@ -201,6 +222,7 @@ export interface TopicConfig {
   defaultTaskTypes: string[]
   availableTaskTypes?: string[]
   demandMode?: MathDemandMode
+  taskDemandPlans?: MathTaskDemandPlans
   basicTables?: BasicTablesSettings
   wallRows?: number
   houseFloors?: number
@@ -217,6 +239,7 @@ export interface UniversalMathOptions {
   colorMode?: 'color' | 'bw'
   diffModus?: string
   demandMode?: MathDemandMode
+  taskDemandPlans?: MathTaskDemandPlans
   basicTables?: BasicTablesSettings
   wallRows?: number
   houseFloors?: number
@@ -236,12 +259,13 @@ export function getTopicConfig(gradeInput: number, topicInput: string): TopicCon
   const lower = topic.toLowerCase()
   const knownTopic = resolveMathTopicRoute(grade, topic)
   if (knownTopic) {
-    const maxNumber = /k1_zr10_/.test(knownTopic.id) ? 10 : [0, 20, 100, 1000, 1000000][grade]
+    const definition = mathTopicModule(knownTopic.id)
+    const maxNumber = definition?.maxNumber ?? [0, 20, 100, 1000, 1000000][grade]
     const types = /ohne rest/i.test(topic) ? knownTopic.types.filter(type => type !== 'division_rest') : knownTopic.types
     return {
       grade, topic: knownTopic.title, maxNumber,
-      allowCarry: knownTopic.id !== 'k1_zr20_ohne_uebergang' && maxNumber > 10,
-      defaultTaskTypes: knownTopic.defaultSelectedTypes ? [...knownTopic.defaultSelectedTypes] : [...types.filter(type => !MATH_DEMAND_TASK_LABELS[type]).slice(0, ['k1_zr20_orientierung', 'k1_zr20_verdoppeln_halbieren'].includes(knownTopic.id) ? 2 : 3)],
+      allowCarry: definition?.allowCarry ?? (maxNumber > 10),
+      defaultTaskTypes: knownTopic.defaultSelectedTypes ? [...knownTopic.defaultSelectedTypes] : types.filter(type => !MATH_DEMAND_TASK_LABELS[type]).slice(0, definition?.defaultCount ?? 3),
       availableTaskTypes: [...types],
     }
   }
@@ -560,6 +584,8 @@ export function getTopicConfig(gradeInput: number, topicInput: string): TopicCon
  * Normalisiert jeden beliebigen Chip-Text oder Schlüssel auf einen Standard-Key.
  */
 export function normalizeUniversalTaskType(typeStr: string): string {
+  const direct = MATHE_LABEL_TO_KEY[typeStr] || typeStr
+  if (SEPARATED_MATH_TASKS[direct]) return direct
   const lower = (typeStr || '').toLowerCase().trim()
   if (lower === DEMAND_TASK_TYPE || lower === 'zerlegungen untersuchen (ab i–iii)') return DEMAND_TASK_TYPE
   if (lower === PLUSMINUS_DEMAND_TASK_TYPE || lower === 'plus und minus untersuchen (ab i–iii)') return PLUSMINUS_DEMAND_TASK_TYPE
@@ -613,6 +639,12 @@ export function normalizeUniversalTaskType(typeStr: string): string {
   if (lower === BODY_SYMMETRY_REASONING || lower === 'körper und symmetrie untersuchen (ab i–iii)') return BODY_SYMMETRY_REASONING
 
   // ── KLASSE 3 SPEZIFIKA (Höchste Priorität vor generischen Teilstring-Matches!) ──
+  if (isK3BatchAType(lower)) return lower
+  if (isK3BatchBDedicatedType(lower)) return lower
+  if (isK3BatchCType(lower)) return lower
+  if (isK3BatchDType(lower)) return lower
+  if (isK4BatchADedicatedType(lower)) return lower
+  if (isK4BatchBDedicatedType(lower)) return lower
   if (lower === 'schriftlich_addition' || lower === 'schriftliche addition (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('addition'))) return 'schriftlich_addition'
   if (lower === 'schriftlich_subtraktion' || lower === 'schriftliche subtraktion (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('subtraktion'))) return 'schriftlich_subtraktion'
   if (lower === 'schriftlich_fehlende_ziffern' || lower.includes('fehlende ziffern') || lower.includes('kleckse')) return 'schriftlich_fehlende_ziffern'
@@ -624,6 +656,20 @@ export function normalizeUniversalTaskType(typeStr: string): string {
   if (lower === 'zahlenstrahl_1000' || (lower.includes('zahlenstrahl') && (lower.includes('1.000') || lower.includes('1000')))) return 'zahlenstrahl_1000'
   if (lower === 'runden_k3' || (lower.includes('runden') && (lower.includes('zehner') || lower.includes('hunderter')))) return 'runden_k3'
   if (lower === 'groesser_kleiner_ordnen_k3' || lower.includes('größer/kleiner/gleich & zahlen ordnen') || (lower.includes('größer') && lower.includes('ordnen')) || (lower.includes('groesser') && lower.includes('ordnen'))) return 'groesser_kleiner_ordnen_k3'
+  if (lower === 'halbschriftlich_addition_k2') return 'halbschriftlich_addition_k2'
+  if (lower === 'halbschriftlich_subtraktion_k2') return 'halbschriftlich_subtraktion_k2'
+  if (lower === 'kopfrechnen_k2') return 'kopfrechnen_k2'
+  if (lower === 'geld_vergleich_k2') return 'geld_vergleich_k2'
+  if (lower === 'uhrzeit_ablesen_k2') return 'uhrzeit_ablesen_k2'
+  if (lower === 'uhrzeit_zeichnen_k2') return 'uhrzeit_zeichnen_k2'
+  if (lower === 'zeitspannen_k2') return 'zeitspannen_k2'
+  if (lower === 'kalender_datum') return 'kalender_datum'
+  if (lower === 'geometrie_koerper') return 'geometrie_koerper'
+  if (lower === 'koerpernetze') return 'koerpernetze'
+  if (lower === 'diagramm_k2') return 'diagramm_k2'
+  if (lower === 'tabelle_k2') return 'tabelle_k2'
+  if (lower === 'kombinatorik_k2') return 'kombinatorik_k2'
+  if (lower === 'sachaufgaben_k2') return 'sachaufgaben_k2'
   if (lower === 'halbschriftlich_multiplikation' || (lower.includes('halbschriftlich') && lower.includes('multiplikation')) || lower.includes('in schritten multiplizieren')) return 'halbschriftlich_multiplikation'
   if (lower === 'halbschriftlich_division' || (lower.includes('halbschriftlich') && lower.includes('division'))) return 'halbschriftlich_division'
   if (lower === 'halbschriftlich_k3' || lower.includes('halbschriftliche addition & subtraktion') || (lower.includes('halbschriftlich') && (lower.includes('1.000') || lower.includes('zr 1.000') || lower.includes('3 schritte')))) return 'halbschriftlich_k3'
@@ -1128,7 +1174,7 @@ export function generateZahlenfolgenTask(
   return {
     id: 1,
     type: 'zahlenfolgen',
-    title: 'Zahlenfolgen & Zahlen ordnen',
+    title: 'Zahlenfolgen',
     instruction: 'Setze die Zahlenfolgen fort. Achte auf die Rechenregel.',
     items,
     solutionItems,
@@ -1278,6 +1324,10 @@ export function generateUniversalTaskWithConfig(
     fallbackCount: DEFAULT_MATH_GENERATOR_TASK_COUNT,
     mode: 'generator',
   })
+
+  if (SEPARATED_MATH_TASKS[normKey]) {
+    return { ...generateSeparatedMathTask(normKey, count, n => generateUniversalTaskWithConfig(SEPARATED_MATH_TASKS[normKey].source, topicConfig, n, index)), id: index + 1 }
+  }
 
   let task: GeneratedTask
 
@@ -1720,11 +1770,14 @@ export function generateUniversalTaskWithConfig(
       break
     }
     case 'schuettelboxen': {
-      task = generateSchuettelboxTask({
+      const options = {
         thema: topic,
         maxNumber: Math.min(maxNumber, 10),
         count,
-      })
+      }
+      const plan = topicConfig.taskDemandPlans?.schuettelboxen
+      task = plan?.length && supportsMathTaskDemandPlan(grade, topic, 'schuettelboxen')
+        ? generateSchuettelboxDemandTask(options, plan) : generateSchuettelboxTask(options)
       break
     }
     case 'zehnerstopp': {
@@ -1898,9 +1951,85 @@ export function buildSectionsFromSelectedTypes(
       const basicCount = Number.isFinite(requested) && requested > 0 ? Math.floor(requested) : specificCount
       return { ...generateBasicTablesTask(normKey, basicCount, topicConfig.basicTables), id: idx + 1 }
     }
+    const puzzlePlan = topicConfig.taskDemandPlans?.[normKey]
+    if (puzzlePlan?.length && topicKeys.includes(NUMBER_RIDDLES) && (normKey === NUMBER_RIDDLES || normKey === 'kopfrechnen') &&
+        supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey)) {
+      return {...generateFirstGradePuzzlePlan(normKey,puzzlePlan,topicConfig.maxNumber),id:idx+1}
+    }
     if (normKey === NUMBER_RIDDLES) {
       if (!topicKeys.includes(NUMBER_RIDDLES)) throw new Error('Zahlenrätsel sind für dieses Thema nicht verfügbar.')
       return { ...generateNumberRiddles(specificCount, parseMathDemandMode(topicConfig.demandMode), topicConfig.grade, topicConfig.maxNumber), id: idx + 1 }
+    }
+    const requestedPlan = topicConfig.taskDemandPlans?.[normKey]
+    const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
+      supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
+    const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isK4BatchBType(normKey) && topicConfig.grade === 4) {
+      return { ...generateK4BatchBPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK4BatchAType(normKey) && topicConfig.grade === 4) {
+      return { ...generateK4BatchAPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK3BatchDType(normKey) && topicConfig.grade === 3) {
+      return { ...generateK3BatchDPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK3BatchCType(normKey) && topicConfig.grade === 3) {
+      return { ...generateK3BatchCPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK3BatchBType(normKey) && topicConfig.grade === 3) {
+      return { ...generateK3BatchBPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK3BatchAType(normKey) && topicConfig.grade === 3) {
+      return { ...generateK3BatchAPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK2GeoDataStoryPlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateK2GeoDataStoryPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK2MeasurePlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateK2MeasurePlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isK2ArithmeticPlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateK2ArithmeticPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isZr100SeqComparePlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateZr100SeqComparePlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isZr100OrientationPlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateZr100OrientationPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isTimePlanType(normKey) && topicKeys.includes(TIME_REASONING)) {
+      return { ...generateTimePlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isTallyPlanType(normKey) && topicKeys.includes(DATA_REASONING)) {
+      return { ...generateTallyPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isMoneyPlanType(normKey) && topicKeys.includes(MONEY_REASONING)) {
+      return { ...generateMoneyPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isGeometrySpacePlanType(normKey) && topicKeys.includes(SPACE_REASONING)) {
+      return { ...generateGeometrySpacePlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && isGeometryFormsPlanType(normKey) && topicKeys.includes(FORMS_REASONING)) {
+      return { ...generateGeometryFormsPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && normKey === 'sachaufgaben' && topicKeys.includes(WORD_PROBLEM_REASONING)) {
+      return { ...generateStoryPlan(demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && topicKeys.includes(CARRY_REASONING)) {
+      return { ...generateCarryPlan(normKey, demandPlan), id: idx + 1 }
+    }
+    if (demandPlan && topicKeys.includes(DOUBLE_HALF_REASONING) &&
+      (normKey === 'verdoppeln_einzeln' || normKey === 'halbieren_einzeln' || normKey === 'kopfrechnen')) {
+      return { ...generateDoubleHalfReasoning(demandPlan.length, 'mixed', { type: normKey, levels: demandPlan }), id: idx + 1 }
+    }
+    if (withoutCarry20 && demandPlan && (normKey === 'kopfrechnen' || normKey === 'analogieaufgaben')) {
+      return { ...generateNoCarryInvestigation(demandPlan.length, 'mixed', { type: normKey, levels: demandPlan }), id: idx + 1 }
+    }
+    if (normKey === 'kopfrechnen' && demandPlan) {
+      if (topicConfig.maxNumber !== 10) throw new Error('Die AB-Planung für Kopfrechnen unterstützt bisher nur den Zahlenraum bis 10.')
+      return { ...generatePlusMinusInvestigation(demandPlan.length, 'mixed', demandPlan), id: idx + 1,
+        type: normKey, title: 'Kopfrechnen: Plus und Minus bis 10',
+        instruction: 'Ergänze die fehlenden Zahlen. Bei den Denkaufgaben darfst du zeichnen oder Plättchen verwenden.' }
     }
     if (normKey === DEMAND_TASK_TYPE) {
       if (topicConfig.grade !== 1 || !topicKeys.includes(DEMAND_TASK_TYPE)) {
@@ -1917,6 +2046,9 @@ export function buildSectionsFromSelectedTypes(
     if (normKey === ORIENTATION_DEMAND_TASK_TYPE || normKey === NUMBER_LINE_20_TASK_TYPE) {
       if (topicConfig.grade !== 1 || !topicKeys.includes(normKey)) throw new Error('Diese Zahlenraum-Aufgabe ist nur für Klasse 1, Orientierung bis 20 verfügbar.')
       const task = normKey === NUMBER_LINE_20_TASK_TYPE ? generateNumberLine20Task(specificCount) : generateOrientationInvestigation(specificCount, parseMathDemandMode(topicConfig.demandMode))
+      if (normKey === NUMBER_LINE_20_TASK_TYPE && demandPlan) {
+        return { ...planRelationTask(normKey, generateNumberLine20Task(demandPlan.length), demandPlan, 20), id: idx + 1 }
+      }
       return { ...task, id: idx + 1 }
     }
     if (normKey === NO_CARRY_DEMAND_TASK_TYPE) {
@@ -2080,6 +2212,12 @@ export function buildSectionsFromSelectedTypes(
       if (topicConfig.grade !== 2 || !topicKeys.includes(normKey)) throw new Error('Dieser Block ist nur für Klasse 2, Körper und Symmetrie verfügbar.')
       return { ...generateBodySymmetryReasoning(specificCount, parseMathDemandMode(topicConfig.demandMode)), id: idx + 1 }
     }
+    if (isDecompositionDemandType(normKey) && demandPlan) {
+      return planDecompositionTask(normKey, generateUniversalTaskWithConfig(normKey, topicConfig, demandPlan.length, idx), demandPlan, withoutCarry20)
+    }
+    if (isRelationDemandType(normKey) && demandPlan) {
+      return planRelationTask(normKey, generateUniversalTaskWithConfig(normKey, topicConfig, demandPlan.length, idx), demandPlan, topicConfig.maxNumber)
+    }
     return generateUniversalTaskWithConfig(normKey, topicConfig, specificCount, idx)
   })
 }
@@ -2097,6 +2235,7 @@ export function generateUniversalMathArbeitsblatt(
   const requestedRows = Number(options.wallRows)
   topicConfig.wallRows = Number.isInteger(requestedRows) ? Math.max(3, Math.min(requestedRows, maxZahlenmauerRows(topicConfig.maxNumber, topicConfig.allowCarry))) : 3
   topicConfig.demandMode = parseMathDemandMode(options.demandMode)
+  topicConfig.taskDemandPlans = options.taskDemandPlans
   const tasks = buildSectionsFromSelectedTypes(selectedTaskTypes || [], topicConfig, tasksPerLevel, taskCounts)
 
   return {

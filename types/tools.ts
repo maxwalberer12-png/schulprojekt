@@ -82,5 +82,6 @@ export interface GeneratedWorksheet {
   documentPages?: string[]
   titel: string
   tasks: GeneratedTask[]
+  inlineTextOverrides?: Record<string, string>
 }
 

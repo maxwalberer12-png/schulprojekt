@@ -26,12 +26,26 @@ export async function POST(req: NextRequest) {
     const supabase = createClient()
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser()
 
-    if (!user) {
+    if (authError || !user) {
       return NextResponse.json(
         { error: 'Nicht autorisiert. Bitte melde dich an.' },
         { status: 401 }
+      )
+    }
+
+    const comfyUrl = (process.env.COMFYUI_API_URL || 'http://127.0.0.1:8188').replace(/\/+$/, '')
+    const isLocalLoopback = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(comfyUrl)
+    if (process.env.ALLOW_AI_IMAGE_GENERATION === 'false' || (process.env.VERCEL === '1' && isLocalLoopback)) {
+      return NextResponse.json(
+        {
+          error:
+            'Die KI-Bildgenerierung ist im Online-Pilotbetrieb nicht aktiviert. Nutze stattdessen die integrierte lokale Illustrationsbibliothek.',
+          code: 'IMAGE_GENERATION_DISABLED',
+        },
+        { status: 503 }
       )
     }
 
@@ -64,7 +78,6 @@ export async function POST(req: NextRequest) {
     const negativePromptText =
       'robot, android, mechanical machine, 3d cube, 3d block, desktop icon, software app logo, windows icon, photorealistic, 3d render, dark, gritty, ugly, complex, noisy background, text, typography, alphabet letters, words, watermark, cropped, blurry, bad anatomy'
 
-    const comfyUrl = (process.env.COMFYUI_API_URL || 'http://127.0.0.1:8188').replace(/\/+$/, '')
     console.log(`[ComfyUI MOSS-Image] Sende Anfrage an ComfyUI: ${comfyUrl}`)
 
     const seed = Math.floor(Math.random() * 2147483647)

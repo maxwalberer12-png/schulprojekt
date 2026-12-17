@@ -33,3 +33,47 @@ try{for(let seed=1;seed<=100;seed++){
 assert.equal(observed.size,72);assert.equal(claims.size,4);assert.equal(variants.size,5)
 assert.throws(()=>gen({grade:1,thema:'k1_zr20_ohne_uebergang',selectedTaskTypes:[type]}),/nur für Klasse 1/)
 console.log(`PASS carry: ${checked} AB items, ${primary} Zehnerstopp items; all 72 crossing facts, decomposition, alternatives, errors, choices and claims`)
+
+for(const card of ['zehnerstopp','aufgabenfamilien','zahlenmauern','rechendreiecke']){
+ for(const level of ['AB_I','AB_II','AB_III']){
+  const task=gen({grade:1,thema:topic,selectedTaskTypes:[card],taskDemandPlans:{[card]:Array(24).fill(level)}}).tasks[0]
+  assert.equal(task.items.length,24)
+  for(const [i,x] of task.items.entries()){
+   assert.equal(x.plannedDemandLevel,level)
+   assert(task.solutionItems[i])
+   if(card==='zehnerstopp'){
+    verify(x.data.fact)
+    x.data.examples?.forEach(verify)
+   }else if(card==='aufgabenfamilien'){
+    if(level==='AB_III'){
+     const target=Number(x.prompt.match(/Summe (\d+)/)[1])
+     const expected=[]
+     for(let a=1;a<=9;a++)for(let b=a+1;b<=9;b++)if(a+b===target)expected.push([a,b,a,b])
+     assert.deepEqual(x.lines.map(line=>line.filter(s=>typeof s==='object').map(s=>Number(s.answer))),expected)
+    }else for(const line of x.lines){
+     const equation=line.map(s=>typeof s==='string'?s:s.answer).join(' ').split(' ')
+     const [a,op,b,,result]=equation
+     assert.equal(op==='+'?Number(a)+Number(b):a-b,Number(result))
+     assert(op==='+'?Number(result)>10:Number(a)>10)
+    }
+   }else{
+    for(const [j,row] of x.answers.entries()){
+     const [a,b,c,d,e,f]=row
+     assert(row.every(n=>Number.isInteger(n)&&n>=0&&n<=20))
+     assert.equal(a+b,d);assert.equal(b+c,e)
+     assert.equal(f,card==='zahlenmauern'?d+e:a+c)
+     assert(card==='zahlenmauern'?d<10&&e<10&&f>10:a<10&&b<10&&d>10)
+     const given=x.diagrams[j]||x.diagrams[0]
+     given.forEach((v,k)=>{if(v!==null)assert.equal(v,row[k])})
+    }
+    if(card==='zahlenmauern'&&level==='AB_III'){
+     const roof=x.answers[0][5]
+     const expected=[]
+     for(let a=0;a<9;a++)for(let b=0;b<9;b++)if(a+b+2===roof)expected.push(a)
+     assert.deepEqual(x.answers.map(row=>row[0]),expected)
+    }
+   }
+  }
+ }
+}
+console.log('PASS 288 planned carry items including complete families and walls')

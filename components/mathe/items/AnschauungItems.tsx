@@ -250,6 +250,8 @@ export function ShakeBoxSVG({
   graphicStyle = 'classic',
   isSolution = false,
   colorMode = 'color',
+  showTotal = true,
+  width = 98,
 }: {
   total: number
   leftCount: number
@@ -257,6 +259,8 @@ export function ShakeBoxSVG({
   graphicStyle?: TaskGraphicStyle
   isSolution?: boolean
   colorMode?: 'color' | 'bw'
+  showTotal?: boolean
+  width?: number
 }) {
   const isBw = colorMode === 'bw'
 
@@ -306,11 +310,11 @@ export function ShakeBoxSVG({
 
   return (
     <div className="flex flex-col items-center w-full">
-      <div className="mb-0.5 text-center font-bold text-xs font-mono text-slate-900 px-2 py-0 rounded-full bg-slate-100 border border-slate-300 leading-tight">
+      {showTotal && <div className="mb-0.5 text-center font-bold text-xs font-mono text-slate-900 px-2 py-0 rounded-full bg-slate-100 border border-slate-300 leading-tight">
         {total}
-      </div>
+      </div>}
 
-      <IllustratedObjectSVG family="shake" illustrated={graphicStyle === 'storybook'} colorMode={colorMode} width="98" height="42" viewBox="0 0 140 60" className="select-none flex-shrink-0">
+      <IllustratedObjectSVG family="shake" illustrated={graphicStyle === 'storybook'} colorMode={colorMode} width={width} height={width * 60 / 140} viewBox="0 0 140 60" className="select-none flex-shrink-0">
         <ArithmeticRect colorMode={colorMode} graphicStyle={graphicStyle}
           x="2"
           y="2"

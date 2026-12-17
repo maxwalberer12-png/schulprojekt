@@ -15,7 +15,7 @@ export function SiteFrame({children,context='learn',motion=true}: {children: Rea
       <details className="mobile-nav"><summary>Menü</summary><SiteNavigation mobile/></details>
     </header>
     <main id="inhalt" tabIndex={-1}>{children}</main>
-    {context==='learn'&&<section className="closing"><p className="eyebrow">VOM VORHABEN ZUM ARBEITSBLATT</p><h2>Dein nächstes Blatt<br/>beginnt hier.</h2><a className="button light" href={siteConfig.generatorPath}>Generator öffnen <span aria-hidden="true">↗</span></a><p>Bestehender Pilotzugang · Für die Grundschule</p></section>}
+    {context==='learn'&&<section className="closing"><p className="eyebrow">VOM VORHABEN ZUM ARBEITSBLATT</p><h2>Dein nächstes Blatt<br/>beginnt hier.</h2><a className="button light" href={siteConfig.generatorPath}>Generator öffnen <span aria-hidden="true">↗</span></a><p>Ohne Anmeldung ausprobieren · Drucken &amp; PDF mit Konto</p></section>}
     <footer className="site-footer"><div><a className="brand" href="/">Schul-Assistent</a><p>Material vorbereiten. Lernen begleiten.</p><p className="muted">Ein Projekt in der Pilotphase.</p></div><nav aria-label="Service"><a href="/hilfe">Hilfe</a><a href="/kontakt">Kontakt</a><SiteAccountLink/></nav><nav aria-label="Rechtliches"><a href="/impressum">Impressum · Entwurf</a><a href="/datenschutz">Datenschutz · Entwurf</a><a href="/nutzungsbedingungen">Nutzungsbedingungen · Entwurf</a></nav><p className="footer-note">Rechtliche Angaben werden vor einem öffentlichen Start vervollständigt. Keine Eingabe von Schülerdaten erforderlich.</p></footer>
   </div>
 }

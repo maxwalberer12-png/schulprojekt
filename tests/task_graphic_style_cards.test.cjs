@@ -1,8 +1,8 @@
 require('./task_graphic_style.test.cjs');
 const assert=require('node:assert/strict');
 const {supportsTaskGraphicStyle,taskGraphicStyleChoices}=require('../lib/taskGraphicStyle.ts');
-for(const type of ['rechenhaeuser','zahlenmauern','zahlenmauern_k3','rechendreiecke','schuettelboxen','zwanzigerfeld','Rechenhäuser','Schüttelboxen (Zahlzerlegung)']) assert(supportsTaskGraphicStyle(type),type);
-for(const type of ['zahlenstrahl','laengen_messen','achsensymmetrie','uhrzeit_zeichnen','kopfrechnen'])assert(!supportsTaskGraphicStyle(type),type);
+for(const type of ['rechenhaeuser','zahlenmauern','zahlenmauern_k3','rechendreiecke','schuettelboxen','zwanzigerfeld','Rechenhäuser','Schüttelboxen (Zahlzerlegung)','uhrzeit_zeichnen','kopfrechnen','geld_zaehlen','strichliste_ablesen','sachaufgaben','zahlenraetsel']) assert(supportsTaskGraphicStyle(type),type);
+for(const type of ['zahlenstrahl','laengen_messen','achsensymmetrie'])assert(!supportsTaskGraphicStyle(type),type);
 assert(taskGraphicStyleChoices('Rechenhäuser').some(s=>s.value==='illustrated'));
 assert(taskGraphicStyleChoices('rechendreiecke').some(s=>s.value==='illustrated'));
 const React=require('react'),{renderToStaticMarkup:render}=require('react-dom/server');

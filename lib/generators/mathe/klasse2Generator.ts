@@ -977,9 +977,9 @@ export function generateKoerpernetzeTask(count = 3): GeneratedTask {
   return {
     id: 3,
     type: 'koerpernetze',
-    title: 'Körpernetze & Ansichten',
+    title: 'Körperwissen: Netze und Eigenschaften',
     instruction:
-      'Beantworte die Fragen zu den Körpernetzen und Ansichten.',
+      'Beantworte die Fragen zu Netzen und Eigenschaften geometrischer Körper.',
     items,
     solutionItems,
   }

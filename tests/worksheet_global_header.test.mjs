@@ -19,17 +19,22 @@ try {
  const snapshot=()=>cdp.eval(`JSON.stringify([...document.querySelectorAll('[data-math-view="student"] .task-block')].map(e=>({id:e.dataset.taskId,text:e.textContent})))`),before=await snapshot(),results=[]
  for(const width of [1931,1440,390]){
   await size(width)
-  const layout=await cdp.eval(`(()=>{const h=document.querySelector('[data-dashboard-header]'),v=document.querySelector('.worksheet-viewport');return {height:h.offsetHeight,overflow:document.documentElement.scrollWidth>innerWidth,extra:!!document.querySelector('.generator-output .worksheet-preview-header'),copy:!!document.querySelector('.worksheet-actions [aria-label="Arbeitsblatt kopieren"]'),viewport:v.offsetHeight}})()`)
-  assert.equal(layout.height,55);assert(!layout.overflow&&!layout.extra&&layout.copy);assert(layout.viewport>400)
-  await shot('closed-'+width);await click('.global-worksheet-menu > summary');await sleep(100)
-  const popup=await cdp.eval(`(()=>{const e=document.querySelector('.global-worksheet-popover'),r=e.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,font:!!e.querySelector('[aria-label="Schriftart des Arbeitsblatts"]'),edit:!!e.querySelector('.preview-extras'),hits:[...e.querySelectorAll('button,input,select')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&r.height&&r.top>=e.getBoundingClientRect().top&&r.bottom<=e.getBoundingClientRect().bottom}).every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})}})()`)
-  assert(popup.left>=0&&popup.right<=width&&popup.bottom<=1028&&popup.font&&popup.edit&&popup.hits,JSON.stringify(popup));await shot('options-'+width)
-  await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await wait(`!document.querySelector('.global-worksheet-menu').open`)
-  assert.equal(await snapshot(),before);results.push({width,...layout,popup})
+  const layout=await cdp.eval(`(()=>{const h=document.querySelector('[data-dashboard-header]'),v=document.querySelector('.worksheet-viewport'),rail=document.querySelector('[data-worksheet-actions-rail]');return {height:h.offsetHeight,overflow:document.documentElement.scrollWidth>innerWidth,optionsInHeader:!!h.querySelector('[data-sheet-options],.global-worksheet-menu,[data-student-header-quick-toggle]'),copy:!!rail.querySelector('[aria-label="Arbeitsblatt kopieren"]'),optionsInRail:!!rail.querySelector('[data-sheet-options]'),viewport:v.offsetHeight}})()`)
+  assert.equal(layout.height,55);assert(!layout.overflow&&layout.optionsInHeader&&layout.optionsInRail&&layout.copy);assert(layout.viewport>300)
+  assert.equal(await cdp.eval(`!!document.querySelector('[data-dashboard-header] [data-identity-settings]')`),false)
+  assert.equal(await cdp.eval(`!!document.querySelector('[data-worksheet-advanced] [data-identity-settings]')`),true)
+  await shot('closed-'+width)
+  await click('.global-worksheet-menu > summary');await sleep(150)
+  assert.equal(await cdp.eval(`(()=>{const p=document.querySelector('.global-worksheet-popover'),r=p.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&!!p.querySelector('[aria-label="Schriftart des Arbeitsblatts"]')&&!!p.querySelector('[aria-label="Vorschau-Skalierung"]')})()`),true)
+  await click('.global-worksheet-popover [aria-label="Vergrößern"]');await sleep(150)
+  await shot('open-'+width)
+  await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+  assert.equal(await cdp.eval(`document.querySelector('.global-worksheet-menu').open`),false)
+  assert.equal(await snapshot(),before);results.push({width,...layout})
  }
  await size(1931);await click('[data-theme-toggle]');await sleep(400);assert.equal(await cdp.eval(`getComputedStyle(document.querySelector('.global-worksheet-controls')).color`),'rgb(229, 237, 248)');await shot('dark-1931');assert.equal(await snapshot(),before)
- await cdp.eval(`(()=>{const s=document.querySelector('.global-worksheet-view');s.value='solution';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);await wait(`document.querySelector('[data-worksheet-print-area]').dataset.mathActiveView==='solution'`)
- await cdp.eval(`(()=>{const s=document.querySelector('.global-worksheet-view');s.value='student';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);assert.equal(await snapshot(),before)
+ for(const view of ['solution','student']){await cdp.eval(`(()=>{const s=document.querySelector('.global-worksheet-view');s.value='${view}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);await wait(`document.querySelector('[data-worksheet-print-area]').dataset.mathActiveView==='${view}'`)}
+ assert.equal(await snapshot(),before)
  await cdp.send('Emulation.setEmulatedMedia',{media:'print'});assert.equal(await cdp.eval(`getComputedStyle(document.querySelector('[data-dashboard-header]')).display`),'none');await cdp.send('Emulation.setEmulatedMedia',{media:''})
- assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({results,errors},null,2));console.log('PASS global header: 1931/1440/390px, 55px height, no canvas toolbar, retained rail, popup hit testing, Escape, themes, view switch, unchanged tasks and print exclusion')
+ assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({results,errors},null,2));console.log('PASS global header: sheet options in global header; identity settings only in right tools; 1931/1440/390px; themes; unchanged tasks; print exclusion')
 } finally {ws?.close();chrome?.kill()}

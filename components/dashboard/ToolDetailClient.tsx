@@ -1,4 +1,5 @@
 'use client'
+import { requireWorksheetExportLogin } from '@/lib/worksheetExportAccess'
 import { BasicTablesControls } from './BasicTablesControls'
 import { isBasicTablesTopic, type BasicTablesSettings } from '@/lib/generators/mathe/basicTimesTables'
 import { applyTaskRowDensity, taskDensityValue, rowDensityChoices, rowDensityRestriction, rowDensityTypeKey } from '@/lib/taskRowDensity'
@@ -6,18 +7,21 @@ import { applyTaskGraphicSize, normalizeTaskGraphicSize, type TaskGraphicSize } 
 import { composeWorksheetDocument } from '@/lib/worksheetDocument'
 
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
+import { WorksheetHistoryProvider, WorksheetHistoryControls, useWorksheetHistory, useWorksheetHistoryParticipant } from '../WorksheetHistory'
+import { LocalWorksheetStorage } from '../LocalWorksheetStorage'
 import Link from 'next/link'
 import {
   ArrowLeft, Clock, Sparkles, FileText, Mail, BookOpen, Layers,
   TrendingUp, ClipboardList, ClipboardCheck, CalendarDays, Target,
   LayoutGrid, BookMarked, Search, FileSignature, Stamp, ChevronDown,
   Info, Wand2, Copy, Check, Square, RotateCcw, AlertCircle, ShieldCheck,
-  Printer, Layout, Sliders, Image as ImageIcon, RefreshCw
+  Printer, Layout, Sliders
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Tool, ToolInputField, GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import { updateWorksheet } from '@/lib/worksheetUpdate'
+import { mathTaskDemandLevel, readMathTaskDemandPlans, type MathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
 import { generateMixedMathWorksheet, mathTopicIdentity, primeMathTopicCache, upsertMathTopicSelection, type MathTopicSelection, type MathTopicCache } from '@/lib/mathTopicWorksheet'
 import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } from '@/lib/curriculum/mathe/mathDemand'
 import { getCategoryMeta } from '@/config/tools.config'
@@ -34,9 +38,12 @@ import { generateHsuArbeitsblatt, resolveHsuTopic } from '@/lib/generators/sachu
 import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
 import { BlankWorksheet, GeneratorWorkspaceStyles } from '@/components/GeneratorWorkspace'
 import ArbeitsblattPreview from '@/components/ArbeitsblattPreview'
+import type { WorksheetIdentityFields } from '@/components/WorksheetStudentHeader'
 import type { LehrplanEintrag } from '@/lib/curriculum/mathe/lehrplanplus_mathe'
 import { MATHE_KEY_TO_LABEL, MATHE_LABEL_TO_KEY } from '@/lib/curriculum/mathe/mathTaskLabels'
 import { MATH_UI_TOPICS } from '@/lib/curriculum/mathe/mathUiTopics'
+import { mathTopicModule } from '@/lib/curriculum/mathe/mathTaskRegistry'
+import { resolveMathTopicRoute } from '@/lib/curriculum/mathe/mathTopicRoutes'
 import { resolveLehrplanStandard } from '@/lib/curriculum/mathe/resolver'
 import {
   generateUniversalMathArbeitsblatt,
@@ -412,10 +419,11 @@ export default function ToolDetailClient({ tool }: ToolDetailClientProps) {
 }
 
 export function WorksheetEditor({ tool }: ToolDetailClientProps) {
-  return <WorksheetGraphicStyleProvider><StyledWorksheetEditor tool={tool} /></WorksheetGraphicStyleProvider>
+  return <WorksheetHistoryProvider><WorksheetGraphicStyleProvider><StyledWorksheetEditor tool={tool} /></WorksheetGraphicStyleProvider></WorksheetHistoryProvider>
 }
 
 function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
+  const undoHistory = useWorksheetHistory()
   const fieldIdFor = (id: string) => id
   const isWorksheet = tool.id === 'aufgaben-differenziert' || tool.category === 'differenzierung'
 
@@ -465,7 +473,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   const worksheetCache = useRef({ context: '', tasks: new Map<string, GeneratedTask>() })
   const [illustrationUrl, setIllustrationUrl] = useState<string | null>(null)
   const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false)
-  const [illustrationError, setIllustrationError] = useState<string | null>(null)
+  const [_illustrationError, setIllustrationError] = useState<string | null>(null)
   const illustrationRequestRef = useRef<AbortController | null>(null)
   const illustrationVersionRef = useRef(0)
   useEffect(() => {
@@ -620,8 +628,11 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
   const subjectCfg = getSubjectConfig(currentFach)
   const topicCfg = isMath ? getTopicConfig(normGrade, formValues.thema) : null
-  const demandTaskType = topicCfg?.availableTaskTypes?.find(type => MATH_DEMAND_TASK_LABELS[type])
-  const demandBlockLabel = demandTaskType ? MATH_DEMAND_TASK_LABELS[demandTaskType] : undefined
+  const moduleId = topicCfg && resolveMathTopicRoute(normGrade, formValues.thema)?.id
+  const demandCard = moduleId ? mathTopicModule(moduleId)?.cards.find(card =>
+    card.blockLabel && topicCfg?.availableTaskTypes?.includes(card.type)) : undefined
+  const demandTaskType = demandCard?.type ?? topicCfg?.availableTaskTypes?.find(type => MATH_DEMAND_TASK_LABELS[type])
+  const demandBlockLabel = demandCard?.blockLabel ?? (demandTaskType ? MATH_DEMAND_TASK_LABELS[demandTaskType] : undefined)
   const topicChips = topicCfg?.availableTaskTypes && topicCfg.availableTaskTypes.length > 0
     ? topicCfg.availableTaskTypes.map((k) => MATHE_KEY_TO_LABEL[k] || k)
     : GRADE_TASK_TYPES[normGrade]
@@ -675,12 +686,22 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     setOutput(raw => { try { const doc = JSON.parse(raw); return JSON.stringify({ ...doc, tasks: doc.tasks.map((task: GeneratedTask) => (task.type === key && (!task.sourceTopicId || task.sourceTopicId === mathTopicIdentity(currentMathSelection).id)) ? applyTaskRowDensity(task, settings[key]) : task) }) } catch { return raw } })
   }
   const basicTables: BasicTablesSettings = JSON.parse(formValues.basic_tables || '{"rows":[],"factorMax":9,"order":"mixed"}')
+  const taskDemandPlans = readMathTaskDemandPlans(formValues.task_demand_plans)
+  const changeTaskDemandPlan = (type: string, plan?: MathTaskDemandLevel[]) => {
+    setFormValues(prev => {
+      const next = readMathTaskDemandPlans(prev.task_demand_plans)
+      if (plan) next[type] = plan
+      else delete next[type]
+      return { ...prev, task_demand_plans: JSON.stringify(next) }
+    })
+    if (plan) setTaskCounts(prev => ({ ...prev, [MATHE_KEY_TO_LABEL[type] || type]: plan.length }))
+  }
   const basicTopic = isMath && isBasicTablesTopic(formValues.thema || '')
   const basicTopicHistory = useRef(new Map<string, MathTopicSelection>())
   const changeBasicTables = (next: Partial<BasicTablesSettings>) => setFormValues(prev => ({ ...prev, basic_tables: JSON.stringify({ ...basicTables, ...next }) }))
   const currentMathSelection: MathTopicSelection = {
     grade: normGrade, thema: formValues.thema, houseFloors, basicTables, selectedTaskTypes: [...subjectActiveTypes], taskCounts: { ...taskCounts }, taskRowDensities: { ...taskRowDensities }, taskGraphicSizes: { ...taskGraphicSizes },
-    tasksPerLevel: Number.parseInt(formValues.anzahl_aufgaben || '3', 10),
+    tasksPerLevel: Number.parseInt(formValues.anzahl_aufgaben || '3', 10), taskDemandPlans,
     demandMode: parseMathDemandMode(formValues.math_demand_mode), wallRows: Number(formValues.wall_rows || 3),
   }
   const mathTopicsForGeneration = isMath && savedMathTopics.length
@@ -689,7 +710,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     setTaskCounts(selection.taskCounts || {})
     setFormValues(prev => ({ ...prev, basic_tables: JSON.stringify(selection.basicTables || { rows: [], factorMax: 9, order: 'mixed' }), task_row_densities: JSON.stringify(selection.taskRowDensities || {}), task_graphic_sizes: JSON.stringify(selection.taskGraphicSizes || {}), thema: mathTopicIdentity(selection).title,
       aufgabentypen: (selection.selectedTaskTypes || []).map(type => MATHE_KEY_TO_LABEL[type] || type).join(', '),
-      math_demand_mode: selection.demandMode || 'mixed', wall_rows: String(selection.wallRows || 3), house_floors: String(selection.houseFloors ?? 'auto'),
+      math_demand_mode: selection.demandMode || 'mixed', task_demand_plans: JSON.stringify(selection.taskDemandPlans || {}), wall_rows: String(selection.wallRows || 3), house_floors: String(selection.houseFloors ?? 'auto'),
     }))
   }
   const addMathTopic = () => {
@@ -707,6 +728,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   }
 
   // ── Generierungs-Status (Kein Dauer-Rerendering von Zufallszahlen) ──
+  const [identityFields, setIdentityFields] = useState<WorksheetIdentityFields>({
+    name: { visible: false, text: '' }, klasse: { visible: false, text: '' }, datum: { visible: false, text: '' },
+  })
   const [hasGenerated, setHasGenerated] = useState<boolean>(false)
   const [lastGeneratedChips, setLastGeneratedChips] = useState<string[] | null>(null)
 
@@ -910,6 +934,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
           basic_tables: JSON.stringify({ rows: [], factorMax: 9, order: 'mixed' }),
           task_row_densities: '{}',
           task_graphic_sizes: '{}',
+          task_demand_plans: '{}',
           house_floors: 'auto',
           aufgabentypen: '',
         }))
@@ -1287,8 +1312,14 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   // ── Generierung (Strikter Button-Trigger) ─────────────────────────
   const handleGenerate = async (restart = false, live = false) => {
     if (live && !(isWorksheet && (isMath || isDeutsch || isHsu || isLocalEnglishPuzzle))) return
-    if (live && !isFormValid) { setOutput(''); setHasGenerated(false); return }
-    if (!isFormValid || isGenerating) return
+    // The active topic is only an editing context; an empty new topic must
+    // not invalidate the other topics already present in the document.
+    const readyMathTopics = isMath && savedMathTopics.length
+      ? mathTopicsForGeneration.filter(selection => selection.selectedTaskTypes?.length && (!isBasicTablesTopic(selection.thema) || selection.basicTables?.rows.length))
+      : []
+    const canPublishMixedTopics = live && readyMathTopics.length > 0
+    if (live && !isFormValid && !canPublishMixedTopics) { setOutput(''); setHasGenerated(false); return }
+    if ((!isFormValid && !canPublishMixedTopics) || isGenerating) return
 
 
     const context = JSON.stringify([formValues.fach, formValues.klasse, formValues.thema, formValues.math_demand_mode, formValues.wall_rows, formValues.basic_tables])
@@ -1334,7 +1365,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     if (isMath && isWorksheet) {
       if (savedMathTopics.length) {
         try {
-          const generated = generateMixedMathWorksheet(mathTopicsForGeneration, mixedMathCache.current, restart)
+          const generated = generateMixedMathWorksheet(readyMathTopics, mixedMathCache.current, restart)
           setOutput(JSON.stringify(generated, null, 2))
           setHasGenerated(true)
         } catch (error) {
@@ -1353,6 +1384,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
         wallRows: Number(formValues.wall_rows || 3),
         houseFloors,
         demandMode: parseMathDemandMode(formValues.math_demand_mode),
+        taskDemandPlans,
       })
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -1502,7 +1534,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   const liveGenerateRef = useRef(handleGenerate)
   liveGenerateRef.current = handleGenerate
   useEffect(() => {
-    if (switchingDocumentPage.current) { switchingDocumentPage.current = false; previousLiveSettings.current = liveSettings; return }
+    if (undoHistory?.history.restoring || switchingDocumentPage.current) { switchingDocumentPage.current = false; previousLiveSettings.current = liveSettings; return }
     if (previousLiveSettings.current === liveSettings) return
     previousLiveSettings.current = liveSettings
     if (!isWorksheet) return
@@ -1516,6 +1548,29 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     cache: typeof worksheetCache.current; version: number; chips: typeof lastGeneratedChips;
   }
   const pageDrafts = useRef<Record<string, PageDraft>>({})
+  useWorksheetHistoryParticipant('document', {
+    formValues, taskCounts, savedMathTopics, output, documentPageIds, activeDocumentPage,
+    documentTitle, worksheetVersion, identityFields, hasGenerated, lastGeneratedChips,
+    drafts: pageDrafts.current, mixedCache: mixedMathCache.current, cache: worksheetCache.current,
+    basicHistory: basicTopicHistory.current, nextPage: nextDocumentPage.current,
+  }, saved => {
+    abortControllerRef.current?.abort()
+    illustrationRequestRef.current?.abort()
+    setIsGenerating(false); setIsGeneratingImage(false); setErrorMessage(null)
+    switchingDocumentPage.current = false
+    pageDrafts.current = saved.drafts
+    mixedMathCache.current = saved.mixedCache
+    worksheetCache.current = saved.cache
+    basicTopicHistory.current = saved.basicHistory
+    nextDocumentPage.current = saved.nextPage
+    setFormValues(saved.formValues); setTaskCounts(saved.taskCounts)
+    setSavedMathTopics(saved.savedMathTopics); setOutput(saved.output)
+    setDocumentPageIds(saved.documentPageIds); setActiveDocumentPage(saved.activeDocumentPage)
+    setDocumentTitle(saved.documentTitle); setWorksheetVersion(saved.worksheetVersion)
+    setIdentityFields(saved.identityFields); setHasGenerated(saved.hasGenerated)
+    setLastGeneratedChips(saved.lastGeneratedChips)
+  }, isWorksheet)
+
   const saveCurrentPage = () => {
     pageDrafts.current[activeDocumentPage] = { raw: output, form: formValues, counts: taskCounts,
       topics: isMath && savedMathTopics.length ? mathTopicsForGeneration : savedMathTopics, mixedCache: mixedMathCache.current, cache: worksheetCache.current,
@@ -1563,9 +1618,25 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       const doc: GeneratedWorksheet = { titel: documentTitle || JSON.parse(original.raw).titel, tasks }
       const labels = tasks.map(task => MATHE_KEY_TO_LABEL[task.type || ''] || DEUTSCH_KEY_TO_LABEL_MAP[task.type || ''] || task.title)
       const counts = Object.fromEntries(tasks.map((task, i) => [labels[i], task.items.length]))
+      const plansForTasks = (blocks: GeneratedTask[]) => {
+        const merged: Record<string, MathTaskDemandLevel[]> = {}
+        for (const task of blocks) {
+          const levels = task.items.map(mathTaskDemandLevel).filter((level): level is MathTaskDemandLevel => Boolean(level))
+          if (task.type && levels.length) merged[task.type] = [...(merged[task.type] || []), ...levels]
+        }
+        return merged
+      }
+      const countsForTasks = (blocks: GeneratedTask[]) => {
+        const merged: Record<string, number> = {}
+        for (const task of blocks) {
+          const key = task.type || ''
+          if (key) merged[key] = (merged[key] || 0) + task.items.length
+        }
+        return merged
+      }
       const topics = original.topics.flatMap(selection => {
         const matching = tasks.filter(task => task.sourceTopicId === mathTopicIdentity(selection).id)
-        return matching.length ? [{ ...selection, selectedTaskTypes: matching.map(task => task.type || ''), taskCounts: Object.fromEntries(matching.map(task => [task.type || '', task.items.length])) }] : []
+        return matching.length ? [{ ...selection, selectedTaskTypes: Array.from(new Set(matching.map(task => task.type || ''))), taskDemandPlans: plansForTasks(matching), taskCounts: countsForTasks(matching) }] : []
       })
       const mixedCache: MathTopicCache = new Map()
       topics.forEach(topic => primeMathTopicCache(topic, doc, mixedCache))
@@ -1574,7 +1645,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       const activeTopic = topics[0]
       const activeLabels = activeTopic ? (activeTopic.selectedTaskTypes || []).map(type => MATHE_KEY_TO_LABEL[type] || type) : labels
       pageDrafts.current[id] = { ...original, raw: JSON.stringify(doc), form: { ...original.form,
-        ...(activeTopic ? { thema: mathTopicIdentity(activeTopic).title, basic_tables: JSON.stringify(activeTopic.basicTables || { rows: [], factorMax: 9, order: 'mixed' }), task_row_densities: JSON.stringify(activeTopic.taskRowDensities || {}), task_graphic_sizes: JSON.stringify(activeTopic.taskGraphicSizes || {}), house_floors: String(activeTopic.houseFloors ?? 'auto') } : {}), aufgabentypen: activeLabels.join(', ') },
+        ...(activeTopic ? { thema: mathTopicIdentity(activeTopic).title, basic_tables: JSON.stringify(activeTopic.basicTables || { rows: [], factorMax: 9, order: 'mixed' }), task_row_densities: JSON.stringify(activeTopic.taskRowDensities || {}), task_graphic_sizes: JSON.stringify(activeTopic.taskGraphicSizes || {}), house_floors: String(activeTopic.houseFloors ?? 'auto') } : {}), task_demand_plans: JSON.stringify(activeTopic?.taskDemandPlans || plansForTasks(tasks)), aufgabentypen: activeLabels.join(', ') },
         counts: activeTopic?.taskCounts || counts, topics, mixedCache, cache, chips: activeLabels }
     })
     setDocumentPageIds(ids)
@@ -1627,6 +1698,18 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       else { pageDrafts.current[owner].raw = raw; setDocumentPageIds(ids => [...ids]) }
     } catch { /* Unstructured streamed text has no editable structured tasks. */ }
   }
+  const editDocumentInlineText = (key: string, value: string) => {
+    try {
+      const owner = key.split(':')[0] || activeDocumentPage
+      const rawSource = owner === activeDocumentPage ? output : pageDrafts.current[owner]?.raw || output
+      const source = JSON.parse(rawSource || '{}') as GeneratedWorksheet
+      if (!Array.isArray(source.tasks)) return
+      source.inlineTextOverrides = { ...(source.inlineTextOverrides || {}), [key]: value }
+      const raw = JSON.stringify(source)
+      if (owner === activeDocumentPage || !pageDrafts.current[owner]) setOutput(raw)
+      else { pageDrafts.current[owner].raw = raw; setDocumentPageIds(ids => [...ids]) }
+    } catch { /* Unstructured streamed text has no editable structured tasks. */ }
+  }
 
   const handleCopy = async () => {
     if (!documentOutput) return
@@ -1640,7 +1723,8 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   }
 
   // ── Drucken ───────────────────────────────────────────────────────
-  const handlePrint = () => {
+  const handlePrint = async () => {
+    if (!await requireWorksheetExportLogin()) return
     window.print()
   }
 
@@ -1912,7 +1996,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     {basicTopic && <BasicTablesControls settings={basicTables} onChange={changeBasicTables} division={/Division|divide/.test(formValues.thema)} />}
                     {isMath ? (
                       <TaskTypeCards houseFloors={houseFloors} onHouseFloors={value => handleChange('house_floors', value)} densities={taskRowDensities} onDensity={changeTaskDensity} graphicSizes={taskGraphicSizes} onGraphicSize={changeTaskGraphicSize} grade={normGrade} topic={formValues.thema || ''} types={availableTaskTypes} activeTypes={subjectActiveTypes} counts={taskCounts}
-                        maximum={taskCountMaximum} onToggle={handleToggleTaskType} onAdjust={handleUpdateTaskCount}
+                        maximum={taskCountMaximum} onToggle={handleToggleTaskType} onAdjust={handleUpdateTaskCount} demandPlans={taskDemandPlans} onDemandPlan={changeTaskDemandPlan}
                         onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))} />
                     ) : <div className="flex flex-wrap gap-1.5">
                       {availableTaskTypes.map((type) => {
@@ -2025,352 +2109,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
                   <p className="text-[11px] text-gray-500">Dieses Blatt wird unabhängig bearbeitet. Bei vielen Aufgaben entstehen automatisch Fortsetzungsseiten.</p>
 
-                  {/* ── ERWEITERTE EINSTELLUNGEN (ACCORDIONS) ───────── */}
-                  <div className="pt-4 mt-2 border-t border-gray-100 space-y-3">
-                    {/* Accordion 1: Differenzierung, Kontext & Layout */}
-                    <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
-                      <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">
-                        <div className="flex items-center gap-2">
-                          <Sliders className="w-4 h-4 text-blue-600" />
-                          <span>Differenzierung & erweiterte Einstellungen</span>
-                        </div>
-                        <ChevronDown className="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" />
-                      </summary>
-                      <div className="p-3.5 pt-0 border-t border-gray-100 space-y-4 text-xs mt-3">
-                        {/* Thematischer Kontext */}
-                        <div>
-                          <label htmlFor={fieldIdFor('kontext')} className="block font-medium text-gray-700 mb-1">
-                            Thematischer Kontext (optional):
-                          </label>
-                          <input
-                            id={fieldIdFor('kontext')} data-field-id="kontext"
-                            type="text"
-                            disabled={isGenerating}
-                            value={formValues.kontext ?? ''}
-                            onChange={(e) => handleChange('kontext', e.target.value)}
-                            placeholder="z.B. Schulkiosk, Bauernhof, Fußball – macht die Aufgaben lebensnaher"
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-50 disabled:text-gray-400"
-                          />
-                        </div>
 
-                        {/* Differenzierungs-Modus / Anforderungsbereich */}
-                        {isMath ? (
-                          <div className="space-y-2">
-                            <p className="text-gray-600 leading-relaxed">Anforderungsbereiche beschreiben die Denkaufgabe, unabhängig von Schwierigkeit und Hilfen.</p>
-                            {demandBlockLabel ? (
-                              <>
-                                <label htmlFor={fieldIdFor('math-demand-mode')} className="block font-medium text-gray-700">
-                                  Anforderungsbereich für „{demandBlockLabel}“
-                                </label>
-                                <select
-                                  id={fieldIdFor('math-demand-mode')} data-field-id="math-demand-mode"
-                                  value={formValues.math_demand_mode || 'mixed'}
-                                  onChange={event => handleChange('math_demand_mode', event.target.value)}
-                                  className="w-full rounded-lg border border-gray-300 bg-white p-2 text-xs"
-                                >
-                                  {MATH_DEMAND_OPTIONS.map(option => (
-                                    <option key={option.value} value={option.value}>{option.label}</option>
-                                  ))}
-                                </select>
-                                <p className="text-gray-500 text-[11px]">
-                                  Aktiviere dazu den Aufgabenblock „{demandBlockLabel}“. Gemischt enthält ab 3 Aufgaben alle drei Bereiche; bei 1 oder 2 Aufgaben AB I bzw. AB I und II.
-                                </p>
-                              </>
-                            ) : (
-                              <p className="text-gray-500">Für dieses Thema ist noch kein eigener Untersuchungsblock mit AB-Auswahl verfügbar.</p>
-                            )}
-                          </div>
-                        ) : (
-                          <div>
-                            <label className="block font-medium text-gray-700 mb-1.5">
-                              Differenzierungs-Modus:
-                            </label>
-                            <div className="space-y-1.5">
-                              {[
-                                'Alle Niveaustufen auf einem Blatt (Stern-System)',
-                                '3 separate Blätter (Basis / Standard / Experte)',
-                              ].map((opt) => {
-                                const isSelected = formValues.diff_modus === opt
-                                return (
-                                  <button
-                                    key={opt}
-                                    type="button"
-                                    onClick={() => handleChange('diff_modus', opt)}
-                                    className={`
-                                      w-full py-2 px-3 rounded-lg border text-left font-medium transition-all
-                                      ${
-                                        isSelected
-                                          ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs'
-                                          : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
-                                      }
-                                    `}
-                                  >
-                                    {opt}
-                                  </button>
-                                )
-                              })}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Steine in der untersten Reihe bei Zahlenmauern */}
-                        {isMath && subjectActiveTypes.some(type => /zahlenmauer/i.test(type)) && topicCfg && (
-                          <div>
-                            <label className="block font-medium text-gray-700 mb-1" htmlFor={fieldIdFor('wall-rows')}>
-                              Steine in der untersten Reihe (Zahlenmauern)
-                            </label>
-                            <select
-                              id={fieldIdFor('wall-rows')} data-field-id="wall-rows"
-                              className="w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-xs"
-                              value={Math.min(Number(formValues.wall_rows || 3), maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry))}
-                              onChange={event => handleChange('wall_rows', event.target.value)}
-                            >
-                              {Array.from({ length: maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry) - 2 }, (_, i) => (
-                                <option key={i + 3} value={i + 3}>{i + 3} Steine</option>
-                              ))}
-                            </select>
-                          </div>
-                        )}
-
-                        {/* Zusatzoptionen (Fachabhängige Checkboxen) */}
-                        <div className="space-y-2 pt-2 border-t border-gray-100">
-                          {(formValues.fach || 'Deutsch') === 'Mathematik' ? (
-                            <label className="flex items-center gap-2 cursor-pointer select-none">
-                              <input
-                                type="checkbox"
-                                checked={formValues.show_rechenkaestchen !== 'false'}
-                                onChange={(e) =>
-                                  handleChange(
-                                    'show_rechenkaestchen',
-                                    e.target.checked ? 'true' : 'false'
-                                  )
-                                }
-                                className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                              />
-                              <span className="text-gray-700 font-medium">
-                                Kariertes Rechenkästchen-Feld anzeigen
-                              </span>
-                            </label>
-                          ) : isDeutsch && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4) ? (
-                            <>
-                              <label className="flex items-center gap-2 cursor-pointer select-none">
-                                <input
-                                  type="checkbox"
-                                  checked={formValues.silbenschrift_aktiv !== 'false'}
-                                  onChange={(e) =>
-                                    handleChange(
-                                      'silbenschrift_aktiv',
-                                      e.target.checked ? 'true' : 'false'
-                                    )
-                                  }
-                                  className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                                />
-                                <span className="text-gray-700 font-medium">
-                                  Zweifarbige Silbenschrift (Blau/Rot)
-                                </span>
-                              </label>
-                              <label className="flex items-center gap-2 cursor-pointer select-none">
-                                <input
-                                  type="checkbox"
-                                  checked={formValues.use_lineatur !== 'false'}
-                                  onChange={(e) =>
-                                    handleChange(
-                                      'use_lineatur',
-                                      e.target.checked ? 'true' : 'false'
-                                    )
-                                  }
-                                  className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                                />
-                                <span className="text-gray-700 font-medium">
-                                  {normGrade === 4
-                                    ? 'Schreiblinien: Lineatur 4. Klasse (einzeilig)'
-                                    : normGrade === 3
-                                    ? 'Schreiblinien: Lineatur 3. Klasse (zweizeilig)'
-                                    : normGrade === 2
-                                    ? 'Schreiblinien: Lineatur 2. Klasse (dreizeilig mit Grundlinie)'
-                                    : 'Schreiblinien: Lineatur 1. Klasse (mit Häuschen)'}
-                                </span>
-                              </label>
-                            </>
-                          ) : (
-                            <label className="flex items-center gap-2 cursor-pointer select-none">
-                              <input
-                                type="checkbox"
-                                checked={formValues.show_wortspeicher !== 'false'}
-                                onChange={(e) =>
-                                  handleChange(
-                                    'show_wortspeicher',
-                                    e.target.checked ? 'true' : 'false'
-                                  )
-                                }
-                                className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                              />
-                              <span className="text-gray-700 font-medium">
-                                Wortspeicher-Box oben anzeigen
-                              </span>
-                            </label>
-                          )}
-
-                          <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <input
-                              type="checkbox"
-                              checked={formValues.show_loesung !== 'false'}
-                              onChange={(e) =>
-                                handleChange('show_loesung', e.target.checked ? 'true' : 'false')
-                              }
-                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                            />
-                            <span className="text-gray-700 font-medium">
-                              Separates Lösungsblatt am Ende anhängen
-                            </span>
-                          </label>
-
-                          <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <input
-                              type="checkbox"
-                              checked={formValues.show_notenraster === 'true'}
-                              onChange={(e) =>
-                                handleChange('show_notenraster', e.target.checked ? 'true' : 'false')
-                              }
-                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                            />
-                            <span className="text-gray-700 font-medium">
-                              Punkte-/Notenraster oben rechts (___ / 20 P. Note: ___)
-                            </span>
-                          </label>
-                        </div>
-                      </div>
-                    </details>
-
-                    {/* Accordion 2: Illustration & Bild */}
-                    <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
-                      <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">
-                        <div className="flex items-center gap-2">
-                          <ImageIcon className="w-4 h-4 text-blue-600" />
-                          <span>Illustration & Bild</span>
-                        </div>
-                        <ChevronDown className="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" />
-                      </summary>
-                      <div className="p-3.5 pt-0 border-t border-gray-100 space-y-3 text-xs mt-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-gray-700 font-medium">Deckblatt- / Begleit-Illustration</span>
-                          <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <input
-                              type="checkbox"
-                              checked={formValues.show_illustration !== 'false'}
-                              onChange={(e) => {
-                                const isChecked = e.target.checked
-                                handleChange('show_illustration', isChecked ? 'true' : 'false')
-                                if (isChecked && !illustrationUrl && !isGeneratingImage) {
-                                  generateIllustration()
-                                }
-                              }}
-                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
-                            />
-                            <span className="text-xs font-medium text-gray-700">Bild aktivieren</span>
-                          </label>
-                        </div>
-
-                        {illustrationError && (
-                          <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">
-                            {illustrationError}
-                          </p>
-                        )}
-
-                        {formValues.show_illustration !== 'false' && (
-                          <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3 text-xs">
-                            {/* 1. Motiv / Prompt */}
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Eigenes Bild-Motiv:
-                              </label>
-                              <input
-                                type="text"
-                                value={formValues.bild_motiv || ''}
-                                onChange={(e) => handleChange('bild_motiv', e.target.value)}
-                                placeholder='z. B. "Freundlicher Bleistift", "Eule mit Buch", "Hund im Garten"'
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white placeholder:text-gray-400"
-                              />
-                              <p className="mt-1 text-[11px] text-gray-400">
-                                Default: Wird automatisch aus dem Thema abgeleitet.
-                              </p>
-                            </div>
-
-                            {/* 2. Stil-Auswahl (Chips) */}
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                                Stil-Auswahl:
-                              </label>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                {[
-                                  { id: 'vektor', label: 'Schulbuch-Zeichnung (vektorisiert)' },
-                                  { id: 'sketch', label: 'Klassische Strichzeichnung (Schwarz-Weiß)' },
-                                ].map((styleOpt) => {
-                                  const isSelected =
-                                    (formValues.bild_stil || 'vektor') === styleOpt.id
-                                  return (
-                                    <button
-                                      key={styleOpt.id}
-                                      type="button"
-                                      onClick={() => handleChange('bild_stil', styleOpt.id)}
-                                      className={`
-                                        py-1.5 px-2.5 rounded-lg border text-left font-medium transition-all text-[11px]
-                                        ${
-                                          isSelected
-                                            ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs font-semibold'
-                                            : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
-                                        }
-                                      `}
-                                    >
-                                      {isSelected ? '✓ ' : ''}{styleOpt.label}
-                                    </button>
-                                  )
-                                })}
-                              </div>
-                            </div>
-
-                            {/* 3. Bild-Position (Dropdown) */}
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Bild-Position:
-                              </label>
-                              <div className="relative">
-                                <select
-                                  value={formValues.illustration_position || 'header'}
-                                  onChange={(e) => handleChange('illustration_position', e.target.value)}
-                                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none cursor-pointer pr-8"
-                                >
-                                  <option value="header">Header (oben rechts)</option>
-                                  <option value="task1">Neben Aufgabe 1</option>
-                                  <option value="betweenTask1And2">Zwischen Aufgabe 1 und 2</option>
-                                  <option value="bottom">Fußbereich</option>
-                                </select>
-                                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
-                              </div>
-                            </div>
-
-                            {/* Button: Bild neu generieren */}
-                            <div className="pt-1 flex items-center justify-between">
-                              <button
-                                type="button"
-                                onClick={() => generateIllustration()}
-                                disabled={isGeneratingImage}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors disabled:opacity-50"
-                              >
-                                <RefreshCw
-                                  className={`w-3.5 h-3.5 ${isGeneratingImage ? 'animate-spin' : ''}`}
-                                />
-                                <span>{isGeneratingImage ? 'Generiere Bild...' : 'Bild generieren'}</span>
-                              </button>
-                              {illustrationUrl && (
-                                <span className="text-[11px] text-green-600 font-medium">✓ Bild bereit</span>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </details>
-                  </div>
                 </>
               ) : (
                 tool.inputs
@@ -2649,6 +2388,8 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     printAreaId={fieldIdFor('arbeitsblatt-print-area')}
                     onCopy={handleCopy}
                     copied={copied}
+                    identityFields={identityFields}
+                    onIdentityFieldsChange={setIdentityFields}
                     onStudentHeaderChange={show => setFormValues(prev => ({ ...prev, show_student_header: String(show) }))}
                     worksheetVersion={worksheetVersion}
                     rawContent={documentOutput}
@@ -2657,6 +2398,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     onDocumentLayout={receiveDocumentLayout}
                     onDocumentTitleChange={setDocumentTitle}
                     onTaskTextChange={editDocumentTaskText}
+                    onInlineTextOverrideChange={editDocumentInlineText}
                     customizationSource="shared-document"
                     toolName={tool.name}
                     formValues={formValues}
@@ -2723,6 +2465,224 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
           </div>
         </div>
 
+        {isWorksheet && <aside data-worksheet-advanced className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
+                    <WorksheetHistoryControls />
+                    <LocalWorksheetStorage />
+                    <div id="worksheet-tools-slot" />
+                    <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
+                      <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">
+                        <div className="flex items-center gap-2">
+                          <Sliders className="w-4 h-4 text-blue-600" />
+                          <span>Differenzierung & erweiterte Einstellungen</span>
+                        </div>
+                        <ChevronDown className="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="p-3.5 pt-0 border-t border-gray-100 space-y-4 text-xs mt-3">
+                        {/* Thematischer Kontext */}
+                        <div>
+                          <label htmlFor={fieldIdFor('kontext')} className="block font-medium text-gray-700 mb-1">
+                            Thematischer Kontext (optional):
+                          </label>
+                          <input
+                            id={fieldIdFor('kontext')} data-field-id="kontext"
+                            type="text"
+                            disabled={isGenerating}
+                            value={formValues.kontext ?? ''}
+                            onChange={(e) => handleChange('kontext', e.target.value)}
+                            placeholder="z.B. Schulkiosk, Bauernhof, Fußball – macht die Aufgaben lebensnaher"
+                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-50 disabled:text-gray-400"
+                          />
+                        </div>
+
+                        {/* Differenzierungs-Modus / Anforderungsbereich */}
+                        {isMath ? (
+                          <div className="space-y-2">
+                            <p className="text-gray-600 leading-relaxed">Anforderungsbereiche beschreiben die Denkaufgabe, unabhängig von Schwierigkeit und Hilfen.</p>
+                            {demandBlockLabel && (!demandCard?.legacyOnly || subjectActiveTypes.includes(demandCard.label)) ? (
+                              <>
+                                <label htmlFor={fieldIdFor('math-demand-mode')} className="block font-medium text-gray-700">
+                                  Anforderungsbereich für „{demandBlockLabel}“
+                                </label>
+                                <select
+                                  id={fieldIdFor('math-demand-mode')} data-field-id="math-demand-mode"
+                                  value={formValues.math_demand_mode || 'mixed'}
+                                  onChange={event => handleChange('math_demand_mode', event.target.value)}
+                                  className="w-full rounded-lg border border-gray-300 bg-white p-2 text-xs"
+                                >
+                                  {MATH_DEMAND_OPTIONS.map(option => (
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                  ))}
+                                </select>
+                                <p className="text-gray-500 text-[11px]">
+                                  Aktiviere dazu den Aufgabenblock „{demandBlockLabel}“. Gemischt enthält ab 3 Aufgaben alle drei Bereiche; bei 1 oder 2 Aufgaben AB I bzw. AB I und II.
+                                </p>
+                              </>
+                            ) : (
+                              <p className="text-gray-500">Für dieses Thema ist noch kein eigener Untersuchungsblock mit AB-Auswahl verfügbar.</p>
+                            )}
+                          </div>
+                        ) : (
+                          <div>
+                            <label className="block font-medium text-gray-700 mb-1.5">
+                              Differenzierungs-Modus:
+                            </label>
+                            <div className="space-y-1.5">
+                              {[
+                                'Alle Niveaustufen auf einem Blatt (Stern-System)',
+                                '3 separate Blätter (Basis / Standard / Experte)',
+                              ].map((opt) => {
+                                const isSelected = formValues.diff_modus === opt
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    onClick={() => handleChange('diff_modus', opt)}
+                                    className={`
+                                      w-full py-2 px-3 rounded-lg border text-left font-medium transition-all
+                                      ${
+                                        isSelected
+                                          ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-2xs'
+                                          : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                                      }
+                                    `}
+                                  >
+                                    {opt}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Steine in der untersten Reihe bei Zahlenmauern */}
+                        {isMath && subjectActiveTypes.some(type => /zahlenmauer/i.test(type)) && topicCfg && (
+                          <div>
+                            <label className="block font-medium text-gray-700 mb-1" htmlFor={fieldIdFor('wall-rows')}>
+                              Steine in der untersten Reihe (Zahlenmauern)
+                            </label>
+                            <select
+                              id={fieldIdFor('wall-rows')} data-field-id="wall-rows"
+                              className="w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-xs"
+                              value={Math.min(Number(formValues.wall_rows || 3), maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry))}
+                              onChange={event => handleChange('wall_rows', event.target.value)}
+                            >
+                              {Array.from({ length: maxZahlenmauerRows(topicCfg.maxNumber, topicCfg.allowCarry) - 2 }, (_, i) => (
+                                <option key={i + 3} value={i + 3}>{i + 3} Steine</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+
+                        {/* Zusatzoptionen (Fachabhängige Checkboxen) */}
+                        <div className="space-y-2 pt-2 border-t border-gray-100">
+                          {(formValues.fach || 'Deutsch') === 'Mathematik' ? (
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={formValues.show_rechenkaestchen !== 'false'}
+                                onChange={(e) =>
+                                  handleChange(
+                                    'show_rechenkaestchen',
+                                    e.target.checked ? 'true' : 'false'
+                                  )
+                                }
+                                className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                              />
+                              <span className="text-gray-700 font-medium">
+                                Kariertes Rechenkästchen-Feld anzeigen
+                              </span>
+                            </label>
+                          ) : isDeutsch && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4) ? (
+                            <>
+                              <label className="flex items-center gap-2 cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={formValues.silbenschrift_aktiv !== 'false'}
+                                  onChange={(e) =>
+                                    handleChange(
+                                      'silbenschrift_aktiv',
+                                      e.target.checked ? 'true' : 'false'
+                                    )
+                                  }
+                                  className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                                />
+                                <span className="text-gray-700 font-medium">
+                                  Zweifarbige Silbenschrift (Blau/Rot)
+                                </span>
+                              </label>
+                              <label className="flex items-center gap-2 cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={formValues.use_lineatur !== 'false'}
+                                  onChange={(e) =>
+                                    handleChange(
+                                      'use_lineatur',
+                                      e.target.checked ? 'true' : 'false'
+                                    )
+                                  }
+                                  className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                                />
+                                <span className="text-gray-700 font-medium">
+                                  {normGrade === 4
+                                    ? 'Schreiblinien: Lineatur 4. Klasse (einzeilig)'
+                                    : normGrade === 3
+                                    ? 'Schreiblinien: Lineatur 3. Klasse (zweizeilig)'
+                                    : normGrade === 2
+                                    ? 'Schreiblinien: Lineatur 2. Klasse (dreizeilig mit Grundlinie)'
+                                    : 'Schreiblinien: Lineatur 1. Klasse (mit Häuschen)'}
+                                </span>
+                              </label>
+                            </>
+                          ) : (
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={formValues.show_wortspeicher !== 'false'}
+                                onChange={(e) =>
+                                  handleChange(
+                                    'show_wortspeicher',
+                                    e.target.checked ? 'true' : 'false'
+                                  )
+                                }
+                                className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                              />
+                              <span className="text-gray-700 font-medium">
+                                Wortspeicher-Box oben anzeigen
+                              </span>
+                            </label>
+                          )}
+
+                          <label className="flex items-center gap-2 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={formValues.show_loesung !== 'false'}
+                              onChange={(e) =>
+                                handleChange('show_loesung', e.target.checked ? 'true' : 'false')
+                              }
+                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                            />
+                            <span className="text-gray-700 font-medium">
+                              Separates Lösungsblatt am Ende anhängen
+                            </span>
+                          </label>
+
+                          <label className="flex items-center gap-2 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={formValues.show_notenraster === 'true'}
+                              onChange={(e) =>
+                                handleChange('show_notenraster', e.target.checked ? 'true' : 'false')
+                              }
+                              className="w-4 h-4 text-blue-600 rounded focus:ring-0 cursor-pointer"
+                            />
+                            <span className="text-gray-700 font-medium">
+                              Punkte-/Notenraster oben rechts (___ / 20 P. Note: ___)
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    </details>
+        </aside>}
       </div>
       {isWorksheet && <footer data-page-footer className="worksheet-page-footer no-print" aria-label="Seiten des Arbeitsblatts">
         <nav aria-label="Seite bearbeiten">

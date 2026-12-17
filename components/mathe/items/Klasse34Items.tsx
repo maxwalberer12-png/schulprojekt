@@ -3677,7 +3677,9 @@ export function FlaecheUmfangCard({
   data,
   isSolution = false,
   colorMode = 'color',
+  part = 'both',
 }: {
+  part?: 'both' | 'area' | 'perimeter'
   data: FlaecheUmfangItemData
   isSolution?: boolean
   colorMode?: 'color' | 'bw'
@@ -3741,7 +3743,7 @@ export function FlaecheUmfangCard({
         </svg>
 
         <div className="space-y-2.5 text-sm font-mono">
-          <div className="flex items-center gap-2 flex-wrap">
+          {part !== 'area' && <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-gray-800 min-w-[70px]">Umfang:</span>
             {isSolution ? (
               <span className={isBw ? 'font-bold text-black' : 'font-bold text-emerald-700'}>
@@ -3756,8 +3758,8 @@ export function FlaecheUmfangCard({
                 <span className="text-gray-400 text-xs">{isQuadrat ? '(4 · a)' : '(2 · a + 2 · b)'}</span>
               </div>
             )}
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
+          </div>}
+          {part !== 'perimeter' && <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-gray-800 min-w-[70px]">Fläche:</span>
             {isSolution ? (
               <span className={isBw ? 'font-bold text-black' : 'font-bold text-emerald-700'}>
@@ -3772,7 +3774,7 @@ export function FlaecheUmfangCard({
                 <span className="text-gray-400 text-xs">{isQuadrat ? '(a · a)' : '(a · b)'}</span>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       </div>
     </div>

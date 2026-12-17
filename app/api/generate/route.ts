@@ -1,7 +1,7 @@
 import { streamText } from 'ai'
 import { mistral } from '@ai-sdk/mistral'
 import { createClient } from '@/lib/supabase/server'
-import { filterPromptFields, buildPrompt } from '@/lib/pii-filter'
+import { applyPiiFilter, filterPromptFields, buildPrompt } from '@/lib/pii-filter'
 import { getToolById } from '@/config/tools.config'
 import { getCurriculumGuidelines, parseGradeNumber } from '@/lib/curriculum/lehrplanplus'
 import {
@@ -793,9 +793,10 @@ export async function POST(req: Request) {
     const supabase = createClient()
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser()
 
-    if (!user) {
+    if (authError || !user) {
       return new Response(
         JSON.stringify({ error: 'Nicht autorisiert. Bitte erneut anmelden.' }),
         { status: 401, headers: { 'Content-Type': 'application/json' } }
@@ -1187,16 +1188,18 @@ export async function POST(req: Request) {
         'ANTWORTFORMAT:\n' +
         'Liefere AUSSCHLIESSLICH das valide JSON-Objekt zurück. Kein vorangestellter oder nachfolgender Fließtext, kein Markdown-Codeblock.'
 
+      const safeThema = applyPiiFilter(thema || 'Rechnen').filtered
+      const safeKontext = kontext ? applyPiiFilter(kontext).filtered : ''
       prompt =
         `Erstelle das Arbeitsblatt als valides JSON-Objekt für folgende Einstellungen:\n` +
         `Fach: ${fach || 'Mathematik'}\n` +
         `Jahrgangsstufe: ${klasse || '1. Klasse'}\n` +
-        `Thema: ${thema || 'Rechnen'}\n` +
-        (kontext ? `Kontext: ${kontext}\n` : '') +
+        `Thema: ${safeThema}\n` +
+        (safeKontext ? `Kontext: ${safeKontext}\n` : '') +
         `Ausgewählte Aufgabentypen (${taskCount}): ${taskTypesListStr}\n` +
         `Aufgaben pro Niveau: EXAKT ${tasksPerLevel} Teilaufgaben pro Aufgabenblock (${exampleLetters})\n\n` +
         `WICHTIG:\n` +
-        `- Das Thema "${thema || 'Rechnen'}" MUSS in ALLEN ${taskCount} Aufgabenblöcken primär umgesetzt werden!\n` +
+        `- Das Thema "${safeThema}" MUSS in ALLEN ${taskCount} Aufgabenblöcken primär umgesetzt werden!\n` +
         `- Erstelle EXAKT ${taskCount} Aufgabenblöcke im tasks-Array des JSON-Objekts, passend zu den ausgewählten Typen: ${taskTypesListStr}.\n` +
         `- JEDER generierte Aufgabenblock MUSS EXAKT ${tasksPerLevel} durchnummerierte Teilaufgaben (${exampleLetters}) im items-Array enthalten. Nicht mehr und nicht weniger!\n` +
         `- Halte dich strikt an den bayerischen LehrplanPLUS für ${klasse}: ${curriculumRules}.\n` +
@@ -1206,6 +1209,17 @@ export async function POST(req: Request) {
     }
 
     const provider = process.env.AI_PROVIDER ?? 'local'
+    const llmDisabled = process.env.ALLOW_LLM_GENERATION === 'false'
+    const localOllamaUnavailableOnline = provider === 'local' && process.env.VERCEL === '1'
+    if (llmDisabled || localOllamaUnavailableOnline) {
+      return new Response(
+        JSON.stringify({
+          error:
+            'Die KI-Textgenerierung ist im Online-Pilotbetrieb derzeit nicht aktiviert. Die lokalen Arbeitsblatt-Generatoren stehen dir vollständig zur Verfügung.',
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      )
+    }
     const sheetMaxNumber = /bis\s*10\b/i.test(thema) ? 10 : 20
 
     // ── FALL A: Lokaler Modus via Ollama (qwen2.5:14b) ─────────

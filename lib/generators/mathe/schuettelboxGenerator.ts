@@ -7,6 +7,8 @@ import { DEFAULT_MATH_GENERATOR_MAX_TASK_COUNT } from '@/lib/mathTaskCountPolicy
  */
 
 import { GeneratedTask } from '@/types/tools'
+import type { MathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
+import { generateDecompositionInvestigation, type DecompositionInvestigation } from './zerlegungAnforderungsbereiche'
 
 export interface SchuettelboxItemData {
   prefix: string
@@ -19,6 +21,30 @@ export interface GenerateSchuettelboxOptions {
   thema?: string
   maxNumber?: number
   count?: number // 4 bis 6
+}
+
+export function generateSchuettelboxDemandTask(options: GenerateSchuettelboxOptions, levels: MathTaskDemandLevel[]): GeneratedTask {
+  const task = generateSchuettelboxTask({ ...options, count: levels.length })
+  const routine = task.items as SchuettelboxItemData[]
+  const items = routine.map((item, index) => {
+    const plannedDemandLevel = levels[index]
+    if (plannedDemandLevel === 'AB_I') return { ...item, plannedDemandLevel }
+    const investigation = generateDecompositionInvestigation(1, plannedDemandLevel)
+    const data = (investigation.items as DecompositionInvestigation[])[0]
+    if (plannedDemandLevel === 'AB_III') {
+      const start = levels.slice(0, index).filter(level => level === 'AB_III').length % 2 ? Math.floor(data.total / 2) + 1 : 0
+      const pairs = Array.from({ length: data.total - start + 1 }, (_, i) => `${start + i} + ${data.total - start - i} = ${data.total}`)
+      task.solutionItems![index] = `${pairs.join('; ')}. Links stehen alle Zahlen von ${start} bis ${data.total} genau einmal. Rechts steht jeweils die fehlende Menge. Andere vollständige Reihenfolgen mit einer passenden Zeichnung oder Erklärung gelten auch.`
+      return { ...data, prefix: item.prefix, plannedDemandLevel, leftMustBeLarger: start > 0 }
+    } else {
+      task.solutionItems![index] = investigation.solutionItems![0]
+    }
+    return { ...data, prefix: item.prefix, plannedDemandLevel }
+  })
+  const instruction = levels.includes('AB_I')
+    ? 'Wie viele Kugeln sind in der verdeckten Kammer? Trage die fehlende Zahl ein. Bei den Denkaufgaben darfst du Plättchen verwenden.'
+    : 'Bei den Denkaufgaben darfst du Plättchen verwenden.'
+  return { ...task, instruction, items }
 }
 
 function shuffleArray<T>(arr: T[]): T[] {

@@ -82,7 +82,7 @@ try {
 } finally { Math.random = original }
 assert.equal(variants.size, 7); assert.deepEqual([...totals].sort((a,b) => a-b), [600, 700, 800, 900, 1000])
 const config = getTopicConfig(3, topic)
-assert.deepEqual(config.defaultTaskTypes, ['halbschriftlich_k3', 'kopfrechnen_k3', 'zahlenmauern_k3'])
+assert.deepEqual(config.defaultTaskTypes, ['halbschriftlich_addition_k3', 'halbschriftlich_subtraktion_k3', 'kopfrechnen_k3'])
 const selected = [type, 'kopfrechnen_k3']
 assert.deepEqual(gen({ grade: 3, thema: topic, selectedTaskTypes: selected, tasksPerLevel: 3 }).tasks.map(t => t.type), selected)
 for (const [grade, thema] of [[2, 'k2_zr100_orientierung'], [3, 'k3_zr1000_orientierung'], [4, 'k4_zr1m_schriftlich_add_sub']]) assert.throws(() => gen({ grade, thema, selectedTaskTypes: [type] }), /nur für Klasse 3/)

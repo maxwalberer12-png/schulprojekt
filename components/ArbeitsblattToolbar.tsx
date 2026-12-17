@@ -1,9 +1,8 @@
 'use client'
-import { Printer, BookOpen, RefreshCw, Image as ImageIcon, CheckCircle2, FileText, FileCheck, AlertCircle, ZoomIn, ZoomOut } from 'lucide-react'
-import type { ImagePosition } from './ArbeitsblattPreviewTypes'
+import { Printer, BookOpen, FileText, FileCheck, ZoomIn, ZoomOut } from 'lucide-react'
 import type { useArbeitsblattPreview } from './useArbeitsblattPreview'
 
-export function ArbeitsblattToolbar({ fontControlId, showStudentHeader = true, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady = true, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
+export function ArbeitsblattToolbar({ fontControlId, worksheetFont, changeWorksheetFont, fontReady = true, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
  return (<div className="worksheet-toolbar no-print bg-white px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -34,11 +33,7 @@ export function ArbeitsblattToolbar({ fontControlId, showStudentHeader = true, c
           {!fontReady && <p role="status" className="text-xs text-gray-600">{fontError || 'Schrift wird geladen …'}</p>}
         </div>
 
-        <label className="flex w-full items-center gap-2 text-xs text-gray-700 cursor-pointer">
-          <input type="checkbox" data-student-header-toggle aria-label="Name, Klasse und Datum anzeigen"
-            checked={showStudentHeader} onChange={event => changeStudentHeader?.(event.target.checked)} />
-          <span>Name · Klasse · Datum anzeigen</span>
-        </label>
+
 
         {/* ── UMSCHALTER: [ 📝 Schülerblatt | 🔑 Lösungsblatt ] ── */}
         <div
@@ -186,42 +181,6 @@ export function ArbeitsblattToolbar({ fontControlId, showStudentHeader = true, c
         </div>
 
         <div className="flex items-center flex-wrap gap-2">
-          {/* Bild-Position Dropdown-Steuerung */}
-          {(activeImageUrl || isGeneratingImage) && (
-            <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1 text-xs">
-              <span className="text-gray-500 font-medium flex items-center gap-1">
-                <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
-                <span>Bild:</span>
-              </span>
-              <select
-                value={imagePosition}
-                onChange={(e) => handleSetPosition(e.target.value as ImagePosition)}
-                className="bg-white border border-gray-300 rounded px-2 py-0.5 text-xs text-gray-800 font-medium cursor-pointer focus:ring-1 focus:ring-blue-500 outline-none"
-              >
-                <option value="header">Header (oben rechts)</option>
-                <option value="task1">Neben Aufgabe 1</option>
-                <option value="betweenTask1And2">Zwischen Aufgabe 1 & 2</option>
-                <option value="bottom">Fußbereich</option>
-                <option value="hidden">Ausblenden</option>
-              </select>
-              {onRegenerateIllustration && (
-                <button
-                  type="button"
-                  onClick={onRegenerateIllustration}
-                  disabled={isGeneratingImage}
-                  title="Schulbuch-Illustration neu generieren"
-                  className="p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-white transition-colors disabled:opacity-50"
-                >
-                  <RefreshCw
-                    className={`w-3.5 h-3.5 ${
-                      isGeneratingImage ? 'animate-spin text-blue-600' : ''
-                    }`}
-                  />
-                </button>
-              )}
-            </div>
-          )}
-
           {/* Option: Beide Blätter zusammen drucken */}
           <label
             title="Schüler- und Lösungsblatt zusammen drucken"
@@ -258,4 +217,30 @@ export function ArbeitsblattToolbar({ fontControlId, showStudentHeader = true, c
         </div>
       </div>
  )
+}
+
+export function WorksheetIdentitySettings({ identityFields, changeIdentityField, changeStudentHeader }: ReturnType<typeof useArbeitsblattPreview>) {
+  return (
+        <fieldset className="w-full space-y-2" data-identity-settings>
+          <legend className="text-xs font-semibold text-gray-700">Name, Klasse und Datum</legend>
+          {(['name', 'klasse', 'datum'] as const).map(key => {
+            const label = { name: 'Name', klasse: 'Klasse', datum: 'Datum' }[key]
+            const field = identityFields[key]
+            return <div key={key} className="space-y-1">
+              <label className="flex items-center gap-2 text-xs text-gray-700">
+                <input type="checkbox" data-identity-visible={key} aria-label={`${label} anzeigen`} checked={field.visible}
+                  onChange={event => changeIdentityField(key, { visible: event.target.checked })} />
+                {label} anzeigen
+              </label>
+              <input type="text" data-identity-text={key} aria-label={`${label} auf dem Arbeitsblatt`} maxLength={80}
+                value={field.text} onChange={event => changeIdentityField(key, { text: event.target.value })}
+                placeholder="Leer = Schreiblinie" className="w-full min-w-0 rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900" />
+            </div>
+          })}
+          <label className="flex items-center gap-2 text-xs text-gray-700">
+            <input type="checkbox" data-student-header-toggle aria-label="Name, Klasse und Datum anzeigen"
+              checked={Object.values(identityFields).every(field => field.visible)} onChange={event => changeStudentHeader?.(event.target.checked)} />Alle anzeigen
+          </label>
+        </fieldset>
+  )
 }

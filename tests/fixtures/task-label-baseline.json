@@ -1,0 +1,380 @@
+{
+  "zahlenfolgen": {
+    "id": 1,
+    "type": "zahlenfolgen",
+    "title": "Zahlenfolgen & Zahlen ordnen",
+    "instruction": "Setze die Zahlenfolgen fort. Achte auf die Rechenregel.",
+    "items": [
+      "a) 12, 14, 16 , ___ , ___ , ___ (Regel: +2)",
+      "b) 12, 15, 18 , ___ , ___ , ___ (Regel: +3)",
+      "c) 12, 16, 20 , ___ , ___ , ___ (Regel: +4)",
+      "d) 30, 35, 40 , ___ , ___ , ___ (Regel: +5)",
+      "e) 30, 40, 50 , ___ , ___ , ___ (Regel: +10)",
+      "f) 80, 70, 60 , ___ , ___ , ___ (Regel: -10)"
+    ],
+    "solutionItems": [
+      "a) 12, 14, 16 , 18 , 20 , 22 (Regel: +2)",
+      "b) 12, 15, 18 , 21 , 24 , 27 (Regel: +3)",
+      "c) 12, 16, 20 , 24 , 28 , 32 (Regel: +4)",
+      "d) 30, 35, 40 , 45 , 50 , 55 (Regel: +5)",
+      "e) 30, 40, 50 , 60 , 70 , 80 (Regel: +10)",
+      "f) 80, 70, 60 , 50 , 40 , 30 (Regel: -10)"
+    ]
+  },
+  "zahlenmauern_k3": {
+    "id": 1,
+    "type": "zahlenmauern_k3",
+    "title": "Zahlenmauern (ZR 1.000)",
+    "instruction": "Rechne die Zahlenmauern von unten nach oben aus. Zwei nebeneinander liegende Steine ergeben zusammen den Stein darüber.",
+    "items": [
+      {
+        "rows": 3,
+        "layers": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "missing": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 2,
+            "col": 0
+          }
+        ],
+        "solutions": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "prefix": "a)"
+      },
+      {
+        "rows": 3,
+        "layers": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "missing": [
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 0
+          }
+        ],
+        "solutions": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "prefix": "b)"
+      },
+      {
+        "rows": 3,
+        "layers": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "missing": [
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 0
+          }
+        ],
+        "solutions": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "prefix": "c)"
+      },
+      {
+        "rows": 3,
+        "layers": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "missing": [
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 0
+          }
+        ],
+        "solutions": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "prefix": "d)"
+      },
+      {
+        "rows": 3,
+        "layers": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "missing": [
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 0
+          }
+        ],
+        "solutions": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "prefix": "e)"
+      },
+      {
+        "rows": 3,
+        "layers": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "missing": [
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 0
+          }
+        ],
+        "solutions": [
+          [
+            167,
+            167,
+            167
+          ],
+          [
+            334,
+            334
+          ],
+          [
+            668
+          ]
+        ],
+        "prefix": "f)"
+      }
+    ],
+    "solutionItems": [
+      "a) Deckstein = 668 | Mitte = [334, 334] | Basis = [167, 167, 167]",
+      "b) Deckstein = 668 | Mitte = [334, 334] | Basis = [167, 167, 167]",
+      "c) Deckstein = 668 | Mitte = [334, 334] | Basis = [167, 167, 167]",
+      "d) Deckstein = 668 | Mitte = [334, 334] | Basis = [167, 167, 167]",
+      "e) Deckstein = 668 | Mitte = [334, 334] | Basis = [167, 167, 167]",
+      "f) Deckstein = 668 | Mitte = [334, 334] | Basis = [167, 167, 167]"
+    ]
+  },
+  "wochentage": {
+    "id": 1,
+    "type": "wochentage",
+    "title": "Die Wochentage",
+    "instruction": "Welche Tage fehlen? Schreibe sie auf.",
+    "items": [
+      {
+        "prefix": "a)",
+        "givenType": "heute",
+        "givenDay": "Donnerstag",
+        "gestern": "Mittwoch",
+        "heute": "Donnerstag",
+        "morgen": "Freitag"
+      },
+      {
+        "prefix": "b)",
+        "givenType": "gestern",
+        "givenDay": "Mittwoch",
+        "gestern": "Mittwoch",
+        "heute": "Donnerstag",
+        "morgen": "Freitag"
+      },
+      {
+        "prefix": "c)",
+        "givenType": "morgen",
+        "givenDay": "Freitag",
+        "gestern": "Mittwoch",
+        "heute": "Donnerstag",
+        "morgen": "Freitag"
+      },
+      {
+        "prefix": "d)",
+        "givenType": "heute",
+        "givenDay": "Donnerstag",
+        "gestern": "Mittwoch",
+        "heute": "Donnerstag",
+        "morgen": "Freitag"
+      },
+      {
+        "prefix": "e)",
+        "givenType": "gestern",
+        "givenDay": "Mittwoch",
+        "gestern": "Mittwoch",
+        "heute": "Donnerstag",
+        "morgen": "Freitag"
+      },
+      {
+        "prefix": "f)",
+        "givenType": "morgen",
+        "givenDay": "Freitag",
+        "gestern": "Mittwoch",
+        "heute": "Donnerstag",
+        "morgen": "Freitag"
+      }
+    ],
+    "solutionItems": [
+      "a) Gestern: Mittwoch | Heute: Donnerstag | Morgen: Freitag",
+      "b) Gestern: Mittwoch | Heute: Donnerstag | Morgen: Freitag",
+      "c) Gestern: Mittwoch | Heute: Donnerstag | Morgen: Freitag",
+      "d) Gestern: Mittwoch | Heute: Donnerstag | Morgen: Freitag",
+      "e) Gestern: Mittwoch | Heute: Donnerstag | Morgen: Freitag",
+      "f) Gestern: Mittwoch | Heute: Donnerstag | Morgen: Freitag"
+    ]
+  }
+}

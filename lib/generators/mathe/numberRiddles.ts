@@ -68,3 +68,58 @@ export function generateNumberRiddles(count: number, mode: MathDemandMode, grade
   }
   return {id:1,type:NUMBER_RIDDLES,title:`Zahlenrätsel · Klasse ${grade} · ${mode==='mixed'?'AB I–III gemischt':mode.replace('_',' ')}`,instruction:`Rechne und prüfe genau. Zahlenraum: 0 bis ${fmt(max)}. Nutze die freien Flächen für deine Schritte und Begründungen.`,items,solutionItems:items.map(item=>item.solution)}
 }
+
+type RiddleLevel = Exclude<MathDemandMode,'mixed'>
+export function generateFirstGradePuzzlePlan(type: 'zahlenraetsel' | 'kopfrechnen', levels: RiddleLevel[], max: number): GeneratedTask {
+  const mental = type === 'kopfrechnen'
+  const field = (answer: number) => ({answer:String(answer),width:44,height:36})
+  const offset = rand(0,max-1)
+  const counters = { AB_I:0, AB_II:0, AB_III:0 }
+  const items = levels.map((level,i)=>{
+    const slot = counters[level]++
+    const prefix = String.fromCharCode(97+i)+')'
+    const common = {prefix,level,plannedDemandLevel:level,puzzlePlan:true,space:0}
+    const target = 1+(offset+slot)%max
+    if(level==='AB_III'){
+      if(mental){
+        const sum = max-((offset+slot)%4)
+        const pairs = Array.from({length:Math.floor(sum/2)+1},(_,x)=>[x,sum-x])
+        return {...common,variant:'pairs',prompt:`Finde alle Plusaufgaben mit dem Ergebnis ${sum}. Auch 0 zählt. Schreibe die kleinere Zahl zuerst. Gleiche Zahlen sind erlaubt. Warum fehlt keine Aufgabe?`,
+          lines:pairs.map(([a,b])=>[field(a),'+',field(b),'= '+sum]),space:64,
+          solution:`Die erste Zahl geht von 0 bis ${Math.floor(sum/2)}. Danach würden sich die Paare nur umdrehen.`}
+      }
+      const step = target===max ? -1 : 1
+      return {...common,variant:'own',prompt:`Meine Zahl ist ${target}. Erfinde zwei Tipps. Nur diese Zahl soll passen. Zeichne oder schreibe. Lass ein anderes Kind raten. Warum passt nur eine Zahl?`,
+        lines:[],space:144,solution:`Beispiel: Meine Zahl ist ${target%2?'ungerade':'gerade'}. Sie ist der ${step===1?'Vorgänger':'Nachfolger'} von ${target+step}. Nur ${target} passt. Andere eindeutige Tipps gelten auch.`}
+    }
+    const subtract = (slot+offset)%2===1
+    const a = 1+((offset+Math.floor(slot/2))%(max-1))
+    const b = rand(1,max-a)
+    const start = subtract ? a+b : a
+    const middle = subtract ? a : a+b
+    const sign = subtract ? '−' : '+'
+    const inverse = level==='AB_II'
+    if(mental){
+      return {...common,variant:inverse?'missing':'calculate',
+        prompt:inverse?'Welche Zahl fehlt? Prüfe mit der Umkehraufgabe.':'',
+        lines:inverse?[[field(start),sign+' '+b+' = '+middle],[String(middle),subtract?'+':'−',String(b),'=',field(start)]]:[[start+' '+sign+' '+b+' =',field(middle)]],
+        solution:`${start} ${sign} ${b} = ${middle}`}
+    }
+    if(inverse && slot%2===1){
+      const other = target===max ? target-1 : target+1
+      const low = Math.min(target,other)
+      return {...common,variant:'choose',prompt:`Welche Zahl ist ${target%2?'ungerade':'gerade'}? Kreise ein. Zeichne Zweierpaare.`,
+        lines:[[low+'     oder     '+(low+1)]],space:88,
+        solution:`${target} passt. ${Math.floor(target/2)} Paare, ${target%2?'ein Punkt bleibt übrig':'kein Punkt bleibt übrig'}.`}
+    }
+    const c = rand(1,subtract?max-middle:middle)
+    const end = subtract?middle+c:middle-c
+    const second = subtract?'+':'−'
+    return {...common,variant:inverse?'backwards':'chain',prompt:inverse?'Welche Zahl stand am Anfang? Rechne zurück.':'',
+      lines:[[inverse?field(start):String(start),'→ '+sign+' '+b+' →',field(middle),'→ '+second+' '+c+' →',inverse?String(end):field(end)]],
+      solution:`${start} ${sign} ${b} = ${middle}, ${middle} ${second} ${c} = ${end}`}
+  })
+  return {id:1,type,title:(mental?'Kopfrechnen':'Zahlenrätsel')+' bis '+max,
+    instruction:mental?'Ergänze die fehlenden Zahlen.':`Folge den Pfeilen. Beispiel: 3 → + 2 → 5 → − 1 → 4`,
+    items,solutionItems:items.map(x=>x.solution)}
+}

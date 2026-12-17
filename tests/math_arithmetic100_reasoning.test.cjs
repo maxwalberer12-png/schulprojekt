@@ -46,6 +46,6 @@ try {
 } finally { Math.random = original }
 assert.equal(variants.size, 7)
 const config = getTopicConfig(2, topic)
-assert.deepEqual(config.defaultTaskTypes, ['halbschriftlich', 'kopfrechnen_k2', 'zahlenmauern'])
+assert.deepEqual(config.defaultTaskTypes, ['halbschriftlich_addition_k2', 'halbschriftlich_subtraktion_k2', 'kopfrechnen_k2'])
 assert.throws(() => gen({ grade: 1, thema: 'k1_geld', selectedTaskTypes: [type] }), /nur für Klasse 2/)
 console.log(`PASS arithmetic100 AB: ${checked} items, 7 variants; independent arithmetic, addition/subtraction strategies, error evidence, complete pairs and general compensation`)

@@ -279,7 +279,7 @@ export interface RechenhausData {
   floors: Array<{
     left: number
     right: number
-    missing: 'left' | 'right'
+    missing: 'left' | 'right' | 'both' | 'none'
   }>
   prefix?: string
   systematic?: boolean
@@ -457,8 +457,8 @@ export function RechenhausItem({ data, isSolution = false, graphicStyle = 'class
         {/* Die einzelnen Stockwerke */}
         {floors.map((floor, fIdx) => {
           const y = 5 + roofHeight + fIdx * floorHeight
-          const isLeftMissing = floor.missing === 'left'
-          const isRightMissing = floor.missing === 'right'
+          const isLeftMissing = floor.missing === 'left' || floor.missing === 'both'
+          const isRightMissing = floor.missing === 'right' || floor.missing === 'both'
 
           const showLeftAnswer = isSolution && isLeftMissing
           const showLeftEmpty = !isSolution && isLeftMissing

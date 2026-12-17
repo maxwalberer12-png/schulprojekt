@@ -1,4 +1,6 @@
 'use client'
+import { SEPARATED_MATH_TASKS } from '@/lib/separatedMathTasks'
+import { SeparatedMathBlock } from './SeparatedMathBlock'
 import { BasicTablesBlock } from './BasicTablesBlock'
 import { renderLocalLanguageTask } from '../englisch/LocalLanguageTaskDispatcher'
 import { isLocalLanguageType } from '../../lib/generators/englisch/localTaskContract'
@@ -21,6 +23,22 @@ import { PlusMinusInvestigationBlock } from '@/components/mathe/PlusMinusInvesti
 import { NumberLine20Block, OrientationInvestigationBlock } from '@/components/mathe/OrientationInvestigation'
 import { NoCarryInvestigationBlock } from '@/components/mathe/NoCarryInvestigation'
 import { MathReasoningBlock } from '@/components/mathe/MathReasoningBlock'
+import { GeometryFormsPlanBlock } from '@/components/mathe/GeometryFormsPlanBlock'
+import { GeometrySpacePlanBlock } from '@/components/mathe/GeometrySpacePlanBlock'
+import { MoneyPlanBlock } from '@/components/mathe/MoneyPlanBlock'
+import { TimePlanBlock } from '@/components/mathe/TimePlanBlock'
+import { TallyPlanBlock } from '@/components/mathe/TallyPlanBlock'
+import { Zr100OrientationPlanBlock } from '@/components/mathe/Zr100OrientationPlanBlock'
+import { Zr100SequencesComparePlanBlock } from '@/components/mathe/Zr100SequencesComparePlanBlock'
+import { K2ArithmeticPlanBlock } from '@/components/mathe/K2ArithmeticPlanBlock'
+import { K2MeasurePlanBlock } from '@/components/mathe/K2MeasurePlanBlock'
+import { K3BatchAPlanBlock } from '@/components/mathe/K3BatchAPlanBlock'
+import { K3BatchBPlanBlock } from '@/components/mathe/K3BatchBPlanBlock'
+import { K3BatchCPlanBlock } from '@/components/mathe/K3BatchCPlanBlock'
+import { K3BatchDPlanBlock } from '@/components/mathe/K3BatchDPlanBlock'
+import { K4BatchAPlanBlock } from '@/components/mathe/K4BatchAPlanBlock'
+import { K4BatchBPlanBlock } from '@/components/mathe/K4BatchBPlanBlock'
+import { K2GeometryDataStoryPlanBlock } from '@/components/mathe/K2GeometryDataStoryPlanBlock'
 import { WuerfelnetzItemData, FahrplanItemData } from '@/lib/generators/mathe/klasse3Generator'
 import { AnlauteSection } from '@/components/deutsch/AnlauteSection'
 import { SilbenboegenSection } from '@/components/deutsch/SilbenboegenSection'
@@ -65,11 +83,17 @@ import { FuturZeitstufen4Section } from '@/components/deutsch/klasse4/FuturZeits
 import { AdjektiveSteigern4Section } from '@/components/deutsch/klasse4/AdjektiveSteigern4Section'
 import { PronomenPraepositionen4Section } from '@/components/deutsch/klasse4/PronomenPraepositionen4Section'
 import { Lesetext4KlasseSection } from '@/components/deutsch/klasse4/Lesetext4KlasseSection'
-import { rowDensityChoices } from '@/lib/taskRowDensity'
+import { rowDensityChoices, rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { supportsTaskGraphicSize } from '@/lib/taskGraphicSize'
 import { SizedArithmeticGraphics } from './SizedArithmeticGraphics'
 import { decorateTaskGraphics } from './StyledInstructionalGraphics'
-import { supportsTaskGraphicStyle } from '@/lib/taskGraphicStyle'
+import { SchuettelboxDemandBlock } from './SchuettelboxDemandBlock'
+import { isDecompositionDemandType, isRelationDemandType, mathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
+import { RelationPlanBlock } from './RelationPlanBlock'
+import { DecompositionPlanBlock } from './DecompositionPlanBlock'
+import { isCoreArithmeticGraphicStyleType } from '@/lib/taskGraphicStyle'
+import { isGrade1IllustratedTaskType } from '@/lib/mathe/grade1IllustrationCatalog'
+import { IllustratedTaskSection } from './IllustratedTaskFrame'
 import type { ComponentType } from 'react'
 import type { DeutschRenderOptions } from '@/components/ArbeitsblattPreviewTypes'
 import { renderWorksheetItem, renderSolutionItem } from "./items/WorksheetItemRenderers"
@@ -4322,6 +4346,110 @@ const deutschSections: Record<string, ComponentType<{
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  const rendered = renderMathTaskContent(task, colorMode, isSolution, deutschOptions)
+  const key = rowDensityTypeKey(task.type || '')
+  if (isGrade1IllustratedTaskType(key)) {
+    const firstItem = task.items?.[0] as { prompt?: string; text?: string; storySentence1?: string } | string | undefined
+    const sampleText =
+      typeof firstItem === 'string'
+        ? firstItem
+        : typeof firstItem?.storySentence1 === 'string'
+        ? firstItem.storySentence1
+        : typeof firstItem?.prompt === 'string'
+        ? firstItem.prompt
+        : typeof firstItem?.text === 'string'
+        ? firstItem.text
+        : ''
+    const styleKey = task.graphicStyleKeys?.[0] || `${task.documentPageId || ''}:${task.sourceTopicId || ''}:${task.id}:${key}`
+    return (
+      <IllustratedTaskSection type={key} styleKey={styleKey} colorMode={colorMode} sampleText={sampleText}>
+        {rendered}
+      </IllustratedTaskSection>
+    )
+  }
+  return rendered
+}
+
+function renderMathTaskContent(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if ((task.items[0] as { k4BatchBPlan?: boolean })?.k4BatchBPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K4BatchBPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k4BatchAPlan?: boolean })?.k4BatchAPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K4BatchAPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k3BatchDPlan?: boolean })?.k3BatchDPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K3BatchDPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k3BatchCPlan?: boolean })?.k3BatchCPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K3BatchCPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k3BatchBPlan?: boolean })?.k3BatchBPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K3BatchBPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k3BatchAPlan?: boolean })?.k3BatchAPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K3BatchAPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k2GeoDataStoryPlan?: boolean })?.k2GeoDataStoryPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K2GeometryDataStoryPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k2MeasurePlan?: boolean })?.k2MeasurePlan && task.items.some(mathTaskDemandLevel)) {
+    return <K2MeasurePlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { k2ArithmeticPlan?: boolean })?.k2ArithmeticPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K2ArithmeticPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { zr100SeqComparePlan?: boolean })?.zr100SeqComparePlan && task.items.some(mathTaskDemandLevel)) {
+    return <Zr100SequencesComparePlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { zr100OrientationPlan?: boolean })?.zr100OrientationPlan && task.items.some(mathTaskDemandLevel)) {
+    return <Zr100OrientationPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { timePlan?: boolean })?.timePlan && task.items.some(mathTaskDemandLevel)) {
+    return <TimePlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { tallyPlan?: boolean })?.tallyPlan && task.items.some(mathTaskDemandLevel)) {
+    return <TallyPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { moneyPlan?: boolean })?.moneyPlan && task.items.some(mathTaskDemandLevel)) {
+    return <MoneyPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { geometrySpacePlan?: boolean })?.geometrySpacePlan && task.items.some(mathTaskDemandLevel)) {
+    return <GeometrySpacePlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.items[0] as { geometryFormsPlan?: boolean })?.geometryFormsPlan && task.items.some(mathTaskDemandLevel)) {
+    return <GeometryFormsPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if ((task.type === 'sachaufgaben' || task.type === 'zahlenraetsel' || (task.items[0] as {puzzlePlan?:boolean})?.puzzlePlan) && task.items.some(mathTaskDemandLevel)) {
+    return <MathReasoningBlock task={task} isSolution={isSolution} colorMode={colorMode} measureItems />
+  }
+  if ((task.items[0] as { doubleHalfPlan?: boolean })?.doubleHalfPlan || (task.items[0] as {carryPlan?:boolean})?.carryPlan) {
+    return <MathReasoningBlock task={task} isSolution={isSolution} colorMode={colorMode} measureItems />
+  }
+  if (task.type && isRelationDemandType(task.type) && task.items.some(mathTaskDemandLevel)) {
+    return <RelationPlanBlock task={task} solution={isSolution}
+      renderRoutine={routine => routine.type === 'zahlenstrahl_20'
+        ? <NumberLine20Block task={routine} isSolution={isSolution} colorMode={colorMode} compact />
+        : renderMathTask(routine, colorMode, isSolution, deutschOptions)} />
+  }
+  if (task.type && isDecompositionDemandType(task.type) && task.items.some(mathTaskDemandLevel)) {
+    return <DecompositionPlanBlock task={task} type={task.type} solution={isSolution} colorMode={colorMode}
+      renderRoutine={routine => {
+        if (routine.type === 'rechendreiecke') {
+          const data = parseRechendreieckData(routine.items[0], 0)
+          if (data) return decorateTaskGraphics(<RechendreieckItem data={data} isSolution={isSolution} colorMode={colorMode} />, routine, colorMode)
+        }
+        if (routine.type === 'zwanzigerfeld') {
+          const data = parseZwanzigerfeldItemData(routine.items[0], 0)
+          if (data) return decorateTaskGraphics(<ZwanzigerfeldCard data={data} isSolution={isSolution} colorMode={colorMode} />, routine, colorMode)
+        }
+        return renderMathTask(routine, colorMode, isSolution, deutschOptions)
+      }} />
+  }
+  if (task.type === 'schuettelboxen' && task.items.some(mathTaskDemandLevel)) return <SchuettelboxDemandBlock task={task} solution={isSolution} colorMode={colorMode} />
+  if ((task.type === 'kopfrechnen' || task.type === 'analogieaufgaben') && (task.items[0] as { noCarryPlan?: boolean })?.noCarryPlan) {
+    return <NoCarryInvestigationBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
+  if (task.type === 'kopfrechnen' && task.items.some(mathTaskDemandLevel)) return <PlusMinusInvestigationBlock task={task} isSolution={isSolution} colorMode={colorMode} planned />
   if (supportsTaskGraphicSize(task.type || '')) return <SizedArithmeticGraphics task={task} colorMode={colorMode} solution={isSolution} />
   if (task.type?.startsWith('basic_')) return <BasicTablesBlock task={task} solution={isSolution} />
   if (task.rowDensity && rowDensityChoices(task.type || '').includes(task.rowDensity)) {
@@ -4335,6 +4463,10 @@ export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', i
       })}
     </div>
   }
+  const separated = SEPARATED_MATH_TASKS[task.type || '']
+  if (separated) return separated.renderer
+    ? <div data-separated-type={task.type}>{renderMathTask({ ...task, type: separated.renderer }, colorMode, isSolution, deutschOptions)}</div>
+    : <SeparatedMathBlock task={task} colorMode={colorMode} solution={isSolution} />
   if (isLocalLanguageType(task.type)) return renderLocalLanguageTask(task,colorMode,isSolution)
   const hsu = renderHsuTask(task, colorMode, isSolution)
   if (hsu) return hsu
@@ -4345,5 +4477,5 @@ export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', i
     <MathWorkGrid rows={workGridRows(task, index)} />
   </div>)}</div>
   const content = isSolution ? renderSolutionTask(task, colorMode) : renderStudentTask(task, colorMode)
-  return supportsTaskGraphicStyle(task.type || '') ? decorateTaskGraphics(content, task, colorMode) : content
+  return isCoreArithmeticGraphicStyleType(task.type || '') ? decorateTaskGraphics(content, task, colorMode) : content
 }

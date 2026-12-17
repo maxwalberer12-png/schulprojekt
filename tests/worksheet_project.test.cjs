@@ -1,0 +1,17 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript')
+assert(fs.existsSync('lib/worksheetProject.ts'),'Versioned editable worksheet project format is missing')
+const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync('lib/worksheetProject.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(m,m.exports)
+const {createWorksheetProject,decodeWorksheetProject,validateWorksheetProject}=m.exports
+const doc={formValues:{fach:'Mathematik',klasse:'1. Klasse'},taskCounts:{house:3},savedMathTopics:[],output:JSON.stringify({titel:'Test',tasks:[{id:1,type:'rechenhaus',items:['3 + 4'],solutionItems:['7']}]}),documentPageIds:['0'],activeDocumentPage:'0',documentTitle:undefined,worksheetVersion:0,identityFields:{name:{visible:false,text:''},klasse:{visible:false,text:''},datum:{visible:false,text:''}},hasGenerated:true,lastGeneratedChips:[],drafts:{},mixedCache:new Map([['topic',{tasks:new Map([['house',{items:['3 + 4'],solutionItems:['7']} ]])}]]),cache:{context:'one',tasks:new Map([['house',{items:['3 + 4']} ]])},basicHistory:new Map(),nextPage:1}
+const sources=new Map([['document',doc],['library-illustrations',{items:[{id:'one',assetId:'apfel',page:'0:0',x:100,y:200,size:150,width:150,height:100,rotation:30}],sequence:1}],['graphic-styles',{style:'classic',typeStyles:{rechendreiecke:'partitioned'},overrides:{}}],['preview-options',{worksheetFont:'andika',colorMode:'bw',printBoth:false,imagePosition:'header',workGridState:{source:'shared-document',rows:{}}}]])
+const project=createWorksheetProject(sources,'5aed7c85-b695-466f-a387-2d125ebf4274','Mein Blatt')
+const restored=decodeWorksheetProject(JSON.parse(JSON.stringify(project)))
+assert.deepEqual(restored,sources,'Preserve numbers, answer keys, Maps, styles and rectangular rotated images without generation')
+assert.equal(validateWorksheetProject(project).title,'Mein Blatt')
+assert.throws(()=>decodeWorksheetProject({...project,schemaVersion:999}),/Version/)
+assert.throws(()=>decodeWorksheetProject({...project,id:'not-a-valid-id'}),/Kennung/)
+assert.throws(()=>decodeWorksheetProject({...project,sources:{...project.sources,evil:{kind:'object',entries:[]}}}),/Datenbereich/)
+const broken=structuredClone(doc);broken.activeDocumentPage='missing';assert.throws(()=>createWorksheetProject(new Map([['document',broken]]),project.id,'X'),/Seite/)
+assert.throws(()=>createWorksheetProject(new Map([['document',{...doc,cache:{}}]]),project.id,'X'),/Cache/)
+assert.equal(JSON.stringify(project).includes('past'),false,'Undo timeline is not a stored project')
+console.log('PASS worksheet project roundtrip: exact content and Maps, safe schema/IDs/page references, cache validation, no undo timeline')

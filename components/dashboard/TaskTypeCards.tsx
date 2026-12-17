@@ -8,11 +8,15 @@ import { renderMathTask } from '@/components/mathe/MathTaskDispatcher'
 import { MATHE_LABEL_TO_KEY } from '@/lib/curriculum/mathe/mathTaskLabels'
 import { rowDensityChoices, taskDensityValue, rowDensityRestriction, rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { supportsTaskGraphicSize, TASK_GRAPHIC_SIZES, type TaskGraphicSize } from '@/lib/taskGraphicSize'
+import { supportsMathTaskDemandPlan, type MathTaskDemandLevel, type MathTaskDemandPlans } from '@/lib/mathTaskDemandPlan'
+import { TaskDemandControls } from './TaskDemandControls'
 
 import { AppSelect } from '@/components/AppSelect'
 import { getTopicConfig } from '@/lib/generators/mathe/universalMathGenerator'
 import { maxRechenhausFloors } from '@/lib/rechenhaeuser'
 import { TaskTypeGraphicStyleControl, WorksheetGraphicStylePreview, useTaskGraphicStyle } from '@/components/WorksheetGraphicStyle'
+import { mathCard } from '@/lib/curriculum/mathe/mathTaskRegistry'
+import { resolveMathTopicRoute } from '@/lib/curriculum/mathe/mathTopicRoutes'
 import './task-type-cards.css'
 
 const titles: Record<string, string> = {
@@ -31,6 +35,12 @@ function TaskTypePreview({ task }: { task: GeneratedTask | undefined }) {
     if (!frame || !content || !task) return
     frame.inert = true
     const fit = () => {
+      // Hide leading "a)" item labels in card thumbnails so the graphic itself centers big and clean.
+      content.querySelectorAll('span, div, p').forEach(el => {
+        if (el.children.length === 0 && /^[a-z]\)$/i.test((el.textContent || '').trim())) {
+          ;(el as HTMLElement).style.display = 'none'
+        }
+      })
       content.style.transform = 'none'
       content.style.left = '0px'
       content.style.top = '0px'
@@ -59,7 +69,7 @@ function TaskTypePreview({ task }: { task: GeneratedTask | undefined }) {
       const top = Math.min(...visible.map(rect => rect.top)) - origin.top
       const width = Math.max(...visible.map(rect => rect.right)) - origin.left - left
       const height = Math.max(...visible.map(rect => rect.bottom)) - origin.top - top
-      const scale = Math.min(1, (frame.clientWidth - 12) / width, (frame.clientHeight - 12) / height)
+      const scale = Math.min(1.6, (frame.clientWidth - 10) / width, (frame.clientHeight - 10) / height)
       content.style.transform = `scale(${scale})`
       content.style.left = `${(frame.clientWidth - width * scale) / 2 - left * scale}px`
       content.style.top = `${(frame.clientHeight - height * scale) / 2 - top * scale}px`
@@ -76,7 +86,7 @@ function TaskTypePreview({ task }: { task: GeneratedTask | undefined }) {
   </span>
 }
 
-export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densities, onDensity, graphicSizes = {}, onGraphicSize, houseFloors, onHouseFloors, maximum, onToggle, onAdjust, onCount }: {
+export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densities, onDensity, graphicSizes = {}, onGraphicSize, houseFloors, onHouseFloors, maximum, onToggle, onAdjust, onCount, demandPlans = {}, onDemandPlan }: {
   grade: 1 | 2 | 3 | 4; topic: string
   types: string[]; activeTypes: string[]; counts: Record<string, number>
   densities: Record<string, number>; onDensity: (type: string, value: string) => void
@@ -84,9 +94,13 @@ export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densit
   graphicSizes?: Record<string, TaskGraphicSize>; onGraphicSize?: (type: string, value: string) => void
   maximum: (type: string) => number; onToggle: (type: string) => void
   onAdjust: (type: string, delta: number) => void; onCount: (type: string, count: number) => void
+  demandPlans?: MathTaskDemandPlans; onDemandPlan?: (type: string, plan?: MathTaskDemandLevel[]) => void
 }) {
   const [previews, setPreviews] = useState<Record<string, GeneratedTask | undefined>>({})
-  const typeKey = JSON.stringify(types)
+  const topicId = resolveMathTopicRoute(grade, topic)?.id
+  const visibleTypes = types.filter(type => !topicId || activeTypes.includes(type) ||
+    !mathCard(topicId, type)?.legacyOnly)
+  const typeKey = JSON.stringify(visibleTypes)
   useEffect(() => { setPreviews(Object.fromEntries((JSON.parse(typeKey) as string[]).map(type => {
     const key = MATHE_LABEL_TO_KEY[type] || type
     const sheet = generateUniversalMathArbeitsblatt({ grade, thema: topic, selectedTaskTypes: [key], tasksPerLevel: 1, houseFloors, basicTables: key.startsWith('basic_') ? { rows: [7], factorMax: 9, order: 'ascending' } : undefined })
@@ -94,22 +108,33 @@ export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densit
   }))) }, [typeKey, grade, topic, houseFloors])
 
   return <div className="task-type-cards" lang="de" data-task-type-cards>
-    {types.map(type => {
+    {visibleTypes.map(type => {
       const active = activeTypes.includes(type), max = maximum(type), count = Math.min(counts[type] ?? 3, max)
-      const task = previews[type], key = MATHE_LABEL_TO_KEY[type] || type
+      const task = previews[type], key = (topicId && mathCard(topicId, type)?.type) || MATHE_LABEL_TO_KEY[type] || type
+      const demandEnabled = Boolean(onDemandPlan && supportsMathTaskDemandPlan(grade, topic, key))
+      const demandPlan = demandEnabled ? demandPlans[key] : undefined
       return <div key={type} className="task-type-card" data-task-type-card={type} data-selected={active}>
         <button type="button" className="task-type-card-select" aria-label={`${type} ${active ? 'abwählen' : 'auswählen'}`} aria-pressed={active} onClick={() => onToggle(type)} title={type}>
           <TaskTypePreview task={task} />
           <span className="task-type-card-heading"><span>{titles[key] || type.replace(/\s*\([^)]*\)/g, '')}</span><span className="task-type-card-check">{active ? <Check size={13} /> : <Plus size={13} />}</span></span>
         </button>
         {active ? <div className="task-type-card-count">
-          <span>Anzahl</span>
+          {!demandPlan && <><span>Anzahl</span>
           <div className="task-type-card-stepper">
             <button type="button" aria-label={`Weniger ${type}`} title="1 Aufgabe weniger (Min: 1)" disabled={count <= 1} onClick={() => onAdjust(type, -1)}><Minus size={13}/></button>
             <input type="number" min={1} max={max} step={1} value={count} aria-label={`Anzahl ${type}`} onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 1) onCount(type, Math.min(value, max)) }}/>
             <button type="button" aria-label={`Mehr ${type}`} title={`1 Aufgabe mehr (Max: ${max})`} disabled={count >= max} onClick={() => onAdjust(type, 1)}><Plus size={13}/></button>
-          </div>
-          {rowDensityRestriction(type) ? <span className="task-density-restriction">{rowDensityRestriction(type)}</span> : <label style={{display: 'grid', gap: 3}}>Aufgaben pro Zeile<select aria-label={`Aufgaben pro Zeile: ${type}`} value={taskDensityValue(densities, type) ?? 'auto'} onChange={event => onDensity(type, event.target.value)}><option value="auto">Auto</option>{rowDensityChoices(type).map(cols => <option key={cols} value={cols}>{cols}</option>)}</select></label>}
+          </div></>}
+          {demandEnabled && onDemandPlan && <TaskDemandControls title={titles[key] || type} plan={demandPlan}
+            count={count} maximum={Math.max(max, 24)} onChange={plan => onDemandPlan(key, plan)}>
+            {key === 'schuettelboxen' && onGraphicSize && <label className="grid gap-1">Boxgröße für AB III
+              <select aria-label="Aufgabengröße Schüttelboxen" className="rounded-md border border-slate-300 bg-white px-2 py-1"
+                value={graphicSizes[rowDensityTypeKey(type)] || 'normal'} onChange={event => onGraphicSize(type, event.target.value)}>
+                <option value="normal">Normal</option><option value="small">Klein</option>
+              </select>
+            </label>}
+          </TaskDemandControls>}
+          {!demandPlan && (rowDensityRestriction(type) ? <span className="task-density-restriction">{rowDensityRestriction(type)}</span> : <label style={{display: 'grid', gap: 3}}>Aufgaben pro Zeile<select aria-label={`Aufgaben pro Zeile: ${type}`} value={taskDensityValue(densities, type) ?? 'auto'} onChange={event => onDensity(type, event.target.value)}><option value="auto">Auto</option>{rowDensityChoices(type).map(cols => <option key={cols} value={cols}>{cols}</option>)}</select></label>)}
           {key === 'rechenhaeuser' && <label className="task-house-floors-control" style={{ display: 'grid', gap: 3 }}>Ebenen
             <AppSelect aria-label={`Ebenen: ${type}`} popupWidth={160} value={houseFloors ?? 'auto'} onChange={event => onHouseFloors?.(event.target.value)}>
               <option value="auto">Auto</option>

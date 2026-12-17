@@ -1,5 +1,6 @@
 ﻿'use client'
 import { useEffect, useRef, useState } from 'react'
+import { WorksheetToolsPortal } from './WorksheetToolsPortal'
 
 export function BlankWorksheet() {
   const ref = useRef<HTMLDivElement>(null)
@@ -20,7 +21,7 @@ export function BlankWorksheet() {
     return () => observer.disconnect()
   }, [])
   return <div className="worksheet-preview-layout flex-1 min-h-0 border border-gray-200 rounded-2xl overflow-hidden">
-    <details className="worksheet-actions no-print" data-worksheet-actions-rail open={toolsOpen} onToggle={event => setToolsOpen(event.currentTarget.open)}><summary>Werkzeuge</summary><p className="p-3 text-xs text-gray-500">Nach dem Generieren: Kopieren, Ansicht, Zoom und Drucken.</p></details>
+    <WorksheetToolsPortal><details className="worksheet-actions no-print" data-worksheet-actions-rail open={toolsOpen} onToggle={event => setToolsOpen(event.currentTarget.open)}><summary>Werkzeuge</summary><p className="p-3 text-xs text-gray-500">Nach dem Generieren: Kopieren, Ansicht, Zoom und Drucken.</p></details></WorksheetToolsPortal>
     <div ref={ref} className="blank-worksheet flex-1 min-h-0 flex items-center justify-center bg-stone-50 p-4">
     <div aria-label="Leeres DIN-A4-Blatt" data-blank-a4 style={{width: 794 * scale, height: 1122 * scale}} className="bg-white shadow-lg shrink-0" />
   </div></div>
@@ -102,6 +103,7 @@ export function GeneratorWorkspaceStyles() {
       .worksheet-page-footer span{font-size:11px;color:var(--dashboard-muted-foreground,#6b7280)}
       [data-document-page-active=true]{outline:2px solid #60a5fa;outline-offset:3px}
       .generator-workspace .generator-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 0; }
+      .generator-workspace .generator-columns:has([data-worksheet-advanced]) { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) 260px; }
       .generator-settings { grid-column: auto !important; overflow: auto; overscroll-behavior: contain; min-height: 0; }
       .generator-output { grid-column: auto !important; min-height: 0; min-width: 0; display: flex; }
       .generator-output > div { flex: 1; min-height: 0 !important; }
@@ -126,8 +128,8 @@ export function GeneratorWorkspaceStyles() {
       .worksheet-viewport { position: relative; }
       .worksheet-preview-layout { display: grid !important; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: minmax(0, 1fr); position: relative; }
             .worksheet-actions { grid-column: 2; grid-row: 1; min-height: 0; overflow: auto; border-left: 1px solid var(--dashboard-border, #e4e4e7); background: var(--dashboard-panel, white); }
-            .worksheet-preview-header { grid-column: 1 / -1; grid-row: 1; max-height: 38dvh; overflow: auto; border-bottom: 1px solid var(--dashboard-border, #e4e4e7); background: var(--dashboard-panel, white); }
-      .worksheet-preview-header .worksheet-font-control { width: 210px; }
+            .worksheet-preview-header { background: var(--dashboard-panel, white); }
+      .worksheet-preview-header .worksheet-font-control { width: 100%; }
       .worksheet-preview-header .worksheet-toolbar > label { width: auto; }
       .worksheet-preview-header .preview-extras { position: static; }
       .worksheet-actions > summary { padding: 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -140,10 +142,21 @@ export function GeneratorWorkspaceStyles() {
       .preview-extras[open] { max-height: 90%; overflow: auto; }
       :is(#arbeitsblatt-print-area, [data-worksheet-print-area]) { position: relative; }
       :is(#arbeitsblatt-print-area, [data-worksheet-print-area]) .arbeitsblatt-page[data-screen-hidden="true"] { position: absolute !important; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+      .worksheet-advanced { min-height: 0; overflow: auto; padding: 12px; border-left: 1px solid var(--dashboard-border, #e4e4e7); background: var(--dashboard-panel, white); }
+
+      .generator-workspace:has(#worksheet-tools-slot) .worksheet-preview-layout { grid-template-columns: minmax(0, 1fr); }
+      #worksheet-tools-slot .worksheet-actions { position: static; width: auto; max-height: none; overflow: visible; border: 0; box-shadow: none; }
+      #worksheet-tools-slot { margin-bottom: 12px; }
+      .worksheet-actions .worksheet-toolbar { padding: 8px; gap: 12px; }
+      .worksheet-actions .worksheet-toolbar > div { min-width: 0; max-width: 100%; flex-wrap: wrap; }
       @media (max-width: 767px) {
+        .worksheet-advanced { max-height: 28dvh; padding: 4px; border-top: 1px solid var(--dashboard-border, #e4e4e7); }
+        .worksheet-preview-layout > .worksheet-viewport, .worksheet-preview-layout > .blank-worksheet { grid-column: 1; }
+
         .worksheet-preview-layout { grid-template-columns: minmax(0, 1fr); }
-        .worksheet-actions { grid-column: auto; grid-row: auto; position: absolute; right: 0; top: 0; z-index: 20; width: min(240px, 85%); max-height: 100%; box-shadow: 0 2px 8px #0002; }
+        .worksheet-actions { grid-column: auto; grid-row: auto; position: absolute; left: 0; top: 0; z-index: 20; width: min(240px, 85%); max-height: 100%; box-shadow: 0 2px 8px #0002; }
         .generator-workspace .generator-columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(150px, 35%) minmax(0, 1fr); }
+        .generator-workspace .generator-columns:has([data-worksheet-advanced]) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(130px, 27%) minmax(0, 1fr) auto; }
         .generator-output .worksheet-actions > .no-print.bg-white { padding: 8px; gap: 8px; max-height: none; flex-shrink: 0; }
       }
     }

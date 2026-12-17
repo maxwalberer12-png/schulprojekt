@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { AppSelect } from '@/components/AppSelect'
 import { Trash2 } from 'lucide-react'
+import { useWorksheetHistory, useWorksheetHistoryParticipant } from './WorksheetHistory'
 import { constrainIllustration, illustrationDimensions, illustrationPageKeys, illustrationResizeCursor, ILLUSTRATION_LIBRARY, ILLUSTRATION_RESIZE_HANDLES, resizeIllustration, scaleIllustration, type IllustrationAsset, type IllustrationResizeHandle, type PlacedIllustration } from '@/lib/illustrationLibrary'
 
 export function useWorksheetIllustrations(owners: string[]) {
@@ -11,9 +12,16 @@ export function useWorksheetIllustrations(owners: string[]) {
   const sequence = useRef(0)
   const [items, setItems] = useState<PlacedIllustration[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const undoHistory = useWorksheetHistory()
+  useWorksheetHistoryParticipant('library-illustrations', { items, sequence: sequence.current }, saved => {
+    sequence.current = saved.sequence
+    setItems(saved.items)
+    setSelectedId(saved.items[saved.items.length - 1]?.id || null)
+  })
   // Preserve decorations when automatic continuation pages become explicit page drafts.
   useEffect(() => {
     const previous = previousKeys.current
+    if (undoHistory?.history.restoring) { previousKeys.current = pageKeys; return }
     if (JSON.stringify(previous) === JSON.stringify(pageKeys)) return
     setItems(current => current.flatMap(item => {
       if (pageKeys.includes(item.page)) return [item]

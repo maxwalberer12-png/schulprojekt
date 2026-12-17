@@ -14,7 +14,7 @@ export function rowDensityTypeKey(type: string): string {
 export function rowDensityChoices(type: string): number[] {
   const key = rowDensityTypeKey(type)
   if (/^basic_(multiply|divide)(_missing)?$/.test(key)) return [1, 2, 3, 4]
-  if (/^(schuettelboxen|rechenhaeuser|rechendreiecke|zahlenmauern|zahlenmauern_k3|kopfrechnen|zwanzigerfeld|vergleich|groesser_kleiner_gleich)$/.test(key)) return [1, 2, 3, 4]
+  if (/^(schuettelboxen|rechenhaeuser|rechendreiecke|zahlenmauern|zahlenmauern_k3|kopfrechnen|kopfrechnen_k2|kopfrechnen_k3|zwanzigerfeld|vergleich|groesser_kleiner_gleich|zahlen_vergleichen_k3|einmaleins|einmaleins_quadratzahlen|einmaleins_tauschaufgaben|division|division_rest|zehner_einmaleins|schriftlich_addition|schriftlich_subtraktion|schriftlich_fehlende_ziffern|schriftlich_multiplikation|runden|runden_zehner_k3|runden_hunderter_k3|nachbarzahlen_k2|nachbarzahlen_k3|ergaenzen100|laengen_umrechnen_einzeln_k3|laengen_ergaenzen_km|laengen_komma_k3|laengen_komma_k4|laengen_umrechnen_k4|gewichte_umrechnen_einzeln_k3|gewichte_ergaenzen_kg|gewichte_umrechnen_k4|bruchteile_groessen_k4|hohlmasse_ergaenzen_liter|gewichte_hohlmasse|zeiteinheiten_k3|geld_schriftlich|geld_vergleich_k2)$/.test(key)) return [1, 2, 3, 4]
   if (/^(uhrzeit_ablesen|uhrzeit_zeichnen|einmaleins|division|analogie|aufgabenfamilien)$/.test(key)) return [1, 2]
   if (rowDensityRestriction(key)) return []
   return [1, 2]

@@ -62,7 +62,7 @@ try {
 } finally { Math.random=original }
 assert.equal(variants.size,7)
 const config=getTopicConfig(3,topic)
-assert.deepEqual(config.defaultTaskTypes,['gewichte_umrechnen_k3','waagen_ablesen'])
+assert.deepEqual(config.defaultTaskTypes,['gewichte_umrechnen_einzeln_k3','gewichte_ergaenzen_kg','waagen_gewicht'])
 assert.throws(()=>gen({grade:2,thema:'k2_laengen_messen',selectedTaskTypes:[type]}),/nur für Klasse 3/)
 const out=path.resolve(root,'output/math/k3-gewichte'); fs.mkdirSync(out,{recursive:true})
 fs.writeFileSync(path.join(out,'catalog-a4-plan.json'), JSON.stringify([1,6,12,18,24].map(count=>({id:topic+'-n'+count,grade:3,topic,types:config.availableTaskTypes,count,taskCounts:Object.fromEntries(config.availableTaskTypes.map(taskType=>[taskType,resolveMathTaskCount({grade:3,topic,taskType,explicitCount:count})]))})),null,2))
