@@ -18,7 +18,7 @@ const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('.
 const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
 const data = report()
 assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
-  [[14,57,46,13], [15,59,24,13], [15,59,0,13], [14,37,0,12]])
+  [[14,57,46,13], [15,59,34,13], [15,59,0,13], [14,37,0,12]])
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
 assert.equal(data.competencies.length, 109)
 const expected = {
@@ -41,6 +41,9 @@ const expected = {
   k2_zr100_plusminus: ['halbschriftlich_addition_k2','halbschriftlich_subtraktion_k2','kopfrechnen_k2','zahlenmauern'],
   k2_einmaleins_kern: ['einmaleins_punktefeld','einmaleins','einmaleins_kernaufgaben','einmaleins_quadratzahlen','einmaleins_tauschaufgaben'],
   k2_division_umkehr: ['division','division_rest','einmaleins_umkehr'],
+  k2_geld_komma: ['geld_komma','geld_rueckgeld','geld_vergleich_k2'],
+  k2_laengen_messen: ['laengen_messen','laengen_umrechnen','laengen_vergleich'],
+  k2_uhrzeit_kalender: ['uhrzeit_ablesen_k2','uhrzeit_zeichnen_k2','zeitspannen_k2','kalender_datum'],
 }
 const levels = ['AB_I','AB_II','AB_III']
 for (const t of topics) {

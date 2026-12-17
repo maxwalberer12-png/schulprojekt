@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr' | 'geld_komma' | 'geld_rueckgeld' | 'geld_vergleich_k2' | 'laengen_messen' | 'laengen_umrechnen' | 'laengen_vergleich' | 'uhrzeit_ablesen_k2' | 'uhrzeit_zeichnen_k2' | 'zeitspannen_k2' | 'kalender_datum'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -244,9 +244,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_geld_komma', grade: 2, title: 'Größen: Geld mit Komma (€/ct) & Rückgeld',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('geld_komma', 'M1/2 3.2/3'),
-      card('geld_rueckgeld', 'M1/2 3.2/3'),
-      card('geld_vergleich_k2', 'M1/2 3.2/2'),
+      planned('geld_komma', 'M1/2 3.2/3'),
+      planned('geld_rueckgeld', 'M1/2 3.2/3'),
+      planned('geld_vergleich_k2', 'M1/2 3.2/2'),
       card('geld_entdecken_k2', 'M1/2 3.1/3', 'M1/2 3.2/3', 'M1/2 3.3/2'),
     ],
   },
@@ -254,9 +254,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_laengen_messen', grade: 2, title: 'Größen: Längen messen & vergleichen (m und cm)',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('laengen_messen', 'M1/2 3.1/2'),
-      card('laengen_umrechnen', 'M1/2 3.1/4'),
-      card('laengen_vergleich', 'M1/2 3.2/2'),
+      planned('laengen_messen', 'M1/2 3.1/2'),
+      planned('laengen_umrechnen', 'M1/2 3.1/4'),
+      planned('laengen_vergleich', 'M1/2 3.2/2'),
       card('laengen_entdecken_k2', 'M1/2 3.1/1', 'M1/2 3.1/2', 'M1/2 3.1/5', 'M1/2 3.2/1', 'M1/2 3.1/4', 'M1/2 3.3/2'),
     ],
   },
@@ -264,10 +264,10 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_uhrzeit_kalender', grade: 2, title: 'Größen: Uhrzeit, Zeitspannen & Kalender',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('uhrzeit_ablesen_k2', 'M1/2 3.1/6'),
-      card('uhrzeit_zeichnen_k2', 'M1/2 3.1/6'),
-      card('zeitspannen_k2', 'M1/2 3.1/6'),
-      card('kalender_datum', 'M1/2 3.1/6'),
+      planned('uhrzeit_ablesen_k2', 'M1/2 3.1/6'),
+      planned('uhrzeit_zeichnen_k2', 'M1/2 3.1/6'),
+      planned('zeitspannen_k2', 'M1/2 3.1/6'),
+      planned('kalender_datum', 'M1/2 3.1/6'),
       card('zeit_entdecken_k2', 'M1/2 3.1/6', 'M1/2 3.3/1', 'M1/2 3.1/2', 'M1/2 3.1/4', 'M1/2 3.2/2', 'M1/2 3.3/3'),
     ],
   },

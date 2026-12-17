@@ -31,6 +31,7 @@ import { TallyPlanBlock } from '@/components/mathe/TallyPlanBlock'
 import { Zr100OrientationPlanBlock } from '@/components/mathe/Zr100OrientationPlanBlock'
 import { Zr100SequencesComparePlanBlock } from '@/components/mathe/Zr100SequencesComparePlanBlock'
 import { K2ArithmeticPlanBlock } from '@/components/mathe/K2ArithmeticPlanBlock'
+import { K2MeasurePlanBlock } from '@/components/mathe/K2MeasurePlanBlock'
 import { WuerfelnetzItemData, FahrplanItemData } from '@/lib/generators/mathe/klasse3Generator'
 import { AnlauteSection } from '@/components/deutsch/AnlauteSection'
 import { SilbenboegenSection } from '@/components/deutsch/SilbenboegenSection'
@@ -4363,6 +4364,9 @@ export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', i
 }
 
 function renderMathTaskContent(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if ((task.items[0] as { k2MeasurePlan?: boolean })?.k2MeasurePlan && task.items.some(mathTaskDemandLevel)) {
+    return <K2MeasurePlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
   if ((task.items[0] as { k2ArithmeticPlan?: boolean })?.k2ArithmeticPlan && task.items.some(mathTaskDemandLevel)) {
     return <K2ArithmeticPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
   }
