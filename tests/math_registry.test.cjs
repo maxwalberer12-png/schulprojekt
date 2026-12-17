@@ -18,7 +18,7 @@ const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('.
 const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
 const data = report()
 assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
-  [[14,57,46,13], [15,59,12,13], [15,59,0,13], [14,37,0,12]])
+  [[14,57,46,13], [15,59,24,13], [15,59,0,13], [14,37,0,12]])
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
 assert.equal(data.competencies.length, 109)
 const expected = {
@@ -38,6 +38,9 @@ const expected = {
   k1_daten_strichlisten: ['strichliste_ablesen','strichliste_zeichnen','strichliste_zaehlen'],
   k2_zr100_orientierung: ['zahlenkreuz_k2','stellenwertraetsel_k2','nachbarzehner_einzeln_k2','hunderterfeld_zaehlen','hunderterfeld_ergaenzen100','zehnerstangen_einer','stellenwert_ze_einzeln','ergaenzen100','nachbarzahlen_k2'],
   k2_zahlenfolgen_zahlenstrahl: ['zahlenfolgen','nachbarzahlen_k2','groesser_kleiner_gleich'],
+  k2_zr100_plusminus: ['halbschriftlich_addition_k2','halbschriftlich_subtraktion_k2','kopfrechnen_k2','zahlenmauern'],
+  k2_einmaleins_kern: ['einmaleins_punktefeld','einmaleins','einmaleins_kernaufgaben','einmaleins_quadratzahlen','einmaleins_tauschaufgaben'],
+  k2_division_umkehr: ['division','division_rest','einmaleins_umkehr'],
 }
 const levels = ['AB_I','AB_II','AB_III']
 for (const t of topics) {

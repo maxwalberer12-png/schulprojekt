@@ -7,6 +7,7 @@ import { generateTimePlan, isTimePlanType } from './timePlans'
 import { generateTallyPlan, isTallyPlanType } from './tallyPlans'
 import { generateZr100OrientationPlan, isZr100OrientationPlanType } from './zr100OrientationPlans'
 import { generateZr100SeqComparePlan, isZr100SeqComparePlanType } from './zr100SequencesComparePlans'
+import { generateK2ArithmeticPlan, isK2ArithmeticPlanType } from './k2ArithmeticPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -641,6 +642,9 @@ export function normalizeUniversalTaskType(typeStr: string): string {
   if (lower === 'zahlenstrahl_1000' || (lower.includes('zahlenstrahl') && (lower.includes('1.000') || lower.includes('1000')))) return 'zahlenstrahl_1000'
   if (lower === 'runden_k3' || (lower.includes('runden') && (lower.includes('zehner') || lower.includes('hunderter')))) return 'runden_k3'
   if (lower === 'groesser_kleiner_ordnen_k3' || lower.includes('größer/kleiner/gleich & zahlen ordnen') || (lower.includes('größer') && lower.includes('ordnen')) || (lower.includes('groesser') && lower.includes('ordnen'))) return 'groesser_kleiner_ordnen_k3'
+  if (lower === 'halbschriftlich_addition_k2') return 'halbschriftlich_addition_k2'
+  if (lower === 'halbschriftlich_subtraktion_k2') return 'halbschriftlich_subtraktion_k2'
+  if (lower === 'kopfrechnen_k2') return 'kopfrechnen_k2'
   if (lower === 'halbschriftlich_multiplikation' || (lower.includes('halbschriftlich') && lower.includes('multiplikation')) || lower.includes('in schritten multiplizieren')) return 'halbschriftlich_multiplikation'
   if (lower === 'halbschriftlich_division' || (lower.includes('halbschriftlich') && lower.includes('division'))) return 'halbschriftlich_division'
   if (lower === 'halbschriftlich_k3' || lower.includes('halbschriftliche addition & subtraktion') || (lower.includes('halbschriftlich') && (lower.includes('1.000') || lower.includes('zr 1.000') || lower.includes('3 schritte')))) return 'halbschriftlich_k3'
@@ -1935,6 +1939,9 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isK2ArithmeticPlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateK2ArithmeticPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isZr100SeqComparePlanType(normKey) && topicConfig.grade === 2) {
       return { ...generateZr100SeqComparePlan(normKey, demandPlan), id: idx + 1 }
     }

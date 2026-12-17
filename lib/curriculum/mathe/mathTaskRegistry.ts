@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -211,10 +211,10 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_zr100_plusminus', grade: 2, title: 'Addition & Subtraktion (Halbschriftlich & Zehnerübergang)',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('halbschriftlich_addition_k2', 'M1/2 1.2/5'),
-      card('halbschriftlich_subtraktion_k2', 'M1/2 1.2/5'),
-      card('kopfrechnen_k2', 'M1/2 1.2/2'),
-      card('zahlenmauern', 'M1/2 1.2/2'),
+      planned('halbschriftlich_addition_k2', 'M1/2 1.2/5'),
+      planned('halbschriftlich_subtraktion_k2', 'M1/2 1.2/5'),
+      planned('kopfrechnen_k2', 'M1/2 1.2/2'),
+      planned('zahlenmauern', 'M1/2 1.2/2'),
       card('plusminus_entdecken_k2', 'M1/2 1.2/5', 'M1/2 1.2/6'),
     ],
   },
@@ -222,11 +222,11 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_einmaleins_kern', grade: 2, title: 'Kleines 1×1: Kernaufgaben & Punktefelder',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('einmaleins_punktefeld', 'M1/2 1.2/1'),
-      card('einmaleins', 'M1/2 1.2/3'),
-      card('einmaleins_kernaufgaben', 'M1/2 1.2/3'),
-      card('einmaleins_quadratzahlen', 'M1/2 1.2/3'),
-      card('einmaleins_tauschaufgaben', 'M1/2 1.2/4'),
+      planned('einmaleins_punktefeld', 'M1/2 1.2/1'),
+      planned('einmaleins', 'M1/2 1.2/3'),
+      planned('einmaleins_kernaufgaben', 'M1/2 1.2/3'),
+      planned('einmaleins_quadratzahlen', 'M1/2 1.2/3'),
+      planned('einmaleins_tauschaufgaben', 'M1/2 1.2/4'),
       card('einmaleins_entdecken_k2', 'M1/2 1.2/3', 'M1/2 1.2/4'),
     ],
   },
@@ -234,9 +234,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_division_umkehr', grade: 2, title: 'Division & Division mit Rest (Aufgabenfamilien)',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('division', 'M1/2 1.2/1'),
-      card('division_rest', 'M1/2 1.2/1'),
-      card('einmaleins_umkehr', 'M1/2 1.2/3'),
+      planned('division', 'M1/2 1.2/1'),
+      planned('division_rest', 'M1/2 1.2/1'),
+      planned('einmaleins_umkehr', 'M1/2 1.2/3'),
       card('division_entdecken_k2', 'M1/2 1.2/4', 'M1/2 1.2/6'),
     ],
   },

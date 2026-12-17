@@ -40,8 +40,17 @@ export function mathTaskDemandLevel(item: unknown) {
 
 // Width in quarters of the printable row. Keep the same spans on both sheets.
 export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
-  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
+  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
   const level = mathTaskDemandLevel(raw)
+  if (item.k2ArithmeticPlan) {
+    const narrowAB1 = type === 'kopfrechnen_k2' || type === 'einmaleins' || type === 'einmaleins_quadratzahlen' || type === 'einmaleins_tauschaufgaben' || type === 'division' || type === 'division_rest' || type === 'zahlenmauern'
+    if (level === 'AB_I') return narrowAB1 ? 1 : 2
+    if (level === 'AB_II') {
+      if (type === 'kopfrechnen_k2' || type === 'einmaleins' || type === 'division') return 1
+      return 2
+    }
+    return 4
+  }
   if (item.zr100SeqComparePlan) {
     if (type === 'groesser_kleiner_gleich') {
       return level === 'AB_I' ? 1 : level === 'AB_II' ? 2 : 4
