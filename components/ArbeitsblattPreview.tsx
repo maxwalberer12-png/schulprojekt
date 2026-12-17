@@ -6,6 +6,7 @@ import { WorksheetToolsPortal } from './WorksheetToolsPortal'
 import { WorksheetGraphicStyleProvider, WorksheetGraphicStyleControl } from './WorksheetGraphicStyle'
 import { WorksheetStudentHeader } from './WorksheetStudentHeader'
 import { WorksheetEditableText } from './WorksheetEditableText'
+import { EditableTaskBody } from './EditableTaskBody'
 import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
 import { renderMathTask } from './mathe/MathTaskDispatcher'
@@ -388,8 +389,14 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                           )}
                         </div>
 
-                        {/* Rechenhäuser ODER Rechendreiecke ODER Standard-Items */}
-                        {renderMathTask(task, colorMode, false, deutschRenderOptions)}
+                        {/* Rechenhäuser ODER Rechendreiecke ODER Standard-Items (alle Texte inline editierbar) */}
+                        <EditableTaskBody
+                          scopeKey={`${task.documentPageId ?? '0'}:${task.id ?? index}:${task.type || 'task'}:${pageIdx}`}
+                          overrides={parsed.inlineTextOverrides}
+                          onOverrideChange={props.onInlineTextOverrideChange}
+                        >
+                          {renderMathTask(task, colorMode, false, deutschRenderOptions)}
+                        </EditableTaskBody>
 
                         {/* Bild-Position: Zwischen Aufgabe 1 und 2 */}
                         {index === 0 && imagePosition === 'betweenTask1And2' && activeImageUrl && (

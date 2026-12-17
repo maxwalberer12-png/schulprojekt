@@ -16,7 +16,11 @@ export function ArbeitsblattPrintStyles() {
         .math-scope .arbeitsblatt-footer { flex-shrink: 0; margin-top: 8px !important; padding-top: 6px !important; }
         .math-scope .math-task-stack { display: flex; flex-direction: column; gap: var(--math-gap); }
         .math-scope .math-task-stack > .task-block { margin-top: 0 !important; margin-bottom: 0 !important; display: flow-root; }
-        .math-scope .task-block[data-pagination-grid-cols] > .grid:not([data-row-density]) { grid-template-columns: repeat(var(--pagination-grid-cols), minmax(0, 1fr)) !important; }
+        .math-scope .task-block[data-pagination-grid-cols] > .grid:not([data-row-density]),
+        .math-scope .task-block[data-pagination-grid-cols] > [data-editable-task-body] > .grid:not([data-row-density]) { grid-template-columns: repeat(var(--pagination-grid-cols), minmax(0, 1fr)) !important; }
+        .worksheet-inline-editable { cursor: text; border-radius: 3px; transition: background-color 120ms ease, box-shadow 120ms ease; }
+        .worksheet-inline-editable:hover { background-color: rgba(219, 234, 254, 0.45); }
+        .worksheet-inline-editable:focus { outline: none; background-color: #ffffff; box-shadow: 0 0 0 1.5px #60a5fa; }
         .math-scope [data-row-density] > * { min-width: 0; }
         .math-scope [data-density-item] * { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
         .math-scope [data-density-item] [class~="flex"] { flex-wrap: wrap !important; min-width: 0; }

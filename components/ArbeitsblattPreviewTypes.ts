@@ -15,6 +15,7 @@ export interface ArbeitsblattPreviewProps {
   activeDocumentPage?: string
   onDocumentTitleChange?: (title: string) => void
   onTaskTextChange?: (id: number, field: 'title' | 'instruction', value: string) => void
+  onInlineTextOverrideChange?: (key: string, value: string) => void
   customizationSource?: string
   onSelectDocumentPage?: (id: string, physicalIndex?: number) => void
   onDocumentLayout?: (pages: GeneratedTask[][], owners: string[], ready: boolean) => void
@@ -41,6 +42,7 @@ export interface ParsedWorksheetState {
   documentPages?: string[]
   title: string
   tasks: GeneratedTask[]
+  inlineTextOverrides?: Record<string, string>
   isFallback: boolean
   rawFallback: string
 }

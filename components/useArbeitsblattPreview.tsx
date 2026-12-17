@@ -583,10 +583,20 @@ export function useArbeitsblattPreview({
           })
 
           if (parsedTasks.length > 0 || Array.isArray(rec.documentPages)) {
+            const rawOverrides = rec.inlineTextOverrides
+            const inlineTextOverrides =
+              rawOverrides && typeof rawOverrides === 'object' && !Array.isArray(rawOverrides)
+                ? Object.fromEntries(
+                    Object.entries(rawOverrides as Record<string, unknown>).filter(
+                      (entry): entry is [string, string] => typeof entry[1] === 'string'
+                    )
+                  )
+                : undefined
             return {
               title,
               tasks: splitPlannedTasksByDemandLevel(parsedTasks),
               ...(Array.isArray(rec.documentPages) ? { documentPages: rec.documentPages.filter((id): id is string => typeof id === 'string') } : {}),
+              ...(inlineTextOverrides && Object.keys(inlineTextOverrides).length > 0 ? { inlineTextOverrides } : {}),
               isFallback: false,
               rawFallback: '',
             }

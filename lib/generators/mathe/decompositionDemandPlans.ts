@@ -11,7 +11,7 @@ function investigate(type: DecompositionDemandType, level: 'AB_II' | 'AB_III', n
   if (type === 'rechenhaeuser') {
     const roof = 5 + n
     if (level === 'AB_II') return {
-      prompt: 'Links kommt immer 1 dazu. Ergänze rechts. Zeige mit Pfeilen, was sich ändert.',
+      prompt: 'Links kommt immer 1 dazu. Ergänze rechts und erkläre kurz, was dir auffällt.',
       diagrams: [[roof, 1, roof - 1, 2, null, 3, null]], answers: [[roof, 1, roof - 1, 2, roof - 2, 3, roof - 3]],
       reason: 'Links kommt jedes Mal eins dazu. Rechts muss eins weg, damit die Dachzahl gleich bleibt.',
     }

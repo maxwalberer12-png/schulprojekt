@@ -1698,6 +1698,18 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       else { pageDrafts.current[owner].raw = raw; setDocumentPageIds(ids => [...ids]) }
     } catch { /* Unstructured streamed text has no editable structured tasks. */ }
   }
+  const editDocumentInlineText = (key: string, value: string) => {
+    try {
+      const owner = key.split(':')[0] || activeDocumentPage
+      const rawSource = owner === activeDocumentPage ? output : pageDrafts.current[owner]?.raw || output
+      const source = JSON.parse(rawSource || '{}') as GeneratedWorksheet
+      if (!Array.isArray(source.tasks)) return
+      source.inlineTextOverrides = { ...(source.inlineTextOverrides || {}), [key]: value }
+      const raw = JSON.stringify(source)
+      if (owner === activeDocumentPage || !pageDrafts.current[owner]) setOutput(raw)
+      else { pageDrafts.current[owner].raw = raw; setDocumentPageIds(ids => [...ids]) }
+    } catch { /* Unstructured streamed text has no editable structured tasks. */ }
+  }
 
   const handleCopy = async () => {
     if (!documentOutput) return
@@ -2386,6 +2398,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     onDocumentLayout={receiveDocumentLayout}
                     onDocumentTitleChange={setDocumentTitle}
                     onTaskTextChange={editDocumentTaskText}
+                    onInlineTextOverrideChange={editDocumentInlineText}
                     customizationSource="shared-document"
                     toolName={tool.name}
                     formValues={formValues}

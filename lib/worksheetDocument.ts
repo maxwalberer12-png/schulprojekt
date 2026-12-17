@@ -17,7 +17,13 @@ export function composeWorksheetDocument(pageIds: string[], contents: Record<str
     ...task, ...(pageIds.length > 1 ? { id: Number(pageIds[index]) * 100000 + taskIndex + 1, documentPageId: pageIds[index] } : {}),
     ...(withGraphicStyleKeys && supportsTaskGraphicStyle(task.type || '') ? { graphicStyleKeys: task.items.map((item, itemIndex) => task.graphicStyleKeys?.[itemIndex] || JSON.stringify([pageIds[index], task.sourceTopicId || '', task.type, itemIndex, item])) } : {}),
   })))
-  return JSON.stringify({ titel: titleOverride ?? (documents[0]?.titel || title), ...(pageIds.length > 1 ? { documentPages: pageIds } : {}), tasks })
+  const inlineTextOverrides = Object.assign({}, ...documents.map(doc => doc.inlineTextOverrides || {})) as Record<string, string>
+  return JSON.stringify({
+    titel: titleOverride ?? (documents[0]?.titel || title),
+    ...(pageIds.length > 1 ? { documentPages: pageIds } : {}),
+    ...(Object.keys(inlineTextOverrides).length > 0 ? { inlineTextOverrides } : {}),
+    tasks,
+  })
 }
 
 export function inspectDocumentLayout(tasks: GeneratedTask[], pageIds: string[] | undefined, options: MathPaginationOptions, snapshot?: MathDomMeasurementSnapshot | null): MathPaginationLayoutResult & { pageOwners?: string[] } {
