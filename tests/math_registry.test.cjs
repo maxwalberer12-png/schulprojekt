@@ -18,7 +18,7 @@ const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('.
 const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
 const data = report()
 assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
-  [[14,57,46,13], [15,59,43,13], [15,59,22,13], [14,37,0,12]])
+  [[14,57,46,13], [15,59,43,13], [15,59,35,13], [14,37,0,12]])
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
 assert.equal(data.competencies.length, 109)
 const expected = {
@@ -53,6 +53,11 @@ const expected = {
   k3_zr1000_schriftlich: ['schriftlich_addition','schriftlich_subtraktion','schriftlich_fehlende_ziffern','ueberschlag_kontrolle'],
   k3_mult_div: ['zehner_einmaleins','halbschriftlich_multiplikation','halbschriftlich_division'],
   k3_zahlenraetsel: ['kopfrechnen','zahlenraetsel'],
+  k3_groessen_laengen: ['laengen_umrechnen_einzeln_k3','laengen_ergaenzen_km','laengen_komma_k3','rechnen_laengen'],
+  k3_groessen_gewichte: ['gewichte_umrechnen_einzeln_k3','gewichte_ergaenzen_kg','waagen_gewicht','waagen_ergaenzen_kg'],
+  k3_groessen_hohlmasse: ['messbecher_fuellstand','hohlmasse_ergaenzen_liter'],
+  k3_groessen_zeit: ['zeitpunkt_zeitdauer','zeiteinheiten_k3'],
+  k3_groessen_geld: ['geld_schriftlich'],
 }
 const levels = ['AB_I','AB_II','AB_III']
 for (const t of topics) {

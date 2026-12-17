@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr' | 'geld_komma' | 'geld_rueckgeld' | 'geld_vergleich_k2' | 'laengen_messen' | 'laengen_umrechnen' | 'laengen_vergleich' | 'uhrzeit_ablesen_k2' | 'uhrzeit_zeichnen_k2' | 'zeitspannen_k2' | 'kalender_datum' | 'geometrie_koerper' | 'koerpernetze' | 'achsensymmetrie' | 'diagramm_k2' | 'tabelle_k2' | 'kombinatorik_k2' | 'sachaufgaben_k2' | 'stellenwert_hze_einzeln' | 'zahlwoerter_k3' | 'dienes_tausender' | 'nachbarzahlen_k3' | 'zahlenstrahl_1000' | 'runden_zehner_k3' | 'runden_hunderter_k3' | 'zahlen_vergleichen_k3' | 'zahlen_ordnen_k3' | 'halbschriftlich_addition_k3' | 'halbschriftlich_subtraktion_k3' | 'kopfrechnen_k3' | 'zahlenmauern_k3' | 'schriftlich_addition' | 'schriftlich_subtraktion' | 'schriftlich_fehlende_ziffern' | 'ueberschlag_kontrolle' | 'zehner_einmaleins' | 'halbschriftlich_multiplikation' | 'halbschriftlich_division'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr' | 'geld_komma' | 'geld_rueckgeld' | 'geld_vergleich_k2' | 'laengen_messen' | 'laengen_umrechnen' | 'laengen_vergleich' | 'uhrzeit_ablesen_k2' | 'uhrzeit_zeichnen_k2' | 'zeitspannen_k2' | 'kalender_datum' | 'geometrie_koerper' | 'koerpernetze' | 'achsensymmetrie' | 'diagramm_k2' | 'tabelle_k2' | 'kombinatorik_k2' | 'sachaufgaben_k2' | 'stellenwert_hze_einzeln' | 'zahlwoerter_k3' | 'dienes_tausender' | 'nachbarzahlen_k3' | 'zahlenstrahl_1000' | 'runden_zehner_k3' | 'runden_hunderter_k3' | 'zahlen_vergleichen_k3' | 'zahlen_ordnen_k3' | 'halbschriftlich_addition_k3' | 'halbschriftlich_subtraktion_k3' | 'kopfrechnen_k3' | 'zahlenmauern_k3' | 'schriftlich_addition' | 'schriftlich_subtraktion' | 'schriftlich_fehlende_ziffern' | 'ueberschlag_kontrolle' | 'zehner_einmaleins' | 'halbschriftlich_multiplikation' | 'halbschriftlich_division' | 'laengen_umrechnen_einzeln_k3' | 'laengen_ergaenzen_km' | 'laengen_komma_k3' | 'rechnen_laengen' | 'gewichte_umrechnen_einzeln_k3' | 'gewichte_ergaenzen_kg' | 'waagen_gewicht' | 'waagen_ergaenzen_kg' | 'messbecher_fuellstand' | 'hohlmasse_ergaenzen_liter' | 'zeitpunkt_zeitdauer' | 'zeiteinheiten_k3' | 'geld_schriftlich'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -385,10 +385,10 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_groessen_laengen', grade: 3, title: 'Größen: Längen (mm, cm, m, km) & Kommaschreibweise',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('laengen_umrechnen_einzeln_k3', 'M3/4 3.1/3'),
-      card('laengen_ergaenzen_km', 'M3/4 3.1/3'),
-      card('laengen_komma_k3', 'M3/4 3.1/2'),
-      card('rechnen_laengen', 'M3/4 3.3/2'),
+      planned('laengen_umrechnen_einzeln_k3', 'M3/4 3.1/3'),
+      planned('laengen_ergaenzen_km', 'M3/4 3.1/3'),
+      planned('laengen_komma_k3', 'M3/4 3.1/2'),
+      planned('rechnen_laengen', 'M3/4 3.3/2'),
       card('laengen_entdecken_k3', 'M3/4 3.1/1', 'M3/4 3.2/1', 'M3/4 3.2/2'),
     ],
   },
@@ -396,10 +396,10 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_groessen_gewichte', grade: 3, title: 'Größen: Gewichte (g, kg, t) & Waagen',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('gewichte_umrechnen_einzeln_k3', 'M3/4 3.1/3'),
-      card('gewichte_ergaenzen_kg', 'M3/4 3.1/3'),
-      card('waagen_gewicht', 'M3/4 3.1/1'),
-      card('waagen_ergaenzen_kg', 'M3/4 3.1/3'),
+      planned('gewichte_umrechnen_einzeln_k3', 'M3/4 3.1/3'),
+      planned('gewichte_ergaenzen_kg', 'M3/4 3.1/3'),
+      planned('waagen_gewicht', 'M3/4 3.1/1'),
+      planned('waagen_ergaenzen_kg', 'M3/4 3.1/3'),
       card('gewichte_entdecken_k3', 'M3/4 3.1/1', 'M3/4 3.2/1', 'M3/4 3.2/2'),
     ],
   },
@@ -407,8 +407,8 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_groessen_hohlmasse', grade: 3, title: 'Größen: Hohlmaße (ml, l) & Messbecher',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('messbecher_fuellstand', 'M3/4 3.1/1'),
-      card('hohlmasse_ergaenzen_liter', 'M3/4 3.1/3'),
+      planned('messbecher_fuellstand', 'M3/4 3.1/1'),
+      planned('hohlmasse_ergaenzen_liter', 'M3/4 3.1/3'),
       card('hohlmasse_entdecken_k3', 'M3/4 3.1/1', 'M3/4 3.2/1', 'M3/4 3.2/2'),
     ],
   },
@@ -416,8 +416,8 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_groessen_zeit', grade: 3, title: 'Größen: Zeit (Sekunden, Minuten, Stunden, Zeitspannen)',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('zeitpunkt_zeitdauer', 'M3/4 3.1/4'),
-      card('zeiteinheiten_k3', 'M3/4 3.1/3'),
+      planned('zeitpunkt_zeitdauer', 'M3/4 3.1/4'),
+      planned('zeiteinheiten_k3', 'M3/4 3.1/3'),
       card('zeit_entdecken_k3', 'M3/4 3.1/4', 'M3/4 3.3/1'),
     ],
   },
@@ -425,7 +425,7 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_groessen_geld', grade: 3, title: 'Größen: Geld (schriftliches Rechnen mit Komma)',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('geld_schriftlich', 'M3/4 3.3/2'),
+      planned('geld_schriftlich', 'M3/4 3.3/2'),
       card('geld_entdecken_k3', 'M3/4 3.3/2', 'M3/4 3.3/4'),
     ],
   },

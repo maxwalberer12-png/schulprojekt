@@ -40,8 +40,22 @@ export function mathTaskDemandLevel(item: unknown) {
 
 // Width in quarters of the printable row. Keep the same spans on both sheets.
 export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
-  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; k2GeoDataStoryPlan?:boolean; k3BatchAPlan?:boolean; k3BatchBPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
+  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; k2GeoDataStoryPlan?:boolean; k3BatchAPlan?:boolean; k3BatchBPlan?:boolean; k3BatchCPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
   const level = mathTaskDemandLevel(raw)
+  if (item.k3BatchCPlan) {
+    const narrowMeasure =
+      type === 'laengen_umrechnen_einzeln_k3' ||
+      type === 'laengen_ergaenzen_km' ||
+      type === 'laengen_komma_k3' ||
+      type === 'gewichte_umrechnen_einzeln_k3' ||
+      type === 'gewichte_ergaenzen_kg' ||
+      type === 'hohlmasse_ergaenzen_liter' ||
+      type === 'zeiteinheiten_k3' ||
+      type === 'geld_schriftlich'
+    if (level === 'AB_I') return narrowMeasure ? 1 : 2
+    if (level === 'AB_II') return type === 'geld_schriftlich' || type === 'laengen_ergaenzen_km' || type === 'gewichte_ergaenzen_kg' ? 1 : 2
+    return 4
+  }
   if (item.k3BatchBPlan) {
     const narrowGridOrDrill =
       type === 'schriftlich_addition' ||
