@@ -102,6 +102,14 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'halbschriftlich_addition_k3',
   'halbschriftlich_subtraktion_k3',
   'kopfrechnen_k3',
+  // Klasse 3 · Batch B: Schriftliches Rechnen & Multiplikation/Division bis 1.000
+  'schriftlich_addition',
+  'schriftlich_subtraktion',
+  'schriftlich_fehlende_ziffern',
+  'ueberschlag_kontrolle',
+  'zehner_einmaleins',
+  'halbschriftlich_multiplikation',
+  'halbschriftlich_division',
 ] as const
 
 export type Grade1IllustratedTaskType = (typeof GRADE1_ILLUSTRATED_TASK_TYPES)[number]
@@ -736,6 +744,63 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
     alt: 'Idee',
     badgeLabel: 'Kopfrechnen bis 1.000',
     accent: '#d97706',
+    softBg: '#fffbeb',
+  },
+  // Klasse 3 · Batch B
+  schriftlich_addition: {
+    id: '07-bleistift',
+    src: MOSS('07-bleistift'),
+    alt: 'Bleistift',
+    badgeLabel: 'Schriftlich Plus',
+    accent: '#1d4ed8',
+    softBg: '#eff6ff',
+  },
+  schriftlich_subtraktion: {
+    id: '07-bleistift',
+    src: MOSS('07-bleistift'),
+    alt: 'Bleistift',
+    badgeLabel: 'Schriftlich Minus',
+    accent: '#be123c',
+    softBg: '#fff1f2',
+  },
+  schriftlich_fehlende_ziffern: {
+    id: '17-eule',
+    src: MOSS('17-eule'),
+    alt: 'Rechen-Eule',
+    badgeLabel: 'Klecksaufgaben',
+    accent: '#7c3aed',
+    softBg: '#faf5ff',
+  },
+  ueberschlag_kontrolle: {
+    id: '32-gluehbirne',
+    src: MOSS('32-gluehbirne'),
+    alt: 'Idee',
+    badgeLabel: 'Überschlag & Probe',
+    accent: '#ca8a04',
+    softBg: '#fefce8',
+  },
+  zehner_einmaleins: {
+    id: '43-lokomotive',
+    src: MOSS('43-lokomotive'),
+    alt: 'Zahlenzug',
+    badgeLabel: 'Zehner-Einmaleins',
+    accent: '#0369a1',
+    softBg: '#f0f9ff',
+  },
+  halbschriftlich_multiplikation: {
+    id: '25-buch',
+    src: MOSS('25-buch'),
+    alt: 'Rechenbuch',
+    badgeLabel: 'Schrittweise Mal',
+    accent: '#0f766e',
+    softBg: '#f0fdfa',
+  },
+  halbschriftlich_division: {
+    id: '25-buch',
+    src: MOSS('25-buch'),
+    alt: 'Rechenbuch',
+    badgeLabel: 'Schrittweise Geteilt',
+    accent: '#b45309',
     softBg: '#fffbeb',
   },
 }

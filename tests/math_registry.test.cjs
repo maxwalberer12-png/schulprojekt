@@ -18,7 +18,7 @@ const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('.
 const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
 const data = report()
 assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
-  [[14,57,46,13], [15,59,43,13], [15,59,13,13], [14,37,0,12]])
+  [[14,57,46,13], [15,59,43,13], [15,59,22,13], [14,37,0,12]])
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
 assert.equal(data.competencies.length, 109)
 const expected = {
@@ -50,6 +50,9 @@ const expected = {
   k2_zahlenraetsel: ['kopfrechnen','zahlenraetsel'],
   k3_zr1000_orientierung: ['stellenwert_hze_einzeln','zahlwoerter_k3','dienes_tausender','nachbarzahlen_k3','zahlenstrahl_1000','runden_zehner_k3','runden_hunderter_k3','zahlen_vergleichen_k3','zahlen_ordnen_k3'],
   k3_zr1000_halbschriftlich: ['halbschriftlich_addition_k3','halbschriftlich_subtraktion_k3','kopfrechnen_k3','zahlenmauern_k3'],
+  k3_zr1000_schriftlich: ['schriftlich_addition','schriftlich_subtraktion','schriftlich_fehlende_ziffern','ueberschlag_kontrolle'],
+  k3_mult_div: ['zehner_einmaleins','halbschriftlich_multiplikation','halbschriftlich_division'],
+  k3_zahlenraetsel: ['kopfrechnen','zahlenraetsel'],
 }
 const levels = ['AB_I','AB_II','AB_III']
 for (const t of topics) {
