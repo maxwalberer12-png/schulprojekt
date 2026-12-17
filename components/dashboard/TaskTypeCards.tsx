@@ -17,6 +17,7 @@ import { maxRechenhausFloors } from '@/lib/rechenhaeuser'
 import { TaskTypeGraphicStyleControl, WorksheetGraphicStylePreview, useTaskGraphicStyle } from '@/components/WorksheetGraphicStyle'
 import { mathCard } from '@/lib/curriculum/mathe/mathTaskRegistry'
 import { resolveMathTopicRoute } from '@/lib/curriculum/mathe/mathTopicRoutes'
+import { renderTaskTypeCardIcon } from './TaskTypeCardIcons'
 import './task-type-cards.css'
 
 const titles: Record<string, string> = {
@@ -26,12 +27,17 @@ const titles: Record<string, string> = {
 }
 
 // Measure actual ink, not the full worksheet column around a small diagram.
-function TaskTypePreview({ task }: { task: GeneratedTask | undefined }) {
+function TaskTypePreview({ task, cardKey }: { task: GeneratedTask | undefined; cardKey?: string }) {
   const { style } = useTaskGraphicStyle('', task?.type || '')
   const viewport = useRef<HTMLSpanElement>(null)
   const art = useRef<HTMLSpanElement>(null)
+  const dedicatedIcon = cardKey ? renderTaskTypeCardIcon(cardKey) : null
   useLayoutEffect(() => {
     const frame = viewport.current, content = art.current
+    if (dedicatedIcon) {
+      if (content) content.dataset.fitted = 'true'
+      return
+    }
     if (!frame || !content || !task) return
     frame.inert = true
     const fit = () => {
@@ -74,7 +80,16 @@ function TaskTypePreview({ task }: { task: GeneratedTask | undefined }) {
     let disposed = false
     void document.fonts.ready.then(() => { if (!disposed) fit() })
     return () => { disposed = true; observer.disconnect() }
-  }, [task, style])
+  }, [task, style, dedicatedIcon])
+  if (dedicatedIcon) {
+    return (
+      <span className="task-type-card-preview" aria-hidden="true" ref={viewport}>
+        <span className="task-type-card-art task-type-card-art-icon" ref={art} data-fitted="true">
+          {dedicatedIcon}
+        </span>
+      </span>
+    )
+  }
   return <span className="task-type-card-preview" aria-hidden="true" ref={viewport}>
     <span className="task-type-card-art" ref={art}><WorksheetGraphicStylePreview>{task ? renderMathTask(task, 'color', false, {}) : null}</WorksheetGraphicStylePreview></span>
   </span>
@@ -109,7 +124,7 @@ export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densit
       const demandPlan = demandEnabled ? demandPlans[key] : undefined
       return <div key={type} className="task-type-card" data-task-type-card={type} data-selected={active}>
         <button type="button" className="task-type-card-select" aria-label={`${type} ${active ? 'abwählen' : 'auswählen'}`} aria-pressed={active} onClick={() => onToggle(type)} title={type}>
-          <TaskTypePreview task={task} />
+          <TaskTypePreview task={task} cardKey={key} />
           <span className="task-type-card-heading"><span>{titles[key] || type.replace(/\s*\([^)]*\)/g, '')}</span><span className="task-type-card-check">{active ? <Check size={13} /> : <Plus size={13} />}</span></span>
         </button>
         {active ? <div className="task-type-card-count">
