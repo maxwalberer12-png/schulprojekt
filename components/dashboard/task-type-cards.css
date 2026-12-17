@@ -5,8 +5,6 @@
 .task-type-card-select:hover .task-type-card-heading{color:var(--type-card-accent)}
 .task-type-card-preview{display:flex;position:relative;height:104px;margin-inline:-5px;align-items:center;justify-content:center;overflow:hidden;background:#fff;border:1px solid #e7ecf2;border-radius:7px;pointer-events:none;color:#111827}
 .task-type-card-art{display:block;position:absolute;width:210px;min-width:210px;transform-origin:top left;flex-shrink:0;font-family:Arial,sans-serif;color:#111827}
-.task-type-card-art.task-type-card-art-icon{position:static;width:100%;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;padding:6px}
-.task-type-card-art.task-type-card-art-icon svg{max-width:100%;max-height:100%}
 .task-type-card-art>.grid{grid-template-columns:minmax(0,1fr)!important;margin:0!important}
 .task-type-card-art>.grid>:not(:first-child){display:none}
 .task-type-card-art svg{max-width:100%}
