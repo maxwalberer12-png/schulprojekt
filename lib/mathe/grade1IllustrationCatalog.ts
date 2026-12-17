@@ -192,6 +192,11 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'adjektive_steigern_4',
   'pronomen_praepositionen_4',
   'lesetext_4klasse',
+  // Sachunterricht / HSU Klassen 1–4
+  'hsu_zuordnung',
+  'hsu_beschriftung',
+  'hsu_quiz',
+  'hsu_zeitstrahl',
 ] as const
 
 export type Grade1IllustratedTaskType = (typeof GRADE1_ILLUSTRATED_TASK_TYPES)[number]
@@ -1205,6 +1210,11 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
   adjektive_steigern_4: { id: '32-gluehbirne', src: MOSS('32-gluehbirne'), alt: 'Idee', badgeLabel: 'Adjektive steigern', accent: '#15803d', softBg: '#f0fdf4' },
   pronomen_praepositionen_4: { id: '55-klemmbrett', src: MOSS('55-klemmbrett'), alt: 'Klemmbrett', badgeLabel: 'Pronomen & Präpositionen', accent: '#0369a1', softBg: '#f0f9ff' },
   lesetext_4klasse: { id: '25-buch', src: MOSS('25-buch'), alt: 'Lesebuch', badgeLabel: 'Leseverständnis (K4)', accent: '#0f766e', softBg: '#f0fdfa' },
+  // Sachunterricht / HSU
+  hsu_zuordnung: { id: '38-baum', src: MOSS('38-baum'), alt: 'Natur-Baum', badgeLabel: 'HSU Zuordnen', accent: '#15803d', softBg: '#f0fdf4' },
+  hsu_beschriftung: { id: '31-lupe', src: MOSS('31-lupe'), alt: 'Entdecker-Lupe', badgeLabel: 'Schaubild beschriften', accent: '#0369a1', softBg: '#f0f9ff' },
+  hsu_quiz: { id: '17-eule', src: MOSS('17-eule'), alt: 'Schlaue Eule', badgeLabel: 'HSU Sachwissen', accent: '#7c3aed', softBg: '#faf5ff' },
+  hsu_zeitstrahl: { id: '33-sanduhr', src: MOSS('33-sanduhr'), alt: 'Sanduhr', badgeLabel: 'Zeitstrahl & Geschichte', accent: '#b45309', softBg: '#fffbeb' },
 }
 
 export function getGrade1TaskIllustration(type: string): Grade1IllustrationSpec | undefined {

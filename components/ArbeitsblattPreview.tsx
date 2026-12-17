@@ -399,7 +399,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                           overrides={parsed.inlineTextOverrides}
                           onOverrideChange={props.onInlineTextOverrideChange}
                         >
-                          {!isMathSheet && isGrade1IllustratedTaskType(rowDensityTypeKey(task.type || '')) ? (
+                          {!/mathe/i.test(props.formValues?.fach || '') && isGrade1IllustratedTaskType(rowDensityTypeKey(task.type || '')) ? (
                             <IllustratedTaskSection
                               type={rowDensityTypeKey(task.type || '')}
                               styleKey={task.graphicStyleKeys?.[0] || `${task.documentPageId || ''}:${task.id}:${rowDensityTypeKey(task.type || '')}`}
