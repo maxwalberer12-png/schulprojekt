@@ -4348,7 +4348,7 @@ const deutschSections: Record<string, ComponentType<{
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
   const rendered = renderMathTaskContent(task, colorMode, isSolution, deutschOptions)
   const key = rowDensityTypeKey(task.type || '')
-  if (isGrade1IllustratedTaskType(key)) {
+  if (isGrade1IllustratedTaskType(key) && !(key in deutschSections)) {
     const firstItem = task.items?.[0] as { prompt?: string; text?: string; storySentence1?: string } | string | undefined
     const sampleText =
       typeof firstItem === 'string'

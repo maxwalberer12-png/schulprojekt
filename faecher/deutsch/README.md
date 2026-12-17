@@ -6,7 +6,11 @@
 - API-Einstieg: `app/api/generate/route.ts`, nur Deutsch-Zweig lesen.
 - Gemeinsames A4 und Qualität: `faecher/README.md`, `ARBEITSBLATT_QUALITAET.md`.
 
-Stand: TASK-022 bis TASK-032 im jeweils unten dokumentierten Umfang geprüft. Grenzen der Gesamtblatt-/Umbruchabnahme stehen bei TASK-032.
+Stand: TASK-022 bis TASK-032 sowie Phase 2 (alle 43 strukturierten Deutsch-Typen Klassen 1–4 an gemessene A4-Pipeline, MOSS-Objektstil, Inline-Textbearbeitung & KI-Helfer angebunden) geprüft.
+
+## Phase 2 – Alle 43 strukturierten Deutsch-Typen (Klassen 1–4) im Arbeitsheft-Standard
+- Alle strukturierten Deutsch-Sektionen der Klassen 1–4 (`STRUCTURED_DEUTSCH_TYPE_RE` in [mathWorksheetPagination.ts](../../lib/mathWorksheetPagination.ts)) nutzen jetzt die DOM-gemessene A4-Pipeline, die universelle Inline-Textbearbeitung ([EditableTaskBody.tsx](../../components/EditableTaskBody.tsx)), den MOSS-**Objektstil** (`Normal gezeichnet` ↔ `Illustriert` über [grade1IllustrationCatalog.ts](../../lib/mathe/grade1IllustrationCatalog.ts) & [ArbeitsblattPreview.tsx](../../components/ArbeitsblattPreview.tsx)) sowie den fächerübergreifenden KI-Helfer.
+- `node tests/deutsch_ui_routing.test.cjs` (alle 11 TASK-031-Abnahmetypen & direkte Component-Identität), `node tests/grade1_illustrated_styles.test.cjs --check-assets` (43 MOSS-PNGs), `tsc --noEmit` und der neue Chrome-PDF-Test `node tests/deutsch_all_grades_pdf.test.mjs` (K1 Reimwörter, K2 Wortarten, K3 Zeitformen, K4 Wörtliche Rede – je 1 A4-Seite, 0 defekte Bilder, 0 Konsolenfehler, PNG-Sichtprüfung) bestanden. Lokale Drucksimulation ohne angemeldeten Produktions-Export.
 
 ## TASK-032 – Browser-/PDF-Abnahme
 - Erweiterte Nutzerfreigabe genutzt: `lib/mathWorksheetPagination.ts`, `components/useArbeitsblattPreview.tsx` und `components/ArbeitsblattPrintStyles.tsx` zusätzlich geändert, weil die reine Prüferaufgabe reale Produktfehler fand. Die elf strukturierten Abnahmetypen nutzen jetzt die vorhandene DOM-gemessene A4-Pipeline einschließlich beider Ansichten, ungeteilter Einzelaufgaben, Fortsetzungen, Überfüllungsmeldung und Drucksperre. Fachidentität bleibt Deutsch; ältere freie Deutsch-Textformate und andere Fächer bleiben im bisherigen Vertrag. Keine zweite Pagination aufgebaut.

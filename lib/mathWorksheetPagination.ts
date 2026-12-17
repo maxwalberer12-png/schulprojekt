@@ -95,6 +95,8 @@ export function isScaleExemptMathTask(task: GeneratedTask): boolean {
 }
 
 
+const STRUCTURED_DEUTSCH_TYPE_RE = /^(anlaute|reimwoerter|silbenboegen|lueckenwoerter|buchstaben_training|lautverbindungen|erstlese_saetze|lese_mal_auftrag|artikel_zuordnen|einzahl_mehrzahl|wortarten_einfach|gross_kleinschreibung|abschreib_uebung|satzzeichen|schlangensaetze|purzelwoerter|silben_k2|lautbuchstabe_k2|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|artikel_k2|satzarten_k2|satzzeichen_k2|subjekt_praedikat_k2|komposita_k2|zeitformen_k2|wortstamm_bausteine|zeitformen_3|vier_faelle_3|umstellprobe_3|subjekt_praedikat|dehnung_schaerfung_3|lesetext_3klasse|satzglieder_4_komplett|woertliche_rede_4|das_oder_dass|s_laute_4|futur_zeitstufen_4|adjektive_steigern_4|pronomen_praepositionen_4|lesetext_4klasse)$/
+
 /** Reuse physical A4 measurement without relabelling German tasks as mathematics.
  * The hook's historical math* state/DOM names refer to this shared layout engine. */
 export function usesMeasuredWorksheetLayout(formValues?: Record<string, string>, tasks?: GeneratedTask[]): boolean {
@@ -103,7 +105,7 @@ export function usesMeasuredWorksheetLayout(formValues?: Record<string, string>,
   if (/deutsch/i.test(formValues?.fach || '')) {
     // Only the integrated structured sections are accepted here; legacy free-text
     // German output retains its separate renderer/layout contract.
-    return !tasks?.length || tasks.every(task => (task.type==='raetsel_suchsel'||task.type==='raetsel_kreuzwort') || /^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || ''))
+    return !tasks?.length || tasks.every(task => (task.type==='raetsel_suchsel'||task.type==='raetsel_kreuzwort') || STRUCTURED_DEUTSCH_TYPE_RE.test(task.type || ''))
   }
   return isMathWorksheet(formValues, tasks)
 }
@@ -253,7 +255,7 @@ export function getMathTaskGridCols(task: GeneratedTask, countOverride?: number)
   if (task.paginationGridCols) return task.paginationGridCols
   if (/^hsu_/.test(task.type || '') || isLocalLanguageType(task.type)) return 1
   // German sections use independent exercises, never the math fallback's three-item rows.
-  if (/^(anlaute|silbenboegen|lueckenwoerter|abschreib_uebung|silbentrennung_k2|wortbausteine_k2|gross_kleinschreibung_k2|nomen_verb_adjektiv_k2|umstellprobe_3|subjekt_praedikat|das_oder_dass)$/.test(task.type || '')) return 1
+  if (STRUCTURED_DEUTSCH_TYPE_RE.test(task.type || '')) return 1
   if (task.type === 'laengen_messen') return 1
   if (task.type === 'zahlenraetsel') return 1
   if (task.type === 'zeit_entdecken') return 1
