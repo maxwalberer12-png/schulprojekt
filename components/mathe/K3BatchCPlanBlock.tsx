@@ -178,6 +178,7 @@ export function K3BatchCPlanBlock({ task, isSolution, colorMode = 'color' }: Pro
         return (
           <div
             key={`${item.kind}-${idx}`}
+            data-demand-level={item.plannedDemandLevel}
             style={{ gridColumn: `span ${colSpan} / span ${colSpan}` }}
             className={`min-w-0 rounded-md border ${borderCol} bg-white px-2.5 py-2 break-inside-avoid flex flex-col justify-between gap-1.5`}
           >

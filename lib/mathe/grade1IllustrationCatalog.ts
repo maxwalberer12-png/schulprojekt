@@ -124,6 +124,13 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'zeitpunkt_zeitdauer',
   'zeiteinheiten_k3',
   'geld_schriftlich',
+  // Klasse 3 · Batch D: Geometrie, Daten, Zufall & Sachaufgaben (ohne Symmetrie/Winkel)
+  'wuerfelnetze',
+  'wuerfelgebaeude_bauplan',
+  'balkendiagramm_k3',
+  'wahrscheinlichkeit_k3',
+  'kombinatorik_baumdiagramm',
+  'sachaufgaben_k3',
 ] as const
 
 export type Grade1IllustratedTaskType = (typeof GRADE1_ILLUSTRATED_TASK_TYPES)[number]
@@ -921,6 +928,55 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
     badgeLabel: 'Rechnen mit Euro',
     accent: '#047857',
     softBg: '#ecfdf5',
+  },
+  // Klasse 3 · Batch D
+  wuerfelnetze: {
+    id: '34-puzzleteil',
+    src: MOSS('34-puzzleteil'),
+    alt: 'Puzzleteil',
+    badgeLabel: 'Würfelnetze',
+    accent: '#4338ca',
+    softBg: '#eef2ff',
+  },
+  wuerfelgebaeude_bauplan: {
+    id: '39-haus',
+    src: MOSS('39-haus'),
+    alt: 'Gebäude',
+    badgeLabel: 'Baupläne & Würfel',
+    accent: '#0f766e',
+    softBg: '#f0fdfa',
+  },
+  balkendiagramm_k3: {
+    id: '55-klemmbrett',
+    src: MOSS('55-klemmbrett'),
+    alt: 'Klemmbrett',
+    badgeLabel: 'Säulendiagramm',
+    accent: '#1d4ed8',
+    softBg: '#eff6ff',
+  },
+  wahrscheinlichkeit_k3: {
+    id: '31-lupe',
+    src: MOSS('31-lupe'),
+    alt: 'Lupe',
+    badgeLabel: 'Zufall & Chancen',
+    accent: '#7c3aed',
+    softBg: '#faf5ff',
+  },
+  kombinatorik_baumdiagramm: {
+    id: '32-gluehbirne',
+    src: MOSS('32-gluehbirne'),
+    alt: 'Idee',
+    badgeLabel: 'Möglichkeiten zählen',
+    accent: '#ca8a04',
+    softBg: '#fefce8',
+  },
+  sachaufgaben_k3: {
+    id: '25-buch',
+    src: MOSS('25-buch'),
+    alt: 'Geschichtenbuch',
+    badgeLabel: 'Sachaufgaben bis 1.000',
+    accent: '#b45309',
+    softBg: '#fffbeb',
   },
 }
 

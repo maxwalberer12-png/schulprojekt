@@ -18,7 +18,7 @@ const { supportsMathTaskDemandPlan: supports, mathTaskDemandLevel } = require('.
 const { generateUniversalMathArbeitsblatt: generate, getTopicConfig } = require('../lib/generators/mathe/universalMathGenerator.ts')
 const data = report()
 assert.deepEqual(data.grades.map(g => [g.topics, g.cards, g.individual, g.blockTopics]),
-  [[14,57,46,13], [15,59,43,13], [15,59,35,13], [14,37,0,12]])
+  [[14,57,46,13], [15,59,43,13], [15,59,43,13], [14,37,0,12]])
 assert.equal(new Set(topics.map(t => t.id)).size, topics.length)
 assert.equal(data.competencies.length, 109)
 const expected = {
@@ -58,6 +58,9 @@ const expected = {
   k3_groessen_hohlmasse: ['messbecher_fuellstand','hohlmasse_ergaenzen_liter'],
   k3_groessen_zeit: ['zeitpunkt_zeitdauer','zeiteinheiten_k3'],
   k3_groessen_geld: ['geld_schriftlich'],
+  k3_geometrie: ['wuerfelnetze','wuerfelgebaeude_bauplan','achsensymmetrie_k3','rechte_winkel_parallelen'],
+  k3_daten_zufall: ['balkendiagramm_k3','wahrscheinlichkeit_k3','kombinatorik_baumdiagramm'],
+  k3_sachaufgaben: ['sachaufgaben_k3'],
 }
 const levels = ['AB_I','AB_II','AB_III']
 for (const t of topics) {

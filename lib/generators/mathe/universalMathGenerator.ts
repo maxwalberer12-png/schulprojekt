@@ -13,6 +13,7 @@ import { generateK2GeoDataStoryPlan, isK2GeoDataStoryPlanType } from './k2Geomet
 import { generateK3BatchAPlan, isK3BatchAType } from './k3OrientationArithmeticPlans'
 import { generateK3BatchBPlan, isK3BatchBType, isK3BatchBDedicatedType } from './k3WrittenMultDivPlans'
 import { generateK3BatchCPlan, isK3BatchCType } from './k3MeasurePlans'
+import { generateK3BatchDPlan, isK3BatchDType } from './k3GeoDataStoryPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -639,6 +640,7 @@ export function normalizeUniversalTaskType(typeStr: string): string {
   if (isK3BatchAType(lower)) return lower
   if (isK3BatchBDedicatedType(lower)) return lower
   if (isK3BatchCType(lower)) return lower
+  if (isK3BatchDType(lower)) return lower
   if (lower === 'schriftlich_addition' || lower === 'schriftliche addition (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('addition'))) return 'schriftlich_addition'
   if (lower === 'schriftlich_subtraktion' || lower === 'schriftliche subtraktion (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('subtraktion'))) return 'schriftlich_subtraktion'
   if (lower === 'schriftlich_fehlende_ziffern' || lower.includes('fehlende ziffern') || lower.includes('kleckse')) return 'schriftlich_fehlende_ziffern'
@@ -1958,6 +1960,9 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isK3BatchDType(normKey) && topicConfig.grade === 3) {
+      return { ...generateK3BatchDPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isK3BatchCType(normKey) && topicConfig.grade === 3) {
       return { ...generateK3BatchCPlan(normKey, demandPlan), id: idx + 1 }
     }

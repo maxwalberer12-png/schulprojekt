@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr' | 'geld_komma' | 'geld_rueckgeld' | 'geld_vergleich_k2' | 'laengen_messen' | 'laengen_umrechnen' | 'laengen_vergleich' | 'uhrzeit_ablesen_k2' | 'uhrzeit_zeichnen_k2' | 'zeitspannen_k2' | 'kalender_datum' | 'geometrie_koerper' | 'koerpernetze' | 'achsensymmetrie' | 'diagramm_k2' | 'tabelle_k2' | 'kombinatorik_k2' | 'sachaufgaben_k2' | 'stellenwert_hze_einzeln' | 'zahlwoerter_k3' | 'dienes_tausender' | 'nachbarzahlen_k3' | 'zahlenstrahl_1000' | 'runden_zehner_k3' | 'runden_hunderter_k3' | 'zahlen_vergleichen_k3' | 'zahlen_ordnen_k3' | 'halbschriftlich_addition_k3' | 'halbschriftlich_subtraktion_k3' | 'kopfrechnen_k3' | 'zahlenmauern_k3' | 'schriftlich_addition' | 'schriftlich_subtraktion' | 'schriftlich_fehlende_ziffern' | 'ueberschlag_kontrolle' | 'zehner_einmaleins' | 'halbschriftlich_multiplikation' | 'halbschriftlich_division' | 'laengen_umrechnen_einzeln_k3' | 'laengen_ergaenzen_km' | 'laengen_komma_k3' | 'rechnen_laengen' | 'gewichte_umrechnen_einzeln_k3' | 'gewichte_ergaenzen_kg' | 'waagen_gewicht' | 'waagen_ergaenzen_kg' | 'messbecher_fuellstand' | 'hohlmasse_ergaenzen_liter' | 'zeitpunkt_zeitdauer' | 'zeiteinheiten_k3' | 'geld_schriftlich'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr' | 'geld_komma' | 'geld_rueckgeld' | 'geld_vergleich_k2' | 'laengen_messen' | 'laengen_umrechnen' | 'laengen_vergleich' | 'uhrzeit_ablesen_k2' | 'uhrzeit_zeichnen_k2' | 'zeitspannen_k2' | 'kalender_datum' | 'geometrie_koerper' | 'koerpernetze' | 'achsensymmetrie' | 'diagramm_k2' | 'tabelle_k2' | 'kombinatorik_k2' | 'sachaufgaben_k2' | 'stellenwert_hze_einzeln' | 'zahlwoerter_k3' | 'dienes_tausender' | 'nachbarzahlen_k3' | 'zahlenstrahl_1000' | 'runden_zehner_k3' | 'runden_hunderter_k3' | 'zahlen_vergleichen_k3' | 'zahlen_ordnen_k3' | 'halbschriftlich_addition_k3' | 'halbschriftlich_subtraktion_k3' | 'kopfrechnen_k3' | 'zahlenmauern_k3' | 'schriftlich_addition' | 'schriftlich_subtraktion' | 'schriftlich_fehlende_ziffern' | 'ueberschlag_kontrolle' | 'zehner_einmaleins' | 'halbschriftlich_multiplikation' | 'halbschriftlich_division' | 'laengen_umrechnen_einzeln_k3' | 'laengen_ergaenzen_km' | 'laengen_komma_k3' | 'rechnen_laengen' | 'gewichte_umrechnen_einzeln_k3' | 'gewichte_ergaenzen_kg' | 'waagen_gewicht' | 'waagen_ergaenzen_kg' | 'messbecher_fuellstand' | 'hohlmasse_ergaenzen_liter' | 'zeitpunkt_zeitdauer' | 'zeiteinheiten_k3' | 'geld_schriftlich' | 'wuerfelnetze' | 'wuerfelgebaeude_bauplan' | 'achsensymmetrie_k3' | 'rechte_winkel_parallelen' | 'balkendiagramm_k3' | 'wahrscheinlichkeit_k3' | 'kombinatorik_baumdiagramm' | 'sachaufgaben_k3'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -374,10 +374,10 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_geometrie', grade: 3, title: 'Geometrie: Körpernetze, Würfelgebäude & Baupläne',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('wuerfelnetze', 'M3/4 2.2/3'),
-      card('wuerfelgebaeude_bauplan', 'M3/4 2.1/3'),
-      card('achsensymmetrie_k3', 'M3/4 2.3/3'),
-      card('rechte_winkel_parallelen', 'M3/4 2.2/5'),
+      planned('wuerfelnetze', 'M3/4 2.2/3'),
+      planned('wuerfelgebaeude_bauplan', 'M3/4 2.1/3'),
+      planned('achsensymmetrie_k3', 'M3/4 2.3/3'),
+      planned('rechte_winkel_parallelen', 'M3/4 2.2/5'),
       card('geometrie_entdecken_k3', 'M3/4 2.1/3', 'M3/4 2.1/4', 'M3/4 2.2/1', 'M3/4 2.2/2', 'M3/4 2.2/3', 'M3/4 2.2/4', 'M3/4 2.2/5', 'M3/4 2.3/1', 'M3/4 2.3/2', 'M3/4 2.4/1', 'M3/4 2.4/2', 'M3/4 2.5/1'),
     ],
   },
@@ -433,9 +433,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_daten_zufall', grade: 3, title: 'Daten, Diagramme & Wahrscheinlichkeit',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('balkendiagramm_k3', 'M3/4 4.1/2'),
-      card('wahrscheinlichkeit_k3', 'M3/4 4.2/1'),
-      card('kombinatorik_baumdiagramm', 'M3/4 1.3/7'),
+      planned('balkendiagramm_k3', 'M3/4 4.1/2'),
+      planned('wahrscheinlichkeit_k3', 'M3/4 4.2/1'),
+      planned('kombinatorik_baumdiagramm', 'M3/4 1.3/7'),
       card('daten_entdecken_k3', 'M3/4 4.1/1', 'M3/4 4.1/3', 'M3/4 4.1/4', 'M3/4 4.1/5', 'M3/4 4.2/1', 'M3/4 4.2/2'),
     ],
   },
@@ -443,7 +443,7 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k3_sachaufgaben', grade: 3, title: 'Sachaufgaben im ZR 1.000 (Frage, Rechnung, Antwort)',
     maxNumber: 1000, allowCarry: true,
     cards: [
-      card('sachaufgaben_k3', 'M3/4 1.3/2'),
+      planned('sachaufgaben_k3', 'M3/4 1.3/2'),
       card('sachaufgaben_entdecken_k3', 'M3/4 1.3/1', 'M3/4 1.3/2', 'M3/4 1.3/3', 'M3/4 1.3/4', 'M3/4 1.3/5', 'M3/4 1.3/7'),
     ],
   },
