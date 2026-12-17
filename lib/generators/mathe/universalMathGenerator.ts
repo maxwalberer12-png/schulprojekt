@@ -9,6 +9,7 @@ import { generateZr100OrientationPlan, isZr100OrientationPlanType } from './zr10
 import { generateZr100SeqComparePlan, isZr100SeqComparePlanType } from './zr100SequencesComparePlans'
 import { generateK2ArithmeticPlan, isK2ArithmeticPlanType } from './k2ArithmeticPlans'
 import { generateK2MeasurePlan, isK2MeasurePlanType } from './k2MeasurePlans'
+import { generateK2GeoDataStoryPlan, isK2GeoDataStoryPlanType } from './k2GeometryDataStoryPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -651,6 +652,12 @@ export function normalizeUniversalTaskType(typeStr: string): string {
   if (lower === 'uhrzeit_zeichnen_k2') return 'uhrzeit_zeichnen_k2'
   if (lower === 'zeitspannen_k2') return 'zeitspannen_k2'
   if (lower === 'kalender_datum') return 'kalender_datum'
+  if (lower === 'geometrie_koerper') return 'geometrie_koerper'
+  if (lower === 'koerpernetze') return 'koerpernetze'
+  if (lower === 'diagramm_k2') return 'diagramm_k2'
+  if (lower === 'tabelle_k2') return 'tabelle_k2'
+  if (lower === 'kombinatorik_k2') return 'kombinatorik_k2'
+  if (lower === 'sachaufgaben_k2') return 'sachaufgaben_k2'
   if (lower === 'halbschriftlich_multiplikation' || (lower.includes('halbschriftlich') && lower.includes('multiplikation')) || lower.includes('in schritten multiplizieren')) return 'halbschriftlich_multiplikation'
   if (lower === 'halbschriftlich_division' || (lower.includes('halbschriftlich') && lower.includes('division'))) return 'halbschriftlich_division'
   if (lower === 'halbschriftlich_k3' || lower.includes('halbschriftliche addition & subtraktion') || (lower.includes('halbschriftlich') && (lower.includes('1.000') || lower.includes('zr 1.000') || lower.includes('3 schritte')))) return 'halbschriftlich_k3'
@@ -1945,6 +1952,9 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isK2GeoDataStoryPlanType(normKey) && topicConfig.grade === 2) {
+      return { ...generateK2GeoDataStoryPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isK2MeasurePlanType(normKey) && topicConfig.grade === 2) {
       return { ...generateK2MeasurePlan(normKey, demandPlan), id: idx + 1 }
     }

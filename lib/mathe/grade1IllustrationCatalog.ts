@@ -83,6 +83,13 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'uhrzeit_zeichnen_k2',
   'zeitspannen_k2',
   'kalender_datum',
+  // Klasse 2 · Themen 11–14: Geometrie, Daten, Kombinatorik & Sachaufgaben
+  'geometrie_koerper',
+  'koerpernetze',
+  'diagramm_k2',
+  'tabelle_k2',
+  'kombinatorik_k2',
+  'sachaufgaben_k2',
 ] as const
 
 export type Grade1IllustratedTaskType = (typeof GRADE1_ILLUSTRATED_TASK_TYPES)[number]
@@ -581,6 +588,54 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
     softBg: '#f0f9ff',
     secondarySrc: MOSS('37-sonne'),
     secondaryAlt: 'Sonne',
+  },
+  geometrie_koerper: {
+    id: '53-lineal',
+    src: MOSS('53-lineal'),
+    alt: 'Lineal',
+    badgeLabel: 'Körper-Werkstatt',
+    accent: '#b45309',
+    softBg: '#fffbeb',
+  },
+  koerpernetze: {
+    id: '34-puzzleteil',
+    src: MOSS('34-puzzleteil'),
+    alt: 'Würfelnetz-Puzzle',
+    badgeLabel: 'Würfelnetze',
+    accent: '#0369a1',
+    softBg: '#f0f9ff',
+  },
+  diagramm_k2: {
+    id: '55-klemmbrett',
+    src: MOSS('55-klemmbrett'),
+    alt: 'Diagramm-Brett',
+    badgeLabel: 'Säulendiagramm',
+    accent: '#92400e',
+    softBg: '#fffbeb',
+  },
+  tabelle_k2: {
+    id: '55-klemmbrett',
+    src: MOSS('55-klemmbrett'),
+    alt: 'Tabellen-Brett',
+    badgeLabel: 'Häufigkeitstabelle',
+    accent: '#92400e',
+    softBg: '#fffbeb',
+  },
+  kombinatorik_k2: {
+    id: '34-puzzleteil',
+    src: MOSS('34-puzzleteil'),
+    alt: 'Kombinations-Puzzle',
+    badgeLabel: 'Kombinatorik',
+    accent: '#7c3aed',
+    softBg: '#faf5ff',
+  },
+  sachaufgaben_k2: {
+    id: '25-buch',
+    src: MOSS('25-buch'),
+    alt: 'Geschichtenbuch',
+    badgeLabel: 'Rechengeschichte bis 100',
+    accent: '#7c3aed',
+    softBg: '#faf5ff',
   },
 }
 

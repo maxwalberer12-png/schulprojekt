@@ -5,7 +5,7 @@ import { MATHE_KEY_TO_LABEL } from './mathTaskLabels'
 export const DECOMPOSITION_DEMAND_TYPES = ['rechenhaeuser', 'rechendreiecke', 'zahlenmauern', 'zwanzigerfeld'] as const
 export const RELATION_DEMAND_TYPES = ['groesser_kleiner_gleich', 'nachbarzahlen', 'aufgabenfamilien', 'zahlenstrahl_20'] as const
 export type DoubleHalfCard = 'verdoppeln_einzeln' | 'halbieren_einzeln' | 'kopfrechnen'
-type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr' | 'geld_komma' | 'geld_rueckgeld' | 'geld_vergleich_k2' | 'laengen_messen' | 'laengen_umrechnen' | 'laengen_vergleich' | 'uhrzeit_ablesen_k2' | 'uhrzeit_zeichnen_k2' | 'zeitspannen_k2' | 'kalender_datum'
+type PlannedType = typeof DECOMPOSITION_DEMAND_TYPES[number] | typeof RELATION_DEMAND_TYPES[number] | DoubleHalfCard | 'schuettelboxen' | 'analogieaufgaben' | 'zehnerstopp' | 'sachaufgaben' | 'zahlenraetsel' | 'geometrie_formen_zaehlen' | 'geometrie_muster' | 'punktgitter_figuren' | 'punktgitter_spiegeln' | 'raum_gitter_orientierung' | 'raum_pfeile_zaehlen' | 'raum_gitter_zeichnen' | 'geld_zaehlen' | 'geld_rechnen' | 'geld_vergleich' | 'uhrzeit_ablesen' | 'uhrzeit_zeichnen' | 'wochentage' | 'strichliste_ablesen' | 'strichliste_zeichnen' | 'strichliste_zaehlen' | 'zahlenkreuz_k2' | 'stellenwertraetsel_k2' | 'nachbarzehner_einzeln_k2' | 'hunderterfeld_zaehlen' | 'hunderterfeld_ergaenzen100' | 'zehnerstangen_einer' | 'stellenwert_ze_einzeln' | 'ergaenzen100' | 'nachbarzahlen_k2' | 'zahlenfolgen' | 'halbschriftlich_addition_k2' | 'halbschriftlich_subtraktion_k2' | 'kopfrechnen_k2' | 'einmaleins_punktefeld' | 'einmaleins' | 'einmaleins_kernaufgaben' | 'einmaleins_quadratzahlen' | 'einmaleins_tauschaufgaben' | 'division' | 'division_rest' | 'einmaleins_umkehr' | 'geld_komma' | 'geld_rueckgeld' | 'geld_vergleich_k2' | 'laengen_messen' | 'laengen_umrechnen' | 'laengen_vergleich' | 'uhrzeit_ablesen_k2' | 'uhrzeit_zeichnen_k2' | 'zeitspannen_k2' | 'kalender_datum' | 'geometrie_koerper' | 'koerpernetze' | 'achsensymmetrie' | 'diagramm_k2' | 'tabelle_k2' | 'kombinatorik_k2' | 'sachaufgaben_k2'
 type References = [MathCompetency, ...MathCompetency[]]
 
 function card(type: string, ...competencies: References) {
@@ -275,9 +275,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_geometrie_koerper', grade: 2, title: 'Geometrie: Körperformen, Netze & Achsensymmetrie',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('geometrie_koerper', 'M1/2 2.2/5'),
-      card('koerpernetze', 'M1/2 2.2/6'),
-      card('achsensymmetrie', 'M1/2 2.3/2'),
+      planned('geometrie_koerper', 'M1/2 2.2/5'),
+      planned('koerpernetze', 'M1/2 2.2/6'),
+      planned('achsensymmetrie', 'M1/2 2.3/2'),
       card('koerper_symmetrie_entdecken_k2', 'M1/2 2.2/2', 'M1/2 2.2/6', 'M1/2 2.3/2', 'M1/2 2.3/3'),
     ],
   },
@@ -292,9 +292,9 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_daten_kombinatorik', grade: 2, title: 'Daten, Häufigkeiten & Kombinatorik',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('diagramm_k2', 'M1/2 4.1/2'),
-      card('tabelle_k2', 'M1/2 4.1/2'),
-      card('kombinatorik_k2', 'M1/2 1.3/6'),
+      planned('diagramm_k2', 'M1/2 4.1/2'),
+      planned('tabelle_k2', 'M1/2 4.1/2'),
+      planned('kombinatorik_k2', 'M1/2 1.3/6'),
       card('daten_entdecken_k2', 'M1/2 4.1/1', 'M1/2 4.1/3', 'M1/2 4.2/1', 'M1/2 4.2/2'),
     ],
   },
@@ -302,7 +302,7 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_sachaufgaben', grade: 2, title: 'Text- & Sachaufgaben im ZR 100',
     maxNumber: 100, allowCarry: true,
     cards: [
-      card('sachaufgaben_k2', 'M1/2 1.3/2'),
+      planned('sachaufgaben_k2', 'M1/2 1.3/2'),
       card('sachaufgaben_entdecken_k2', 'M1/2 1.3/1', 'M1/2 1.3/3', 'M1/2 1.3/4', 'M1/2 1.3/5', 'M1/2 1.3/6', 'M1/2 3.3/1', 'M1/2 3.3/2', 'M1/2 3.3/3'),
     ],
   },
@@ -572,8 +572,8 @@ export const MATH_TASK_REGISTRY: MathTopicModule[] = [
     id: 'k2_zahlenraetsel', grade: 2, title: 'Zahlenrätsel (bis 100)',
     maxNumber: 100, allowCarry: true, defaultSelectedTypes: ['zahlenraetsel'],
     cards: [
-      card('kopfrechnen', 'M1/2 1.2/2'),
-      card('zahlenraetsel', 'M1/2 1.2/7'),
+      planned('kopfrechnen', 'M1/2 1.2/2'),
+      planned('zahlenraetsel', 'M1/2 1.2/7'),
     ],
   },
   {

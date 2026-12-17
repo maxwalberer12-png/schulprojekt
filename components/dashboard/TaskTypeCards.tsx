@@ -104,7 +104,7 @@ export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densit
   return <div className="task-type-cards" lang="de" data-task-type-cards>
     {visibleTypes.map(type => {
       const active = activeTypes.includes(type), max = maximum(type), count = Math.min(counts[type] ?? 3, max)
-      const task = previews[type], key = MATHE_LABEL_TO_KEY[type] || type
+      const task = previews[type], key = (topicId && mathCard(topicId, type)?.type) || MATHE_LABEL_TO_KEY[type] || type
       const demandEnabled = Boolean(onDemandPlan && supportsMathTaskDemandPlan(grade, topic, key))
       const demandPlan = demandEnabled ? demandPlans[key] : undefined
       return <div key={type} className="task-type-card" data-task-type-card={type} data-selected={active}>

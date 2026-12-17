@@ -40,8 +40,11 @@ export function mathTaskDemandLevel(item: unknown) {
 
 // Width in quarters of the printable row. Keep the same spans on both sheets.
 export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
-  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
+  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; k2GeoDataStoryPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
   const level = mathTaskDemandLevel(raw)
+  if (item.k2GeoDataStoryPlan) {
+    return level === 'AB_III' ? 4 : 2
+  }
   if (item.k2MeasurePlan) {
     const narrowAB1 = type === 'geld_vergleich_k2' || type === 'laengen_umrechnen' || type === 'laengen_vergleich' || type === 'uhrzeit_ablesen_k2' || type === 'uhrzeit_zeichnen_k2'
     if (level === 'AB_I') return narrowAB1 ? 1 : 2
