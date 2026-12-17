@@ -197,6 +197,10 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'hsu_beschriftung',
   'hsu_quiz',
   'hsu_zeitstrahl',
+  // Englisch & Rätsel
+  'english_matching',
+  'raetsel_suchsel',
+  'raetsel_kreuzwort',
 ] as const
 
 export type Grade1IllustratedTaskType = (typeof GRADE1_ILLUSTRATED_TASK_TYPES)[number]
@@ -1215,6 +1219,10 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
   hsu_beschriftung: { id: '31-lupe', src: MOSS('31-lupe'), alt: 'Entdecker-Lupe', badgeLabel: 'Schaubild beschriften', accent: '#0369a1', softBg: '#f0f9ff' },
   hsu_quiz: { id: '17-eule', src: MOSS('17-eule'), alt: 'Schlaue Eule', badgeLabel: 'HSU Sachwissen', accent: '#7c3aed', softBg: '#faf5ff' },
   hsu_zeitstrahl: { id: '33-sanduhr', src: MOSS('33-sanduhr'), alt: 'Sanduhr', badgeLabel: 'Zeitstrahl & Geschichte', accent: '#b45309', softBg: '#fffbeb' },
+  // Englisch & Rätsel
+  english_matching: { id: '25-buch', src: MOSS('25-buch'), alt: 'Englisch-Wörterbuch', badgeLabel: 'English Vocabulary', accent: '#1d4ed8', softBg: '#eff6ff' },
+  raetsel_suchsel: { id: '31-lupe', src: MOSS('31-lupe'), alt: 'Such-Lupe', badgeLabel: 'Wort-Suchsel', accent: '#0f766e', softBg: '#f0fdfa' },
+  raetsel_kreuzwort: { id: '32-gluehbirne', src: MOSS('32-gluehbirne'), alt: 'Rätsel-Idee', badgeLabel: 'Kreuzworträtsel', accent: '#7c3aed', softBg: '#faf5ff' },
 }
 
 export function getGrade1TaskIllustration(type: string): Grade1IllustrationSpec | undefined {

@@ -14,5 +14,6 @@ export function generateVocabularyMatching({grade,topic='school',count=3,seed=0}
   solutionItems.push({id,answers:words.map((w,j)=>({wordId:left[j].id,meaningId:right[meanings.findIndex(r=>r.id===w.id)].id}))})
   return {id,left,right}
  })
- return {id:`matching-${topic}-${seed}`,type:'english_matching',title:topic==='school'?'School words':'Animals',instruction:'Ordne jedem englischen Wort die passende deutsche Bedeutung zu. Schreibe den Buchstaben auf.',items,solutionItems,criteria:['Jedes Wort genau einer Bedeutung zuordnen.'],source:ENGLISH_SOURCE,language:'en-GB'}
+ const titles:Record<string,string>={school:'School words',animals:'Animals',colours_numbers:'Colours',family_body:'Family & Body',food_drinks:'Food & Drinks',clothes_weather:'Clothes & Weather',hobbies:'Hobbies & Free Time'}
+ return {id:`matching-${topic}-${seed}`,type:'english_matching',title:titles[topic]??'Vocabulary matching',instruction:'Ordne jedem englischen Wort die passende deutsche Bedeutung zu. Schreibe den Buchstaben auf.',items,solutionItems,criteria:['Jedes Wort genau einer Bedeutung zuordnen.'],source:ENGLISH_SOURCE,language:'en-GB'}
 }
