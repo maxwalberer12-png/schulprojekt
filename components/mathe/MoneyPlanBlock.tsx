@@ -88,7 +88,7 @@ export function MoneyPlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as MoneyPlanItem[]
-  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items, task.rowDensity)
 
   return (
     <div

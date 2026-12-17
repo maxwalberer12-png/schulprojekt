@@ -51,7 +51,7 @@ export function TallyPlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as TallyPlanItem[]
-  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items, task.rowDensity)
   const { style: graphicStyle } = useTaskGraphicStyle('', task.type || items[0]?.cardType || '')
   const isIllustrated = graphicStyle === 'illustrated'
 

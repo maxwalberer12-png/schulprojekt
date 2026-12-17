@@ -351,6 +351,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                               style={task.paginationGridCols ? { '--pagination-grid-cols': task.paginationGridCols } as CSSProperties : undefined}
                               data-task-continuation={/\(Fortsetzung\)/i.test(task.title || '') ? 'true' : 'false'}
                               data-scale-exempt={isMathSheet && isScaleExemptMathTask(task) ? 'true' : undefined}
+                              data-row-density-scale={task.rowDensity ? String(task.rowDensity) : undefined}
                               data-math-oversized-task={isOversizedBlock ? 'true' : undefined}
                               className="task-block font-sans break-inside-avoid print:break-inside-avoid"
                             >

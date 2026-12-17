@@ -165,7 +165,7 @@ export function K2GeometryDataStoryPlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as K2GeoDataStoryPlanItem[]
-  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items, task.rowDensity)
   const { style: graphicStyle } = useTaskGraphicStyle('', task.type || items[0]?.cardType || '')
   const isIllustratedStory = graphicStyle === 'illustrated' && task.type === 'sachaufgaben_k2'
 

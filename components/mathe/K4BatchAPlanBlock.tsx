@@ -180,7 +180,7 @@ export function K4BatchAPlanBlock({ task, isSolution, colorMode = 'color' }: Pro
   const items = task.items as K4BatchAItem[]
   const taskType = task.type || items[0]?.kind || 'stellenwert_million'
   const isBW = colorMode === 'bw'
-  const spans = balancedDemandSpans(taskType, items)
+  const spans = balancedDemandSpans(taskType, items, task.rowDensity)
   const textSz = 'text-[12.5px]'
   const subSz = 'text-[11px]'
   const solText = isBW ? 'font-bold text-slate-900 underline' : 'font-bold text-emerald-700'

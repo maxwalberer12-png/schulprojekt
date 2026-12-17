@@ -24,7 +24,7 @@ export function MathReasoningBlock({
   const puzzle = task.type === 'zahlenraetsel'
   const compact = planned || puzzle
   const items = task.items as ReasoningItem[]
-  const spans = planned ? balancedDemandSpans(task.type || '', items) : items.map(() => 6)
+  const spans = planned ? balancedDemandSpans(task.type || '', items, task.rowDensity) : items.map(() => 6)
   const { style: graphicStyle } = useTaskGraphicStyle('', task.type || '')
   const isIllustratedStory = graphicStyle === 'illustrated' && task.type === 'sachaufgaben'
 

@@ -70,7 +70,7 @@ export function Zr100SequencesComparePlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as Zr100SeqComparePlanItem[]
-  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items, task.rowDensity)
 
   return (
     <div

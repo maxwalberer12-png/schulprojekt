@@ -97,7 +97,7 @@ export function K2ArithmeticPlanBlock({
 }) {
   const isBw = colorMode === 'bw'
   const items = task.items as K2ArithmeticPlanItem[]
-  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items)
+  const spans = balancedDemandSpans(task.type || items[0]?.cardType || '', items, task.rowDensity)
   const { style: wallStyle } = useTaskGraphicStyle('', 'zahlenmauern')
 
   return (

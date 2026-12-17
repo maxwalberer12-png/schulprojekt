@@ -85,7 +85,7 @@ export function K3BatchBPlanBlock({ task, isSolution, colorMode = 'color' }: Pro
   const items = task.items as K3BatchBItem[]
   const taskType = task.type || items[0]?.kind || 'schriftlich_addition'
   const isBW = colorMode === 'bw'
-  const spans = balancedDemandSpans(taskType, items)
+  const spans = balancedDemandSpans(taskType, items, task.rowDensity)
   const textSz = 'text-[12.5px]'
   const subSz = 'text-[11px]'
   const solText = isBW ? 'font-bold text-slate-900 underline' : 'font-bold text-emerald-700'

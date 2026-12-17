@@ -184,7 +184,20 @@ export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
  * 1+1 -> 6+6, lone text-rich AB II/III -> 12). Compact AB I cards stay neat
  * rather than stretching sparse content across the entire page.
  */
-export function balancedDemandSpans(type: string, items: unknown[]): number[] {
+export function balancedDemandSpans(type: string, items: unknown[], rowDensity?: number): number[] {
+  if (typeof rowDensity === 'number' && Number.isFinite(rowDensity) && rowDensity >= 1 && rowDensity <= 4) {
+    const cols = Math.max(1, Math.min(4, Math.round(rowDensity)))
+    const out = new Array<number>(items.length).fill(12)
+    for (let i = 0; i < items.length; i += cols) {
+      const count = Math.min(cols, items.length - i)
+      const span = Math.floor(12 / count)
+      for (let k = 0; k < count; k++) {
+        out[i + k] = span
+      }
+    }
+    return out
+  }
+
   const baseQuarters = items.map(item => demandSpan(type, item))
   const out = new Array<number>(items.length).fill(6)
 

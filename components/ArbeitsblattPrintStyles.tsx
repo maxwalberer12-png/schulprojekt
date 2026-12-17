@@ -21,6 +21,21 @@ export function ArbeitsblattPrintStyles() {
         .worksheet-inline-editable { cursor: text; border-radius: 3px; transition: background-color 120ms ease, box-shadow 120ms ease; }
         .worksheet-inline-editable:hover { background-color: rgba(219, 234, 254, 0.45); }
         .worksheet-inline-editable:focus { outline: none; background-color: #ffffff; box-shadow: 0 0 0 1.5px #60a5fa; }
+        /* Proportional comfortable growth when teacher picks 1 or 2 tasks per row (never distorts true-scale measurement/symmetry) */
+        .math-scope .task-block[data-row-density-scale="1"]:not([data-scale-exempt="true"]) [data-demand-level] {
+          padding: 12px 16px !important;
+          font-size: 1.07em;
+          gap: 8px;
+        }
+        .math-scope .task-block[data-row-density-scale="1"]:not([data-scale-exempt="true"]) [data-demand-level] svg:not([data-fixed-scale="true"]) {
+          max-width: min(100%, 340px) !important;
+        }
+        .math-scope .task-block[data-row-density-scale="2"]:not([data-scale-exempt="true"]) [data-demand-level] {
+          padding: 10px 12px !important;
+        }
+        .math-scope .task-block[data-row-density-scale="2"]:not([data-scale-exempt="true"]) [data-demand-level] svg:not([data-fixed-scale="true"]) {
+          max-width: min(100%, 260px) !important;
+        }
         .math-scope [data-row-density] > * { min-width: 0; }
         .math-scope [data-density-item] * { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
         .math-scope [data-density-item] [class~="flex"] { flex-wrap: wrap !important; min-width: 0; }

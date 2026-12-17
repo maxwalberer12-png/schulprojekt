@@ -41,7 +41,7 @@ export function PlusMinusInvestigationBlock({ task, isSolution = false, colorMod
   task: GeneratedTask; isSolution?: boolean; colorMode?: 'color' | 'bw'; planned?: boolean
 }) {
   const items = task.items as PlusMinusInvestigation[]
-  const spans = planned ? balancedDemandSpans(task.type || 'kopfrechnen', items) : []
+  const spans = planned ? balancedDemandSpans(task.type || 'kopfrechnen', items, task.rowDensity) : []
   return <div className={planned ? 'grid gap-2 text-base' : 'space-y-4 text-base'}
     style={planned ? { gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' } : undefined}>
     {items.map((item, index) => <div key={index}
