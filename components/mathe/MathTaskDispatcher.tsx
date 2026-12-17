@@ -36,6 +36,7 @@ import { K3BatchAPlanBlock } from '@/components/mathe/K3BatchAPlanBlock'
 import { K3BatchBPlanBlock } from '@/components/mathe/K3BatchBPlanBlock'
 import { K3BatchCPlanBlock } from '@/components/mathe/K3BatchCPlanBlock'
 import { K3BatchDPlanBlock } from '@/components/mathe/K3BatchDPlanBlock'
+import { K4BatchAPlanBlock } from '@/components/mathe/K4BatchAPlanBlock'
 import { K2GeometryDataStoryPlanBlock } from '@/components/mathe/K2GeometryDataStoryPlanBlock'
 import { WuerfelnetzItemData, FahrplanItemData } from '@/lib/generators/mathe/klasse3Generator'
 import { AnlauteSection } from '@/components/deutsch/AnlauteSection'
@@ -4369,6 +4370,9 @@ export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', i
 }
 
 function renderMathTaskContent(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {
+  if ((task.items[0] as { k4BatchAPlan?: boolean })?.k4BatchAPlan && task.items.some(mathTaskDemandLevel)) {
+    return <K4BatchAPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
+  }
   if ((task.items[0] as { k3BatchDPlan?: boolean })?.k3BatchDPlan && task.items.some(mathTaskDemandLevel)) {
     return <K3BatchDPlanBlock task={task} isSolution={isSolution} colorMode={colorMode} />
   }

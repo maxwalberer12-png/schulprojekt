@@ -131,6 +131,11 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'wahrscheinlichkeit_k3',
   'kombinatorik_baumdiagramm',
   'sachaufgaben_k3',
+  // Klasse 4 · Batch A: ZR 1.000.000 & Schriftliches Rechnen
+  'stellenwert_million',
+  'runden',
+  'schriftlich_multiplikation',
+  'schriftlich_division',
 ] as const
 
 export type Grade1IllustratedTaskType = (typeof GRADE1_ILLUSTRATED_TASK_TYPES)[number]
@@ -977,6 +982,39 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
     badgeLabel: 'Sachaufgaben bis 1.000',
     accent: '#b45309',
     softBg: '#fffbeb',
+  },
+  // Klasse 4 · Batch A
+  stellenwert_million: {
+    id: '25-buch',
+    src: MOSS('25-buch'),
+    alt: 'Rechenbuch',
+    badgeLabel: 'Millionenraum M–E',
+    accent: '#1d4ed8',
+    softBg: '#eff6ff',
+  },
+  runden: {
+    id: '32-gluehbirne',
+    src: MOSS('32-gluehbirne'),
+    alt: 'Idee',
+    badgeLabel: 'Runden bis 1 Mio.',
+    accent: '#ca8a04',
+    softBg: '#fefce8',
+  },
+  schriftlich_multiplikation: {
+    id: '07-bleistift',
+    src: MOSS('07-bleistift'),
+    alt: 'Bleistift',
+    badgeLabel: 'Schriftlich Mal',
+    accent: '#0f766e',
+    softBg: '#f0fdfa',
+  },
+  schriftlich_division: {
+    id: '07-bleistift',
+    src: MOSS('07-bleistift'),
+    alt: 'Bleistift',
+    badgeLabel: 'Schriftlich Geteilt',
+    accent: '#be123c',
+    softBg: '#fff1f2',
   },
 }
 
