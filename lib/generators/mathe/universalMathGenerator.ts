@@ -10,6 +10,7 @@ import { generateZr100SeqComparePlan, isZr100SeqComparePlanType } from './zr100S
 import { generateK2ArithmeticPlan, isK2ArithmeticPlanType } from './k2ArithmeticPlans'
 import { generateK2MeasurePlan, isK2MeasurePlanType } from './k2MeasurePlans'
 import { generateK2GeoDataStoryPlan, isK2GeoDataStoryPlanType } from './k2GeometryDataStoryPlans'
+import { generateK3BatchAPlan, isK3BatchAType } from './k3OrientationArithmeticPlans'
 import { WORD_PROBLEM_4_REASONING, generateWordProblem4Reasoning } from './wordProblem4Reasoning'
 import { DATA_4_REASONING, generateData4Reasoning } from './data4Reasoning'
 import { MEASURE_4_TYPES, generateMeasure4Reasoning } from './measure4Reasoning'
@@ -633,6 +634,7 @@ export function normalizeUniversalTaskType(typeStr: string): string {
   if (lower === BODY_SYMMETRY_REASONING || lower === 'körper und symmetrie untersuchen (ab i–iii)') return BODY_SYMMETRY_REASONING
 
   // ── KLASSE 3 SPEZIFIKA (Höchste Priorität vor generischen Teilstring-Matches!) ──
+  if (isK3BatchAType(lower)) return lower
   if (lower === 'schriftlich_addition' || lower === 'schriftliche addition (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('addition'))) return 'schriftlich_addition'
   if (lower === 'schriftlich_subtraktion' || lower === 'schriftliche subtraktion (im kästchenraster)' || (lower.startsWith('schriftlich') && lower.includes('subtraktion'))) return 'schriftlich_subtraktion'
   if (lower === 'schriftlich_fehlende_ziffern' || lower.includes('fehlende ziffern') || lower.includes('kleckse')) return 'schriftlich_fehlende_ziffern'
@@ -1952,6 +1954,9 @@ export function buildSectionsFromSelectedTypes(
     const demandPlan = requestedPlan?.length && topicKeys.includes(normKey) &&
       supportsMathTaskDemandPlan(topicConfig.grade, topicConfig.topic, normKey) ? requestedPlan : undefined
     const withoutCarry20 = topicConfig.grade === 1 && topicConfig.maxNumber === 20 && !topicConfig.allowCarry
+    if (demandPlan && isK3BatchAType(normKey) && topicConfig.grade === 3) {
+      return { ...generateK3BatchAPlan(normKey, demandPlan), id: idx + 1 }
+    }
     if (demandPlan && isK2GeoDataStoryPlanType(normKey) && topicConfig.grade === 2) {
       return { ...generateK2GeoDataStoryPlan(normKey, demandPlan), id: idx + 1 }
     }

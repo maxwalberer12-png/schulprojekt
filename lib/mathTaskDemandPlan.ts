@@ -40,8 +40,24 @@ export function mathTaskDemandLevel(item: unknown) {
 
 // Width in quarters of the printable row. Keep the same spans on both sheets.
 export function demandSpan(type: string, raw: unknown): 1 | 2 | 4 {
-  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; k2GeoDataStoryPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
+  const item = raw as {variant?:string; puzzlePlan?:boolean; carryPlan?:boolean; geometryFormsPlan?:boolean; geometrySpacePlan?:boolean; moneyPlan?:boolean; timePlan?:boolean; tallyPlan?:boolean; zr100OrientationPlan?:boolean; zr100SeqComparePlan?:boolean; k2ArithmeticPlan?:boolean; k2MeasurePlan?:boolean; k2GeoDataStoryPlan?:boolean; k3BatchAPlan?:boolean; fullWidth?:boolean; diagrams?:unknown[]; examples?:number}
   const level = mathTaskDemandLevel(raw)
+  if (item.k3BatchAPlan) {
+    if (type === 'zahlenstrahl_1000') return 4
+    const narrowAB1 =
+      type === 'nachbarzahlen_k3' ||
+      type === 'runden_zehner_k3' ||
+      type === 'runden_hunderter_k3' ||
+      type === 'zahlen_vergleichen_k3' ||
+      type === 'kopfrechnen_k3' ||
+      type === 'zahlenmauern_k3'
+    if (level === 'AB_I') return narrowAB1 ? 1 : 2
+    if (level === 'AB_II') {
+      if (type === 'runden_zehner_k3' || type === 'runden_hunderter_k3' || type === 'kopfrechnen_k3') return 1
+      return 2
+    }
+    return 4
+  }
   if (item.k2GeoDataStoryPlan) {
     return level === 'AB_III' ? 4 : 2
   }
