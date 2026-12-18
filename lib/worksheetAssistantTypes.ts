@@ -46,12 +46,16 @@ export interface WorksheetAssistantActionPlan {
 export interface WorksheetAssistantRequest {
   message: string
   currentState: WorksheetAssistantCurrentState
+  /** When true, prefers the direct LLM (local Qwen via Ollama or Mistral) over the rule-based fast planner */
+  preferAi?: boolean
 }
 
 export interface WorksheetAssistantResponse {
   reply: string
   plan: WorksheetAssistantActionPlan
-  source: 'local' | 'mistral' | 'local-fallback'
+  source: 'local' | 'ollama' | 'mistral' | 'local-fallback'
+  /** Optional model label when an LLM answered (e.g. "qwen2.5:7b") */
+  model?: string
   /** True when the plan makes at least one actionable change */
   hasChanges: boolean
   /** True when the request was too ambiguous and the assistant asks a clarifying question */

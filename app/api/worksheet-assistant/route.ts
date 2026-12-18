@@ -13,6 +13,70 @@ import type {
   WorksheetAssistantResponse,
 } from '@/lib/worksheetAssistantTypes'
 
+const OLLAMA_PLAN_SCHEMA = {
+  type: 'object',
+  required: ['reply', 'plan'],
+  properties: {
+    reply: { type: 'string' },
+    plan: {
+      type: 'object',
+      properties: {
+        subject: { type: 'string', enum: ['Mathematik', 'Deutsch', 'Sachunterricht (HSU)', 'Englisch'] },
+        grade: { type: 'integer', enum: [1, 2, 3, 4] },
+        topicId: { type: 'string' },
+        cardKeys: { type: 'array', items: { type: 'string' } },
+        showNotenraster: { type: 'boolean' },
+        rowDensity: { type: 'integer', enum: [1, 2, 3, 4] },
+        graphicStyle: { type: 'string', enum: ['classic', 'illustrated'] },
+        documentTitle: { type: 'string' },
+      },
+    },
+  },
+}
+
+async function tryOllamaQwen(
+  systemPrompt: string,
+  userPrompt: string
+): Promise<{ text: string; model: string } | null> {
+  const baseUrl = (process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434')
+    .trim()
+    .replace(/\/(v1|api)\/?$/i, '')
+    .replace(/\/$/, '')
+  const model = process.env.WORKSHEET_ASSISTANT_OLLAMA_MODEL || 'qwen2.5:7b'
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 45000)
+  try {
+    const res = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        stream: false,
+        format: OLLAMA_PLAN_SCHEMA,
+        keep_alive: '10m',
+        options: { temperature: 0.1, num_ctx: 6144, num_predict: 320 },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
+    })
+    if (!res.ok) {
+      console.warn('[worksheet-assistant] Ollama HTTP error:', res.status, await res.text().catch(() => ''))
+      return null
+    }
+    const data = (await res.json()) as { message?: { content?: string } }
+    const content = data.message?.content?.trim()
+    return content ? { text: content, model } : null
+  } catch (err) {
+    console.warn('[worksheet-assistant] Ollama fetch error:', err)
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as Partial<WorksheetAssistantRequest>
@@ -30,37 +94,36 @@ export async function POST(req: NextRequest) {
       activeCardKeys: [],
       demandPlans: {},
     }
+    const preferAi = Boolean(body.preferAi)
 
-    // 1. DSGVO PII filter before any processing or external API call
+    // 1. DSGVO PII filter before any processing or LLM call
     const piiResult = applyPiiFilter(rawMessage)
     const safeMessage = piiResult.filtered
 
-    // 2. Fast 0-Euro local planner for deterministic commands & clear 4-subject requests
+    // 2. Fast 0-Euro deterministic planner (used directly unless preferAi is active or local planner is unsure)
     const local = buildLocalAssistantPlan(safeMessage, currentState)
-    const hasMistralKey = Boolean(process.env.MISTRAL_API_KEY && process.env.MISTRAL_API_KEY.trim())
-
-    if (local.confident || !hasMistralKey) {
+    if (local.confident && !preferAi) {
       const response: WorksheetAssistantResponse = {
         reply: local.reply,
         plan: local.plan,
-        source: local.confident ? 'local' : 'local-fallback',
+        source: 'local',
         hasChanges: Object.keys(local.plan).length > 0,
         needsClarification: local.needsClarification,
       }
       return NextResponse.json(response)
     }
 
-    // 3. Mistral Small (EU, ultra-low cost) for free-form teacher requests across all 4 subjects
+    // 3. Direct LLM path: local Ollama Qwen (0-Euro, private) first, then optional Mistral Small (EU)
     const catalog = buildCompactCatalogSummary()
     const systemPrompt = [
       'Du bist der KI-Arbeitsblatt-Helfer für die Grundschule (Klassen 1–4, LehrplanPLUS Bayern: Mathematik, Deutsch, Sachunterricht (HSU), Englisch).',
-      'Übersetze den Wunsch der Lehrkraft in EIN valides JSON-Objekt (ohne Markdown-Codeblock) mit dieser Struktur:',
+      'Übersetze den Wunsch der Lehrkraft in EIN valides JSON-Objekt mit dieser Struktur:',
       '{"reply":"Kurze freundliche Bestätigung auf Deutsch (1 Satz)","plan":{"subject":"Mathematik"|"Deutsch"|"Sachunterricht (HSU)"|"Englisch","grade":1|2|3|4,"topicId":"...","cardKeys":["..."],"demandPlans":{"cardKey":["AB_I","AB_I","AB_II"]},"cardLevels":{"cardKey":"AB I"|"AB II"|"AB III"},"showNotenraster":true|false,"rowDensity":1|2|3|4,"graphicStyle":"classic"|"illustrated","documentTitle":"..."}}',
       'Regeln:',
-      '- Nutze NUR topicId und cardKeys aus dem folgenden Katalog!',
-      '- Lasse Felder in "plan" weg, die nicht geändert werden sollen.',
+      '- Nutze NUR exakte topicId und cardKeys aus dem folgenden Katalog (Spalte 3 = topicId, Spalte 5 = [cardKeys])!',
+      '- Wähle nur die 1–2 passendsten cardKeys aus (nicht alle!).',
       '- Setze showNotenraster:true wenn nach Probearbeit, Klassenarbeit, Lernzielkontrolle oder Punkten/Noten gefragt wird.',
-      '- Maximal 12 Aufgaben pro Karte.',
+      '- Beispiel: "Englisch 3. Klasse Haustiere Gespräche" -> {"reply":"Ich habe Englisch Klasse 3 zum Thema Animals mit Mini-Dialogen eingestellt.","plan":{"subject":"Englisch","grade":3,"topicId":"animals","cardKeys":["Mini-Dialoge (en-GB)"]}}',
       '',
       'Katalog (Fach|Klasse|topicId|Titel|[cardKeys]):',
       catalog,
@@ -68,40 +131,73 @@ export async function POST(req: NextRequest) {
 
     const userPrompt = `Aktueller Stand: Fach ${currentState.subject || 'Mathematik'}, Klasse ${currentState.grade}, Thema: ${currentState.topicTitle || currentState.topicId || 'keins'}, aktive Karten: [${currentState.activeCardKeys.join(', ')}].\nWunsch der Lehrkraft: ${safeMessage}`
 
-    try {
-      const { text } = await generateText({
-        model: mistral('mistral-small-latest'),
-        system: systemPrompt,
-        prompt: userPrompt,
-        maxOutputTokens: 420,
-        temperature: 0.2,
-      })
-
-      const jsonMatch = text.match(/\{[\s\S]*\}/)
-      const parsed = jsonMatch ? (JSON.parse(jsonMatch[0]) as { reply?: string; plan?: Partial<WorksheetAssistantActionPlan> }) : null
-      const sanitized = sanitizeAssistantPlan(parsed?.plan, currentState)
-      const hasChanges = Object.keys(sanitized).length > 0
-
-      if (hasChanges) {
-        const response: WorksheetAssistantResponse = {
-          reply: typeof parsed?.reply === 'string' && parsed.reply.trim()
-            ? parsed.reply.trim()
-            : 'Ich habe dein Arbeitsblatt nach deinem Wunsch angepasst.',
-          plan: sanitized,
-          source: 'mistral',
-          hasChanges: true,
-        }
-        return NextResponse.json(response)
+    const parseAndRespond = (
+      rawText: string,
+      source: 'ollama' | 'mistral',
+      model?: string
+    ): WorksheetAssistantResponse | null => {
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/)
+      if (!jsonMatch) return null
+      const parsed = JSON.parse(jsonMatch[0]) as { reply?: string; plan?: Partial<WorksheetAssistantActionPlan> }
+      const rawPlan = (parsed?.plan && typeof parsed.plan === 'object' ? parsed.plan : parsed) as Record<string, unknown>
+      if (typeof rawPlan.subject === 'string') {
+        if (/^mathe/i.test(rawPlan.subject)) rawPlan.subject = 'Mathematik'
+        else if (/^hsu|sachunterricht/i.test(rawPlan.subject)) rawPlan.subject = 'Sachunterricht (HSU)'
+        else if (/^deutsch/i.test(rawPlan.subject)) rawPlan.subject = 'Deutsch'
+        else if (/^engl/i.test(rawPlan.subject)) rawPlan.subject = 'Englisch'
       }
-    } catch (aiErr) {
-      console.warn('[worksheet-assistant] Mistral fallback to local planner:', aiErr)
+      const sanitized = sanitizeAssistantPlan(rawPlan as Partial<WorksheetAssistantActionPlan>, currentState)
+      const hasChanges = Object.keys(sanitized).length > 0
+      const reply = typeof parsed?.reply === 'string' && parsed.reply.trim()
+        ? parsed.reply.trim()
+        : hasChanges
+        ? 'Ich habe dein Arbeitsblatt nach deinem Wunsch angepasst.'
+        : 'Welches Fach, welche Klasse und welches Thema möchtest du erstellen?'
+      if (!hasChanges && local.confident) return null
+      return {
+        reply,
+        plan: sanitized,
+        source,
+        model,
+        hasChanges,
+        needsClarification: !hasChanges,
+      }
     }
 
-    // Fallback to local result if Mistral returned no actionable changes or errored
+    // 3a. Local Qwen via Ollama (if running locally on 127.0.0.1:11434)
+    try {
+      const ollamaRes = await tryOllamaQwen(systemPrompt, userPrompt)
+      if (ollamaRes) {
+        const built = parseAndRespond(ollamaRes.text, 'ollama', ollamaRes.model)
+        if (built) return NextResponse.json(built)
+      }
+    } catch (ollamaErr) {
+      console.warn('[worksheet-assistant] Ollama Qwen fallback:', ollamaErr)
+    }
+
+    // 3b. Optional Mistral Small (EU) if MISTRAL_API_KEY is configured
+    const hasMistralKey = Boolean(process.env.MISTRAL_API_KEY && process.env.MISTRAL_API_KEY.trim())
+    if (hasMistralKey) {
+      try {
+        const { text } = await generateText({
+          model: mistral('mistral-small-latest'),
+          system: systemPrompt,
+          prompt: userPrompt,
+          maxOutputTokens: 420,
+          temperature: 0.2,
+        })
+        const built = parseAndRespond(text, 'mistral', 'mistral-small-latest')
+        if (built) return NextResponse.json(built)
+      } catch (aiErr) {
+        console.warn('[worksheet-assistant] Mistral fallback to local planner:', aiErr)
+      }
+    }
+
+    // 4. Deterministic fallback if no LLM was reachable or returned no actionable changes
     const fallbackResponse: WorksheetAssistantResponse = {
       reply: local.reply,
       plan: local.plan,
-      source: 'local-fallback',
+      source: local.confident ? 'local' : 'local-fallback',
       hasChanges: Object.keys(local.plan).length > 0,
       needsClarification: local.needsClarification,
     }

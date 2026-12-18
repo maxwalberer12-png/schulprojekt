@@ -33,7 +33,9 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [history, setHistory] = useState<AssistantTurn[]>([])
-  const [lastSource, setLastSource] = useState<'local' | 'mistral' | 'local-fallback' | null>(null)
+  const [preferAi, setPreferAi] = useState(false)
+  const [lastSource, setLastSource] = useState<'local' | 'ollama' | 'mistral' | 'local-fallback' | null>(null)
+  const [lastModel, setLastModel] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const submit = async (text?: string) => {
@@ -45,7 +47,7 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
       const res = await fetch('/api/worksheet-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, currentState }),
+        body: JSON.stringify({ message, currentState, preferAi }),
       })
       const data = (await res.json()) as WorksheetAssistantResponse & { error?: string }
       if (!res.ok) {
@@ -53,6 +55,7 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
         return
       }
       setLastSource(data.source)
+      setLastModel(data.model || null)
       setHistory(prev => [...prev.slice(-2), { prompt: message, reply: data.reply, needsClarification: data.needsClarification }])
       if (data.hasChanges) {
         onApplyPlan(data.plan)
@@ -84,6 +87,19 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
           </div>
         </div>
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            data-assistant-ai-toggle="true"
+            onClick={() => setPreferAi(v => !v)}
+            title={preferAi ? 'Direkt-KI aktiv (lokales Qwen 2.5 7B)' : 'Schnell-Planer aktiv (klicken für Direkt-KI Qwen)'}
+            className={`rounded-full border px-2 py-0.5 text-[9.5px] font-semibold transition-colors cursor-pointer ${
+              preferAi
+                ? 'bg-blue-600 border-blue-600 text-white'
+                : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'
+            }`}
+          >
+            {preferAi ? 'Direkt-KI' : 'Schnell'}
+          </button>
           {canUndoPlan && onUndoLastPlan && (
             <button
               type="button"
@@ -101,7 +117,7 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
               data-assistant-source={lastSource}
               className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[9.5px] font-semibold text-slate-600"
             >
-              {lastSource === 'mistral' ? 'Mistral KI' : 'Schnell-Planer'}
+              {lastSource === 'ollama' ? (lastModel || 'Qwen KI') : lastSource === 'mistral' ? 'Mistral KI' : 'Schnell-Planer'}
             </span>
           )}
         </div>

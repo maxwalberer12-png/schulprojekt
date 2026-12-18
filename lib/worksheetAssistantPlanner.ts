@@ -329,8 +329,10 @@ function matchDeutschTopic(msg: string, gradeHint?: 1 | 2 | 3 | 4): { grade: 1 |
   for (const g of grades) {
     for (const topic of DEUTSCH_BY_GRADE[g]) {
       const score =
-        fuzzyTokenScore(tokens, topic.label) +
+        fuzzyTokenScore(tokens, topic.label) * 2 +
         fuzzyTokenScore(tokens, topic.erlaubteAufgabentypen.join(' ')) +
+        fuzzyTokenScore(tokens, topic.kompetenzZitat || '') +
+        fuzzyTokenScore(tokens, (topic.regeln || []).join(' ')) +
         fuzzyTokenScore(tokens, topic.bereich || '')
       if (!best || score > best.score) best = { grade: g, topic, score }
     }
