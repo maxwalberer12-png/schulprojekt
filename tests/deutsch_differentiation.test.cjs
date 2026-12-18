@@ -72,4 +72,28 @@ assert.equal(k1Ab3.tasks[1].items[0].vokalOptionen.length, 7, 'AB III Lueckenwoe
 assert.equal(k1Ab1.tasks[2].items[0].zeigeSilbenTrenner, true, 'AB I Silbenboegen enables Trenner helper')
 assert.equal(k1Ab3.tasks[2].items[0].zeigeSilbenTrenner, false, 'AB III Silbenboegen hides Trenner helper')
 
-console.log('PASS Deutsch AB I-III differentiation (all 4 levels, per-card mixed levels, K1 Anlaute/Lueckenwoerter/Silbenboegen & live cache key)')
+// 6. Disjoint real word pools in K1 Silbenboegen, Anlaute & Lueckenwoerter between AB I and AB III
+const k1PoolAb1 = generateDeutschArbeitsblatt({
+  thema: 'Anlaute & Buchstaben erkennen',
+  selectedTaskTypes: ['silbenboegen', 'anlaute', 'lueckenwoerter'],
+  taskCounts: { silbenboegen: 4, anlaute: 4, lueckenwoerter: 4 },
+  cardLevels: { silbenboegen: 'AB I', anlaute: 'AB I', lueckenwoerter: 'AB I' },
+})
+const k1PoolAb3 = generateDeutschArbeitsblatt({
+  thema: 'Anlaute & Buchstaben erkennen',
+  selectedTaskTypes: ['silbenboegen', 'anlaute', 'lueckenwoerter'],
+  taskCounts: { silbenboegen: 4, anlaute: 4, lueckenwoerter: 4 },
+  cardLevels: { silbenboegen: 'AB III', anlaute: 'AB III', lueckenwoerter: 'AB III' },
+})
+for (let ti = 0; ti < 3; ti++) {
+  const words1 = new Set(k1PoolAb1.tasks[ti].items.map(x => x.wort))
+  const words3 = new Set(k1PoolAb3.tasks[ti].items.map(x => x.wort))
+  const overlap = [...words1].filter(w => words3.has(w))
+  assert.equal(overlap.length, 0, `${k1PoolAb1.tasks[ti].type}: AB I (${[...words1]}) and AB III (${[...words3]}) must not overlap`)
+}
+assert.ok(k1PoolAb1.tasks[0].items.every(x => x.silbenAnzahl <= 2), 'Silbenboegen AB I max 2 syllables')
+assert.ok(k1PoolAb3.tasks[0].items.every(x => x.silbenAnzahl >= 3 || x.wort.length >= 6), 'Silbenboegen AB III 3 syllables or >=6 chars')
+assert.ok(k1PoolAb1.tasks[1].items.every(x => x.wort.length <= 4), 'Anlaute AB I <= 4 chars')
+assert.ok(k1PoolAb3.tasks[1].items.every(x => x.wort.length >= 6), 'Anlaute AB III >= 6 chars')
+
+console.log('PASS Deutsch AB I-III differentiation (disjoint K1 word pools, 0 overlap AB I vs AB III, Silbenboegen/Anlaute/Lueckenwoerter)')

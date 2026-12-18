@@ -554,6 +554,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
               thema,
               selectedTaskTypes: taskTypes || [],
               taskCounts,
+              cardLevels: deutschCardLevels,
             })
           } else if (grade === 2) {
             generated = generateDeutsch2Arbeitsblatt({
@@ -1405,9 +1406,14 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     // 1b. Für Deutsch-Arbeitsblätter (1. Klasse): Sofortige deterministische Generierung ohne Latenz
     const deutschSelection = resolveDeutschTaskSelection(finalSelectedTaskTypes, taskCounts)
     if (isDeutsch && isWorksheet && normGrade === 1) {
+      const k1Levels: Record<string, string> = { ...deutschCardLevels }
+      for (const [k, label] of Object.entries(DEUTSCH_KEY_TO_LABEL_MAP)) {
+        if (deutschCardLevels[label]) k1Levels[k] = deutschCardLevels[label]
+      }
       const generated = applyDeutschDifferentiation(generateDeutschArbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_1[0].label,
         ...deutschSelection,
+        cardLevels: k1Levels,
       }), deutschCardLevels, DEUTSCH_KEY_TO_LABEL_MAP)
       publishWorksheet(generated)
       setIsGenerating(false)

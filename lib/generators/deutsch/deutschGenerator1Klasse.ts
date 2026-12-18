@@ -233,7 +233,7 @@ function clamp(val: number, min: number, max: number): number {
  * Generiert Aufgaben zum Silbenschwingen und Zeichnen von Silbenbögen.
  * Wählt bevorzugt Zwei- und Dreisilber, gemischt mit Einsilbern.
  */
-export function generateSilbenboegenTask(count = 4, _topic?: string): GeneratedTask {
+export function generateSilbenboegenTask(count = 4, _topic?: string, niveau?: string): GeneratedTask {
   const safeCount = clamp(Number.isFinite(count) ? Math.floor(count) : 4, 1, 6)
 
   // Geeignete Wörter mit 100% passendem SVG-Icon: 2-Silber und 3-Silber bevorzugen
@@ -241,14 +241,31 @@ export function generateSilbenboegenTask(count = 4, _topic?: string): GeneratedT
   const dreiSilber = shuffleArray(getWoerterNachSilben(3).filter((w) => hasDeutschIcon(w.iconKey)))
   const einSilber = shuffleArray(getWoerterNachSilben(1).filter((w) => hasDeutschIcon(w.iconKey)))
 
-  // Erst auswählen, dann mischen: Mischen vor slice würde die Längenmischung verlieren.
-  const selected: DeutschWort[] = []
-  for (const group of [zweiSilber, einSilber, dreiSilber]) {
-    if (selected.length < safeCount && group.length > 0) selected.push(group[0])
+  let selectedWoerter: DeutschWort[]
+  if (niveau === 'AB I') {
+    // AB I (Basis): Kurze 1-Silber und sehr einfache 2-Silber (<= 4–5 Buchstaben) mit Silbentrenner-Hilfe
+    const basisPool = [...einSilber, ...zweiSilber.filter(w => w.wort.length <= 4)]
+    const fallback = zweiSilber.filter(w => !basisPool.includes(w))
+    selectedWoerter = [...basisPool, ...fallback].slice(0, safeCount)
+  } else if (niveau === 'AB II') {
+    // AB II (Sicher anwenden): Reine 2-Silber (>= 5 Buchstaben) ohne Trenner-Hilfe
+    const mittelPool = zweiSilber.filter(w => w.wort.length >= 5)
+    const fallback = [...zweiSilber.filter(w => w.wort.length < 5), ...dreiSilber]
+    selectedWoerter = [...mittelPool, ...fallback].slice(0, safeCount)
+  } else if (niveau === 'AB III') {
+    // AB III (Profi): Anspruchsvolle 3-Silber (erst danach lange 2-Silber >= 6 Buchstaben)
+    const profiFallback = zweiSilber.filter(w => w.wort.length >= 6)
+    selectedWoerter = [...dreiSilber, ...profiFallback].slice(0, safeCount)
+  } else {
+    // Erst auswählen, dann mischen: Mischen vor slice würde die Längenmischung verlieren.
+    const selected: DeutschWort[] = []
+    for (const group of [zweiSilber, einSilber, dreiSilber]) {
+      if (selected.length < safeCount && group.length > 0) selected.push(group[0])
+    }
+    const pool = shuffleArray([...zweiSilber, ...einSilber, ...dreiSilber]
+      .filter((w) => !selected.includes(w)))
+    selectedWoerter = shuffleArray([...selected, ...pool.slice(0, safeCount - selected.length)])
   }
-  const pool = shuffleArray([...zweiSilber, ...einSilber, ...dreiSilber]
-    .filter((w) => !selected.includes(w)))
-  const selectedWoerter = shuffleArray([...selected, ...pool.slice(0, safeCount - selected.length)])
 
   const items: SilbenboegenItemData[] = selectedWoerter.map((w, index) => ({
     id: `silbe-${index + 1}`,
@@ -257,7 +274,7 @@ export function generateSilbenboegenTask(count = 4, _topic?: string): GeneratedT
     silben: w.silben,
     silbenAnzahl: w.silben.length,
     iconKey: w.iconKey,
-    zeigeSilbenTrenner: false,
+    zeigeSilbenTrenner: niveau === 'AB I',
   }))
 
   const solutionItems = items.map((item) => ({
@@ -291,15 +308,25 @@ const TYPISCHE_ANLAUTE_KLASSE_1 = [
  * Generiert Aufgaben zur Anlaut- und Lautschulung.
  * Jedes Wort erhält den korrekten Anlaut und 3 passende Distraktoren.
  */
-export function generateAnlauteTask(count = 4, _topic?: string): GeneratedTask {
+export function generateAnlauteTask(count = 4, _topic?: string, niveau?: string): GeneratedTask {
   const safeCount = clamp(Number.isFinite(count) ? Math.floor(count) : 4, 1, 6)
 
   // Nur Wörter mit 100% passendem SVG-Icon und klaren Einzelbuchstaben-Anlauten auswählen
-  const anlautWoerter = shuffleArray(
-    DEUTSCH_WORTLISTE_KLASSE_1.filter(
-      (w) => w.anlaut.length === 1 && !w.schwierig && hasDeutschIcon(w.iconKey)
-    )
+  const allAnlautWoerter = DEUTSCH_WORTLISTE_KLASSE_1.filter(
+    (w) => w.anlaut.length === 1 && !w.schwierig && hasDeutschIcon(w.iconKey)
   )
+  const preferredAnlautWoerter =
+    niveau === 'AB I'
+      ? allAnlautWoerter.filter(w => w.wort.length <= 4)
+      : niveau === 'AB II'
+      ? allAnlautWoerter.filter(w => w.wort.length === 5)
+      : niveau === 'AB III'
+      ? allAnlautWoerter.filter(w => w.wort.length >= 6)
+      : allAnlautWoerter
+  const anlautWoerter = [
+    ...shuffleArray(preferredAnlautWoerter),
+    ...shuffleArray(allAnlautWoerter.filter(w => !preferredAnlautWoerter.includes(w))),
+  ]
 
   // Sicherstellen, dass keine zwei Items denselben Anlaut haben
   const usedAnlaute = new Set<string>()
@@ -459,23 +486,34 @@ function createVokalLueckenWort(wort: string): { lueckenWort: string; fehlendeVo
  * Generiert Aufgaben zu Königsbuchstaben (Vokale A, E, I, O, U).
  * Garantiert 100% passende Icons.
  */
-export function generateLueckenwoerterTask(count = 4, _topic?: string): GeneratedTask {
+export function generateLueckenwoerterTask(count = 4, _topic?: string, niveau?: string): GeneratedTask {
   const safeCount = clamp(count, 1, 6)
 
   // Nur Wörter mit 100% passendem SVG-Icon und reinen Standard-Vokalen (A, E, I, O, U)
-  const vokalWoerter = shuffleArray(
-    DEUTSCH_WORTLISTE_KLASSE_1.filter((w) => {
-      if (w.schwierig || !hasDeutschIcon(w.iconKey)) return false
-      const hasOnlyStandardVowels = w.wort
-        .toLowerCase()
-        .split('')
-        .every((ch) => !['ä', 'ö', 'ü'].includes(ch))
-      const hasVowel = w.vokalListe.some((v) =>
-        ['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U'].includes(v)
-      )
-      return hasOnlyStandardVowels && hasVowel && w.wort.length <= 6
-    })
-  ).slice(0, safeCount)
+  const maxLen = niveau === 'AB III' ? 12 : 6
+  const allVokalWoerter = DEUTSCH_WORTLISTE_KLASSE_1.filter((w) => {
+    if (w.schwierig || !hasDeutschIcon(w.iconKey)) return false
+    const hasOnlyStandardVowels = w.wort
+      .toLowerCase()
+      .split('')
+      .every((ch) => !['ä', 'ö', 'ü'].includes(ch))
+    const hasVowel = w.vokalListe.some((v) =>
+      ['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U'].includes(v)
+    )
+    return hasOnlyStandardVowels && hasVowel && w.wort.length <= maxLen
+  })
+  const preferredVokal =
+    niveau === 'AB I'
+      ? allVokalWoerter.filter(w => w.silben.length === 1 && w.wort.length <= 4)
+      : niveau === 'AB II'
+      ? allVokalWoerter.filter(w => w.silben.length === 2 && w.wort.length <= 5)
+      : niveau === 'AB III'
+      ? allVokalWoerter.filter(w => w.wort.length >= 6 || w.silben.length >= 3)
+      : allVokalWoerter
+  const vokalWoerter = [
+    ...shuffleArray(preferredVokal),
+    ...shuffleArray(allVokalWoerter.filter(w => !preferredVokal.includes(w))),
+  ].slice(0, safeCount)
 
   const items: KoenigsbuchstabenItemData[] = vokalWoerter.map((w, index) => {
     const { lueckenWort, fehlendeVokale } = createVokalLueckenWort(w.wort)
@@ -1151,6 +1189,7 @@ export interface GenerateDeutschArbeitsblattOptions {
   thema: string
   selectedTaskTypes?: string[]
   taskCounts?: Record<string, number>
+  cardLevels?: Record<string, string>
 }
 
 /**
@@ -1185,18 +1224,19 @@ export function normalizeDeutschTaskType(input: string): string {
 export function generateSingleDeutschTask(
   typeOrLabel: string,
   count = 4,
-  thema?: string
+  thema?: string,
+  niveau?: string
 ): GeneratedTask | null {
   const normType = normalizeDeutschTaskType(typeOrLabel)
   switch (normType) {
     case 'silbenboegen':
-      return generateSilbenboegenTask(count, thema)
+      return generateSilbenboegenTask(count, thema, niveau)
     case 'anlaute':
-      return generateAnlauteTask(count, thema)
+      return generateAnlauteTask(count, thema, niveau)
     case 'purzelwoerter':
       return generatePurzelwoerterTask(count, thema)
     case 'lueckenwoerter':
-      return generateLueckenwoerterTask(count, thema)
+      return generateLueckenwoerterTask(count, thema, niveau)
     case 'lesespur_einfach':
       return generateLesespurTask(count, thema)
     case 'reimwoerter':
@@ -1233,7 +1273,7 @@ export function generateSingleDeutschTask(
 export function generateDeutschArbeitsblatt(
   options: GenerateDeutschArbeitsblattOptions
 ): GeneratedWorksheet {
-  const { thema, selectedTaskTypes, taskCounts = {} } = options
+  const { thema, selectedTaskTypes, taskCounts = {}, cardLevels = {} } = options
 
   // Thema im LehrplanPLUS Bayern nachschlagen
   const themaObj = findDeutschThema(thema, 1)
@@ -1256,7 +1296,8 @@ export function generateDeutschArbeitsblatt(
     const type = normalizeDeutschTaskType(rawType)
     const count = taskCounts[rawType] || taskCounts[type] || (type === 'lesespur_einfach' || type === 'schlangensaetze' || type === 'abschreib_uebung' ? 3 : 4)
 
-    const generatedTask = generateSingleDeutschTask(type, count, thema)
+    const niveau = cardLevels[rawType] || cardLevels[type]
+    const generatedTask = generateSingleDeutschTask(type, count, thema, niveau)
 
     if (generatedTask) {
       generatedTask.id = taskIdCounter++
