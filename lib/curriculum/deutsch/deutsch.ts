@@ -415,6 +415,26 @@ export const LEHRPLAN_DEUTSCH_KLASSE_3: DeutschThema[] = [
     erlaubteAufgabentypen: ['aufsatz_vorgang_3'],
     defaultSelectedTypes: ['aufsatz_vorgang_3'],
   },
+  {
+    id: 'k3_de_literatur_gedicht',
+    label: 'Literatur: Gedichte, Reime & Fabeln untersuchen',
+    bereich: 'Lesen – mit Texten und weiteren Medien umgehen',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler erschließen Gedichte und Fabeln, benennen formale Merkmale (Strophe, Vers, Reim) und deuten einfache Aussagen.',
+    regeln: ['Strophe, Vers und Paarreim unterscheiden', 'Typische Fabel-Tiere und die Moral am Ende erkennen'],
+    erlaubteAufgabentypen: ['literatur_gedicht_3'],
+    defaultSelectedTypes: ['literatur_gedicht_3'],
+  },
+  {
+    id: 'k3_de_text_ueberarbeiten',
+    label: 'Schreibkonferenz: Texte überarbeiten & treffende Wörter wählen',
+    bereich: 'Schreiben – Texte planen, schreiben und überarbeiten',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler überarbeiten eigene und fremde Texte kriteriengeleitet (Satzanfänge, Wortwahl, Rechtschreibung).',
+    regeln: ['Wortwiederholungen vermeiden', 'Treffende Verben und Adjektive einsetzen'],
+    erlaubteAufgabentypen: ['text_ueberarbeiten_3'],
+    defaultSelectedTypes: ['text_ueberarbeiten_3'],
+  },
 ]
 
 export const LEHRPLAN_DEUTSCH_KLASSE_4: DeutschThema[] = [
@@ -525,6 +545,16 @@ export const LEHRPLAN_DEUTSCH_KLASSE_4: DeutschThema[] = [
     erlaubteAufgabentypen: ['woerterbuch_profi_4'],
     defaultSelectedTypes: ['woerterbuch_profi_4'],
   },
+  {
+    id: 'k4_de_literatur_maerchen',
+    label: 'Literatur & Lesestrategien: Märchen-Merkmale & Textstellen belegen',
+    bereich: 'Lesen – mit Texten und weiteren Medien umgehen',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler untersuchen typische Merkmale von Volksmärchen und nutzen Lesestrategien zum Belegen von Aussagen am Text.',
+    regeln: ['Märchenformeln, magische Zahlen und Gegensätze erkennen', 'Schlüsselwörter markieren und Textstellen belegen'],
+    erlaubteAufgabentypen: ['literatur_maerchen_4'],
+    defaultSelectedTypes: ['literatur_maerchen_4'],
+  },
 ]
 
 export const LEHRPLAN_DEUTSCH: Record<number, DeutschThema[]> = {
@@ -592,6 +622,8 @@ export const DEUTSCH_TASK_TYPES_KLASSE_3 = [
   'lesetext_3klasse',
   'rechtschreib_strategien_3',
   'aufsatz_vorgang_3',
+  'literatur_gedicht_3',
+  'text_ueberarbeiten_3',
 ] as const
 
 export type DeutschTaskTypeKlasse3 = (typeof DEUTSCH_TASK_TYPES_KLASSE_3)[number]
@@ -610,6 +642,7 @@ export const DEUTSCH_TASK_TYPES_KLASSE_4 = [
   'lesetext_4klasse',
   'aufsatz_brief_4',
   'woerterbuch_profi_4',
+  'literatur_maerchen_4',
 ] as const
 
 export type DeutschTaskTypeKlasse4 = (typeof DEUTSCH_TASK_TYPES_KLASSE_4)[number]
@@ -662,6 +695,8 @@ export const DEUTSCH_KEY_TO_LABEL_MAP: Record<string, string> = {
   satzglieder_3: 'Satzglieder untersuchen (Klasse 3)',
   rechtschreib_strategien_3: 'Rechtschreib-Strategien: Verlängern & Ableiten (AB I–III)',
   aufsatz_vorgang_3: 'Aufsatz-Werkstatt: Vorgangsbeschreibung (AB I–III)',
+  literatur_gedicht_3: 'Literatur: Gedichte & Fabeln (AB I–III)',
+  text_ueberarbeiten_3: 'Texte überarbeiten & Schreibkonferenz (AB I–III)',
 
   // Klasse 4
   satzglieder_4_komplett: 'Satzglieder bestimmen (Subjekt, Prädikat, Objekte, Adverbiale)',
@@ -674,6 +709,7 @@ export const DEUTSCH_KEY_TO_LABEL_MAP: Record<string, string> = {
   lesetext_4klasse: 'Lesetext mit Verständnisfragen (4. Klasse)',
   aufsatz_brief_4: 'Aufsatz-Werkstatt: Brief & Bildergeschichte (AB I–III)',
   woerterbuch_profi_4: 'Wörterbucharbeit & Grundformen (AB I–III)',
+  literatur_maerchen_4: 'Literatur: Märchen & Lesestrategien (AB I–III)',
 }
 
 /**

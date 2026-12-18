@@ -681,6 +681,9 @@ export function normalizeDeutsch4TaskType(rawType: string): string {
   ) {
     return 'lesetext_4klasse'
   }
+  if (norm.includes('literatur_maerchen') || norm.includes('maerchen') || norm.includes('märchen')) {
+    return 'literatur_maerchen_4'
+  }
   if (norm.includes('aufsatz_brief') || norm.includes('brief') || norm.includes('bildergeschichte')) {
     return 'aufsatz_brief_4'
   }
@@ -717,6 +720,8 @@ export function generateSingleDeutsch4Task(type: string, count: number, thema?: 
       return generateDeutschAusbauTask('aufsatz_brief_4', count)
     case 'woerterbuch_profi_4':
       return generateDeutschAusbauTask('woerterbuch_profi_4', count)
+    case 'literatur_maerchen_4':
+      return generateDeutschAusbauTask('literatur_maerchen_4', count)
     default:
       return generateSatzglieder4Task(count, thema)
   }

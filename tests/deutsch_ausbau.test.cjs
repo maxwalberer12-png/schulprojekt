@@ -9,8 +9,11 @@ const newModules = [
   { grade: 2, topicId: 'k2_de_woerterbuch_abc', type: 'woerterbuch_abc_k2' },
   { grade: 3, topicId: 'k3_de_rechtschreib_strategien', type: 'rechtschreib_strategien_3' },
   { grade: 3, topicId: 'k3_de_aufsatz_vorgang', type: 'aufsatz_vorgang_3' },
+  { grade: 3, topicId: 'k3_de_literatur_gedicht', type: 'literatur_gedicht_3' },
+  { grade: 3, topicId: 'k3_de_text_ueberarbeiten', type: 'text_ueberarbeiten_3' },
   { grade: 4, topicId: 'k4_de_aufsatz_brief', type: 'aufsatz_brief_4' },
   { grade: 4, topicId: 'k4_de_woerterbuch_profi', type: 'woerterbuch_profi_4' },
+  { grade: 4, topicId: 'k4_de_literatur_maerchen', type: 'literatur_maerchen_4' },
 ]
 
 for (const mod of newModules) {

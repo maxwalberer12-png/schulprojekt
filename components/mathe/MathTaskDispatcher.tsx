@@ -4349,6 +4349,9 @@ const deutschSections: Record<string, ComponentType<{
   aufsatz_vorgang_3: DeutschAusbauSection,
   aufsatz_brief_4: DeutschAusbauSection,
   woerterbuch_profi_4: DeutschAusbauSection,
+  literatur_gedicht_3: DeutschAusbauSection,
+  text_ueberarbeiten_3: DeutschAusbauSection,
+  literatur_maerchen_4: DeutschAusbauSection,
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {

@@ -150,3 +150,7 @@ Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemei
 - Einheitlicher 4-Stufen-Wähler (`Alle (AB I–III)`, `★ AB I · Basis`, `★★ AB II · Sicher anwenden`, `★★★ AB III · Profi`) oberhalb der Aufgabenkarten in `ToolDetailClient.tsx` über `lib/deutschDifferentiation.ts` (`applyDeutschDifferentiation`) für alle 48 Deutsch-Typen (K1–K4) verdrahtet.
 - Stellt passende Lese-/Schreibhilfen (`silbenschrift_aktiv`, `use_lineatur`) je Stufe vor, priorisiert bei AB-getaggten Aufgaben gezielt die gewählte Stufe und zeigt einen S/W-tauglichen Differenzierungs-Badge im Arbeitsblatt-Kopf (`ArbeitsblattPreview.tsx`).
 - Geprüft: `tsc --noEmit`, `tests/deutsch_differentiation.test.cjs`, `tests/deutsch_ui_routing.test.cjs` und `tests/deutsch_all_grades_pdf.test.mjs`.
+
+### Verlags-Ausbau: Literatur (Gedichte, Fabeln, Märchen) & Textüberarbeitung (18.12.2026)
+- Drei prozessbezogene LehrplanPLUS-Module mit AB I–III ergänzt (`deutschAusbauGenerator.ts` + `deutsch.ts`): `literatur_gedicht_3` (Gedichte, Strophen, Reime & Fabeln), `text_ueberarbeiten_3` (Schreibkonferenz & treffende Wörter) sowie `literatur_maerchen_4` (Märchen-Merkmale & Lesestrategien/Textstellen belegen) – jetzt 51 Deutsch-Aufgabentypen über K1–K4.
+- Geprüft: `tsc --noEmit`, `tests/deutsch_ausbau.test.cjs`, `tests/deutsch_differentiation.test.cjs`, `tests/deutsch_ui_routing.test.cjs`.

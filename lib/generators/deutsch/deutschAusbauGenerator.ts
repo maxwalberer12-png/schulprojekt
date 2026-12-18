@@ -10,8 +10,11 @@ export type DeutschAusbauType =
   | 'woerterbuch_abc_k2'
   | 'rechtschreib_strategien_3'
   | 'aufsatz_vorgang_3'
+  | 'literatur_gedicht_3'
+  | 'text_ueberarbeiten_3'
   | 'aufsatz_brief_4'
   | 'woerterbuch_profi_4'
+  | 'literatur_maerchen_4'
 
 export interface DeutschAusbauItem {
   id: string
@@ -86,6 +89,42 @@ const POOLS: Record<
       { demandLevel: 'AB II', badge: '3. Buchstabe', prompt: 'Ordne streng alphabetisch (achte auf den 3. Buchstaben):', words: ['Straße', 'Stuhl', 'Stern', 'Stamm'], answer: 'Stamm, Stern, Straße, Stuhl' },
       { demandLevel: 'AB III', badge: '3. Buchstabe', prompt: 'Ordne streng alphabetisch:', words: ['Blatt', 'Blume', 'Blitz', 'Bleistift'], answer: 'Blatt, Bleistift, Blitz, Blume' },
       { demandLevel: 'AB III', badge: 'Wortart-Abkürzung', prompt: 'Wofür stehen im Grundschulwörterbuch die Abkürzungen "m.", "f." und "n." neben Nomen?', answer: 'Artikel / Geschlecht: m. = der (männlich), f. = die (weiblich), n. = das (sächlich)' },
+    ],
+  },
+  literatur_gedicht_3: {
+    title: 'Literatur: Gedichte, Reime & Fabeln (Klasse 3)',
+    instruction: 'Untersuche Strophen, Verse, Reimpaare und typische Merkmale von Gedichten und Fabeln.',
+    items: [
+      { demandLevel: 'AB I', badge: 'Gedicht-Aufbau', prompt: 'Wie nennt man eine einzelne Zeile in einem Gedicht?', words: ['Vers (Verszeile)', 'Kapitel', 'Überschrift'], answer: 'Vers (Verszeile)' },
+      { demandLevel: 'AB I', badge: 'Gedicht-Aufbau', prompt: 'Wie nennt man einen Absatz aus mehreren Verszeilen in einem Gedicht?', words: ['Strophe', 'Briefkopf', 'Satzglied'], answer: 'Strophe' },
+      { demandLevel: 'AB II', badge: 'Paarreim (aabb)', prompt: 'Ergänze ein passendes Reimwort am Ende der zweiten Zeile: "Der Wind weht leise durch den Wald, / im Herbst wird es schon wieder _______."', answer: 'kalt' },
+      { demandLevel: 'AB II', badge: 'Fabel-Tiere', prompt: 'Welche Eigenschaft hat der Fuchs in klassischen Fabeln fast immer?', words: ['schlau / listig', 'vergesslich', 'ängstlich'], answer: 'schlau / listig' },
+      { demandLevel: 'AB III', badge: 'Fabel-Moral', prompt: 'Warum treten in Fabeln sprechende Tiere auf, und was steht oft am Ende einer Fabel?', answer: 'Die Tiere spiegeln menschliche Eigenschaften; am Ende steht eine Lehre (Moral).' },
+      { demandLevel: 'AB III', badge: 'Reimschema', prompt: 'Reimen sich Zeile 1+2 und Zeile 3+4 (aabb), spricht man von einem ...?', words: ['Paarreim', 'Kreuzreim', 'Umarmender Reim'], answer: 'Paarreim' },
+    ],
+  },
+  text_ueberarbeiten_3: {
+    title: 'Texte überarbeiten & Schreibkonferenz (Klasse 3)',
+    instruction: 'Verbessere die kurzen Textstellen wie in einer Schreibkonferenz: Vermeide Wortwiederholungen und wähle treffende Verben.',
+    items: [
+      { demandLevel: 'AB I', badge: 'Wortwiederholung', prompt: 'Verbessere den Satzanfang ("Und dann"): "Und dann lief Mia los. Und dann sah sie einen Igel."', answer: 'Plötzlich / Danach sah sie einen Igel.' },
+      { demandLevel: 'AB I', badge: 'Treffendes Verb', prompt: 'Ersetze "sagen" durch ein passenderes Verb: "Hilfe, eine Spinne!", _______ Tom laut.', words: ['rief / schrie', 'flüsterte', 'schlief'], answer: 'rief / schrie' },
+      { demandLevel: 'AB II', badge: 'Treffendes Verb', prompt: 'Ersetze "gehen" passend zur Situation: "Das müde Kind _______ langsam die Treppe hinauf."', words: ['trottete / schlich', 'raste', 'flog'], answer: 'trottete / schlich' },
+      { demandLevel: 'AB II', badge: 'Adjektive ergänzen', prompt: 'Mache den Satz anschaulicher, indem du ein passendes Adjektiv einfügst: "Ein _______ Hund bellt im Garten."', answer: 'z. B. kleiner / brauner / wilder Hund' },
+      { demandLevel: 'AB III', badge: 'Schreibkonferenz', prompt: 'Nenne drei wichtige Punkte einer Checkliste, die du beim Überarbeiten eines eigenen Aufsatzes prüfst:', answer: 'z. B. 1. Abwechslungsreiche Satzanfänge · 2. Treffende Verben/Adjektive · 3. Rechtschreibung & Satzzeichen' },
+      { demandLevel: 'AB III', badge: 'Fehler finden', prompt: 'Finde und korrigiere beide Fehler: "gestern ging wir in den zirkus."', answer: 'Gestern gingen wir in den Zirkus.' },
+    ],
+  },
+  literatur_maerchen_4: {
+    title: 'Literatur: Märchen-Merkmale & Lesestrategien (Klasse 4)',
+    instruction: 'Erkenne typische Merkmale von Volksmärchen und wende Lesestrategien zum genauen Textverständnis an.',
+    items: [
+      { demandLevel: 'AB I', badge: 'Märchen-Anfang', prompt: 'Mit welcher typischen Formel beginnen viele Volksmärchen?', answer: 'Es war einmal ...' },
+      { demandLevel: 'AB I', badge: 'Märchen-Zahlen', prompt: 'Welche Zahlen kommen in Märchen besonders häufig vor?', words: ['3, 7 und 12', '14, 19 und 23', '100 und 500'], answer: '3, 7 und 12' },
+      { demandLevel: 'AB II', badge: 'Märchen-Gegensätze', prompt: 'Nenne zwei typische Gegensatzpaare, die in fast jedem Märchen vorkommen:', answer: 'z. B. Gut und Böse, Arm und Reich, Fleißig und Faul' },
+      { demandLevel: 'AB II', badge: 'Lesestrategie', prompt: 'Was tust du beim Lesen eines schwierigen Sachtextes zuerst, um den Überblick zu behalten?', words: ['Überschrift & Bilder anschauen, Schlüsselwörter markieren', 'Sofort den Text zuklappen', 'Nur das letzte Wort lesen'], answer: 'Überschrift & Bilder anschauen, Schlüsselwörter markieren' },
+      { demandLevel: 'AB III', badge: 'Märchen-Ende', prompt: 'Was unterscheidet das Ende eines klassischen Volksmärchens meist von einer Alltagserzählung?', answer: 'Das Gute siegt, das Böse wird bestraft, und oft folgt eine feste Schlussformel ("Und wenn sie nicht gestorben sind...").' },
+      { demandLevel: 'AB III', badge: 'Textstelle belegen', prompt: 'Warum soll man Antworten zu einem Lesetext möglichst mit einer Textstelle (Zeile/Zitat) begründen?', answer: 'Damit man beweist, dass die Antwort wirklich im Text steht und nicht nur geraten wurde.' },
     ],
   },
 }

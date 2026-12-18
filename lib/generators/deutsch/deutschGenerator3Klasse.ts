@@ -631,6 +631,12 @@ export function normalizeDeutsch3TaskType(rawType: string): string {
   if (norm.includes('subjekt') || norm.includes('praedikat') || norm.includes('prädikat')) {
     return 'subjekt_praedikat'
   }
+  if (norm.includes('literatur_gedicht') || norm.includes('gedicht') || norm.includes('fabel')) {
+    return 'literatur_gedicht_3'
+  }
+  if (norm.includes('text_ueberarbeiten') || norm.includes('ueberarbeiten') || norm.includes('überarbeiten') || norm.includes('schreibkonferenz')) {
+    return 'text_ueberarbeiten_3'
+  }
   if (norm.includes('rechtschreib_strateg') || norm.includes('verlaengern') || norm.includes('verlängern') || norm.includes('ableiten')) {
     return 'rechtschreib_strategien_3'
   }
@@ -668,6 +674,10 @@ export function generateSingleDeutsch3Task(type: string, count: number, thema?: 
       return generateDeutschAusbauTask('rechtschreib_strategien_3', count)
     case 'aufsatz_vorgang_3':
       return generateDeutschAusbauTask('aufsatz_vorgang_3', count)
+    case 'literatur_gedicht_3':
+      return generateDeutschAusbauTask('literatur_gedicht_3', count)
+    case 'text_ueberarbeiten_3':
+      return generateDeutschAusbauTask('text_ueberarbeiten_3', count)
     default:
       return generateWortstammTask(count, thema)
   }
