@@ -145,3 +145,8 @@ Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemei
   - K3: `rechtschreib_strategien_3` (Verlängern d/t, b/p, g/k & Ableiten ä/äu), `aufsatz_vorgang_3` (Aufsatz-Werkstatt: Vorgangsbeschreibung & Anleitung)
   - K4: `aufsatz_brief_4` (Aufsatz-Werkstatt: Brief, Einladung & Bildergeschichte planen), `woerterbuch_profi_4` (Wörterbucharbeit & Grundformen)
 - Geprüft: `tsc --noEmit`, `tests/deutsch_ui_routing.test.cjs`, `tests/deutsch_ausbau.test.cjs` (alle 5 Module × AB I–III + A4-Pagination + MOSS-Objektstil) sowie Chrome-PDF-Test `tests/deutsch_all_grades_pdf.test.mjs` inkl. `deutsch-k3-aufsatz-vorgang` & `deutsch-k4-woerterbuch-profi` (PNG-Sichtprüfung ohne Beschnitt, 0 Konsolenfehler). Weiterhin keine vollständige amtliche Lehrplanabdeckung und kein physischer Papierdrucker-Test. Nächster Einstieg: Abschluss-Build & Vorschau-Übersicht.
+
+### Differenzierungs-Schalter AB I–III für alle Deutsch-Aufgabentypen (18.12.2026)
+- Einheitlicher 4-Stufen-Wähler (`Alle (AB I–III)`, `★ AB I · Basis`, `★★ AB II · Sicher anwenden`, `★★★ AB III · Profi`) oberhalb der Aufgabenkarten in `ToolDetailClient.tsx` über `lib/deutschDifferentiation.ts` (`applyDeutschDifferentiation`) für alle 48 Deutsch-Typen (K1–K4) verdrahtet.
+- Stellt passende Lese-/Schreibhilfen (`silbenschrift_aktiv`, `use_lineatur`) je Stufe vor, priorisiert bei AB-getaggten Aufgaben gezielt die gewählte Stufe und zeigt einen S/W-tauglichen Differenzierungs-Badge im Arbeitsblatt-Kopf (`ArbeitsblattPreview.tsx`).
+- Geprüft: `tsc --noEmit`, `tests/deutsch_differentiation.test.cjs`, `tests/deutsch_ui_routing.test.cjs` und `tests/deutsch_all_grades_pdf.test.mjs`.

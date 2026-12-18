@@ -40,6 +40,7 @@ import { getLocalLanguageTopics, generateLocalLanguageArbeitsblatt, resolveLocal
 import { getHsuTopics, HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
 import { generateHsuArbeitsblatt, resolveHsuTopic } from '@/lib/generators/sachunterricht/hsuGenerator'
 import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
+import { DEUTSCH_NIVEAU_OPTIONS, applyDeutschDifferentiation, getDeutschNiveauMeta, normalizeDeutschNiveau } from '@/lib/deutschDifferentiation'
 import { BlankWorksheet, GeneratorWorkspaceStyles } from '@/components/GeneratorWorkspace'
 import ArbeitsblattPreview from '@/components/ArbeitsblattPreview'
 import type { WorksheetIdentityFields } from '@/components/WorksheetStudentHeader'
@@ -451,6 +452,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     aufgabentypen: '',
     silbenschrift_aktiv: 'false',
     use_lineatur: 'false',
+    deutsch_niveau: 'all',
 
   })
 
@@ -572,6 +574,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
               taskCounts,
             })
           }
+          generated = applyDeutschDifferentiation(generated, formValues.deutsch_niveau)
         } else {
           // Standard: Mathematik (LehrplanPLUS 1–4)
           const validGrade = (grade >= 1 && grade <= 4 ? grade : 1) as 1 | 2 | 3 | 4
@@ -1401,10 +1404,10 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     // 1b. Für Deutsch-Arbeitsblätter (1. Klasse): Sofortige deterministische Generierung ohne Latenz
     const deutschSelection = resolveDeutschTaskSelection(finalSelectedTaskTypes, taskCounts)
     if (isDeutsch && isWorksheet && normGrade === 1) {
-      const generated = generateDeutschArbeitsblatt({
+      const generated = applyDeutschDifferentiation(generateDeutschArbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_1[0].label,
         ...deutschSelection,
-      })
+      }), formValues.deutsch_niveau)
       publishWorksheet(generated)
       setIsGenerating(false)
       setHasGenerated(true)
@@ -1413,10 +1416,10 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
     // 1b-2. Für Deutsch-Arbeitsblätter (2. Klasse): Sofortige deterministische Generierung ohne Latenz
     if (isDeutsch && isWorksheet && normGrade === 2) {
-      const generated = generateDeutsch2Arbeitsblatt({
+      const generated = applyDeutschDifferentiation(generateDeutsch2Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_2[0].label,
         ...deutschSelection,
-      })
+      }), formValues.deutsch_niveau)
       publishWorksheet(generated)
       setIsGenerating(false)
       setHasGenerated(true)
@@ -1425,10 +1428,10 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
     // 1c. Für Deutsch-Arbeitsblätter (3. Klasse): Sofortige deterministische Generierung ohne Latenz
     if (isDeutsch && isWorksheet && normGrade === 3) {
-      const generated = generateDeutsch3Arbeitsblatt({
+      const generated = applyDeutschDifferentiation(generateDeutsch3Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_3[0].label,
         ...deutschSelection,
-      })
+      }), formValues.deutsch_niveau)
       publishWorksheet(generated)
       setIsGenerating(false)
       setHasGenerated(true)
@@ -1437,10 +1440,10 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
     // 1d. Für Deutsch-Arbeitsblätter (4. Klasse): Sofortige deterministische Generierung ohne Latenz
     if (isDeutsch && isWorksheet && normGrade === 4) {
-      const generated = generateDeutsch4Arbeitsblatt({
+      const generated = applyDeutschDifferentiation(generateDeutsch4Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_4[0].label,
         ...deutschSelection,
-      })
+      }), formValues.deutsch_niveau)
       publishWorksheet(generated)
       setIsGenerating(false)
       setHasGenerated(true)
@@ -2029,17 +2032,61 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                         maximum={taskCountMaximum} onToggle={handleToggleTaskType} onAdjust={handleUpdateTaskCount} demandPlans={taskDemandPlans} onDemandPlan={changeTaskDemandPlan}
                         onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))} />
                     ) : (
-                      <SubjectTaskTypeCards
-                        types={availableTaskTypes}
-                        activeTypes={subjectActiveTypes}
-                        counts={taskCounts}
-                        densities={taskRowDensities}
-                        onDensity={changeTaskDensity}
-                        maximum={taskCountMaximum}
-                        onToggle={handleToggleTaskType}
-                        onAdjust={handleUpdateTaskCount}
-                        onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))}
-                      />
+                      <div className="space-y-3">
+                        {isDeutsch && !isLocalEnglishPuzzle && (
+                          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 space-y-1.5" data-deutsch-niveau-selector>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-slate-700">Anforderungsniveau (Differenzierung)</span>
+                              <span className="text-[11px] text-slate-500">
+                                {getDeutschNiveauMeta(formValues.deutsch_niveau).badge || 'AB I–III'}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                              {DEUTSCH_NIVEAU_OPTIONS.map((opt) => {
+                                const selected = normalizeDeutschNiveau(formValues.deutsch_niveau) === opt.value
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => {
+                                      setFormValues(prev => ({
+                                        ...prev,
+                                        deutsch_niveau: opt.value,
+                                        ...(opt.value !== 'all'
+                                          ? { silbenschrift_aktiv: opt.silbenschrift, use_lineatur: opt.lineatur }
+                                          : {}),
+                                      }))
+                                    }}
+                                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                                      selected
+                                        ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                                    }`}
+                                    title={opt.description}
+                                  >
+                                    {opt.shortLabel}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                            <p className="text-[11px] text-slate-500 leading-snug">
+                              {getDeutschNiveauMeta(formValues.deutsch_niveau).description}
+                            </p>
+                          </div>
+                        )}
+                        <SubjectTaskTypeCards
+                          types={availableTaskTypes}
+                          activeTypes={subjectActiveTypes}
+                          counts={taskCounts}
+                          densities={taskRowDensities}
+                          onDensity={changeTaskDensity}
+                          maximum={taskCountMaximum}
+                          onToggle={handleToggleTaskType}
+                          onAdjust={handleUpdateTaskCount}
+                          onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))}
+                        />
+                      </div>
                     )}
                   </div>
 

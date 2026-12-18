@@ -10,6 +10,7 @@ import { EditableTaskBody } from './EditableTaskBody'
 import { IllustratedTaskSection } from './mathe/IllustratedTaskFrame'
 import { isGrade1IllustratedTaskType } from '@/lib/mathe/grade1IllustrationCatalog'
 import { rowDensityTypeKey } from '@/lib/taskRowDensity'
+import { getDeutschNiveauMeta, normalizeDeutschNiveau } from '@/lib/deutschDifferentiation'
 import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
 import { renderMathTask } from './mathe/MathTaskDispatcher'
@@ -377,6 +378,14 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                               className="text-sm font-bold mb-0.5 text-gray-950 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 focus:rounded px-1 -ml-1 transition-all cursor-text"
                               title="Klicken zum Bearbeiten"
                             />
+                            {/deutsch/i.test(props.formValues?.fach || '') && normalizeDeutschNiveau(props.formValues?.deutsch_niveau) !== 'all' && (
+                              <span
+                                data-deutsch-niveau-badge={normalizeDeutschNiveau(props.formValues?.deutsch_niveau)}
+                                className="inline-block rounded border border-gray-400 bg-gray-100 px-1.5 py-0.5 text-[10.5px] font-bold text-gray-800 flex-shrink-0"
+                              >
+                                {getDeutschNiveauMeta(props.formValues?.deutsch_niveau).badge}
+                              </span>
+                            )}
                             {showNotenraster && (
                               <span className="text-xs text-gray-400 ml-auto font-normal">
                                 (___ P.)

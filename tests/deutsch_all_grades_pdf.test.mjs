@@ -98,7 +98,7 @@ try {
     await selectVal('thema', topicVal)
     await sleep(350)
     await cdp.eval(`(() => {
-      const chips = [...document.querySelectorAll('[data-primary-decision-group="3"] button')];
+      const chips = [...document.querySelectorAll('[data-primary-decision-group="3"] .task-type-card-select')];
       if (chips.length && !chips.some(c => c.getAttribute('title') === 'Klicken zum Abwählen')) chips[0].click();
     })()`)
     await sleep(300)
