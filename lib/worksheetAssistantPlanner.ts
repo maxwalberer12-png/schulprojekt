@@ -565,6 +565,9 @@ export function buildLocalAssistantPlan(
   // 2. Non-math subject routing (Deutsch, Sachunterricht/HSU, Englisch)
   if (reqSubject && reqSubject !== 'Mathematik') {
     plan.subject = reqSubject
+    if (probearbeit === undefined && currentState.showNotenraster) {
+      plan.showNotenraster = false
+    }
     if (reqSubject === 'Deutsch') {
       const m = matchDeutschTopic(msgWithoutTitle, reqGrade)
       if (!m) {
