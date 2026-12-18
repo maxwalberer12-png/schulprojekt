@@ -605,6 +605,9 @@ export function buildLocalAssistantPlan(
       plan.topicId = m.topic.id
       plan.topicTitle = m.topic.label
       plan.cardKeys = m.cards
+      if (m.cards.includes(HSU_LABELS.hsu_beschriftung) && !relative.explicitCount) {
+        plan.taskCounts = { [HSU_LABELS.hsu_beschriftung]: 1 }
+      }
       notes.unshift(`HSU Klasse ${m.grade} · ${m.topic.label}`)
     } else if (reqSubject === 'Englisch') {
       const m = matchEnglishTopic(msgWithoutTitle, reqGrade)

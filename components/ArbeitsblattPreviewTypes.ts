@@ -37,6 +37,7 @@ export interface ArbeitsblattPreviewProps {
   identityFields?: WorksheetIdentityFields
   onIdentityFieldsChange?: (fields: WorksheetIdentityFields) => void
   onStudentHeaderChange?: (show: boolean) => void
+  onNotenrasterChange?: (show: boolean) => void
 }
 export interface ParsedWorksheetState {
   documentPages?: string[]

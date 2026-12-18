@@ -1723,6 +1723,21 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     } catch { /* Unstructured streamed text has no editable structured tasks. */ }
   }
   const { style: sheetGraphicStyle, setStyle: setSheetGraphicStyle } = useWorksheetSheetGraphicStyle()
+  const appliedQueryRef = useRef(false)
+  useEffect(() => {
+    if (!isWorksheet || appliedQueryRef.current || typeof window === 'undefined') return
+    appliedQueryRef.current = true
+    const params = new URLSearchParams(window.location.search)
+    const qFach = params.get('fach')
+    const qMode = params.get('mode')
+    if (qFach && ['Mathematik', 'Deutsch', 'Sachunterricht (HSU)', 'Englisch'].includes(qFach)) {
+      handleChange('fach', qFach)
+    }
+    if (qMode === 'probearbeit') {
+      handleChange('show_notenraster', 'true')
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isWorksheet])
   const [assistantUndoSnapshot, setAssistantUndoSnapshot] = useState<{
     formValues: Record<string, string>
     taskCounts: Record<string, number>
@@ -1911,33 +1926,108 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
               {isWorksheet ? (
                 <>
                   {/* Gruppe 1: Fach & Jahrgangsstufe */}
-                  <div data-primary-decision-group="1" className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
-                      {tool.inputs.filter(f => f.id === 'fach' || f.id === 'klasse').sort((a, b) => (a.id === 'fach' ? -1 : 1)).map(field => (
-                        <div key={field.id}>
-                          <label htmlFor={fieldIdFor(field.id)} className="block text-xs font-semibold text-gray-700 mb-1.5">
-                            {field.label}
-                            {field.required && <span className="text-red-400 ml-1">*</span>}
-                          </label>
-                          <div className="relative">
+                  <div data-primary-decision-group="1" className="space-y-3">
+                    {(() => {
+                      const fachField = tool.inputs.find(f => f.id === 'fach')
+                      const klasseField = tool.inputs.find(f => f.id === 'klasse')
+                      const fachOptions = fachField?.options || ['Mathematik', 'Deutsch', 'Sachunterricht (HSU)', 'Englisch']
+                      const klasseOptions = (klasseField?.options || ['1. Klasse', '2. Klasse', '3. Klasse', '4. Klasse'])
+                      const shortFachLabel = (opt: string) =>
+                        opt === 'Sachunterricht (HSU)' ? 'HSU' : opt === 'Mathematik' ? 'Mathe' : opt
+                      return (
+                        <>
+                          <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <label htmlFor={fieldIdFor('fach')} className="block text-xs font-semibold text-gray-700">
+                                {fachField?.label || 'Fach'}
+                                {fachField?.required && <span className="text-red-400 ml-1">*</span>}
+                              </label>
+                            </div>
                             <select
-                              id={fieldIdFor(field.id)} data-field-id={field.id}
+                              id={fieldIdFor('fach')}
+                              data-field-id="fach"
                               disabled={isGenerating}
-                              value={formValues[field.id] ?? ''}
-                              onChange={(e) => handleChange(field.id, e.target.value)}
-                              required={field.required}
-                              className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white appearance-none cursor-pointer pr-8 disabled:bg-gray-50 disabled:text-gray-400 font-medium"
+                              value={formValues.fach ?? ''}
+                              onChange={(e) => handleChange('fach', e.target.value)}
+                              required={fachField?.required}
+                              className="sr-only"
+                              tabIndex={-1}
                             >
                               <option value="" disabled>Bitte auswählen...</option>
-                              {field.options?.filter(opt=>field.id!=='klasse'||!isWorksheet||!isEnglish||/^[34]/.test(opt)).map((opt) => (
+                              {fachOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                            </select>
+                            <div role="group" aria-label="Fach auswählen" className="grid grid-cols-2 gap-1.5">
+                              {fachOptions.map(opt => {
+                                const active = (formValues.fach || 'Mathematik') === opt
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    disabled={isGenerating}
+                                    aria-pressed={active}
+                                    onClick={() => handleChange('fach', opt)}
+                                    className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                      active
+                                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                        : 'bg-white text-gray-700 border-gray-200 hover:border-blue-300 hover:bg-blue-50/50'
+                                    }`}
+                                  >
+                                    {opt === 'Sachunterricht (HSU)' ? 'HSU (Sachunterricht)' : opt}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label htmlFor={fieldIdFor('klasse')} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                              {klasseField?.label || 'Klassenstufe'}
+                              {klasseField?.required && <span className="text-red-400 ml-1">*</span>}
+                            </label>
+                            <select
+                              id={fieldIdFor('klasse')}
+                              data-field-id="klasse"
+                              disabled={isGenerating}
+                              value={formValues.klasse ?? ''}
+                              onChange={(e) => handleChange('klasse', e.target.value)}
+                              required={klasseField?.required}
+                              className="sr-only"
+                              tabIndex={-1}
+                            >
+                              <option value="" disabled>Bitte auswählen...</option>
+                              {klasseOptions.filter(opt => !isEnglish || /^[34]/.test(opt)).map(opt => (
                                 <option key={opt} value={opt}>{opt}</option>
                               ))}
                             </select>
-                            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                            <div role="group" aria-label="Klassenstufe auswählen" className="grid grid-cols-4 gap-1.5">
+                              {klasseOptions.map(opt => {
+                                const disabledForEnglish = isEnglish && !/^[34]/.test(opt)
+                                const active = formValues.klasse === opt
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    disabled={isGenerating || disabledForEnglish}
+                                    aria-pressed={active}
+                                    onClick={() => handleChange('klasse', opt)}
+                                    title={disabledForEnglish ? 'Englisch startet in Bayern ab der 3. Klasse' : opt}
+                                    className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                      disabledForEnglish
+                                        ? 'bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed'
+                                        : active
+                                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs cursor-pointer'
+                                        : 'bg-white text-gray-700 border-gray-200 hover:border-slate-400 hover:bg-slate-50 cursor-pointer'
+                                    }`}
+                                  >
+                                    {opt.replace('. Klasse', '. Kl.')}
+                                  </button>
+                                )
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        </>
+                      )
+                    })()}
                   </div>
 
                   {/* Gruppe 2: Thema / Lerninhalt */}
@@ -2428,6 +2518,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     identityFields={identityFields}
                     onIdentityFieldsChange={setIdentityFields}
                     onStudentHeaderChange={show => setFormValues(prev => ({ ...prev, show_student_header: String(show) }))}
+                    onNotenrasterChange={show => handleChange('show_notenraster', show ? 'true' : 'false')}
                     worksheetVersion={worksheetVersion}
                     rawContent={documentOutput}
                     activeDocumentPage={activeDocumentPage}
@@ -2503,7 +2594,6 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
         </div>
 
         {isWorksheet && <aside data-worksheet-advanced className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
-                    <WorksheetHistoryControls />
                     {isWorksheet && (
                       <WorksheetAssistantPanel
                         currentState={{
@@ -2528,6 +2618,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                         canUndoPlan={assistantUndoSnapshot !== null}
                       />
                     )}
+                    <WorksheetHistoryControls />
                     <LocalWorksheetStorage />
                     <div id="worksheet-tools-slot" />
                     <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">

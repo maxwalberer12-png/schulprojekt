@@ -27,6 +27,7 @@ export function useArbeitsblattPreview({
   identityFields: controlledIdentityFields,
   onIdentityFieldsChange,
   onStudentHeaderChange,
+  onNotenrasterChange,
   customizationSource,
 }: ArbeitsblattPreviewProps) {
   // ── Umschalter: [ 📝 Schülerblatt (Standard) | 🔑 Lösungsblatt ] ──
@@ -1338,5 +1339,5 @@ export function useArbeitsblattPreview({
 
   const totalPagesCount = pages.length
   const hasMultiplePages = totalPagesCount > 1
-  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, identityFields, changeIdentityField, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
+  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, identityFields, changeIdentityField, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, onNotenrasterChange, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
 }

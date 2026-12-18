@@ -1,4 +1,5 @@
 import ToolGrid from '@/components/dashboard/ToolGrid'
+import { DashboardQuickStart } from '@/components/dashboard/DashboardQuickStart'
 import { TOOLS, TOOL_CATEGORIES } from '@/config/tools.config'
 
 export const metadata = {
@@ -8,11 +9,14 @@ export const metadata = {
 export default function DashboardPage() {
   return (
     <div className="flex flex-col h-full">
-      {/* Seitenheader */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Meine Tools</h1>
-        <p className="text-gray-500 mt-1">
-          Wähle ein Tool aus, um es zu nutzen. Alle Texte werden DSGVO-konform erstellt.
+      {/* Neuer 4-Fächer-Schnellstart & zuletzt gespeicherte Entwürfe */}
+      <DashboardQuickStart />
+
+      {/* Alle weiteren Werkzeuge */}
+      <div className="mb-5">
+        <h2 className="text-lg font-bold text-gray-900">Alle Werkzeuge</h2>
+        <p className="text-sm text-gray-500 mt-0.5">
+          Weitere Assistenten für Unterrichtsplanung, Elternbriefe und Fördermaterial – DSGVO-konform erstellt.
         </p>
       </div>
 

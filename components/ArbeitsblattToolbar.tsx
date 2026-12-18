@@ -2,7 +2,7 @@
 import { Printer, BookOpen, FileText, FileCheck, ZoomIn, ZoomOut } from 'lucide-react'
 import type { useArbeitsblattPreview } from './useArbeitsblattPreview'
 
-export function ArbeitsblattToolbar({ fontControlId, worksheetFont, changeWorksheetFont, fontReady = true, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
+export function ArbeitsblattToolbar({ fontControlId, worksheetFont, changeWorksheetFont, fontReady = true, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, showNotenraster, onNotenrasterChange, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
  return (<div className="worksheet-toolbar no-print bg-white px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -70,6 +70,43 @@ export function ArbeitsblattToolbar({ fontControlId, worksheetFont, changeWorksh
             <span>Lösungsblatt</span>
           </button>
         </div>
+
+        {/* ── BLATTMODUS-UMSCHALTER: [ Übungsblatt | Probearbeit ] ── */}
+        {onNotenrasterChange && (
+          <div
+            role="group"
+            aria-label="Blattmodus: Übungsblatt oder Probearbeit"
+            className="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-inner"
+          >
+            <button
+              type="button"
+              data-mode-toggle="uebungsblatt"
+              onClick={() => onNotenrasterChange(false)}
+              aria-pressed={!showNotenraster}
+              className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
+                !showNotenraster
+                  ? 'bg-white text-slate-900 shadow-sm font-bold border border-slate-200/80'
+                  : 'text-gray-600 hover:text-gray-900 border border-transparent'
+              }`}
+            >
+              Übungsblatt
+            </button>
+            <button
+              type="button"
+              data-mode-toggle="probearbeit"
+              onClick={() => onNotenrasterChange(true)}
+              aria-pressed={Boolean(showNotenraster)}
+              className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
+                showNotenraster
+                  ? 'bg-white text-amber-800 shadow-sm font-bold border border-amber-300 ring-1 ring-amber-400/30'
+                  : 'text-gray-600 hover:text-gray-900 border border-transparent'
+              }`}
+              title="Kopfzeile mit Name, Datum, Klasse, Punkten, Note & bayerischem Notenschlüssel"
+            >
+              Probearbeit
+            </button>
+          </div>
+        )}
 
         {/* ── FARB- & DRUCKMODUS-UMSCHALTER: [ Farbig 🎨 | S/W druckoptimiert 🖨️ ] ── */}
         <div
