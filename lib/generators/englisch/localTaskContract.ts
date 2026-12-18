@@ -6,7 +6,7 @@ import {DIRECTIONS} from '../raetsel/puzzleContract'
 import type {SuchselPlacement} from '../raetsel/suchsel'
 import type {CrosswordEntry,CrosswordAnswer} from '../raetsel/kreuzwort'
 export type MatchingViewTask=Pick<MatchingTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
-export type SentenceViewTask=Pick<EnglishSentenceTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
+export type SentenceViewTask=Pick<EnglishSentenceTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'> & {deutschNiveau?:GeneratedTask['deutschNiveau']}
 export type ReadingViewTask=Pick<EnglishReadingTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
 export type LocalRenderableTask=MatchingViewTask|SentenceViewTask|ReadingViewTask|PuzzleTask
 export function isLocalLanguageType(type:unknown):type is LocalRenderableTask['type']{return type==='english_matching'||type==='english_sentences'||type==='english_reading'||type==='raetsel_suchsel'||type==='raetsel_kreuzwort'}
@@ -36,7 +36,7 @@ export function toLocalRenderableTask(task:GeneratedTask):LocalRenderableTask|nu
  if(!isLocalLanguageType(task.type))return null
  const base={id:String(task.id),title:task.title,instruction:task.instruction},items=task.items,solutions=task.solutionItems??[]
  if(task.type==='english_matching'&&items.every(matchingItem)&&solutions.every(matchingSolution))return {...base,type:'english_matching',items,solutionItems:solutions}
- if(task.type==='english_sentences'&&items.every(sentenceItem)&&solutions.every(sentenceSolution))return {...base,type:'english_sentences',items,solutionItems:solutions}
+ if(task.type==='english_sentences'&&items.every(sentenceItem)&&solutions.every(sentenceSolution))return {...base,type:'english_sentences',items,solutionItems:solutions,deutschNiveau:task.deutschNiveau}
  if(task.type==='english_reading'&&items.every(readingItem)&&solutions.every(readingSolution))return {...base,type:'english_reading',items,solutionItems:solutions}
  if(task.type==='raetsel_suchsel'&&items.every(suchselItem)&&solutions.every(suchselSolution))return {...base,type:'raetsel_suchsel',items,solutionItems:solutions}
  if(task.type==='raetsel_kreuzwort'&&items.every(crosswordItem)&&solutions.every(crosswordSolution))return {...base,type:'raetsel_kreuzwort',items,solutionItems:solutions}

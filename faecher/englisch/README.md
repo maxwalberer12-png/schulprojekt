@@ -70,3 +70,7 @@ Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemei
   - **`english_reading`** (*Leseverständnis* mit kurzem en-GB-Lesetext und True/False-Ankreuztabelle)
 - Beide Formate in `localTaskContract.ts`, `localLanguageGenerator.ts`, `LocalLanguageTaskDispatcher.tsx` und `grade1IllustrationCatalog.ts` (MOSS-Objektstil) verdrahtet.
 - Geprüft: `tsc --noEmit`, `englisch_curriculum.test.cjs` (96-Paar-Orakel), `englisch_matching.test.cjs`, `englisch_raetsel_ui.test.cjs`, `englisch_raetsel_preview.test.cjs`, `englisch_raetsel_print.test.cjs` (159 Szenarien) sowie Chrome-PDF-Test `tests/english_all_topics_pdf.test.mjs` inkl. `english-k3-at-home-sentences` & `english-k4-festivals-reading` (PNG-Sichtprüfung ohne Beschnitt, 0 Konsolenfehler). Nächster Einstieg: Phase C (Deutsch Vollausbau).
+
+### Pro-Karte-Differenzierung & einheitliche MOSS-Karten (18.12.2026)
+- Englisch nutzt jetzt dieselben visuellen Aufgabenkarten mit MOSS-Illustrationen, Mengen-Stepper und Pro-Karte-Niveau-Wähler (`Alle / AB I / AB II / AB III`) wie Deutsch und Mathe (`SubjectTaskTypeCards.tsx`).
+- In `EnglishSentencesSection.tsx` blendet `AB III (Profi)` automatisch die deutschen Übersetzungshilfen `(Küche)` aus und zeigt einen S/W-tauglichen Differenzierungs-Badge im Arbeitsblatt-Kopf.

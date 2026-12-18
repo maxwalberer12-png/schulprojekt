@@ -561,18 +561,21 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
               thema,
               selectedTaskTypes: taskTypes || [],
               taskCounts,
+              cardLevels: deutschCardLevels,
             })
           } else if (grade === 3) {
             generated = generateDeutsch3Arbeitsblatt({
               thema,
               selectedTaskTypes: taskTypes || [],
               taskCounts,
+              cardLevels: deutschCardLevels,
             })
           } else {
             generated = generateDeutsch4Arbeitsblatt({
               thema,
               selectedTaskTypes: taskTypes || [],
               taskCounts,
+              cardLevels: deutschCardLevels,
             })
           }
           generated = applyDeutschDifferentiation(generated, deutschCardLevels, DEUTSCH_KEY_TO_LABEL_MAP)
@@ -1350,7 +1353,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
     if (isLocalEnglishPuzzle && isWorksheet) {
       try {
-        publishWorksheet(generateLocalLanguageArbeitsblatt({subject:normalizeSubjectKey(currentFach),grade:normGrade,thema:formValues.thema,selectedTaskTypes:finalSelectedTaskTypes,taskCounts,seed:worksheetVersion+(restart?1:0)}))
+        let generated = generateLocalLanguageArbeitsblatt({subject:normalizeSubjectKey(currentFach),grade:normGrade,thema:formValues.thema,selectedTaskTypes:finalSelectedTaskTypes,taskCounts,seed:worksheetVersion+(restart?1:0)})
+        if (isEnglish) generated = applyDeutschDifferentiation(generated, deutschCardLevels, LOCAL_TYPE_LABELS)
+        publishWorksheet(generated)
         setHasGenerated(true)
       } catch(error) { setOutput('');setHasGenerated(false);setErrorMessage(error instanceof Error?error.message:'Lokales Rätsel konnte nicht erstellt werden.') }
       finally { setIsGenerating(false) }
@@ -1426,6 +1431,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       const generated = applyDeutschDifferentiation(generateDeutsch2Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_2[0].label,
         ...deutschSelection,
+        cardLevels: deutschCardLevels,
       }), deutschCardLevels, DEUTSCH_KEY_TO_LABEL_MAP)
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -1438,6 +1444,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       const generated = applyDeutschDifferentiation(generateDeutsch3Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_3[0].label,
         ...deutschSelection,
+        cardLevels: deutschCardLevels,
       }), deutschCardLevels, DEUTSCH_KEY_TO_LABEL_MAP)
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -1450,6 +1457,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       const generated = applyDeutschDifferentiation(generateDeutsch4Arbeitsblatt({
         thema: formValues.thema || LEHRPLAN_DEUTSCH_KLASSE_4[0].label,
         ...deutschSelection,
+        cardLevels: deutschCardLevels,
       }), deutschCardLevels, DEUTSCH_KEY_TO_LABEL_MAP)
       publishWorksheet(generated)
       setIsGenerating(false)
@@ -1941,14 +1949,12 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                               <select id={fieldIdFor(field.id)} data-field-id={field.id} required={field.required} value={formValues[field.id]??''} disabled={isGenerating} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
                                 {getLocalLanguageTopics('Englisch',normGrade).map(t=><option key={t.id} value={t.label}>{t.label}</option>)}
                               </select>
-                              <p className="text-xs text-gray-700">Englisch 3/4 · en-GB · kuratierter Wortschatz, keine vollständige Lehrplanabdeckung.</p>
                             </div>
                           ) : isHsu ? (
                             <div className="space-y-2">
                               <select id={fieldIdFor(field.id)} data-field-id={field.id} required={field.required} disabled={isGenerating} value={formValues[field.id] ?? ''} onChange={e=>handleChange(field.id,e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900">
                                 {getHsuTopics(normGrade).map(t=><option key={t.id} value={t.label}>{t.label}</option>)}
                               </select>
-                              <p className="text-xs text-gray-700">{activeHsuTopic?.competence} · Ausgewählter Produktumfang, keine vollständige Lehrplanabdeckung.</p>
                             </div>
                           ) : normalizeSubjectKey(formValues.fach) === 'Deutsch' && (normGrade === 1 || normGrade === 2 || normGrade === 3 || normGrade === 4) ? (
                             <div className="space-y-2">
@@ -2049,7 +2055,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                         onToggle={handleToggleTaskType}
                         onAdjust={handleUpdateTaskCount}
                         onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))}
-                        showDeutschNiveau={isDeutsch && !isLocalEnglishPuzzle}
+                        showDeutschNiveau={(isDeutsch && !isLocalEnglishPuzzle) || isEnglish}
                         cardLevels={deutschCardLevels}
                         onCardLevel={(type, level) => {
                           worksheetCache.current.tasks.clear()

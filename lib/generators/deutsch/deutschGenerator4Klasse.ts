@@ -15,8 +15,9 @@
  */
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
-import { findDeutschThema } from '@/lib/curriculum/deutsch/deutsch'
+import { findDeutschThema, DEUTSCH_KEY_TO_LABEL_MAP } from '@/lib/curriculum/deutsch/deutsch'
 import { generateDeutschAusbauTask } from './deutschAusbauGenerator'
+import { resolveCardNiveau, selectDeutschTaskForNiveau } from '@/lib/deutschDifferentiation'
 import {
   SATZGLIEDER_4_LISTE,
   WOERTLICHE_REDE_4_LISTE,
@@ -729,6 +730,7 @@ export interface GenerateDeutsch4ArbeitsblattOptions {
   thema: string
   selectedTaskTypes?: string[]
   taskCounts?: Record<string, number>
+  cardLevels?: Record<string, string>
 }
 
 /**
@@ -738,7 +740,7 @@ export interface GenerateDeutsch4ArbeitsblattOptions {
 export function generateDeutsch4Arbeitsblatt(
   options: GenerateDeutsch4ArbeitsblattOptions
 ): GeneratedWorksheet {
-  const { thema, selectedTaskTypes, taskCounts = {} } = options
+  const { thema, selectedTaskTypes, taskCounts = {}, cardLevels } = options
 
   // Thema im LehrplanPLUS Bayern (Klasse 4) nachschlagen
   const themaObj = findDeutschThema(thema, 4)
@@ -766,7 +768,10 @@ export function generateDeutsch4Arbeitsblatt(
       ? (taskCounts[rawType] ?? taskCounts[type] ?? defaultCount)
       : (taskCounts[rawType] || taskCounts[type] || defaultCount)
 
-    const generatedTask = generateSingleDeutsch4Task(type, count, thema)
+    const niveau = resolveCardNiveau(cardLevels, rawType, type, DEUTSCH_KEY_TO_LABEL_MAP)
+    const generatedTask = type === 'lesetext_4klasse'
+      ? generateSingleDeutsch4Task(type, count, thema)
+      : selectDeutschTaskForNiveau(c => generateSingleDeutsch4Task(type, c, thema), count, niveau)
     if (generatedTask) {
       generatedTask.id = taskIdCounter++
       tasks.push(generatedTask)

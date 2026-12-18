@@ -11,7 +11,8 @@
  */
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
-import { findDeutschThema } from '@/lib/curriculum/deutsch/deutsch'
+import { findDeutschThema, DEUTSCH_KEY_TO_LABEL_MAP } from '@/lib/curriculum/deutsch/deutsch'
+import { resolveCardNiveau, selectDeutschTaskForNiveau } from '@/lib/deutschDifferentiation'
 import {
   DEUTSCH_WORTLISTE_KLASSE_1,
   DeutschWort,
@@ -1296,8 +1297,11 @@ export function generateDeutschArbeitsblatt(
     const type = normalizeDeutschTaskType(rawType)
     const count = taskCounts[rawType] || taskCounts[type] || (type === 'lesespur_einfach' || type === 'schlangensaetze' || type === 'abschreib_uebung' ? 3 : 4)
 
-    const niveau = cardLevels[rawType] || cardLevels[type]
-    const generatedTask = generateSingleDeutschTask(type, count, thema, niveau)
+    const niveau = resolveCardNiveau(cardLevels, rawType, type, DEUTSCH_KEY_TO_LABEL_MAP)
+    const hasDedicatedPool = type === 'silbenboegen' || type === 'anlaute' || type === 'lueckenwoerter'
+    const generatedTask = hasDedicatedPool
+      ? generateSingleDeutschTask(type, count, thema, niveau)
+      : selectDeutschTaskForNiveau(c => generateSingleDeutschTask(type, c, thema, niveau), count, niveau)
 
     if (generatedTask) {
       generatedTask.id = taskIdCounter++

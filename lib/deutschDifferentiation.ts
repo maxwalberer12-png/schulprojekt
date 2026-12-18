@@ -70,6 +70,71 @@ export function readDeutschCardLevels(raw?: string): Record<string, DeutschNivea
 
 const EXTRA_UPPER_LETTERS = ['B', 'D', 'F', 'G', 'H', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T', 'W', 'Z']
 
+export function resolveCardNiveau(
+  cardLevels: Record<string, string> | undefined,
+  rawType: string,
+  canonicalType: string,
+  labelByKey?: Record<string, string>
+): DeutschNiveau {
+  if (!cardLevels) return 'all'
+  const label = labelByKey?.[canonicalType]
+  return normalizeDeutschNiveau(
+    cardLevels[rawType] || cardLevels[canonicalType] || (label ? cardLevels[label] : undefined)
+  )
+}
+
+/**
+ * Oversamples a Deutsch generator (up to 6 items) when AB I / AB II / AB III is requested,
+ * then slices the easiest (AB I), middle (AB II), or hardest (AB III) subset so AB I and AB III
+ * receive genuinely distinct tasks instead of the same items re-ordered.
+ */
+export function selectDeutschTaskForNiveau(
+  generateWithCount: (count: number) => GeneratedTask | null,
+  requestedCount: number,
+  niveau: DeutschNiveau
+): GeneratedTask | null {
+  if (niveau === 'all' || requestedCount >= 6) {
+    return generateWithCount(requestedCount)
+  }
+  const full = generateWithCount(Math.max(6, requestedCount))
+  if (!full || !Array.isArray(full.items) || full.items.length <= requestedCount) {
+    return full
+  }
+  const items = full.items
+  const solutions = Array.isArray(full.solutionItems) ? full.solutionItems : undefined
+  const hasDemandLevels = items.some(
+    (it): it is { demandLevel?: string } => typeof it === 'object' && it !== null && 'demandLevel' in it
+  )
+
+  let chosenIndices: number[]
+  if (hasDemandLevels) {
+    const matching: number[] = []
+    const rest: number[] = []
+    items.forEach((it, idx) => {
+      if ((it as { demandLevel?: string })?.demandLevel === niveau) matching.push(idx)
+      else rest.push(idx)
+    })
+    chosenIndices = [...matching, ...rest].slice(0, requestedCount)
+  } else {
+    const scored = items.map((item, idx) => ({ idx, score: itemComplexityScore(item) }))
+    scored.sort((a, b) => a.score - b.score)
+    if (niveau === 'AB I') {
+      chosenIndices = scored.slice(0, requestedCount).map(x => x.idx)
+    } else if (niveau === 'AB III') {
+      chosenIndices = scored.slice(scored.length - requestedCount).reverse().map(x => x.idx)
+    } else {
+      const start = Math.max(0, Math.floor((scored.length - requestedCount) / 2))
+      chosenIndices = scored.slice(start, start + requestedCount).map(x => x.idx)
+    }
+  }
+
+  return {
+    ...full,
+    items: chosenIndices.map(i => items[i]),
+    ...(solutions ? { solutionItems: chosenIndices.map(i => solutions[i]) } : {}),
+  }
+}
+
 function itemComplexityScore(item: unknown): number {
   if (!item || typeof item !== 'object') return String(item || '').length
   const rec = item as Record<string, unknown>

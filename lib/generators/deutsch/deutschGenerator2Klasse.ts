@@ -18,8 +18,9 @@
  */
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
-import { findDeutschThema } from '@/lib/curriculum/deutsch/deutsch'
+import { findDeutschThema, DEUTSCH_KEY_TO_LABEL_MAP } from '@/lib/curriculum/deutsch/deutsch'
 import { generateDeutschAusbauTask } from './deutschAusbauGenerator'
+import { resolveCardNiveau, selectDeutschTaskForNiveau } from '@/lib/deutschDifferentiation'
 import {
   DEUTSCH_WORTLISTE_KLASSE_2,
   WORTBAUSTEINE_KLASSE_2,
@@ -569,10 +570,12 @@ export function generateDeutsch2Arbeitsblatt({
   thema,
   selectedTaskTypes,
   taskCounts,
+  cardLevels,
 }: {
   thema: string
   selectedTaskTypes?: string[]
   taskCounts?: Record<string, number>
+  cardLevels?: Record<string, string>
 }): GeneratedWorksheet {
   const currentThema = findDeutschThema(thema, 2)
   const types =
@@ -585,7 +588,12 @@ export function generateDeutsch2Arbeitsblatt({
   const tasks: GeneratedTask[] = types.map((type, idx) => {
     const norm = normalizeDeutsch2TaskType(type)
     const specificCount = (taskCounts && taskCounts[type]) || (taskCounts && taskCounts[norm]) || 3
-    const task = generateSingleDeutsch2Task(norm, specificCount, currentThema?.label || thema)
+    const niveau = resolveCardNiveau(cardLevels, type, norm, DEUTSCH_KEY_TO_LABEL_MAP)
+    const task = selectDeutschTaskForNiveau(
+      c => generateSingleDeutsch2Task(norm, c, currentThema?.label || thema),
+      specificCount,
+      niveau
+    ) || generateSingleDeutsch2Task(norm, specificCount, currentThema?.label || thema)
     return {
       ...task,
       id: idx + 1,

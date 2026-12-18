@@ -378,7 +378,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                               className="text-sm font-bold mb-0.5 text-gray-950 outline-none hover:bg-blue-50/30 focus:bg-white focus:ring-1 focus:ring-blue-400 focus:rounded px-1 -ml-1 transition-all cursor-text"
                               title="Klicken zum Bearbeiten"
                             />
-                            {/deutsch/i.test(props.formValues?.fach || '') && (() => {
+                            {/(deutsch|englisch)/i.test(props.formValues?.fach || '') && (() => {
                               const taskLevel = normalizeDeutschNiveau(task.deutschNiveau || props.formValues?.deutsch_niveau)
                               if (taskLevel === 'all') return null
                               return (

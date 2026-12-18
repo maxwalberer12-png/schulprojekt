@@ -93,7 +93,7 @@ try {
 
     // Select ONLY the requested task chip
     await cdp.eval(`(() => {
-      const chips = [...document.querySelectorAll('[data-primary-decision-group="3"] button')];
+      const chips = [...document.querySelectorAll('[data-primary-decision-group="3"] .task-type-card-select')];
       const target = chips.find(c => (c.textContent || '').includes(${JSON.stringify(tc.chipSub)}));
       if (!target) return;
       if (target.getAttribute('title') !== 'Klicken zum Abwählen') target.click();

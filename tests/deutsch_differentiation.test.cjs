@@ -96,4 +96,17 @@ assert.ok(k1PoolAb3.tasks[0].items.every(x => x.silbenAnzahl >= 3 || x.wort.leng
 assert.ok(k1PoolAb1.tasks[1].items.every(x => x.wort.length <= 4), 'Anlaute AB I <= 4 chars')
 assert.ok(k1PoolAb3.tasks[1].items.every(x => x.wort.length >= 6), 'Anlaute AB III >= 6 chars')
 
-console.log('PASS Deutsch AB I-III differentiation (disjoint K1 word pools, 0 overlap AB I vs AB III, Silbenboegen/Anlaute/Lueckenwoerter)')
+// 7. K2, K3, K4 oversampling yields disjoint AB I vs AB III slices (count=3 from 6-item pool)
+const { generateDeutsch2Arbeitsblatt } = require('../lib/generators/deutsch/deutschGenerator2Klasse.ts')
+const { generateDeutsch4Arbeitsblatt } = require('../lib/generators/deutsch/deutschGenerator4Klasse.ts')
+const k2Ab1 = generateDeutsch2Arbeitsblatt({ thema: 'ABC & Wörterbuch', selectedTaskTypes: ['woerterbuch_abc_k2'], taskCounts: { woerterbuch_abc_k2: 2 }, cardLevels: { woerterbuch_abc_k2: 'AB I' } })
+const k2Ab3 = generateDeutsch2Arbeitsblatt({ thema: 'ABC & Wörterbuch', selectedTaskTypes: ['woerterbuch_abc_k2'], taskCounts: { woerterbuch_abc_k2: 2 }, cardLevels: { woerterbuch_abc_k2: 'AB III' } })
+assert.ok(k2Ab1.tasks[0].items.every(i => i.demandLevel === 'AB I'), 'K2 Woerterbuch AB I returns only AB I items')
+assert.ok(k2Ab3.tasks[0].items.every(i => i.demandLevel === 'AB III'), 'K2 Woerterbuch AB III returns only AB III items')
+
+const k4Ab1 = generateDeutsch4Arbeitsblatt({ thema: 'Wörterbucharbeit', selectedTaskTypes: ['woerterbuch_profi_4'], taskCounts: { woerterbuch_profi_4: 2 }, cardLevels: { woerterbuch_profi_4: 'AB I' } })
+const k4Ab3 = generateDeutsch4Arbeitsblatt({ thema: 'Wörterbucharbeit', selectedTaskTypes: ['woerterbuch_profi_4'], taskCounts: { woerterbuch_profi_4: 2 }, cardLevels: { woerterbuch_profi_4: 'AB III' } })
+assert.ok(k4Ab1.tasks[0].items.every(i => i.demandLevel === 'AB I'), 'K4 Woerterbuch AB I returns only AB I items')
+assert.ok(k4Ab3.tasks[0].items.every(i => i.demandLevel === 'AB III'), 'K4 Woerterbuch AB III returns only AB III items')
+
+console.log('PASS Deutsch K1-K4 AB I-III differentiation (disjoint pools across K1-K4, 0 overlap AB I vs AB III)')

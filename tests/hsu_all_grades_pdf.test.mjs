@@ -97,7 +97,7 @@ try {
     await selectVal('thema', topicVal)
     await sleep(350)
     await cdp.eval(`(() => {
-      const chips = [...document.querySelectorAll('[data-primary-decision-group="3"] button')];
+      const chips = [...document.querySelectorAll('[data-primary-decision-group="3"] .task-type-card-select')];
       if (!chips.length) return;
       const chipSub = ${JSON.stringify(tc.chipSub)};
       if (chipSub) {

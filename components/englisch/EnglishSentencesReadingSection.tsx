@@ -6,12 +6,13 @@ export function EnglishSentencesSection({
   task,
   showSolutions,
 }: {
-  task: Pick<EnglishSentenceTask, 'id' | 'type' | 'title' | 'instruction' | 'items' | 'solutionItems'>
+  task: Pick<EnglishSentenceTask, 'id' | 'type' | 'title' | 'instruction' | 'items' | 'solutionItems'> & { deutschNiveau?: string }
   colorMode: 'color' | 'bw'
   showSolutions: boolean
 }) {
   const solMap = new Map((task.solutionItems || []).map(s => [s.id, s.answer]))
   const wordBank = task.items.find(i => i.wordBank?.length)?.wordBank || []
+  const hideGermanHints = task.deutschNiveau === 'AB III'
 
   return (
     <div className="space-y-3 text-[15px] leading-relaxed text-gray-900" lang="en-GB">
@@ -55,7 +56,7 @@ export function EnglishSentencesSection({
                   />
                 )}
                 <span>{item.after}</span>
-                <span className="ml-2 text-xs text-gray-500" lang="de">({item.hintDe})</span>
+                {!hideGermanHints && <span className="ml-2 text-xs text-gray-500" lang="de">({item.hintDe})</span>}
               </p>
             </li>
           )
