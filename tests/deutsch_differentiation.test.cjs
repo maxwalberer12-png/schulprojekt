@@ -53,4 +53,23 @@ const perCard = applyDeutschDifferentiation(mixed, {
 assert.equal(perCard.tasks[0].deutschNiveau, 'AB I')
 assert.equal(perCard.tasks[1].deutschNiveau, 'AB III')
 
-console.log('PASS Deutsch AB I-III differentiation (all 4 levels, per-card mixed levels, item prioritization & legacy tagging)')
+// 5. K1 Anlaute, Lueckenwoerter & Silbenboegen visibly adapt across AB I, AB II, AB III
+const { generateDeutschArbeitsblatt } = require('../lib/generators/deutsch/deutschGenerator1Klasse.ts')
+const k1Base = generateDeutschArbeitsblatt({
+  thema: 'Anlaute & Buchstaben erkennen',
+  selectedTaskTypes: ['anlaute', 'lueckenwoerter', 'silbenboegen'],
+  taskCounts: { anlaute: 4, lueckenwoerter: 4, silbenboegen: 4 },
+})
+const k1Ab1 = applyDeutschDifferentiation(k1Base, { anlaute: 'AB I', lueckenwoerter: 'AB I', silbenboegen: 'AB I' })
+const k1Ab2 = applyDeutschDifferentiation(k1Base, { anlaute: 'AB II', lueckenwoerter: 'AB II', silbenboegen: 'AB II' })
+const k1Ab3 = applyDeutschDifferentiation(k1Base, { anlaute: 'AB III', lueckenwoerter: 'AB III', silbenboegen: 'AB III' })
+assert.equal(k1Ab1.tasks[0].items[0].optionen.length, 3, 'AB I Anlaute reduces to 3 choices')
+assert.equal(k1Ab2.tasks[0].items[0].optionen.length, 4, 'AB II Anlaute keeps 4 choices')
+assert.equal(k1Ab3.tasks[0].items[0].optionen.length, 5, 'AB III Anlaute expands to 5 choices')
+assert.ok(k1Ab1.tasks[0].items[0].optionen.includes(k1Ab1.tasks[0].items[0].anlaut), 'AB I keeps correct anlaut')
+assert.equal(k1Ab1.tasks[1].items[0].vokalOptionen.length, 3, 'AB I Lueckenwoerter reduces to 3 vowels')
+assert.equal(k1Ab3.tasks[1].items[0].vokalOptionen.length, 7, 'AB III Lueckenwoerter adds umlauts')
+assert.equal(k1Ab1.tasks[2].items[0].zeigeSilbenTrenner, true, 'AB I Silbenboegen enables Trenner helper')
+assert.equal(k1Ab3.tasks[2].items[0].zeigeSilbenTrenner, false, 'AB III Silbenboegen hides Trenner helper')
+
+console.log('PASS Deutsch AB I-III differentiation (all 4 levels, per-card mixed levels, K1 Anlaute/Lueckenwoerter/Silbenboegen & live cache key)')

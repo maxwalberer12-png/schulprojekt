@@ -40,7 +40,7 @@ import { getLocalLanguageTopics, generateLocalLanguageArbeitsblatt, resolveLocal
 import { getHsuTopics, HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
 import { generateHsuArbeitsblatt, resolveHsuTopic } from '@/lib/generators/sachunterricht/hsuGenerator'
 import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
-import { DEUTSCH_NIVEAU_OPTIONS, applyDeutschDifferentiation, type DeutschNiveau } from '@/lib/deutschDifferentiation'
+import { applyDeutschDifferentiation, readDeutschCardLevels, type DeutschNiveau } from '@/lib/deutschDifferentiation'
 import { BlankWorksheet, GeneratorWorkspaceStyles } from '@/components/GeneratorWorkspace'
 import ArbeitsblattPreview from '@/components/ArbeitsblattPreview'
 import type { WorksheetIdentityFields } from '@/components/WorksheetStudentHeader'
@@ -458,7 +458,6 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
 
   const [taskCounts, setTaskCounts] = useState<Record<string, number>>({})
-  const [deutschCardLevels, setDeutschCardLevels] = useState<Record<string, DeutschNiveau>>({})
   const [savedMathTopics, setSavedMathTopics] = useState<MathTopicSelection[]>([])
   const mixedMathCache = useRef<MathTopicCache>(new Map())
   const [output, setOutput] = useState<string>('')
@@ -695,6 +694,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   }
   const basicTables: BasicTablesSettings = JSON.parse(formValues.basic_tables || '{"rows":[],"factorMax":9,"order":"mixed"}')
   const taskDemandPlans = readMathTaskDemandPlans(formValues.task_demand_plans)
+  const deutschCardLevels = readDeutschCardLevels(formValues.deutsch_card_levels)
   const changeTaskDemandPlan = (type: string, plan?: MathTaskDemandLevel[]) => {
     setFormValues(prev => {
       const next = readMathTaskDemandPlans(prev.task_demand_plans)
@@ -2046,10 +2046,18 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                         showDeutschNiveau={isDeutsch && !isLocalEnglishPuzzle}
                         cardLevels={deutschCardLevels}
                         onCardLevel={(type, level) => {
-                          setDeutschCardLevels(prev => ({ ...prev, [type]: level }))
-                          if (level === 'AB I') {
-                            setFormValues(prev => ({ ...prev, silbenschrift_aktiv: 'true', use_lineatur: 'true' }))
-                          }
+                          worksheetCache.current.tasks.clear()
+                          setFormValues(prev => {
+                            const nextLevels = readDeutschCardLevels(prev.deutsch_card_levels)
+                            if (level === 'all') delete nextLevels[type]
+                            else nextLevels[type] = level
+                            return {
+                              ...prev,
+                              deutsch_card_levels: JSON.stringify(nextLevels),
+                              ...(level === 'AB I' ? { silbenschrift_aktiv: 'true', use_lineatur: 'true' } : {}),
+                              ...(level === 'AB III' ? { silbenschrift_aktiv: 'false' } : {}),
+                            }
+                          })
                         }}
                       />
                     )}

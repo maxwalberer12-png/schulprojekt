@@ -54,6 +54,92 @@ export function getDeutschNiveauMeta(value?: string) {
   return DEUTSCH_NIVEAU_OPTIONS.find(o => o.value === norm) || DEUTSCH_NIVEAU_OPTIONS[0]
 }
 
+export function readDeutschCardLevels(raw?: string): Record<string, DeutschNiveau> {
+  if (!raw) return {}
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    const out: Record<string, DeutschNiveau> = {}
+    for (const [k, v] of Object.entries(parsed || {})) {
+      if (typeof v === 'string') out[k] = normalizeDeutschNiveau(v)
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+
+const EXTRA_UPPER_LETTERS = ['B', 'D', 'F', 'G', 'H', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T', 'W', 'Z']
+
+function itemComplexityScore(item: unknown): number {
+  if (!item || typeof item !== 'object') return String(item || '').length
+  const rec = item as Record<string, unknown>
+  if (Array.isArray(rec.silben)) return rec.silben.length * 10 + String(rec.wort || '').length
+  if (typeof rec.wort === 'string') return rec.wort.length
+  if (typeof rec.satz === 'string') return rec.satz.length
+  if (typeof rec.prompt === 'string') return rec.prompt.length
+  return JSON.stringify(rec).length
+}
+
+function adaptItemForNiveau(item: unknown, niveau: DeutschNiveau): unknown {
+  if (!item || typeof item !== 'object') return item
+  const rec = item as Record<string, unknown>
+  const out: Record<string, unknown> = { ...rec }
+
+  // 1. Silbenbögen: show syllable helper dots in AB I, hide in AB II/III
+  if (typeof rec.zeigeSilbenTrenner === 'boolean') {
+    out.zeigeSilbenTrenner = niveau === 'AB I'
+  }
+
+  // 2. Lückenwörter: adapt vokalOptionen (AB I: 3 vowels, AB II: 5 vowels, AB III: + umlaut distractor)
+  if (Array.isArray(rec.vokalOptionen) && Array.isArray(rec.fehlendeVokale)) {
+    const req = new Set(rec.fehlendeVokale.map(v => String(v).toUpperCase()))
+    const base = rec.vokalOptionen.map(v => String(v).toUpperCase())
+    if (niveau === 'AB I' && base.length > 3) {
+      const keep = Array.from(req)
+      for (const v of base) {
+        if (keep.length >= 3) break
+        if (!keep.includes(v)) keep.push(v)
+      }
+      out.vokalOptionen = keep.sort((a, b) => a.localeCompare(b, 'de'))
+    } else if (niveau === 'AB III' && !base.includes('Ä')) {
+      out.vokalOptionen = [...base, 'Ä', 'Ö'].slice(0, 7)
+    }
+  }
+
+  // 3. Anlaute / MC items (`optionen` or `options`): AB I = 3 choices, AB II = 4 choices, AB III = 5 choices
+  const optField = Array.isArray(rec.optionen) ? 'optionen' : Array.isArray(rec.options) ? 'options' : null
+  if (optField) {
+    const opts = (rec[optField] as unknown[]).map(String)
+    const isSingleLetterOpts = opts.every(o => /^[A-ZÄÖÜ]$/i.test(o.trim()))
+    const correctKey =
+      typeof rec.anlaut === 'string'
+        ? rec.anlaut
+        : typeof rec.korrekt === 'string'
+        ? rec.korrekt
+        : typeof rec.loesung === 'string'
+        ? rec.loesung
+        : typeof rec.reimwort === 'string'
+        ? rec.reimwort
+        : undefined
+
+    if (niveau === 'AB I' && correctKey && opts.length >= 4) {
+      const correctIdx = opts.findIndex(o => o.toLowerCase() === correctKey.toLowerCase())
+      if (correctIdx >= 0) {
+        const distractors = opts.filter((_, i) => i !== correctIdx).slice(0, 2)
+        out[optField] = [opts[correctIdx], ...distractors].sort((a, b) => a.localeCompare(b, 'de'))
+      }
+    } else if (niveau === 'AB III' && isSingleLetterOpts && opts.length <= 4) {
+      const upperSet = new Set(opts.map(o => o.toUpperCase()))
+      const extra = EXTRA_UPPER_LETTERS.find(ch => !upperSet.has(ch))
+      if (extra) {
+        out[optField] = [...opts, extra].sort((a, b) => a.localeCompare(b, 'de'))
+      }
+    }
+  }
+
+  return out
+}
+
 /**
  * Applies per-card (or global) AB I / AB II / AB III differentiation cleanly across
  * all 48 Deutsch task types without breaking any existing generator contract.
@@ -107,6 +193,22 @@ export function applyDeutschDifferentiation(
         nextItems = ordered.map(x => x.item)
         if (solutions) nextSolutions = ordered.map(x => x.sol)
       }
+    } else if (items.length > 1) {
+      // Order legacy Deutsch items by complexity (AB I: easiest/shortest first; AB III: hardest/longest first)
+      const indexed = items.map((item, idx) => ({
+        item: adaptItemForNiveau(item, niveau),
+        sol: solutions?.[idx],
+        score: itemComplexityScore(item),
+      }))
+      if (niveau === 'AB I') {
+        indexed.sort((a, b) => a.score - b.score)
+      } else if (niveau === 'AB III') {
+        indexed.sort((a, b) => b.score - a.score)
+      }
+      nextItems = indexed.map(x => x.item)
+      if (solutions) nextSolutions = indexed.map(x => x.sol)
+    } else if (items.length === 1) {
+      nextItems = [adaptItemForNiveau(items[0], niveau)]
     }
 
     const extraHint =
