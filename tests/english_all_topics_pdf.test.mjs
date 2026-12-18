@@ -75,9 +75,9 @@ try {
 
   const cases = [
     { name: 'english-k3-colours-matching', grade: '3. Klasse', topicSub: 'Colours', chipSub: 'Wörter zuordnen' },
-    { name: 'english-k3-food-suchsel', grade: '3. Klasse', topicSub: 'Food & Drinks', chipSub: 'Suchsel' },
+    { name: 'english-k3-at-home-sentences', grade: '3. Klasse', topicSub: 'At Home', chipSub: 'Sätze vervollständigen' },
     { name: 'english-k4-clothes-kreuzwort', grade: '4. Klasse', topicSub: 'Clothes & Weather', chipSub: 'Kreuzwort' },
-    { name: 'english-k4-hobbies-matching', grade: '4. Klasse', topicSub: 'Hobbies', chipSub: 'Wörter zuordnen' },
+    { name: 'english-k4-festivals-reading', grade: '4. Klasse', topicSub: 'Festivals', chipSub: 'Leseverständnis' },
   ]
 
   for (const tc of cases) {

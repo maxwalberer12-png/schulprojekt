@@ -200,6 +200,8 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'hsu_lueckentext',
   // Englisch & Rätsel
   'english_matching',
+  'english_sentences',
+  'english_reading',
   'raetsel_suchsel',
   'raetsel_kreuzwort',
 ] as const
@@ -1223,6 +1225,8 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
   hsu_lueckentext: { id: '25-buch', src: MOSS('25-buch'), alt: 'Sachbuch', badgeLabel: 'HSU Sachtext', accent: '#0f766e', softBg: '#f0fdfa' },
   // Englisch & Rätsel
   english_matching: { id: '25-buch', src: MOSS('25-buch'), alt: 'Englisch-Wörterbuch', badgeLabel: 'English Vocabulary', accent: '#1d4ed8', softBg: '#eff6ff' },
+  english_sentences: { id: '07-bleistift', src: MOSS('07-bleistift'), alt: 'Schreibstift', badgeLabel: 'English Sentences', accent: '#0369a1', softBg: '#f0f9ff' },
+  english_reading: { id: '25-buch', src: MOSS('25-buch'), alt: 'Lesebuch', badgeLabel: 'English Reading', accent: '#15803d', softBg: '#f0fdf4' },
   raetsel_suchsel: { id: '31-lupe', src: MOSS('31-lupe'), alt: 'Such-Lupe', badgeLabel: 'Wort-Suchsel', accent: '#0f766e', softBg: '#f0fdfa' },
   raetsel_kreuzwort: { id: '32-gluehbirne', src: MOSS('32-gluehbirne'), alt: 'Rätsel-Idee', badgeLabel: 'Kreuzworträtsel', accent: '#7c3aed', softBg: '#faf5ff' },
 }

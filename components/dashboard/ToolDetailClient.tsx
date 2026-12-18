@@ -1035,7 +1035,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       // Beim Anwählen Standardwert setzen (3 Aufgaben):
       setTaskCounts((prev) => ({
         ...prev,
-        [type]: prev[type] ?? (isLocalEnglishPuzzle && type!==LOCAL_TYPE_LABELS.english_matching ? 1 : 3),
+        [type]: prev[type] ?? (isLocalEnglishPuzzle
+          ? (type === LOCAL_TYPE_LABELS.english_matching ? 3 : type === LOCAL_TYPE_LABELS.english_sentences || type === LOCAL_TYPE_LABELS.english_reading ? 4 : 1)
+          : 3),
       }))
     }
 
