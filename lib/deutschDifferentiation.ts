@@ -55,21 +55,36 @@ export function getDeutschNiveauMeta(value?: string) {
 }
 
 /**
- * Applies the selected AB I / AB II / AB III differentiation level cleanly across
+ * Applies per-card (or global) AB I / AB II / AB III differentiation cleanly across
  * all 48 Deutsch task types without breaking any existing generator contract.
  */
 export function applyDeutschDifferentiation(
   worksheet: GeneratedWorksheet,
-  niveauRaw?: string
+  niveauOrMap?: string | Record<string, string>,
+  labelByKey?: Record<string, string>
 ): GeneratedWorksheet {
-  const niveau = normalizeDeutschNiveau(niveauRaw)
-  if (niveau === 'all') return worksheet
+  if (!niveauOrMap) return worksheet
 
-  const meta = getDeutschNiveauMeta(niveau)
-  const suffix = ` (${meta.badge})`
-  const titel = worksheet.titel.includes(meta.badge) ? worksheet.titel : `${worksheet.titel}${suffix}`
+  const isGlobalString = typeof niveauOrMap === 'string'
+  const globalNiveau = isGlobalString ? normalizeDeutschNiveau(niveauOrMap) : 'all'
+  if (isGlobalString && globalNiveau === 'all') return worksheet
+
+  const resolveTaskNiveau = (task: GeneratedTask): DeutschNiveau => {
+    if (isGlobalString) return globalNiveau
+    const key = task.type || ''
+    const label = (labelByKey && key ? labelByKey[key] : undefined) || ''
+    return normalizeDeutschNiveau(niveauOrMap[key] || (label ? niveauOrMap[label] : undefined))
+  }
+
+  let anyDifferentiated = false
+  const appliedLevels = new Set<DeutschNiveau>()
 
   const tasks: GeneratedTask[] = (worksheet.tasks || []).map(task => {
+    const niveau = resolveTaskNiveau(task)
+    if (niveau === 'all') return task
+    anyDifferentiated = true
+    appliedLevels.add(niveau)
+
     const items = Array.isArray(task.items) ? task.items : []
     const solutions = Array.isArray(task.solutionItems) ? task.solutionItems : undefined
     const hasDemandLevels = items.some(
@@ -88,7 +103,6 @@ export function applyDeutschDifferentiation(
       const matching = indexed.filter(x => x.match)
       const rest = indexed.filter(x => !x.match)
       if (matching.length > 0) {
-        // Put exact-level items first; if teacher requested more items than exist in that level, keep total count intact
         const ordered = [...matching, ...rest].slice(0, items.length)
         nextItems = ordered.map(x => x.item)
         if (solutions) nextSolutions = ordered.map(x => x.sol)
@@ -110,11 +124,23 @@ export function applyDeutschDifferentiation(
 
     return {
       ...task,
+      deutschNiveau: niveau,
       items: nextItems,
       ...(nextSolutions !== undefined ? { solutionItems: nextSolutions } : {}),
       instruction,
     }
   })
+
+  if (!anyDifferentiated) return worksheet
+
+  let titel = worksheet.titel
+  if (appliedLevels.size === 1) {
+    const onlyLevel = Array.from(appliedLevels)[0]
+    const meta = getDeutschNiveauMeta(onlyLevel)
+    if (meta.badge && !titel.includes(meta.badge)) {
+      titel = `${titel} (${meta.badge})`
+    }
+  }
 
   return {
     ...worksheet,

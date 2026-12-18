@@ -68,6 +68,8 @@ export interface GeneratedTask {
   /** Stable per-diagram identities, sliced with items across physical pages. */
   graphicStyleKeys?: string[]
   paginationGridCols?: number
+  /** Per-card Deutsch differentiation level (AB I / AB II / AB III). */
+  deutschNiveau?: 'all' | 'AB I' | 'AB II' | 'AB III'
   id: number
   title: string
   type?: string

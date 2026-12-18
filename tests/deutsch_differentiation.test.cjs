@@ -40,4 +40,17 @@ assert.ok(basis.titel.includes('★ AB I · Basis'))
 assert.equal(basis.tasks[0].items.length, legacy.tasks[0].items.length)
 assert.ok(basis.tasks[0].instruction.includes('Basis-Stufe'))
 
-console.log('PASS Deutsch AB I-III differentiation (all 4 levels, item prioritization & legacy tagging)')
+// 4. Per-card mixed differentiation on the SAME worksheet (e.g. Task 1 = AB I, Task 2 = AB III)
+const mixed = generateDeutsch3Arbeitsblatt({
+  thema: 'Wortfamilien',
+  selectedTaskTypes: ['wortstamm_bausteine', 'zeitformen_3'],
+  taskCounts: { wortstamm_bausteine: 2, zeitformen_3: 2 },
+})
+const perCard = applyDeutschDifferentiation(mixed, {
+  wortstamm_bausteine: 'AB I',
+  zeitformen_3: 'AB III',
+})
+assert.equal(perCard.tasks[0].deutschNiveau, 'AB I')
+assert.equal(perCard.tasks[1].deutschNiveau, 'AB III')
+
+console.log('PASS Deutsch AB I-III differentiation (all 4 levels, per-card mixed levels, item prioritization & legacy tagging)')

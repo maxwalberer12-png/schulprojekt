@@ -6,6 +6,7 @@ import { HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
 import { LOCAL_TYPE_LABELS } from '@/lib/generators/englisch/localLanguageGenerator'
 import { getGrade1TaskIllustration } from '@/lib/mathe/grade1IllustrationCatalog'
 import { rowDensityChoices, taskDensityValue, rowDensityRestriction } from '@/lib/taskRowDensity'
+import { DEUTSCH_NIVEAU_OPTIONS, normalizeDeutschNiveau, type DeutschNiveau } from '@/lib/deutschDifferentiation'
 import './task-type-cards.css'
 
 const LABEL_TO_KEY: Record<string, string> = {}
@@ -71,6 +72,9 @@ export function SubjectTaskTypeCards({
   onToggle,
   onAdjust,
   onCount,
+  showDeutschNiveau = false,
+  cardLevels = {},
+  onCardLevel,
 }: {
   types: string[]
   activeTypes: string[]
@@ -81,6 +85,9 @@ export function SubjectTaskTypeCards({
   onToggle: (type: string) => void
   onAdjust: (type: string, delta: number) => void
   onCount: (type: string, count: number) => void
+  showDeutschNiveau?: boolean
+  cardLevels?: Record<string, DeutschNiveau>
+  onCardLevel?: (type: string, level: DeutschNiveau) => void
 }) {
   return (
     <div className="task-type-cards" lang="de" data-task-type-cards>
@@ -151,6 +158,34 @@ export function SubjectTaskTypeCards({
                     <Plus size={13} />
                   </button>
                 </div>
+                {showDeutschNiveau && onCardLevel && (
+                  <div className="w-full pt-1 space-y-1" data-card-deutsch-niveau={type}>
+                    <span className="block text-[11px] font-medium text-slate-600">Niveau</span>
+                    <div className="grid grid-cols-4 gap-1">
+                      {DEUTSCH_NIVEAU_OPTIONS.map((opt) => {
+                        const current = normalizeDeutschNiveau(cardLevels[type])
+                        const selected = current === opt.value
+                        const compact = opt.value === 'all' ? 'Alle' : opt.value
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={selected}
+                            title={opt.description}
+                            onClick={() => onCardLevel(type, opt.value)}
+                            className={`px-1 py-1 rounded text-[10.5px] font-semibold border transition-colors cursor-pointer ${
+                              selected
+                                ? 'bg-blue-600 text-white border-blue-600'
+                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                          >
+                            {compact}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
                 {rowDensityRestriction(type) ? (
                   <span className="task-density-restriction">{rowDensityRestriction(type)}</span>
                 ) : (
