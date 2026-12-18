@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
     }
 
     const currentState = body.currentState || {
+      subject: 'Mathematik' as const,
       grade: 1 as const,
       activeCardKeys: [],
       demandPlans: {},
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     const piiResult = applyPiiFilter(rawMessage)
     const safeMessage = piiResult.filtered
 
-    // 2. Fast 0-Euro local planner for deterministic commands & clear Mathe requests
+    // 2. Fast 0-Euro local planner for deterministic commands & clear 4-subject requests
     const local = buildLocalAssistantPlan(safeMessage, currentState)
     const hasMistralKey = Boolean(process.env.MISTRAL_API_KEY && process.env.MISTRAL_API_KEY.trim())
 
@@ -44,26 +45,28 @@ export async function POST(req: NextRequest) {
         plan: local.plan,
         source: local.confident ? 'local' : 'local-fallback',
         hasChanges: Object.keys(local.plan).length > 0,
+        needsClarification: local.needsClarification,
       }
       return NextResponse.json(response)
     }
 
-    // 3. Mistral Small (EU, ultra-low cost) for free-form teacher requests
+    // 3. Mistral Small (EU, ultra-low cost) for free-form teacher requests across all 4 subjects
     const catalog = buildCompactCatalogSummary()
     const systemPrompt = [
-      'Du bist der KI-Arbeitsblatt-Helfer für Grundschul-Mathematik (Klassen 1–4, LehrplanPLUS Bayern).',
-      'Übersetze den Wunsch der Lehrkraft in EIN valides JSON-Objekt (ohne Markdown-Codeblock) mit exakt dieser Struktur:',
-      '{"reply":"Kurze freundliche Bestätigung auf Deutsch (1 Satz)","plan":{"grade":1|2|3|4,"topicId":"...","cardKeys":["..."],"demandPlans":{"cardKey":["AB_I","AB_I","AB_II"]},"rowDensity":1|2|3|4,"graphicStyle":"classic"|"illustrated","documentTitle":"..."}}',
+      'Du bist der KI-Arbeitsblatt-Helfer für die Grundschule (Klassen 1–4, LehrplanPLUS Bayern: Mathematik, Deutsch, Sachunterricht (HSU), Englisch).',
+      'Übersetze den Wunsch der Lehrkraft in EIN valides JSON-Objekt (ohne Markdown-Codeblock) mit dieser Struktur:',
+      '{"reply":"Kurze freundliche Bestätigung auf Deutsch (1 Satz)","plan":{"subject":"Mathematik"|"Deutsch"|"Sachunterricht (HSU)"|"Englisch","grade":1|2|3|4,"topicId":"...","cardKeys":["..."],"demandPlans":{"cardKey":["AB_I","AB_I","AB_II"]},"cardLevels":{"cardKey":"AB I"|"AB II"|"AB III"},"showNotenraster":true|false,"rowDensity":1|2|3|4,"graphicStyle":"classic"|"illustrated","documentTitle":"..."}}',
       'Regeln:',
       '- Nutze NUR topicId und cardKeys aus dem folgenden Katalog!',
       '- Lasse Felder in "plan" weg, die nicht geändert werden sollen.',
-      '- Maximal 12 Aufgaben pro Karte. Standard für eine Karte wenn keine Anzahl genannt: ["AB_I","AB_I","AB_I","AB_I","AB_II"].',
+      '- Setze showNotenraster:true wenn nach Probearbeit, Klassenarbeit, Lernzielkontrolle oder Punkten/Noten gefragt wird.',
+      '- Maximal 12 Aufgaben pro Karte.',
       '',
-      'Katalog (Klasse|topicId|Titel|[cardKeys]):',
+      'Katalog (Fach|Klasse|topicId|Titel|[cardKeys]):',
       catalog,
     ].join('\n')
 
-    const userPrompt = `Aktueller Stand: Klasse ${currentState.grade}, Thema: ${currentState.topicId || 'keins'}, aktive Karten: [${currentState.activeCardKeys.join(', ')}].\nWunsch der Lehrkraft: ${safeMessage}`
+    const userPrompt = `Aktueller Stand: Fach ${currentState.subject || 'Mathematik'}, Klasse ${currentState.grade}, Thema: ${currentState.topicTitle || currentState.topicId || 'keins'}, aktive Karten: [${currentState.activeCardKeys.join(', ')}].\nWunsch der Lehrkraft: ${safeMessage}`
 
     try {
       const { text } = await generateText({
@@ -100,6 +103,7 @@ export async function POST(req: NextRequest) {
       plan: local.plan,
       source: 'local-fallback',
       hasChanges: Object.keys(local.plan).length > 0,
+      needsClarification: local.needsClarification,
     }
     return NextResponse.json(fallbackResponse)
   } catch (err) {

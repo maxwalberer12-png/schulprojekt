@@ -1723,7 +1723,29 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     } catch { /* Unstructured streamed text has no editable structured tasks. */ }
   }
   const { style: sheetGraphicStyle, setStyle: setSheetGraphicStyle } = useWorksheetSheetGraphicStyle()
+  const [assistantUndoSnapshot, setAssistantUndoSnapshot] = useState<{
+    formValues: Record<string, string>
+    taskCounts: Record<string, number>
+    documentTitle: string | undefined
+    graphicStyle: 'classic' | 'illustrated'
+  } | null>(null)
+  const undoAssistantPlan = () => {
+    if (!assistantUndoSnapshot) return
+    const snap = assistantUndoSnapshot
+    setAssistantUndoSnapshot(null)
+    worksheetCache.current.tasks.clear()
+    setFormValues(snap.formValues)
+    setTaskCounts(snap.taskCounts)
+    if (snap.documentTitle !== undefined) setDocumentTitle(snap.documentTitle)
+    if (setSheetGraphicStyle) setSheetGraphicStyle(snap.graphicStyle)
+  }
   const applyAssistantPlan = (plan: WorksheetAssistantActionPlan) => {
+    setAssistantUndoSnapshot({
+      formValues: { ...formValues },
+      taskCounts: { ...taskCounts },
+      documentTitle,
+      graphicStyle: sheetGraphicStyle === 'illustrated' ? 'illustrated' : 'classic',
+    })
     if (plan.graphicStyle && setSheetGraphicStyle) {
       setSheetGraphicStyle(plan.graphicStyle)
     }
@@ -1733,11 +1755,17 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     if (plan.topicId) {
       setSavedMathTopics([])
     }
+    if (plan.cardLevels && Object.keys(plan.cardLevels).length > 0) {
+      worksheetCache.current.tasks.clear()
+    }
+    if (plan.taskCounts && Object.keys(plan.taskCounts).length > 0) {
+      setTaskCounts(prev => ({ ...prev, ...plan.taskCounts }))
+    }
     setFormValues(prev => {
       const next = { ...prev }
       if (plan.subject) {
         next.fach = plan.subject
-      } else if (plan.grade || plan.topicTitle) {
+      } else if ((plan.grade || plan.topicTitle) && !prev.fach) {
         next.fach = 'Mathematik'
       }
       if (plan.grade) {
@@ -1746,8 +1774,12 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       if (plan.topicTitle) {
         next.thema = plan.topicTitle
       }
+      if (typeof plan.showNotenraster === 'boolean') {
+        next.show_notenraster = plan.showNotenraster ? 'true' : 'false'
+      }
       if (plan.cardKeys && plan.cardKeys.length > 0) {
-        const isMathTarget = !plan.subject || plan.subject === 'Mathematik'
+        const targetFach = plan.subject || prev.fach || 'Mathematik'
+        const isMathTarget = targetFach === 'Mathematik'
         next.aufgabentypen = plan.cardKeys
           .map(k => (isMathTarget ? MATHE_KEY_TO_LABEL[k] || k : k))
           .join(', ')
@@ -1755,6 +1787,11 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       if (plan.demandPlans && Object.keys(plan.demandPlans).length > 0) {
         const merged = plan.cardKeys ? plan.demandPlans : { ...readMathTaskDemandPlans(prev.task_demand_plans), ...plan.demandPlans }
         next.task_demand_plans = JSON.stringify(merged)
+      }
+      if (plan.cardLevels && Object.keys(plan.cardLevels).length > 0) {
+        const currentLevels = readDeutschCardLevels(prev.deutsch_card_levels)
+        const nextLevels = plan.cardKeys ? { ...plan.cardLevels } : { ...currentLevels, ...plan.cardLevels }
+        next.deutsch_card_levels = JSON.stringify(nextLevels)
       }
       if (plan.rowDensity) {
         const currentDensities = JSON.parse(prev.task_row_densities || '{}') as Record<string, number>
@@ -2471,8 +2508,13 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                           demandPlans: taskDemandPlans,
                           graphicStyle: sheetGraphicStyle === 'illustrated' ? 'illustrated' : 'classic',
                           documentTitle,
+                          showNotenraster: formValues.show_notenraster === 'true',
+                          deutschCardLevels,
+                          taskCounts,
                         }}
                         onApplyPlan={applyAssistantPlan}
+                        onUndoLastPlan={undoAssistantPlan}
+                        canUndoPlan={assistantUndoSnapshot !== null}
                       />
                     )}
                     <LocalWorksheetStorage />

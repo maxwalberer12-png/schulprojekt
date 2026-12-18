@@ -110,6 +110,55 @@ assert.equal(rEn.confident, true)
 assert.equal(rEn.plan.subject, 'Englisch')
 assert.equal(rEn.plan.grade, 4)
 assert.equal(rEn.plan.topicId, 'animals')
-assert.deepEqual(rEn.plan.cardKeys, ['Suchsel (Wörter finden)'])
+assert.deepEqual(rEn.plan.cardKeys, ['Suchsel lösen'])
 
-console.log('PASS worksheet_assistant_planner (Mathe G1-G4, Deutsch, HSU, Englisch & sanitizer)')
+// 6. Upgraded teacher prompts: Probearbeit, AB levels, compounds, Listening/Dialogues, relative edits & clarification
+const rProbe = planner.buildLocalAssistantPlan('Erstelle eine Probearbeit Mathe Klasse 3 zur schriftlichen Addition mit 4 leichten und 2 schweren Aufgaben', defaultState)
+assert.equal(rProbe.plan.showNotenraster, true)
+assert.deepEqual(rProbe.plan.cardKeys, ['schriftlich_addition'])
+assert.deepEqual(rProbe.plan.demandPlans.schriftlich_addition, ['AB_I', 'AB_I', 'AB_I', 'AB_I', 'AB_III', 'AB_III'])
+
+const rGedicht = planner.buildLocalAssistantPlan('Mach mir ein Arbeitsblatt zu Gedichten in Klasse 3 auf AB III', defaultState)
+assert.equal(rGedicht.plan.subject, 'Deutsch')
+assert.equal(rGedicht.plan.topicId, 'k3_de_literatur_gedicht')
+assert.equal(rGedicht.plan.cardLevels.literatur_gedicht_3, 'AB III')
+
+const rFahrrad = planner.buildLocalAssistantPlan('HSU Klasse 3 Fahrradteile beschriften', defaultState)
+assert.equal(rFahrrad.plan.subject, 'Sachunterricht (HSU)')
+assert.equal(rFahrrad.plan.topicId, 'verkehr34')
+assert.deepEqual(rFahrrad.plan.cardKeys, ['Schaubilder beschriften'])
+
+const rWasser = planner.buildLocalAssistantPlan('Erstelle eine Klassenarbeit zum Wasserkreislauf mit Lückentext und Schaubild', defaultState)
+assert.equal(rWasser.plan.showNotenraster, true)
+assert.equal(rWasser.plan.topicId, 'wasser34')
+assert.deepEqual(rWasser.plan.cardKeys, ['Schaubilder beschriften', 'Sachtext-Lückentext'])
+
+const rEnListen = planner.buildLocalAssistantPlan('Englisch Klasse 4 Hörverstehen zum Thema In Town', defaultState)
+assert.equal(rEnListen.plan.topicId, 'in_town')
+assert.deepEqual(rEnListen.plan.cardKeys, ['Hörverstehen (Teacher Listening)'])
+
+const rEnDlg = planner.buildLocalAssistantPlan('Englisch Klasse 3 Mini-Dialoge zu Animals', defaultState)
+assert.equal(rEnDlg.plan.topicId, 'animals')
+assert.deepEqual(rEnDlg.plan.cardKeys, ['Mini-Dialoge (en-GB)'])
+
+const rVerliebt = planner.buildLocalAssistantPlan('Mach ein Blatt zu den verliebten Zahlen für die 1. Klasse mit 2 Aufgaben pro Zeile', defaultState)
+assert.equal(rVerliebt.plan.topicId, 'k1_zr10_zerlegung')
+assert.deepEqual(rVerliebt.plan.cardKeys, ['schuettelboxen'])
+assert.equal(rVerliebt.plan.rowDensity, 2)
+
+const rRel = planner.buildLocalAssistantPlan('Mach die Aufgaben einfacher und weniger', {
+  subject: 'Mathematik',
+  grade: 3,
+  topicId: 'k3_zr1000_schriftlich',
+  activeCardKeys: ['schriftlich_addition'],
+  demandPlans: { schriftlich_addition: ['AB_I', 'AB_I', 'AB_II', 'AB_II', 'AB_III', 'AB_III'] },
+})
+assert.equal(rRel.plan.topicId, undefined)
+assert.deepEqual(rRel.plan.demandPlans.schriftlich_addition, ['AB_I', 'AB_I', 'AB_I'])
+
+const rUnclear = planner.buildLocalAssistantPlan('Hallo ich weiß noch nicht genau was ich will', defaultState)
+assert.equal(rUnclear.confident, false)
+assert.equal(rUnclear.needsClarification, true)
+assert.equal(Object.keys(rUnclear.plan).length, 0)
+
+console.log('PASS worksheet_assistant_planner (Mathe G1-G4, Deutsch, HSU, Englisch, Probearbeit, relative edits & sanitizer)')

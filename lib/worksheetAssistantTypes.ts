@@ -1,6 +1,7 @@
 import type { MathTaskDemandLevel, MathTaskDemandPlans } from './mathTaskDemandPlan'
 
 export type AssistantSubject = 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch'
+export type CardNiveauLevel = 'all' | 'AB I' | 'AB II' | 'AB III'
 
 export interface WorksheetAssistantCurrentState {
   subject?: AssistantSubject
@@ -12,6 +13,9 @@ export interface WorksheetAssistantCurrentState {
   graphicStyle?: 'classic' | 'illustrated'
   rowDensity?: number
   documentTitle?: string
+  showNotenraster?: boolean
+  deutschCardLevels?: Record<string, CardNiveauLevel>
+  taskCounts?: Record<string, number>
 }
 
 export interface WorksheetAssistantActionPlan {
@@ -23,6 +27,12 @@ export interface WorksheetAssistantActionPlan {
   cardKeys?: string[]
   /** Per-card AB I / AB II / AB III demand plan (Mathe) */
   demandPlans?: Record<string, MathTaskDemandLevel[]>
+  /** Per-card AB I / AB II / AB III differentiation level (Deutsch / Englisch) */
+  cardLevels?: Record<string, CardNiveauLevel>
+  /** Per-card task count (Deutsch / HSU / Englisch) */
+  taskCounts?: Record<string, number>
+  /** Optional Probearbeit / Lernzielkontrolle mode (points + Bavarian grade scale) */
+  showNotenraster?: boolean
   /** Optional uniform row density 1..4 for active cards */
   rowDensity?: 1 | 2 | 3 | 4
   /** Optional worksheet graphic style */
@@ -44,4 +54,6 @@ export interface WorksheetAssistantResponse {
   source: 'local' | 'mistral' | 'local-fallback'
   /** True when the plan makes at least one actionable change */
   hasChanges: boolean
+  /** True when the request was too ambiguous and the assistant asks a clarifying question */
+  needsClarification?: boolean
 }
