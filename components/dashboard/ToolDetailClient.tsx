@@ -30,6 +30,7 @@ import { MATH_DEMAND_TASK_LABELS, MATH_DEMAND_OPTIONS, parseMathDemandMode } fro
 import { getCategoryMeta } from '@/config/tools.config'
 import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
 import { TaskTypeCards } from './TaskTypeCards'
+import { SubjectTaskTypeCards } from './SubjectTaskTypeCards'
 import { normalizeRechenhausFloors } from '@/lib/rechenhaeuser'
 import { WorksheetGraphicStyleProvider, useWorksheetSheetGraphicStyle } from '@/components/WorksheetGraphicStyle'
 import { TopicSelect } from './TopicSelect'
@@ -1960,30 +1961,6 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                                 </select>
                                 <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                               </div>
-
-                              {/* Info-Badge mit amtlicher LehrplanPLUS-Kompetenz für Deutsch */}
-                              {(() => {
-                                if (activeLocalLanguageTopic) return <p className="text-xs text-gray-700">{activeLocalLanguageTopic.competence}</p>
-                                const fallbackThema = normGrade === 4 ? LEHRPLAN_DEUTSCH_KLASSE_4[0] : normGrade === 3 ? LEHRPLAN_DEUTSCH_KLASSE_3[0] : normGrade === 2 ? LEHRPLAN_DEUTSCH_KLASSE_2[0] : LEHRPLAN_DEUTSCH_KLASSE_1[0]
-                                const eintrag = findDeutschThema(formValues.thema, normGrade) || fallbackThema
-                                if (!eintrag) return null
-                                return (
-                                  <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1.5 text-blue-900">
-                                    <div className="flex items-center justify-between gap-1.5 font-semibold text-blue-800">
-                                      <span className="flex items-center gap-1.5">
-                                        <ShieldCheck className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                                        LehrplanPLUS Bayern · {eintrag.bereich}
-                                      </span>
-                                      <span className="bg-blue-100/80 text-blue-800 px-2 py-0.5 rounded text-[11px] font-semibold">
-                                        {normGrade}. Klasse
-                                      </span>
-                                    </div>
-                                    <p className="text-blue-950/80 leading-relaxed italic">
-                                      &bdquo;{eintrag.kompetenzZitat}&ldquo;
-                                    </p>
-                                  </div>
-                                )
-                              })()}
                             </div>
                           ) : (
                             <>
@@ -2051,92 +2028,19 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                       <TaskTypeCards houseFloors={houseFloors} onHouseFloors={value => handleChange('house_floors', value)} densities={taskRowDensities} onDensity={changeTaskDensity} graphicSizes={taskGraphicSizes} onGraphicSize={changeTaskGraphicSize} grade={normGrade} topic={formValues.thema || ''} types={availableTaskTypes} activeTypes={subjectActiveTypes} counts={taskCounts}
                         maximum={taskCountMaximum} onToggle={handleToggleTaskType} onAdjust={handleUpdateTaskCount} demandPlans={taskDemandPlans} onDemandPlan={changeTaskDemandPlan}
                         onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))} />
-                    ) : <div className="flex flex-wrap gap-1.5">
-                      {availableTaskTypes.map((type) => {
-                        const isActive = subjectActiveTypes.includes(type)
-                        const currentCount = Math.min(taskCounts[type] ?? 3, taskCountMaximum(type))
-
-                        if (isActive) {
-                          return (
-                            <div
-                              key={type}
-                              className="inline-flex items-center rounded-md border border-blue-600 bg-blue-600 text-white shadow-2xs overflow-hidden text-xs"
-                            >
-                              <button
-                                type="button"
-                                onClick={() => handleToggleTaskType(type)}
-                                className="px-2.5 py-1 font-medium hover:bg-blue-700 transition-colors cursor-pointer flex items-center gap-1"
-                                title="Klicken zum Abwählen"
-                              >
-                                <span className="font-bold">✓</span>
-                                <span>{type}</span>
-                              </button>
-                              <div className="flex items-center bg-blue-700 border-l border-blue-500 px-1 py-0.5 gap-0.5">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    handleUpdateTaskCount(type, -1)
-                                  }}
-                                  disabled={currentCount <= 1}
-                                  className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-800 disabled:opacity-30 disabled:cursor-not-allowed text-[11px] font-bold leading-none select-none cursor-pointer"
-                                  title="1 Aufgabe weniger (Min: 1)"
-                                >
-                                  −
-                                </button>
-                                {normalizeSubjectKey(formValues.fach) === 'Mathematik' ? (
-                                  <input
-                                    type="number"
-                                    min={1}
-                                    max={taskCountMaximum(type)}
-                                    step={1}
-                                    value={currentCount}
-                                    aria-label={`Anzahl ${type}`}
-                                    title={`1 bis ${taskCountMaximum(type)} Aufgaben`}
-                                    className="w-12 rounded border border-blue-400 bg-blue-800 px-1 text-center text-xs font-bold text-white"
-                                    onChange={event => {
-                                      const value = Number(event.target.value)
-                                      if (Number.isInteger(value) && value >= 1) setTaskCounts(prev => ({ ...prev, [type]: Math.min(value, taskCountMaximum(type)) }))
-                                    }}
-                                  />
-                                ) : (
-                                  <span className="text-[11px] font-bold font-mono px-1 min-w-[14px] text-center select-none">{currentCount}</span>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    handleUpdateTaskCount(type, 1)
-                                  }}
-                                  disabled={currentCount >= taskCountMaximum(type)}
-                                  className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-800 disabled:opacity-30 disabled:cursor-not-allowed text-[11px] font-bold leading-none select-none cursor-pointer"
-                                  title={`1 Aufgabe mehr (Max: ${taskCountMaximum(type)})`}
-                                >
-                                  +
-                                </button>
-                              </div>
-                              {rowDensityRestriction(type) ? <span className="px-2 py-1">{rowDensityRestriction(type)}</span> : <label className="px-2 py-1">Aufgaben pro Zeile
-                                <select className="ml-1 text-gray-900" aria-label={`Aufgaben pro Zeile: ${type}`} value={taskDensityValue(taskRowDensities, type) ?? 'auto'} onChange={event => changeTaskDensity(type, event.target.value)}>
-                                  <option value="auto">Auto</option>{rowDensityChoices(type).map(cols => <option key={cols} value={cols}>{cols}</option>)}
-                                </select>
-                              </label>}
-                            </div>
-                          )
-                        }
-
-                        return (
-                          <button
-                            key={type}
-                            type="button"
-                            onClick={() => handleToggleTaskType(type)}
-                            className="px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
-                          >
-                            + {type}
-                          </button>
-                        )
-                      })}
-                    </div>
-                    }
+                    ) : (
+                      <SubjectTaskTypeCards
+                        types={availableTaskTypes}
+                        activeTypes={subjectActiveTypes}
+                        counts={taskCounts}
+                        densities={taskRowDensities}
+                        onDensity={changeTaskDensity}
+                        maximum={taskCountMaximum}
+                        onToggle={handleToggleTaskType}
+                        onAdjust={handleUpdateTaskCount}
+                        onCount={(type, count) => setTaskCounts(prev => ({ ...prev, [type]: count }))}
+                      />
+                    )}
                   </div>
 
                   {isMath && <div className="space-y-2" data-math-topic-composer>
