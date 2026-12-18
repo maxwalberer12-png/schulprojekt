@@ -100,7 +100,7 @@ const STRUCTURED_DEUTSCH_TYPE_RE = /^(anlaute|reimwoerter|silbenboegen|lueckenwo
 /** Reuse physical A4 measurement without relabelling German tasks as mathematics.
  * The hook's historical math* state/DOM names refer to this shared layout engine. */
 export function usesMeasuredWorksheetLayout(formValues?: Record<string, string>, tasks?: GeneratedTask[]): boolean {
-  if (/sach|hsu|heimat/i.test(formValues?.fach || '')) return !!tasks?.length && tasks.every(t=>/^hsu_(zuordnung|beschriftung|quiz|zeitstrahl)$/.test(t.type||''))
+  if (/sach|hsu|heimat/i.test(formValues?.fach || '')) return !!tasks?.length && tasks.every(t=>/^hsu_(zuordnung|beschriftung|quiz|zeitstrahl|lueckentext)$/.test(t.type||''))
   if (/englisch/i.test(formValues?.fach || '')) return !!tasks?.length && tasks.every(t=>isLocalLanguageType(t.type))
   if (/deutsch/i.test(formValues?.fach || '')) {
     // Only the integrated structured sections are accepted here; legacy free-text

@@ -80,10 +80,10 @@ try {
   await sleep(350)
 
   const cases = [
-    { name: 'hsu-k1-jahreszeiten', grade: '1. Klasse', topicSub: 'Jahreszeiten' },
-    { name: 'hsu-k2-sinne', grade: '2. Klasse', topicSub: 'Sinne' },
-    { name: 'hsu-k3-wasserkreislauf', grade: '3. Klasse', topicSub: 'Wasserkreislauf' },
-    { name: 'hsu-k4-verkehr', grade: '4. Klasse', topicSub: 'Verkehrserziehung' },
+    { name: 'hsu-k1-jahreszeiten', grade: '1. Klasse', topicSub: 'Jahreszeiten', chipSub: '' },
+    { name: 'hsu-k2-sinne', grade: '2. Klasse', topicSub: 'Sinne', chipSub: 'Sachwissen' },
+    { name: 'hsu-k3-wasserkreislauf', grade: '3. Klasse', topicSub: 'Wasserkreislauf', chipSub: 'Sachwissen' },
+    { name: 'hsu-k4-strom-lueckentext', grade: '4. Klasse', topicSub: 'Strom, Magnetismus', chipSub: 'Lückentext' },
   ]
 
   for (const tc of cases) {
@@ -98,7 +98,19 @@ try {
     await sleep(350)
     await cdp.eval(`(() => {
       const chips = [...document.querySelectorAll('[data-primary-decision-group="3"] button')];
-      if (chips.length && !chips.some(c => c.getAttribute('title') === 'Klicken zum Abwählen')) chips[0].click();
+      if (!chips.length) return;
+      const chipSub = ${JSON.stringify(tc.chipSub)};
+      if (chipSub) {
+        const target = chips.find(c => (c.textContent || '').includes(chipSub));
+        if (target) {
+          if (target.getAttribute('title') !== 'Klicken zum Abwählen') target.click();
+          for (const c of chips) {
+            if (c !== target && c.getAttribute('title') === 'Klicken zum Abwählen') c.click();
+          }
+          return;
+        }
+      }
+      if (!chips.some(c => c.getAttribute('title') === 'Klicken zum Abwählen')) chips[0].click();
     })()`)
     await sleep(300)
 

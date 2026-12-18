@@ -82,6 +82,102 @@ const QUIZ_BANKS: Record<string, QuizBankSpec> = {
       { id: 'kompass', q: 'In welche Himmelsrichtung zeigt die farbige Nadelspitze eines Kompasses?', answers: ['Nach Norden', 'Nach Süden', 'Nach Westen'], explanation: 'Die Magnetnadel richtet sich immer nach Norden aus.' },
     ],
   },
+  zaehne12: {
+    minGrade: 1, maxGrade: 2, title: 'Sachwissen: Zähne & Körperpflege', sourceBand: '1/2',
+    note: 'HSU1/2 2.2: Gesunde Zähne, Zahnpflege und Hygiene im Alltag.',
+    questions: [
+      { id: 'milch', q: 'Wie nennt man die ersten Zähne eines Kindes?', answers: ['Milchzähne', 'Weisheitszähne', 'Backenzähne allein'], explanation: 'Kinder bekommen zuerst 20 Milchzähne, die später durch bleibende Zähne ersetzt werden.' },
+      { id: 'putzen', q: 'Wie oft am Tag sollte man mindestens die Zähne putzen?', answers: ['Zweimal täglich (morgens und abends)', 'Einmal in der Woche', 'Nur am Geburtstag'], explanation: 'Morgens nach dem Frühstück und abends vor dem Schlafen schützt die Zähne vor Karies.' },
+      { id: 'zucker', q: 'Was schadet den Zähnen besonders stark?', answers: ['Viel Zucker und süße Getränke', 'Leitungswasser trinken', 'Frische Karotten kauen'], explanation: 'Bakterien wandeln Zucker in Säure um, die den Zahnschmelz angreift.' },
+      { id: 'schneide', q: 'Wofür nutzen wir die vorderen Schneidezähne?', answers: ['Zum Abbeißen von Nahrung', 'Nur zum Atmen', 'Zum Hören'], explanation: 'Die scharfen Schneidezähne beißen Stücke z. B. von einem Apfel ab.' },
+      { id: 'haende', q: 'Womit wäschst du deine Hände vor dem Essen gründlich?', answers: ['Mit warmem Wasser und Seife', 'Nur mit einem trockenen Tuch', 'Mit Sand'], explanation: 'Wasser und Seife entfernen Schmutz und Krankheitserreger zuverlässig.' },
+      { id: 'arzt', q: 'Wer kontrolliert regelmäßig, ob deine Zähne gesund sind?', answers: ['Die Zahnärztin oder der Zahnarzt', 'Der Bäcker', 'Der Busfahrer'], explanation: 'Zweimal im Jahr schaut die Zahnärztin nach, ob alles gesund ist.' },
+    ],
+  },
+  kalender12: {
+    minGrade: 1, maxGrade: 2, title: 'Sachwissen: Wochentage, Monate & Kalender', sourceBand: '1/2',
+    note: 'HSU1/2 4.1: Wochentage, Monate und Jahreszeiten.',
+    questions: [
+      { id: 'woche', q: 'Wie viele Tage hat eine Woche?', answers: ['7 Tage', '5 Tage', '12 Tage'], explanation: 'Montag bis Sonntag ergeben genau 7 Wochentage.' },
+      { id: 'monate', q: 'Wie viele Monate hat ein ganzes Jahr?', answers: ['12 Monate', '4 Monate', '24 Monate'], explanation: 'Ein Jahr besteht aus 12 Monaten von Januar bis Dezember.' },
+      { id: 'nach_di', q: 'Welcher Wochentag kommt direkt nach dem Dienstag?', answers: ['Mittwoch', 'Montag', 'Freitag'], explanation: 'Die Reihenfolge lautet Montag, Dienstag, Mittwoch.' },
+      { id: 'erster_m', q: 'Welcher Monat ist der erste Monat im Jahr?', answers: ['Januar', 'März', 'Dezember'], explanation: 'Am 1. Januar beginnt jedes neue Kalenderjahr.' },
+      { id: 'jahresz', q: 'Wie viele Jahreszeiten gibt es bei uns?', answers: ['4 Jahreszeiten', '2 Jahreszeiten', '7 Jahreszeiten'], explanation: 'Frühling, Sommer, Herbst und Winter sind die vier Jahreszeiten.' },
+      { id: 'we', q: 'Welche beiden Tage gehören zum Wochenende?', answers: ['Samstag und Sonntag', 'Montag und Dienstag', 'Mittwoch und Donnerstag'], explanation: 'Am Samstag und Sonntag ist schulfreies Wochenende.' },
+    ],
+  },
+  schulweg12: {
+    minGrade: 1, maxGrade: 2, title: 'Sachwissen: Sicherer Schulweg', sourceBand: '1/2',
+    note: 'HSU1/2 5.2: Sicher als Fußgänger im Straßenverkehr.',
+    questions: [
+      { id: 'gehweg', q: 'Wo gehst du als Fußgänger sicher entlang der Straße?', answers: ['Auf dem Gehweg (möglichst weit weg vom Bordstein)', 'Mitten auf der Fahrbahn', 'Auf dem Fahrradstreifen'], explanation: 'Der Gehweg schützt Fußgänger vor dem Autoverkehr.' },
+      { id: 'ampel', q: 'Was bedeutet das rote Männchen an der Fußgängerampel?', answers: ['Stehen bleiben und warten', 'Schnell losrennen', 'Rückwärts gehen'], explanation: 'Bei Rot darf man die Straße niemals betreten.' },
+      { id: 'schauen', q: 'Wohin schaust du, bevor du eine Straße überquerst?', answers: ['Links – rechts – links', 'Nur nach oben', 'Gar nicht'], explanation: 'Durch Links-Rechts-Links-Schauen erkennt man herannahende Fahrzeuge rechtzeitig.' },
+      { id: 'zebra', q: 'Wo können Fußgänger eine Straße besonders sicher überqueren?', answers: ['An einer Ampel oder am Zebrastreifen', 'In einer unübersichtlichen Kurve', 'Zwischen zwei parkenden LKWs'], explanation: 'Ampeln und Zebrastreifen sind gut sichtbare Querungshilfen.' },
+      { id: 'dunkel', q: 'Wie bist du im Herbst und Winter im Dunkeln am besten sichtbar?', answers: ['Mit heller Kleidung und Reflektoren', 'Mit komplett schwarzer Kleidung', 'Ohne Licht im Schatten'], explanation: 'Reflektoren werfen das Scheinwerferlicht der Autos sofort zurück.' },
+      { id: 'bordstein', q: 'Was machst du am Bordstein, bevor du losgehst?', answers: ['Kurz anhalten, schauen und hören', 'Sofort hinüberspringen', 'Die Augen schließen'], explanation: 'An der Bordsteinkante immer kurz stoppen und den Verkehr prüfen.' },
+    ],
+  },
+  kinderrechte34: {
+    minGrade: 3, maxGrade: 4, title: 'Sachwissen: Kinderrechte & Demokratie', sourceBand: '3/4',
+    note: 'HSU3/4 1.1: UN-Kinderrechte und demokratische Mitbestimmung.',
+    questions: [
+      { id: 'bildung', q: 'Welches Recht gehört zu den wichtigsten Kinderrechten weltweit?', answers: ['Das Recht auf Bildung und Schule', 'Das Recht, niemals Regeln einzuhalten', 'Das Recht auf ein eigenes Auto'], explanation: 'Alle Kinder haben das Recht zu lernen und eine Schule zu besuchen.' },
+      { id: 'wahl', q: 'Wie wird der Klassensprecher demokratisch bestimmt?', answers: ['Durch eine freie und geheime Wahl der Klasse', 'Durch das lauteste Kind', 'Durch reines Raten ohne Abstimmung'], explanation: 'In einer Demokratie wählen alle Mitglieder frei und gleichberechtigt.' },
+      { id: 'meinung', q: 'Was bedeutet Meinungsfreiheit im Klassenrat?', answers: ['Jedes Kind darf seine Meinung respektvoll sagen', 'Man darf andere beleidigen', 'Nur eine einzige Person darf sprechen'], explanation: 'Eigene Meinungen dürfen frei geäußert werden, solange niemand verletzt wird.' },
+      { id: 'mehrheit', q: 'Wie wird bei einer demokratischen Abstimmung meist entschieden?', answers: ['Nach der Mehrheit der Stimmen', 'Immer nach dem Wunsch des Ältesten', 'Gar nicht'], explanation: 'Die Mehrheit entscheidet, gleichzeitig werden die Rechte der Minderheit geachtet.' },
+      { id: 'schutz', q: 'Wovor schützen die Kinderrechte jedes Kind besonders?', answers: ['Vor Gewalt, Ausbeutung und Vernachlässigung', 'Vor Hausaufgaben', 'Vor Regenwetter'], explanation: 'Kinder haben das Recht auf ein sicheres, gewaltfreies Aufwachsen.' },
+      { id: 'mitbest', q: 'Wo können Kinder in der Grundschule gemeinsam Regeln und Ideen besprechen?', answers: ['Im Klassenrat', 'Auf der Autobahn', 'Im Keller'], explanation: 'Der Klassenrat ist das demokratische Gesprächsforum der Klasse.' },
+    ],
+  },
+  wald_wiese34: {
+    minGrade: 3, maxGrade: 4, title: 'Sachwissen: Wald, Wiese & Hecke', sourceBand: '3/4',
+    note: 'HSU3/4 3.1: Stockwerke des Waldes, Baumarten und Lebensraum Wiese.',
+    questions: [
+      { id: 'stock', q: 'Wie heißt die höchste Schicht im Wald?', answers: ['Die Baumschicht', 'Die Moosschicht', 'Die Wurzelschicht'], explanation: 'Von unten nach oben: Wurzel-, Moos-, Kraut-, Strauch- und Baumschicht.' },
+      { id: 'nadel', q: 'Welcher Baum ist ein typischer Nadelbaum?', answers: ['Die Fichte', 'Die Eiche', 'Die Buche'], explanation: 'Fichten tragen grüne Nadeln und behalten sie auch im Winter.' },
+      { id: 'laub', q: 'Was machen heimische Laubbäume wie Eiche und Buche im Herbst?', answers: ['Sie verfärben und werfen ihre Blätter ab', 'Sie bilden neue Blüten', 'Sie wachsen im Winter am schnellsten'], explanation: 'Durch den Laubabwurf schützen sich Laubbäume vor Frost und Wasserverlust.' },
+      { id: 'sauerst', q: 'Welches lebenswichtige Gas geben grüne Bäume an die Luft ab?', answers: ['Sauerstoff', 'Benzin', 'Salzwasser'], explanation: 'Pflanzen produzieren mithilfe von Sonnenlicht Sauerstoff.' },
+      { id: 'biene', q: 'Warum sind Bienen auf einer Blumenwiese so wichtig?', answers: ['Sie bestäuben Blüten, damit Früchte und Samen entstehen', 'Sie fressen die Baumrinde', 'Sie graben Tunnel wie Maulwürfe'], explanation: 'Ohne Bestäubung durch Insekten würden viele Obst- und Wildpflanzen keine Früchte bilden.' },
+      { id: 'hecke', q: 'Welche Bedeutung hat eine Hecke für Tiere in der Feldflur?', answers: ['Sie bietet Schutz, Nahrung und Nistplätze', 'Sie verhindert jeden Regen', 'Dort leben gar keine Tiere'], explanation: 'Vögel, Igel und Insekten finden in Hecken Deckung und Beeren.' },
+    ],
+  },
+  karte_kompass34: {
+    minGrade: 3, maxGrade: 4, title: 'Sachwissen: Karte, Legende & Maßstab', sourceBand: '3/4',
+    note: 'HSU3/4 5.1: Kartenlesen, Legende, Höhenfarben und Maßstab.',
+    questions: [
+      { id: 'leg', q: 'Wozu dient die Legende auf einer Landkarte?', answers: ['Sie erklärt alle Zeichen, Symbole und Farben der Karte', 'Sie erzählt ein Märchen', 'Sie misst die Temperatur'], explanation: 'In der Legende stehen alle Kartenzeichen (z. B. Straße, Fluss, Stadt).' },
+      { id: 'nord', q: 'Welche Himmelsrichtung liegt auf fast allen Landkarten oben?', answers: ['Norden', 'Süden', 'Osten'], explanation: 'Karten sind standardmäßig nach Norden ausgerichtet.' },
+      { id: 'blau', q: 'Was bedeutet die Farbe Blau auf einer physischen Landkarte?', answers: ['Gewässer wie Flüsse, Seen und Meere', 'Hohe Berge', 'Wälder'], explanation: 'Flüsse, Seen und Meere werden auf Karten blau dargestellt.' },
+      { id: 'mass', q: 'Was gibt der Maßstab 1 : 100 000 an?', answers: ['1 cm auf der Karte entspricht 1 km in der Wirklichkeit', 'Die Karte ist 100 km groß', 'Es gibt 100 Städte auf der Karte'], explanation: '100 000 cm sind 1 000 m, also genau 1 Kilometer.' },
+      { id: 'braun', q: 'Woran erkennt man hohe Gebirge auf einer physischen Karte?', answers: ['An dunkelbraunen Flächen', 'An hellblauen Linien', 'An grünen Tiefländern'], explanation: 'Tiefländer sind grün, höhere Gebirge gelb bis dunkelbraun.' },
+      { id: 'neben', q: 'Welche Nebenhimmelsrichtung liegt genau zwischen Norden und Osten?', answers: ['Nordosten', 'Südwesten', 'Nordwesten'], explanation: 'Zwischen Nord und Ost liegt Nordosten (NO).' },
+    ],
+  },
+  strom_magnet34: {
+    minGrade: 3, maxGrade: 4, title: 'Sachwissen: Strom, Magnetismus & Schwimmen', sourceBand: '3/4',
+    note: 'HSU3/4 6.1: Einfache Stromkreise, elektrische Leiter, Magnete und Auftrieb.',
+    questions: [
+      { id: 'kreis', q: 'Wann leuchtet eine Glühlampe in einem einfachen Stromkreis?', answers: ['Nur wenn der Stromkreis vollständig geschlossen ist', 'Wenn ein Kabel unterbrochen ist', 'Ganz ohne Batterie oder Stromquelle'], explanation: 'Elektrischer Strom kann nur in einem geschlossenen Kreislauf fließen.' },
+      { id: 'leiter', q: 'Welches Material leitet elektrischen Strom besonders gut?', answers: ['Kupfer (Metall)', 'Trockenes Holz', 'Kunststoff'], explanation: 'Metalle wie Kupfer oder Eisen sind elektrische Leiter.' },
+      { id: 'isol', q: 'Warum sind Stromkabel außen mit Kunststoff ummantelt?', answers: ['Kunststoff ist ein Isolator und schützt vor Stromschlägen', 'Damit das Kabel schwerer wird', 'Damit Strom nach außen fließt'], explanation: 'Isolatoren wie Kunststoff leiten keinen Strom und schützen Menschen.' },
+      { id: 'mag_stoff', q: 'Welchen Stoff zieht ein Magnet zuverlässig an?', answers: ['Eisen', 'Holz', 'Papier'], explanation: 'Magnete ziehen ferromagnetische Metalle wie Eisen, Nickel und Kobalt an.' },
+      { id: 'pole', q: 'Was passiert, wenn zwei Nordpole von Magneten aufeinander treffen?', answers: ['Sie stoßen sich ab', 'Sie ziehen sich an', 'Sie schmelzen sofort'], explanation: 'Gleiche Magnetpole stoßen sich ab, ungleiche Pole (Nord und Süd) ziehen sich an.' },
+      { id: 'schwimm', q: 'Warum kann ein großes Schiff aus Stahl auf dem Wasser schwimmen?', answers: ['Durch seine hohle Form verdrängt es viel Wasser (Auftrieb)', 'Weil Stahl leichter als Luft ist', 'Weil Schiffe keinen Boden haben'], explanation: 'Die hohle Bauform schließt viel Luft ein und sorgt für genügend Auftrieb.' },
+    ],
+  },
+  feuer34: {
+    minGrade: 3, maxGrade: 4, title: 'Sachwissen: Feuer & Feuerwehr', sourceBand: '3/4',
+    note: 'HSU3/4 6.2: Verbrennungsdreieck, Brandschutz und Notruf 112.',
+    questions: [
+      { id: 'drei', q: 'Welche drei Bedingungen braucht ein Feuer zum Brennen?', answers: ['Brennstoff, Sauerstoff und Entzündungstemperatur (Wärme)', 'Wasser, Eis und Wind', 'Nur Papier und Dunkelheit'], explanation: 'Das Verbrennungsdreieck besteht aus Brennstoff, Sauerstoff und Wärme.' },
+      { id: 'notruf', q: 'Welche Notrufnummer ruft die Feuerwehr und den Rettungsdienst?', answers: ['112', '110', '118'], explanation: 'Die 112 gilt europaweit für Feuerwehr und Rettungsdienst (110 ist Polizei).' },
+      { id: 'fett', q: 'Wie löscht man brennendes Fett in einer Pfanne richtig?', answers: ['Mit einem passenden Deckel ersticken – niemals mit Wasser', 'Einen Eimer Wasser hineinschütten', 'Kräftig hineinpusten'], explanation: 'Wasser in brennendem Fett führt zu einer gefährlichen Fettexplosion!' },
+      { id: 'kerze', q: 'Warum erlischt eine Kerze, wenn man ein Glas darüber stülpt?', answers: ['Der Sauerstoff im Glas wird verbraucht', 'Das Glas macht die Kerze nass', 'Der Docht verschwindet'], explanation: 'Ohne Sauerstoff kann keine Flamme weiterbrennen.' },
+      { id: 'rauch', q: 'Wie verhälst du dich, wenn in einem Raum Rauch entsteht?', answers: ['Gebückt am Boden bleiben und das Gebäude schnell verlassen', 'Im Schrank verstecken', 'Erst alle Spielsachen einpacken'], explanation: 'Rauch steigt nach oben; am Boden ist die Luft klarer, und man verlässt sofort den Raum.' },
+      { id: 'wfragen', q: 'Was gehört bei einem Notruf unbedingt an den Anfang?', answers: ['WO ist es passiert? (und auf Rückfragen warten)', 'Sofort nach zwei Sekunden auflegen', 'Keine Adresse nennen'], explanation: 'Die Leitstelle braucht zuerst den genauen Ort und beendet das Gespräch.' },
+    ],
+  },
 }
 
 export function generateHsuQuiz(o:HsuOptions):QuizTask {

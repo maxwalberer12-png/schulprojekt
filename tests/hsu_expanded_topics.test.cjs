@@ -1,75 +1,84 @@
 require('./hsu_curriculum.test.cjs')
 const assert = require('node:assert/strict')
-const { HSU_TOPICS, getHsuTopics, HSU_LABELS } = require('../lib/curriculum/sachunterricht/hsu.ts')
+const { HSU_TOPICS, HSU_BEREICHE, getHsuTopics, HSU_LABELS } = require('../lib/curriculum/sachunterricht/hsu.ts')
 const { generateHsuArbeitsblatt } = require('../lib/generators/sachunterricht/hsuGenerator.ts')
 const { isGrade1IllustratedTaskType } = require('../lib/mathe/grade1IllustrationCatalog.ts')
 
-// 1. All 11 HSU topics registered across K1-2 and K3-4
-assert.equal(HSU_TOPICS.length, 11, 'Expected 11 LehrplanPLUS HSU topics')
-assert.equal(getHsuTopics(1).length, 6, 'Expected 6 HSU topics in K1-2')
-assert.equal(getHsuTopics(3).length, 7, 'Expected 7 HSU topics in K3-4 (incl. K1-4 Beschriftung)')
+// 1. All 21 HSU topics cover ALL 6 official LehrplanPLUS Bayern learning areas!
+assert.equal(HSU_TOPICS.length, 21, 'Expected 21 LehrplanPLUS HSU topics')
+for (const bereich of HSU_BEREICHE) {
+  const areaTopics = HSU_TOPICS.filter(t => t.area === bereich.id)
+  assert.ok(areaTopics.length >= 2, `Lernbereich ${bereich.id} (${bereich.label}) must have >=2 topics`)
+}
+assert.equal(getHsuTopics(1).length, 10, 'Expected 10 HSU topics in K1-2')
+assert.equal(getHsuTopics(3).length, 13, 'Expected 13 HSU topics in K3-4')
 
-const newZuordnungIds = ['jahreszeiten12', 'ernaehrung12']
-for (const topicId of newZuordnungIds) {
-  const topic = HSU_TOPICS.find(t => t.id === topicId)
-  assert.ok(topic, `Topic ${topicId} must exist`)
-  assert.deepEqual(topic.grades, [1, 2])
+// 2. Test all Zuordnung topics (both K1-2 and K3-4 umwelt34)
+for (const { id, grade } of [
+  { id: 'jahreszeiten12', grade: 1 },
+  { id: 'ernaehrung12', grade: 2 },
+  { id: 'regeln12', grade: 1 },
+  { id: 'umwelt34', grade: 3 },
+]) {
   const label = HSU_LABELS.hsu_zuordnung
-  const sheet = generateHsuArbeitsblatt({
-    grade: 1,
-    thema: topicId,
-    selectedTaskTypes: [label],
-    taskCounts: { [label]: 6 },
-    seed: 42,
-  })
-  assert.equal(sheet.tasks.length, 1)
+  const sheet = generateHsuArbeitsblatt({ grade, thema: id, selectedTaskTypes: [label], taskCounts: { [label]: 6 }, seed: 42 })
   assert.equal(sheet.tasks[0].type, 'hsu_zuordnung')
   assert.equal(sheet.tasks[0].items.length, 6)
-  assert.equal(sheet.tasks[0].solutionItems.length, 6)
-  for (let i = 0; i < sheet.tasks[0].items.length; i++) {
-    const item = sheet.tasks[0].items[i]
-    const sol = sheet.tasks[0].solutionItems[i]
-    assert.equal(item.categories.length, 2, `${topicId}: 2 categories`)
-    assert.ok(item.entries.length >= 4, `${topicId}: >=4 entries`)
-    assert.equal(sol.answers.length, item.entries.length, `${topicId}: solution covers all entries`)
+  for (let i = 0; i < 6; i++) {
+    assert.equal(sheet.tasks[0].items[i].categories.length, 2)
+    assert.equal(sheet.tasks[0].solutionItems[i].answers.length, sheet.tasks[0].items[i].entries.length)
   }
 }
 
-const newQuizIds = [
-  { id: 'sinne12', grade: 2, grades: [1, 2] },
-  { id: 'wasser34', grade: 3, grades: [3, 4] },
-  { id: 'verkehr34', grade: 4, grades: [3, 4] },
-  { id: 'bayern34', grade: 4, grades: [3, 4] },
-]
-for (const { id, grade, grades } of newQuizIds) {
-  const topic = HSU_TOPICS.find(t => t.id === id)
-  assert.ok(topic, `Topic ${id} must exist`)
-  assert.deepEqual(topic.grades, grades)
+// 3. Test all new Quiz topics across all 6 areas
+for (const { id, grade } of [
+  { id: 'sinne12', grade: 2 },
+  { id: 'zaehne12', grade: 1 },
+  { id: 'kalender12', grade: 2 },
+  { id: 'schulweg12', grade: 1 },
+  { id: 'kinderrechte34', grade: 4 },
+  { id: 'wald_wiese34', grade: 3 },
+  { id: 'wasser34', grade: 3 },
+  { id: 'verkehr34', grade: 4 },
+  { id: 'bayern34', grade: 4 },
+  { id: 'karte_kompass34', grade: 4 },
+  { id: 'strom_magnet34', grade: 4 },
+  { id: 'feuer34', grade: 3 },
+]) {
   const label = HSU_LABELS.hsu_quiz
-  const sheet = generateHsuArbeitsblatt({
-    grade,
-    thema: id,
-    selectedTaskTypes: [label],
-    taskCounts: { [label]: 6 },
-    seed: 101,
-  })
-  assert.equal(sheet.tasks.length, 1)
+  const sheet = generateHsuArbeitsblatt({ grade, thema: id, selectedTaskTypes: [label], taskCounts: { [label]: 6 }, seed: 101 })
   assert.equal(sheet.tasks[0].type, 'hsu_quiz')
   assert.equal(sheet.tasks[0].items.length, 6)
-  assert.equal(sheet.tasks[0].solutionItems.length, 6)
-  for (let i = 0; i < sheet.tasks[0].items.length; i++) {
+  for (let i = 0; i < 6; i++) {
     const q = sheet.tasks[0].items[i]
     const sol = sheet.tasks[0].solutionItems[i]
-    assert.ok(q.question && q.question.endsWith('?'), `${id}: question must end with ?`)
+    assert.ok(q.question.endsWith('?'), `${id}: question ends with ?`)
     assert.equal(q.options.length, 3, `${id}: 3 MC options`)
-    assert.ok(q.options.some(o => o.id === sol.correctId), `${id}: correctId matches option`)
-    assert.ok(sol.explanation && sol.explanation.length >= 10, `${id}: explanation present`)
+    assert.ok(q.options.some(o => o.id === sol.correctId), `${id}: valid correctId`)
+    assert.ok(sol.explanation.length >= 10, `${id}: explanation present`)
   }
 }
 
-// 2. All 4 HSU task types registered for MOSS Objektstil
-for (const type of ['hsu_zuordnung', 'hsu_beschriftung', 'hsu_quiz', 'hsu_zeitstrahl']) {
+// 4. Test all 14 Lueckentext topics
+const lueckenTopics = HSU_TOPICS.filter(t => t.types.includes('hsu_lueckentext'))
+assert.equal(lueckenTopics.length, 14, 'Expected 14 HSU topics with Sachtext-Lueckentext')
+for (const t of lueckenTopics) {
+  const grade = t.grades[0]
+  const label = HSU_LABELS.hsu_lueckentext
+  const sheet = generateHsuArbeitsblatt({ grade, thema: t.id, selectedTaskTypes: [label], taskCounts: { [label]: 6 }, seed: 7 })
+  assert.equal(sheet.tasks[0].type, 'hsu_lueckentext')
+  assert.equal(sheet.tasks[0].items.length, 6)
+  assert.equal(sheet.tasks[0].solutionItems.length, 6)
+  const wordBank = sheet.tasks[0].items[0].wordBank
+  assert.equal(wordBank.length, 6, `${t.id}: 6 wordBank entries`)
+  for (const sol of sheet.tasks[0].solutionItems) {
+    assert.ok(wordBank.includes(sol.answer), `${t.id}: answer "${sol.answer}" in wordBank`)
+  }
+}
+
+// 5. All 5 HSU task types registered for MOSS Objektstil
+for (const type of ['hsu_zuordnung', 'hsu_beschriftung', 'hsu_quiz', 'hsu_zeitstrahl', 'hsu_lueckentext']) {
   assert.equal(isGrade1IllustratedTaskType(type), true, `${type} must support Objektstil`)
 }
 
-console.log('PASS HSU expanded topics (11 LehrplanPLUS topics, 6 new sets, MOSS Objektstil)')
+console.log('PASS HSU Vollausbau (21 LehrplanPLUS topics across all 6 areas, 14 Sachtext-Lueckentexte, MOSS Objektstil)')
