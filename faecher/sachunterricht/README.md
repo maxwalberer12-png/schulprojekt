@@ -77,3 +77,9 @@ Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemei
 ### Verlags-Ausbau: 4 neue beschriftbare SVG-Fach-Schaubilder (18.12.2026)
 - `lib/generators/sachunterricht/beschriftung.ts` und `components/sachunterricht/BeschriftungSection.tsx` um vier S/W-taugliche LehrplanPLUS-Vektorschaubilder mit kreuzungsfreien Führungslinien erweitert: **Wasserkreislauf** (`wasser34`), **Verkehrssicheres Fahrrad** (`verkehr34`), **Stockwerke des Waldes** (`wald_wiese34`) und **Einfacher Stromkreis** (`strom_magnet34`) – insgesamt jetzt 6 beschriftbare HSU-Schaubilder.
 - Geprüft: `tsc --noEmit`, `hsu_beschriftung.test.cjs`, `hsu_beschriftung_render.test.cjs`, `hsu_ui_routing.test.cjs`, `hsu_preview.test.cjs`, `hsu_expanded_topics.test.cjs`.
+
+
+## MOSS-Image 2D-Fach-Schaubilder (18.12.2026)
+
+- Alle 6 HSU-Beschriftungsschaubilder (`hsu-fahrrad`, `hsu-pflanze`, `hsu-koerper`, `hsu-wasserkreislauf`, `hsu-wald`, `hsu-stromkreis`) wurden lokal über MOSS-Image als transparente 2D-Schulbuch-Illustrationen generiert (`public/illustrations/moss/hsu-*.png`) und in `components/sachunterricht/BeschriftungSection.tsx` mit kalibrierten Beschriftungspfeilen eingebettet (S/W-drucktauglich per Grayscale-Kontrastfilter).
+- Geprüft: `tsc --noEmit`, alle 5 HSU-Unit-Tests (inkl. kreuzungsfreier Zeigerlinien), Chrome-PDF-Test (`hsu_all_grades_pdf.test.mjs`) und visuelle Sichtprüfung aller 6 Schaubilder.

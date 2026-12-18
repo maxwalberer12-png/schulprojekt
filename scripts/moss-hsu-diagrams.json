@@ -1,0 +1,36 @@
+{
+  "output": "scratch/moss-hsu-diagrams",
+  "seedBase": 121820260,
+  "subjects": [
+    [
+      "hsu-fahrrad",
+      "Fahrrad",
+      "one single classic primary school children bicycle in clean flat side view facing right, dark saddle on the upper left, handlebars on the upper right, small bright yellow front headlight on the upper right fork, rear wheel on the left, front wheel on the right, visible chain and pedals at the bottom center, crisp black spokes and simple blue frame, pure technical children textbook diagram style"
+    ],
+    [
+      "hsu-pflanze",
+      "Bluetenpflanze",
+      "one single upright flowering plant in clean flat front view, large bright yellow flower blossom centered at the top, straight vertical green stem in the middle, two simple green leaves extending to the left and right of the stem, thin horizontal soil line near the bottom with branching light brown roots clearly visible underneath the soil line, primary school biology diagram"
+    ],
+    [
+      "hsu-koerper",
+      "Koerper",
+      "one single friendly smiling primary school child standing straight in clean flat front view, head centered at top, both arms slightly angled outward so arms and hands are clearly visible on left and right, simple plain blue t-shirt on torso, plain shorts, straight legs and simple sneakers at the bottom, neat symmetrical posture"
+    ],
+    [
+      "hsu-wasserkreislauf",
+      "Wasserkreislauf",
+      "one compact square primary school science cross-section diagram of the water cycle with NO arrows and NO text: bright yellow sun in the upper left corner, fluffy light blue rain cloud with gentle blue raindrops in the upper right, calm blue lake in the lower left, green grassy hill and brown soil cross-section on the lower right with a pale blue groundwater band at the very bottom"
+    ],
+    [
+      "hsu-wald",
+      "Waldstockwerke",
+      "one compact upright primary school biology cross-section diagram of forest layers with NO text: wide lush green leafy tree crown at the very top, brown trunk going down the center, smaller green leafy bush on the middle right, green ferns and small wildflowers on the lower left, soft green moss cushions on the forest floor, and brown spreading tree roots inside a thin brown soil cross-section at the bottom"
+    ],
+    [
+      "hsu-stromkreis",
+      "Stromkreis",
+      "one single clean primary school science diagram of a simple rectangular closed electric circuit viewed flat from above with NO text and NO symbols: one small blue-and-yellow battery vertically on the left side, one clear round light bulb in a small socket at the top right, one simple open-close metal lever switch at the bottom right, neatly connected in a clean rectangle by thin dark red wires"
+    ]
+  ]
+}
