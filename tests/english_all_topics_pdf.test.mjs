@@ -78,6 +78,8 @@ try {
     { name: 'english-k3-at-home-sentences', grade: '3. Klasse', topicSub: 'At Home', chipSub: 'Sätze vervollständigen' },
     { name: 'english-k4-clothes-kreuzwort', grade: '4. Klasse', topicSub: 'Clothes & Weather', chipSub: 'Kreuzwort' },
     { name: 'english-k4-festivals-reading', grade: '4. Klasse', topicSub: 'Festivals', chipSub: 'Leseverständnis' },
+    { name: 'english-k3-school-dialogue', grade: '3. Klasse', topicSub: 'School', chipSub: 'Mini-Dialoge' },
+    { name: 'english-k4-in-town-listening', grade: '4. Klasse', topicSub: 'In Town', chipSub: 'rverst' },
   ]
 
   for (const tc of cases) {

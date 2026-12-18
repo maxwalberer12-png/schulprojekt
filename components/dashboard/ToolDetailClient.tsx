@@ -1045,7 +1045,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       setTaskCounts((prev) => ({
         ...prev,
         [type]: prev[type] ?? (isLocalEnglishPuzzle
-          ? (type === LOCAL_TYPE_LABELS.english_matching ? 3 : type === LOCAL_TYPE_LABELS.english_sentences || type === LOCAL_TYPE_LABELS.english_reading ? 4 : 1)
+          ? (type === LOCAL_TYPE_LABELS.english_matching ? 3 : type === LOCAL_TYPE_LABELS.english_sentences || type === LOCAL_TYPE_LABELS.english_reading || type === LOCAL_TYPE_LABELS.english_dialogue || type === LOCAL_TYPE_LABELS.english_listening ? 4 : 1)
           : 3),
       }))
     }

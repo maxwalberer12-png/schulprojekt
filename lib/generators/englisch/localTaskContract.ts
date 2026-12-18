@@ -1,5 +1,5 @@
 import type {GeneratedTask} from '../../../types/tools'
-import type {MatchingItem,MatchingSolution,MatchingTask,EnglishSentenceItem,EnglishSentenceSolution,EnglishSentenceTask,EnglishReadingItem,EnglishReadingSolution,EnglishReadingTask} from '../../curriculum/englisch/englisch'
+import type {MatchingItem,MatchingSolution,MatchingTask,EnglishSentenceItem,EnglishSentenceSolution,EnglishSentenceTask,EnglishReadingItem,EnglishReadingSolution,EnglishReadingTask,EnglishDialogueItem,EnglishDialogueSolution,EnglishDialogueTask,EnglishListeningItem,EnglishListeningSolution,EnglishListeningTask} from '../../curriculum/englisch/englisch'
 import type {PuzzleTask,SuchselTask,KreuzwortTask} from '../raetsel/puzzleTasks'
 import type {Cell,Direction} from '../raetsel/puzzleContract'
 import {DIRECTIONS} from '../raetsel/puzzleContract'
@@ -8,8 +8,10 @@ import type {CrosswordEntry,CrosswordAnswer} from '../raetsel/kreuzwort'
 export type MatchingViewTask=Pick<MatchingTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
 export type SentenceViewTask=Pick<EnglishSentenceTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'> & {deutschNiveau?:GeneratedTask['deutschNiveau']}
 export type ReadingViewTask=Pick<EnglishReadingTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
-export type LocalRenderableTask=MatchingViewTask|SentenceViewTask|ReadingViewTask|PuzzleTask
-export function isLocalLanguageType(type:unknown):type is LocalRenderableTask['type']{return type==='english_matching'||type==='english_sentences'||type==='english_reading'||type==='raetsel_suchsel'||type==='raetsel_kreuzwort'}
+export type DialogueViewTask=Pick<EnglishDialogueTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
+export type ListeningViewTask=Pick<EnglishListeningTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
+export type LocalRenderableTask=MatchingViewTask|SentenceViewTask|ReadingViewTask|DialogueViewTask|ListeningViewTask|PuzzleTask
+export function isLocalLanguageType(type:unknown):type is LocalRenderableTask['type']{return type==='english_matching'||type==='english_sentences'||type==='english_reading'||type==='english_dialogue'||type==='english_listening'||type==='raetsel_suchsel'||type==='raetsel_kreuzwort'}
 const record=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null
 const text=(v:unknown):v is string=>typeof v==='string'&&v.length>0
 const integer=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=0
@@ -31,6 +33,10 @@ const sentenceItem=(v:unknown):v is EnglishSentenceItem=>record(v)&&text(v.id)&&
 const sentenceSolution=(v:unknown):v is EnglishSentenceSolution=>record(v)&&text(v.id)&&text(v.answer)
 const readingItem=(v:unknown):v is EnglishReadingItem=>record(v)&&text(v.id)&&text(v.statement)
 const readingSolution=(v:unknown):v is EnglishReadingSolution=>record(v)&&text(v.id)&&typeof v.isTrue==='boolean'
+const dialogueItem=(v:unknown):v is EnglishDialogueItem=>record(v)&&text(v.id)&&text(v.situation)&&array(v.lines,(a):a is EnglishDialogueItem['lines'][number]=>record(a)&&text(a.speaker)&&text(a.text))
+const dialogueSolution=(v:unknown):v is EnglishDialogueSolution=>record(v)&&text(v.id)&&text(v.answer)
+const listeningItem=(v:unknown):v is EnglishListeningItem=>record(v)&&text(v.id)&&text(v.question)&&array(v.options,text)&&v.options.length===3
+const listeningSolution=(v:unknown):v is EnglishListeningSolution=>record(v)&&text(v.id)&&integer(v.correctIndex)&&v.correctIndex<3&&text(v.script)
 /** One validated boundary from legacy unknown[] tasks to explicit render contracts. */
 export function toLocalRenderableTask(task:GeneratedTask):LocalRenderableTask|null{
  if(!isLocalLanguageType(task.type))return null
@@ -38,6 +44,8 @@ export function toLocalRenderableTask(task:GeneratedTask):LocalRenderableTask|nu
  if(task.type==='english_matching'&&items.every(matchingItem)&&solutions.every(matchingSolution))return {...base,type:'english_matching',items,solutionItems:solutions}
  if(task.type==='english_sentences'&&items.every(sentenceItem)&&solutions.every(sentenceSolution))return {...base,type:'english_sentences',items,solutionItems:solutions,deutschNiveau:task.deutschNiveau}
  if(task.type==='english_reading'&&items.every(readingItem)&&solutions.every(readingSolution))return {...base,type:'english_reading',items,solutionItems:solutions}
+ if(task.type==='english_dialogue'&&items.every(dialogueItem)&&solutions.every(dialogueSolution))return {...base,type:'english_dialogue',items,solutionItems:solutions}
+ if(task.type==='english_listening'&&items.every(listeningItem)&&solutions.every(listeningSolution))return {...base,type:'english_listening',items,solutionItems:solutions}
  if(task.type==='raetsel_suchsel'&&items.every(suchselItem)&&solutions.every(suchselSolution))return {...base,type:'raetsel_suchsel',items,solutionItems:solutions}
  if(task.type==='raetsel_kreuzwort'&&items.every(crosswordItem)&&solutions.every(crosswordSolution))return {...base,type:'raetsel_kreuzwort',items,solutionItems:solutions}
  throw new Error('Invalid local language/puzzle task payload')

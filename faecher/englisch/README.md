@@ -74,3 +74,12 @@ Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemei
 ### Pro-Karte-Differenzierung & einheitliche MOSS-Karten (18.12.2026)
 - Englisch nutzt jetzt dieselben visuellen Aufgabenkarten mit MOSS-Illustrationen, Mengen-Stepper und Pro-Karte-Niveau-Wähler (`Alle / AB I / AB II / AB III`) wie Deutsch und Mathe (`SubjectTaskTypeCards.tsx`).
 - In `EnglishSentencesSection.tsx` blendet `AB III (Profi)` automatisch die deutschen Übersetzungshilfen `(Küche)` aus und zeigt einen S/W-tauglichen Differenzierungs-Badge im Arbeitsblatt-Kopf.
+
+
+## Phase 4 – Mini-Dialoge & Teacher-Listening (18.12.2026)
+
+- Zwei neue en-GB-Formate für Klasse 3/4 in allen 12 Themen (je 4 feste Vorlagen, Wiederholung ab Anzahl 5): `english_dialogue` (Sprechblasen-Lückendialog mit Word Bank) und `english_listening` (Hörverstehen A/B/C; Lehrkraft liest vor).
+- Generator: `lib/generators/englisch/dialogueListening.ts`; Komponenten `EnglishDialogueSection` / `EnglishListeningSection` in `components/englisch/EnglishSentencesReadingSection.tsx`.
+- Schülerblatt enthält **kein** Hörskript; das *Teacher Read-Aloud Script* steht nur auf der Lösungsseite.
+- Geprüft: `tsc`, `englisch_raetsel_preview/ui/print/curriculum/matching_render` und Chrome-PDF (`english_all_topics_pdf.test.mjs` inkl. Dialog- und Listening-Fall).
+- Offen: keine echten Audiodateien; die Hörtexte sind Vorlesetexte für die Lehrkraft.

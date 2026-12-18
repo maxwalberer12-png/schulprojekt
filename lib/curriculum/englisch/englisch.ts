@@ -43,3 +43,11 @@ export interface EnglishSentenceTask {id:string;type:'english_sentences';title:s
 export interface EnglishReadingItem {id:string;passageTitle?:string;passage?:string;statement:string}
 export interface EnglishReadingSolution {id:string;isTrue:boolean}
 export interface EnglishReadingTask {id:string;type:'english_reading';title:string;instruction:string;items:EnglishReadingItem[];solutionItems:EnglishReadingSolution[];criteria:string[];source:string;language:'en-GB'}
+
+export interface EnglishDialogueLine {speaker:string;text:string}
+export interface EnglishDialogueItem {id:string;situation:string;lines:EnglishDialogueLine[];wordBank?:string[]}
+export interface EnglishDialogueSolution {id:string;answer:string}
+export interface EnglishDialogueTask {id:string;type:'english_dialogue';title:string;instruction:string;items:EnglishDialogueItem[];solutionItems:EnglishDialogueSolution[];criteria:string[];source:string;language:'en-GB'}
+export interface EnglishListeningItem {id:string;question:string;options:string[]}
+export interface EnglishListeningSolution {id:string;correctIndex:number;script:string}
+export interface EnglishListeningTask {id:string;type:'english_listening';title:string;instruction:string;items:EnglishListeningItem[];solutionItems:EnglishListeningSolution[];criteria:string[];source:string;language:'en-GB'}
