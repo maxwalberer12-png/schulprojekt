@@ -137,3 +137,11 @@ Stand: TASK-022 bis TASK-032 sowie Phase 2 (alle 43 strukturierten Deutsch-Typen
 
 ### Aufgaben pro Zeile je Aufgabentyp (10.11.2026)
 Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemeinsame Quellen, zusammenhängende Texte und maßhaltige Messaufträge bleiben mit erklärtem Hinweis geschützt. Einstellungen laufen durch Themenmix, Seitenentwürfe, Fortsetzungen, Parser, Vorschau und Druck. Geprüfter Stand und nächster Einstieg: [Abschluss und Grenzen](../../scratch/row-density/completion.md), Tests `tests/worksheet_row_density.test.cjs` und `.mjs`. Keine fachliche Gesamtfreigabe; neue Formate gegen die Dichte- und DOM-Prüfung prüfen.
+
+## Phase C – Deutsch Vollausbau: Wörterbucharbeit, Rechtschreib-Strategien & Aufsatz-Werkstatt (AB I–III) (18.12.2026)
+- Alle 43 bestehenden Deutsch-Typen (K1–K4) an gemessene A4-Pagination und MOSS-Objektstil angebunden; Querüberläufe in K3 (`Zeitformen`) und K4 (`Wörtliche Rede`) behoben.
+- Fünf fehlende LehrplanPLUS-Bayern-Module über Klasse 2 bis 4 ergänzt (`lib/generators/deutsch/deutschAusbauGenerator.ts` + `components/deutsch/DeutschAusbauSection.tsx`) mit expliziten Differenzierungs-Badges (**AB I / AB II / AB III**):
+  - K2: `woerterbuch_abc_k2` (ABC & Wörterbuch-Training)
+  - K3: `rechtschreib_strategien_3` (Verlängern d/t, b/p, g/k & Ableiten ä/äu), `aufsatz_vorgang_3` (Aufsatz-Werkstatt: Vorgangsbeschreibung & Anleitung)
+  - K4: `aufsatz_brief_4` (Aufsatz-Werkstatt: Brief, Einladung & Bildergeschichte planen), `woerterbuch_profi_4` (Wörterbucharbeit & Grundformen)
+- Geprüft: `tsc --noEmit`, `tests/deutsch_ui_routing.test.cjs`, `tests/deutsch_ausbau.test.cjs` (alle 5 Module × AB I–III + A4-Pagination + MOSS-Objektstil) sowie Chrome-PDF-Test `tests/deutsch_all_grades_pdf.test.mjs` inkl. `deutsch-k3-aufsatz-vorgang` & `deutsch-k4-woerterbuch-profi` (PNG-Sichtprüfung ohne Beschnitt, 0 Konsolenfehler). Weiterhin keine vollständige amtliche Lehrplanabdeckung und kein physischer Papierdrucker-Test. Nächster Einstieg: Abschluss-Build & Vorschau-Übersicht.

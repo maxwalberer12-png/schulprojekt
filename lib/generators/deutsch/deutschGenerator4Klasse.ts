@@ -16,6 +16,7 @@
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import { findDeutschThema } from '@/lib/curriculum/deutsch/deutsch'
+import { generateDeutschAusbauTask } from './deutschAusbauGenerator'
 import {
   SATZGLIEDER_4_LISTE,
   WOERTLICHE_REDE_4_LISTE,
@@ -679,6 +680,12 @@ export function normalizeDeutsch4TaskType(rawType: string): string {
   ) {
     return 'lesetext_4klasse'
   }
+  if (norm.includes('aufsatz_brief') || norm.includes('brief') || norm.includes('bildergeschichte')) {
+    return 'aufsatz_brief_4'
+  }
+  if (norm.includes('woerterbuch_profi') || norm.includes('wörterbuch') || norm.includes('woerterbuch') || norm.includes('grundform')) {
+    return 'woerterbuch_profi_4'
+  }
 
   return rawType
 }
@@ -705,6 +712,10 @@ export function generateSingleDeutsch4Task(type: string, count: number, thema?: 
       return generatePronomenPraepositionen4Task(count, thema)
     case 'lesetext_4klasse':
       return generateLesetext4KlasseTask(count, thema)
+    case 'aufsatz_brief_4':
+      return generateDeutschAusbauTask('aufsatz_brief_4', count)
+    case 'woerterbuch_profi_4':
+      return generateDeutschAusbauTask('woerterbuch_profi_4', count)
     default:
       return generateSatzglieder4Task(count, thema)
   }

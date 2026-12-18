@@ -19,6 +19,7 @@
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import { findDeutschThema } from '@/lib/curriculum/deutsch/deutsch'
+import { generateDeutschAusbauTask } from './deutschAusbauGenerator'
 import {
   DEUTSCH_WORTLISTE_KLASSE_2,
   WORTBAUSTEINE_KLASSE_2,
@@ -524,6 +525,7 @@ export function normalizeDeutsch2TaskType(rawType: string): string {
   if (lower.includes('komposita') || lower.includes('zusammengesetzt')) return 'komposita_k2'
   if (lower.includes('silbentrenn') || lower.includes('trennung')) return 'silbentrennung_k2'
   if (lower.includes('zeitform') || lower.includes('praesens') || lower.includes('praeteritum')) return 'zeitformen_k2'
+  if (lower.includes('woerterbuch') || lower.includes('wörterbuch') || lower.includes('abc')) return 'woerterbuch_abc_k2'
 
   return 'silben_k2'
 }
@@ -556,6 +558,8 @@ export function generateSingleDeutsch2Task(type: string, count: number, thema?: 
       return generateSilbentrennung2Task(count, thema)
     case 'zeitformen_k2':
       return generateZeitformen2Task(count, thema)
+    case 'woerterbuch_abc_k2':
+      return generateDeutschAusbauTask('woerterbuch_abc_k2', count)
     default:
       return generateSilben2Task(count, thema)
   }

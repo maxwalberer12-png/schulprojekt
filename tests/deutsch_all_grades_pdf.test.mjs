@@ -83,8 +83,8 @@ try {
   const cases = [
     { name: 'deutsch-k1-reime', grade: '1. Klasse', topicSub: 'Reimwörter' },
     { name: 'deutsch-k2-wortarten', grade: '2. Klasse', topicSub: 'Wortarten' },
-    { name: 'deutsch-k3-zeitformen', grade: '3. Klasse', topicSub: 'Zeitformen' },
-    { name: 'deutsch-k4-woertliche-rede', grade: '4. Klasse', topicSub: 'Wörtliche Rede' },
+    { name: 'deutsch-k3-aufsatz-vorgang', grade: '3. Klasse', topicSub: 'Vorgangsbeschreibung' },
+    { name: 'deutsch-k4-woerterbuch-profi', grade: '4. Klasse', topicSub: 'Wörterbucharbeit' },
   ]
 
   for (const tc of cases) {

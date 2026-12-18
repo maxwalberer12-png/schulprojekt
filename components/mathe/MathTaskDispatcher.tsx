@@ -83,6 +83,7 @@ import { FuturZeitstufen4Section } from '@/components/deutsch/klasse4/FuturZeits
 import { AdjektiveSteigern4Section } from '@/components/deutsch/klasse4/AdjektiveSteigern4Section'
 import { PronomenPraepositionen4Section } from '@/components/deutsch/klasse4/PronomenPraepositionen4Section'
 import { Lesetext4KlasseSection } from '@/components/deutsch/klasse4/Lesetext4KlasseSection'
+import { DeutschAusbauSection } from '@/components/deutsch/DeutschAusbauSection'
 import { rowDensityChoices, rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { supportsTaskGraphicSize } from '@/lib/taskGraphicSize'
 import { SizedArithmeticGraphics } from './SizedArithmeticGraphics'
@@ -4343,6 +4344,11 @@ const deutschSections: Record<string, ComponentType<{
   das_oder_dass: DasOderDassSection, s_laute_4: SLaute4Section, futur_zeitstufen_4: FuturZeitstufen4Section,
   adjektive_steigern_4: AdjektiveSteigern4Section, pronomen_praepositionen_4: PronomenPraepositionen4Section,
   lesetext_4klasse: Lesetext4KlasseSection,
+  woerterbuch_abc_k2: DeutschAusbauSection,
+  rechtschreib_strategien_3: DeutschAusbauSection,
+  aufsatz_vorgang_3: DeutschAusbauSection,
+  aufsatz_brief_4: DeutschAusbauSection,
+  woerterbuch_profi_4: DeutschAusbauSection,
 }
 
 export function renderMathTask(task: GeneratedTask, colorMode: 'color' | 'bw', isSolution = false, deutschOptions: DeutschRenderOptions = {}) {

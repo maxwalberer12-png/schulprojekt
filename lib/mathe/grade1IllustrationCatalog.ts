@@ -192,6 +192,11 @@ export const GRADE1_ILLUSTRATED_TASK_TYPES = [
   'adjektive_steigern_4',
   'pronomen_praepositionen_4',
   'lesetext_4klasse',
+  'woerterbuch_abc_k2',
+  'rechtschreib_strategien_3',
+  'aufsatz_vorgang_3',
+  'aufsatz_brief_4',
+  'woerterbuch_profi_4',
   // Sachunterricht / HSU Klassen 1–4
   'hsu_zuordnung',
   'hsu_beschriftung',
@@ -1217,6 +1222,11 @@ export const GRADE1_TASK_ILLUSTRATIONS: Record<Grade1IllustratedTaskType, Grade1
   adjektive_steigern_4: { id: '32-gluehbirne', src: MOSS('32-gluehbirne'), alt: 'Idee', badgeLabel: 'Adjektive steigern', accent: '#15803d', softBg: '#f0fdf4' },
   pronomen_praepositionen_4: { id: '55-klemmbrett', src: MOSS('55-klemmbrett'), alt: 'Klemmbrett', badgeLabel: 'Pronomen & Präpositionen', accent: '#0369a1', softBg: '#f0f9ff' },
   lesetext_4klasse: { id: '25-buch', src: MOSS('25-buch'), alt: 'Lesebuch', badgeLabel: 'Leseverständnis (K4)', accent: '#0f766e', softBg: '#f0fdfa' },
+  woerterbuch_abc_k2: { id: '25-buch', src: MOSS('25-buch'), alt: 'Wörterbuch', badgeLabel: 'ABC & Wörterbuch', accent: '#0369a1', softBg: '#f0f9ff' },
+  rechtschreib_strategien_3: { id: '31-lupe', src: MOSS('31-lupe'), alt: 'Rechtschreib-Lupe', badgeLabel: 'Verlängern & Ableiten', accent: '#7c3aed', softBg: '#faf5ff' },
+  aufsatz_vorgang_3: { id: '07-bleistift', src: MOSS('07-bleistift'), alt: 'Schreibstift', badgeLabel: 'Aufsatz-Werkstatt (K3)', accent: '#b45309', softBg: '#fffbeb' },
+  aufsatz_brief_4: { id: '07-bleistift', src: MOSS('07-bleistift'), alt: 'Briefstift', badgeLabel: 'Aufsatz-Werkstatt (K4)', accent: '#15803d', softBg: '#f0fdf4' },
+  woerterbuch_profi_4: { id: '25-buch', src: MOSS('25-buch'), alt: 'Wörterbuch-Profi', badgeLabel: 'Wörterbuch-Profi', accent: '#0f766e', softBg: '#f0fdfa' },
   // Sachunterricht / HSU
   hsu_zuordnung: { id: '38-baum', src: MOSS('38-baum'), alt: 'Natur-Baum', badgeLabel: 'HSU Zuordnen', accent: '#15803d', softBg: '#f0fdf4' },
   hsu_beschriftung: { id: '31-lupe', src: MOSS('31-lupe'), alt: 'Entdecker-Lupe', badgeLabel: 'Schaubild beschriften', accent: '#0369a1', softBg: '#f0f9ff' },
