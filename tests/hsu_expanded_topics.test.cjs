@@ -76,9 +76,24 @@ for (const t of lueckenTopics) {
   }
 }
 
-// 5. All 5 HSU task types registered for MOSS Objektstil
+// 5. All 4 new SVG Fach-Schaubilder (wasserkreislauf, fahrrad, wald, stromkreis) generate valid targets & solutions
+for (const { id, diagram, minTargets } of [
+  { id: 'wasser34', diagram: 'wasserkreislauf', minTargets: 6 },
+  { id: 'verkehr34', diagram: 'fahrrad', minTargets: 6 },
+  { id: 'wald_wiese34', diagram: 'wald', minTargets: 5 },
+  { id: 'strom_magnet34', diagram: 'stromkreis', minTargets: 4 },
+]) {
+  const label = HSU_LABELS.hsu_beschriftung
+  const sheet = generateHsuArbeitsblatt({ grade: 4, thema: id, selectedTaskTypes: [label], taskCounts: { [label]: 1 }, seed: 5 })
+  assert.equal(sheet.tasks[0].type, 'hsu_beschriftung')
+  assert.equal(sheet.tasks[0].items[0].diagram, diagram)
+  assert.equal(sheet.tasks[0].items[0].targets.length, minTargets)
+  assert.equal(sheet.tasks[0].solutionItems[0].answers.length, minTargets)
+}
+
+// 6. All 5 HSU task types registered for MOSS Objektstil
 for (const type of ['hsu_zuordnung', 'hsu_beschriftung', 'hsu_quiz', 'hsu_zeitstrahl', 'hsu_lueckentext']) {
   assert.equal(isGrade1IllustratedTaskType(type), true, `${type} must support Objektstil`)
 }
 
-console.log('PASS HSU Vollausbau (21 LehrplanPLUS topics across all 6 areas, 14 Sachtext-Lueckentexte, MOSS Objektstil)')
+console.log('PASS HSU Vollausbau (21 LehrplanPLUS topics, 6 areas, 6 SVG Fach-Schaubilder, 14 Lueckentexte, MOSS Objektstil)')

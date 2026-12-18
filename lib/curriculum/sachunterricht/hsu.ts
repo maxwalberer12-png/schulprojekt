@@ -32,19 +32,19 @@ export const HSU_TOPICS: HsuTopic[] = [
  { id:'jahreszeiten12',label:'Natur & Zeit: Jahreszeiten und Wetter',area:3,grades:[1,2],types:['hsu_zuordnung'],competence:'HSU1/2 3.2: Erscheinungen der Jahreszeiten und des Wetters beobachten und zuordnen',source:HSU_SOURCES['1/2'] },
  { id:'pflanze',label:'Natur: Teile einer Blütenpflanze',area:3,grades:[1,2,3,4],types:['hsu_beschriftung'],competence:'HSU1/2 und HSU3/4 3.1: Pflanzen untersuchen; einfache Pflanzenorgane',source:HSU_SOURCES['1/2'] },
  { id:'wissen34',label:'Natur: Pflanzen und Tiere – Sachwissen',area:3,grades:[3,4],types:['hsu_quiz'],competence:'HSU3/4 3.1: Merkmale und Lebensbedingungen von Tieren und Pflanzen',source:HSU_SOURCES['3/4'] },
- { id:'wald_wiese34',label:'Natur: Lebensraum Wald, Wiese & Hecke',area:3,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 3.1: Stockwerke des Waldes, Tiere und Pflanzen heimischer Lebensräume beschreiben',source:HSU_SOURCES['3/4'] },
- { id:'wasser34',label:'Natur: Wasserkreislauf & Aggregatzustände',area:3,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 3.2: Kreislauf des Wassers und Zustandsformen erklären',source:HSU_SOURCES['3/4'] },
+ { id:'wald_wiese34',label:'Natur: Lebensraum Wald, Wiese & Hecke',area:3,grades:[3,4],types:['hsu_quiz','hsu_lueckentext','hsu_beschriftung'],competence:'HSU3/4 3.1: Stockwerke des Waldes, Tiere und Pflanzen heimischer Lebensräume beschreiben',source:HSU_SOURCES['3/4'] },
+ { id:'wasser34',label:'Natur: Wasserkreislauf & Aggregatzustände',area:3,grades:[3,4],types:['hsu_quiz','hsu_lueckentext','hsu_beschriftung'],competence:'HSU3/4 3.2: Kreislauf des Wassers und Zustandsformen erklären',source:HSU_SOURCES['3/4'] },
  { id:'umwelt34',label:'Umwelt: Mülltrennung & Umweltschutz',area:3,grades:[3,4],types:['hsu_zuordnung','hsu_lueckentext'],competence:'HSU3/4 3.3: Abfälle richtig trennen und Verantwortung für die Umwelt übernehmen',source:HSU_SOURCES['3/4'] },
  // Bereich 4: Zeit und Wandel
  { id:'kalender12',label:'Zeit: Wochentage, Monate & Kalender',area:4,grades:[1,2],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU1/2 4.1: Zeitabschnitte wie Tage, Wochen, Monate und Jahreszeiten ordnen',source:HSU_SOURCES['1/2'] },
  { id:'zeit34',label:'Zeit: eine erfundene Ortsgeschichte darstellen',area:4,grades:[3,4],types:['hsu_zeitstrahl'],competence:'HSU3/4 4.1: Ereignisse auf einer Zeitleiste; erfundene Ortsgeschichte als Modell, kein Ersatz für reale Regionalgeschichte',source:HSU_SOURCES['3/4'] },
  // Bereich 5: Raum und Mobilität
  { id:'schulweg12',label:'Mobilität: Sicherer Schulweg & Verkehrszeichen',area:5,grades:[1,2],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU1/2 5.2: Sicher als Fußgänger am Straßenverkehr teilnehmen und wichtige Zeichen erkennen',source:HSU_SOURCES['1/2'] },
- { id:'verkehr34',label:'Mobilität: Verkehrserziehung & Fahrrad',area:5,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 5.2: Verkehrsregeln, Schilder und sicheres Verhalten im Straßenverkehr anwenden',source:HSU_SOURCES['3/4'] },
+ { id:'verkehr34',label:'Mobilität: Verkehrserziehung & Fahrrad',area:5,grades:[3,4],types:['hsu_quiz','hsu_lueckentext','hsu_beschriftung'],competence:'HSU3/4 5.2: Verkehrsregeln, Schilder und sicheres Verhalten im Straßenverkehr anwenden',source:HSU_SOURCES['3/4'] },
  { id:'bayern34',label:'Raum: Bayern, Deutschland & Himmelsrichtungen',area:5,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 5.1: Sich im Raum mit Himmelsrichtungen und Karten zu Bayern und Deutschland orientieren',source:HSU_SOURCES['3/4'] },
  { id:'karte_kompass34',label:'Raum: Karte, Legende & Maßstab',area:5,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 5.1: Kartenzeichen, Legende und einfache Maßstäbe zur Orientierung nutzen',source:HSU_SOURCES['3/4'] },
  // Bereich 6: Technik und Kultur
- { id:'strom_magnet34',label:'Technik: Strom, Magnetismus & Schwimmen',area:6,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 6.1: Einfache Stromkreise, magnetische Stoffe und Auftrieb im Alltag erklären',source:HSU_SOURCES['3/4'] },
+ { id:'strom_magnet34',label:'Technik: Strom, Magnetismus & Schwimmen',area:6,grades:[3,4],types:['hsu_quiz','hsu_lueckentext','hsu_beschriftung'],competence:'HSU3/4 6.1: Einfache Stromkreise, magnetische Stoffe und Auftrieb im Alltag erklären',source:HSU_SOURCES['3/4'] },
  { id:'feuer34',label:'Technik & Sicherheit: Feuer & Feuerwehr',area:6,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 6.2: Bedingungen für das Brennen kennen und richtiges Verhalten im Brandfall anwenden',source:HSU_SOURCES['3/4'] },
 ]
 export function getHsuTopics(grade: number): HsuTopic[] { return HSU_TOPICS.filter(t => t.grades.includes(grade as HsuGrade)) }
@@ -59,7 +59,8 @@ export interface HsuSource { url: string; note: string }
 export interface ZuordnungItem { id: string; categories: { id: string; label: string }[]; entries: { id: string; text: string }[] }
 export interface ZuordnungSolution { id: string; answers: { entryId: string; categoryId: string }[] }
 export interface DiagramTarget { id: string; x: number; y: number; lineX: number; lineY: number; label: string }
-export interface BeschriftungItem { id: string; diagram: 'koerper' | 'pflanze'; alt: string; wordBank: string[]; targets: DiagramTarget[] }
+export type HsuDiagramId = 'koerper' | 'pflanze' | 'wasserkreislauf' | 'fahrrad' | 'wald' | 'stromkreis'
+export interface BeschriftungItem { id: string; diagram: HsuDiagramId; alt: string; wordBank: string[]; targets: DiagramTarget[] }
 export interface BeschriftungSolution { id: string; answers: { targetId: string; label: string }[] }
 export interface QuizItem { id: string; question: string; options: { id: string; text: string }[] }
 export interface QuizSolution { id: string; correctId: string; explanation: string }
