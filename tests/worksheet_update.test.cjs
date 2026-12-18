@@ -26,3 +26,18 @@ for (const grade of [1,2,3,4]) {
  assert.deepEqual(updateWorksheet(fresh,cache),fresh)
 }
 console.log('PASS: update preserves tasks and solutions, shrink/restore, removed/reordered blocks, restart; grades 1–4')
+
+{
+  const { generateEnglishDialogue } = require('../lib/generators/englisch/dialogueListening.ts');
+  const cache = new Map();
+  const update = count => updateWorksheet({ tasks: [{ ...generateEnglishDialogue({ grade: 4, count }), id: 1 }] }, cache).tasks[0];
+  const initial = update(4);
+  const expanded = update(6);
+  const reduced = update(2);
+  assert.deepEqual(expanded.items.slice(0, 4), initial.items);
+  assert.deepEqual(reduced.items, expanded.items.slice(0, 2));
+  for (const task of [expanded, reduced]) {
+    assert.deepEqual([...task.dialogueWordBank].sort(), task.solutionItems.map(item => item.answer).sort());
+  }
+  assert.deepEqual(update(6), expanded);
+}

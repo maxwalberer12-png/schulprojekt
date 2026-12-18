@@ -39,7 +39,7 @@ export function NoCarryInvestigationBlock({ task, isSolution = false, colorMode 
       <p>Stimmt das immer? Prüfe mit zwei eigenen Aufgabenpaaren. Nutze für die kleine Aufgabe Zahlen und Ergebnisse von 0 bis 9. Bleibe bei der großen ohne Zehnerübergang bis 20. Begründe deine Regel.</p>
       {!isSolution && <div className="grid grid-cols-2 gap-3">{[1, 2].map(n => <div key={n} className="space-y-2"><p>Beispiel {n}: klein</p><p className="text-xl whitespace-nowrap">{box} {item.operation} {box} = {box}</p><p>Erste Zahl um 10 größer:</p><p className="text-xl whitespace-nowrap">{box} {item.operation} {box} = {box}</p></div>)}</div>}
     </>}
-    {isSolution && item.level !== 'AB_I' && <p className={colorMode === 'bw' ? '' : 'text-emerald-800'}>{String(task.solutionItems?.[index] || '')}</p>}
+    {isSolution && item.level !== 'AB_I' && <p className={colorMode === 'bw' ? '' : 'text-emerald-800'}>{String(task.solutionItems?.[index] || '').replace(/^[a-z]\)\s*/, '')}</p>}
     {!isSolution && item.level !== 'AB_I' && <div aria-label="Platz zum Zeichnen oder Begründen" className={`${item.variant === 'claim' ? 'h-32' : 'h-24'} border-b border-dashed border-slate-400`} />}
   </div>)}</div>
 }

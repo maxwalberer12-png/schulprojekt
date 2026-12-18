@@ -3,7 +3,8 @@ import { supportsTaskGraphicSize, taskGraphicColumns } from './taskGraphicSize'
 import { isLocalLanguageType } from './generators/englisch/localTaskContract'
 import { hasWorkGrid, workGridRows, workGridPrefix } from './mathWorkGrid'
 import { SEPARATED_MATH_TASKS } from './separatedMathTasks'
-import { demandSpan, isRelationDemandType, mathTaskDemandLevel } from './mathTaskDemandPlan'
+import { balancedDemandSpans, isRelationDemandType, mathTaskDemandLevel } from './mathTaskDemandPlan'
+import type { EnglishDialogueItem } from './curriculum/englisch/englisch'
 import type { GeneratedTask } from '@/types/tools'
 
 export const MATH_PAGE1_BUDGET = 900
@@ -805,12 +806,17 @@ function createTaskSlice(
   const solutionItems = hasSolutions ? task.solutionItems!.slice(start, end) : undefined
   const baseTitle = (task.title || '').replace(/\s*\(Fortsetzung\)\s*$/i, '').trim()
 
+  const dialogueWordBank = task.type === 'english_dialogue' && start > 0
+    ? task.dialogueWordBank ?? (task.items as EnglishDialogueItem[]).find(item => item.wordBank?.length)?.wordBank
+    : undefined
+
   return {
     ...task,
     title: isContinuation ? `${baseTitle} (Fortsetzung)` : task.title,
     paginationGridCols: getMathTaskGridCols(task),
     instruction: isContinuation ? '' : task.instruction,
     items,
+    ...(dialogueWordBank ? { dialogueWordBank } : {}),
     ...(task.workGridRows ? { workGridRows: task.workGridRows.slice(start, end), workGridItemOffset: (task.workGridItemOffset || 0) + start } : {}),
     ...(task.graphicStyleKeys ? { graphicStyleKeys: task.graphicStyleKeys.slice(start, end) } : {}),
     ...(hasSolutions ? { solutionItems } : {}),
@@ -1352,13 +1358,14 @@ export function measureMathTaskHeightWithSnapshot(
       return prefix ? individualHeights[prefix] : undefined
     })
     if (heights.length === targetCount && heights.every(height => typeof height === 'number' && height > 0)) {
-      if (task.items.some(mathTaskDemandLevel)) {
+      if (task.items.some(mathTaskDemandLevel) || task.type === 'zahlenraetsel') {
         const rows: number[] = []
         let used = 0
         const carry = (task.items[0] as {carryPlan?:boolean})?.carryPlan
-        const capacity = task.type === 'zwanzigerfeld' ? 3 : 4
+        const capacity = 12
+        const spans = worksheetRowSpans(task)
         heights.forEach((height, index) => {
-          const span = Math.min(capacity, demandSpan(task.type || '', task.items[index]))
+          const span = spans[index]
           if (!used || used + span > capacity) {
             rows.push(height!)
             used = span
@@ -1438,6 +1445,12 @@ export function measureMathPageHeightWithSnapshot(
   return total
 }
 
+function worksheetRowSpans(task: GeneratedTask) {
+  if (task.type === 'zahlenraetsel' && !task.items.some(mathTaskDemandLevel)) return task.items.map(() => 6)
+  if (task.type === 'zwanzigerfeld') return task.items.map(x => mathTaskDemandLevel(x) === 'AB_I' ? 4 : 12)
+  return balancedDemandSpans(task.type || '', task.items, task.rowDensity)
+}
+
 function findFittingItemCountWithSnapshot(
   task: GeneratedTask,
   availableBudget: number,
@@ -1466,6 +1479,17 @@ function findFittingItemCountWithSnapshot(
     return allowSingleItemFallback ? 1 : 0
   }
 
+  // Keep complete visual rows together when a page ends between two neighbours.
+  if (task.items.some(mathTaskDemandLevel) || task.type === 'zahlenraetsel') {
+    const spans = worksheetRowSpans(task)
+    let used = 0, end = 0
+    for (let i = 0; i < maxFitting; i++) {
+      if (used + spans[i] > 12) used = 0
+      used += spans[i]
+      if (used + spans[i + 1] > 12) end = i + 1
+    }
+    return end || (allowSingleItemFallback ? 1 : 0)
+  }
   const measuredCols = snapshot?.tasks?.[String(task.id ?? '')]?.gridCols
   const cols =
     measuredCols && measuredCols > 0 ? measuredCols : getMathTaskGridCols(task, maxFitting)

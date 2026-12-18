@@ -78,8 +78,20 @@ Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemei
 
 ## Phase 4 – Mini-Dialoge & Teacher-Listening (18.12.2026)
 
-- Zwei neue en-GB-Formate für Klasse 3/4 in allen 12 Themen (je 4 feste Vorlagen, Wiederholung ab Anzahl 5): `english_dialogue` (Sprechblasen-Lückendialog mit Word Bank) und `english_listening` (Hörverstehen A/B/C; Lehrkraft liest vor).
+- Zwei en-GB-Formate für Klasse 3/4 in allen 12 Themen: `english_dialogue` (Sprechblasen-Lückendialog mit Word Bank) und `english_listening` (Hörverstehen A/B/C; Lehrkraft liest vor).
 - Generator: `lib/generators/englisch/dialogueListening.ts`; Komponenten `EnglishDialogueSection` / `EnglishListeningSection` in `components/englisch/EnglishSentencesReadingSection.tsx`.
 - Schülerblatt enthält **kein** Hörskript; das *Teacher Read-Aloud Script* steht nur auf der Lösungsseite.
 - Geprüft: `tsc`, `englisch_raetsel_preview/ui/print/curriculum/matching_render` und Chrome-PDF (`english_all_topics_pdf.test.mjs` inkl. Dialog- und Listening-Fall).
 - Offen: keine echten Audiodateien; die Hörtexte sind Vorlesetexte für die Lehrkraft.
+
+### Mini-Dialoge über Seitenumbrüche (18.12.2026)
+
+Die gemeinsame Wortliste bleibt auf jeder Fortsetzungsseite sichtbar, auch bei gespeicherten Arbeitsblättern, die sie nur in der ersten Aufgabe enthalten. Ein Regressionstest erzwingt den Umbruch und prüft Wortliste, leere Schülerfelder und Zuordnung der Lösungen. Typprüfung und sechs Englisch-A4-PDF-Szenarien im Browser bestanden, darunter Mini-Dialoge und Hörverstehen. Die Fortsetzung wurde im Regressionstest mit simulierten DOM-Maßen geprüft.
+
+### Sechs unterschiedliche Dialoge und Hörtexte je Thema (18.12.2026)
+
+Je zwei neue Mini-Dialoge und Hörtexte pro Thema ergeben 48 neue Vorlagen über alle zwölf Themen. Bei jeder wählbaren Menge von eins bis sechs bleiben die Aufgaben desselben Typs innerhalb eines Blatts verschieden. Der Generierungstest deckt 864 Kombinationen aus Thema, Klasse, Menge und Startwert ab und prüft unter anderem die Wortlisten, die Lösungszuordnung und getrennte Hörskripte.
+
+Die Wortliste wird bei Mengenänderungen aus den sichtbaren Dialogen aktualisiert und auf Fortsetzungsseiten als gemeinsame Angabe weitergegeben. Mengenwechsel- und Umbruchtests prüfen die unveränderte Aufgaben-/Lösungszuordnung. Typprüfung und sechs Chrome-PDF-Fälle bestanden. Der Browser prüfte alle sechs Aufgaben bei School und In Town sowie alle sechs Wörter auf beiden Dialogseiten. Die gerenderte Fortsetzungsseite wurde zusätzlich visuell geprüft.
+
+Nächster Einstieg ist bei Bedarf die Variation über mehrere Blätter zum selben Thema. Ein Blatt mit sechs Aufgaben verwendet alle sechs Vorlagen des jeweiligen Typs.

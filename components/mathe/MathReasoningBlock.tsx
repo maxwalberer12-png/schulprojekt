@@ -72,7 +72,8 @@ export function MathReasoningBlock({
                 <p>{item.prompt}</p>
               </>
             )}
-            <div className={planned && item.variant === 'pairs' ? 'grid grid-cols-2 gap-1' : 'min-w-0 space-y-1'}>
+            <div className={planned && item.variant === 'pairs' ? 'grid gap-1' : 'min-w-0 space-y-1'}
+              style={planned && item.variant === 'pairs' ? {gridTemplateColumns: 'repeat(auto-fit, minmax(154px, 1fr))'} : undefined}>
               {renderMaterial?.(item)}
               {item.lines.map((line, row) => (
                 <div key={row} className="flex gap-1 items-center flex-wrap">

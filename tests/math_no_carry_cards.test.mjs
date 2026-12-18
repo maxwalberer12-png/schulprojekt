@@ -41,7 +41,9 @@ try {
   await cdp.eval(`(()=>{const s=document.querySelector('#thema');s.value=[...s.options].find(o=>o.textContent.includes('${topic}')).value;s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
   await wait(tally ? "document.querySelector('[data-task-type-card^=\"Strichlisten ablesen\"]')" : time ? "document.querySelector('[data-task-type-card^=\"Analoge Uhren\"]')" : money ? "document.querySelector('[data-task-type-card^=\"Münzen\"]')" : space ? "document.querySelector('[data-task-type-card^=\"3x3-Gitter\"]')" : forms ? "document.querySelector('[data-task-type-card^=Grundformen]')" : puzzle ? "document.querySelector('[data-task-type-card^=Zahlenrätsel]')" : story ? "document.querySelector('[data-task-type-card*=Rechengeschichten]')" : carry ? "document.querySelector('[data-task-type-card^=Zehnerstopp]')" : doubling ? "document.querySelector('[data-task-type-card=Verdoppeln]')" : "document.querySelector('[data-task-type-card^=Analogieaufgaben]')")
   const types = tally ? ['strichliste_ablesen','strichliste_zeichnen','strichliste_zaehlen'] : time ? ['uhrzeit_ablesen','uhrzeit_zeichnen','wochentage'] : money ? ['geld_zaehlen','geld_rechnen','geld_vergleich'] : space ? ['raum_gitter_orientierung','raum_pfeile_zaehlen','raum_gitter_zeichnen'] : forms ? ['geometrie_formen_zaehlen','geometrie_muster','punktgitter_figuren','punktgitter_spiegeln'] : puzzle ? ['kopfrechnen','zahlenraetsel'] : story ? ['sachaufgaben'] : carry ? ['zehnerstopp','aufgabenfamilien','zahlenmauern','rechendreiecke'] : doubling ? ['verdoppeln_einzeln','halbieren_einzeln','kopfrechnen'] : ['kopfrechnen','analogieaufgaben','zahlenmauern','rechendreiecke','rechenhaeuser']
-  const count = types.length * 3
+  const paired = process.argv.includes('--paired')
+  const quantity = paired ? 2 : 1
+  const count = types.length * 3 * quantity
   for(let i=0;i<types.length;i++){
     const card = `document.querySelectorAll('[data-task-type-card]')[${i}]`
     await cdp.eval(`${card}.querySelector('.task-type-card-select').click()`)
@@ -49,8 +51,8 @@ try {
     await cdp.eval(`${card}.querySelector('summary').click()`)
     for(const level of ['AB_I','AB_II','AB_III']){
       const field = `${card}.querySelector('[data-demand-quantity="${level}"]')`
-      await cdp.eval(`(()=>{const el=${field};Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'1');el.dispatchEvent(new Event('input',{bubbles:true}))})()`)
-      await wait(`${field}.value==='1'`)
+      await cdp.eval(`(()=>{const el=${field};Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'${quantity}');el.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+      await wait(`${field}.value==='${quantity}'`)
     }
   }
   const area = "document.querySelector('#arbeitsblatt-print-area')"
@@ -59,7 +61,14 @@ try {
     await cdp.eval(`document.querySelectorAll('[aria-label="Ansichtsmodus: Schülerblatt oder Lösungsblatt"] button')[${index}].click()`)
     await wait(`${area}.dataset.mathActiveView==='${view}' && ${area}.dataset.mathPrintReady==='true'`)
     const result = await cdp.eval(`[...${area}.querySelectorAll('[data-math-view=${view}]')].map(page=>[...page.querySelectorAll('[data-demand-level]')].map(el=>[el.closest('[data-task-type]').dataset.taskType,el.dataset.demandLevel,el.scrollWidth>el.clientWidth+1]))`)
-    assert.deepEqual(result.flat(),types.flatMap(type=>['AB_I','AB_II','AB_III'].map(level=>[type,level,false])))
+    assert.deepEqual(result.flat(),types.flatMap(type=>['AB_I','AB_II','AB_III'].flatMap(level=>Array(quantity).fill([type,level,false]))))
+    if(paired && puzzle){
+      const positions=await cdp.eval(`[...${area}.querySelectorAll('[data-math-view=${view}] [data-demand-level]')].map(e=>[e.offsetLeft,e.offsetTop,e.offsetWidth,e.closest('[data-math-page-index]').dataset.mathPageIndex])`)
+      for(let j=0;j<count;j+=2){
+        const [left,right]=positions.slice(j,j+2)
+        assert(left[3]===right[3] && left[1]===right[1] && left[0]+left[2]<=right[0], JSON.stringify({view,j,left,right}))
+      }
+    }
     console.log('PASS',view,result.length,'A4 preview pages,',count,'items')
     if (process.argv.includes('--pdf')) {
       // Local print-layout fixture, matching worksheet_separated_tasks.test.mjs.
@@ -69,10 +78,11 @@ try {
       const check = inspectPdfGeometry(pdf,result.length)
       assert.equal(check.valid,true,check.errors.join(', '))
       fs.mkdirSync(out,{recursive:true})
-      fs.writeFileSync(out+'/'+view+'.pdf',pdf)
+      fs.writeFileSync(out+'/'+view+(paired?'-paired':'')+'.pdf',pdf)
       console.log('PASS',view,'PDF geometry')
     }
   }
+  if(!paired) {
   const entries = `[...${area}.querySelectorAll('[data-math-view=solution] [data-demand-level]')]`
   const snapshot = () => cdp.eval(`${entries}.map(el=>[el.dataset.demandLevel,el.textContent])`)
   const before = await snapshot()
@@ -80,6 +90,8 @@ try {
   await wait(`${area}.dataset.mathPrintReady==='true' && ${entries}[1]?.dataset.demandLevel==='AB_III'`)
   const after = await snapshot()
   assert.equal(after.length,count)
+  // The old AB III entry moves from a) to b) when AB II joins its group.
+  before[2][1]=before[2][1].replace(/^(123456789101112)?a\)/,'$1b)')
   assert.deepEqual(after.filter((_,i)=>i!==1),before.filter((_,i)=>i!==1))
   console.log('PASS individual change,',count-1,'unchanged neighbouring solutions')
   if(story){
@@ -90,6 +102,7 @@ try {
       assert.deepEqual(pages,[['AB_I','AB_I','AB_I','AB_I','AB_II']])
     }
     console.log('PASS one-page short practice in both views')
+  }
   }
 } catch(error) {
   if(cdp) console.log(await cdp.eval(`({area:document.querySelector('#arbeitsblatt-print-area')?.dataset,items:document.querySelectorAll('[data-math-view=student] [data-demand-level]').length,buttons:[...document.querySelectorAll('button')].map(b=>b.textContent).filter(t=>/erstellen|generieren/i.test(t))})`))

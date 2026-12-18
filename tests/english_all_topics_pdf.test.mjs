@@ -78,8 +78,8 @@ try {
     { name: 'english-k3-at-home-sentences', grade: '3. Klasse', topicSub: 'At Home', chipSub: 'Sätze vervollständigen' },
     { name: 'english-k4-clothes-kreuzwort', grade: '4. Klasse', topicSub: 'Clothes & Weather', chipSub: 'Kreuzwort' },
     { name: 'english-k4-festivals-reading', grade: '4. Klasse', topicSub: 'Festivals', chipSub: 'Leseverständnis' },
-    { name: 'english-k3-school-dialogue', grade: '3. Klasse', topicSub: 'School', chipSub: 'Mini-Dialoge' },
-    { name: 'english-k4-in-town-listening', grade: '4. Klasse', topicSub: 'In Town', chipSub: 'rverst' },
+    { name: 'english-k3-school-dialogue', grade: '3. Klasse', topicSub: 'School', chipSub: 'Mini-Dialoge', count: 6 },
+    { name: 'english-k4-in-town-listening', grade: '4. Klasse', topicSub: 'In Town', chipSub: 'rverst', count: 6 },
   ]
 
   for (const tc of cases) {
@@ -104,6 +104,15 @@ try {
       }
     })()`)
     await sleep(300)
+
+    if (tc.count) {
+      const stepper = `Array.from(document.querySelectorAll('button[aria-label^="Mehr "]')).find(button => button.getAttribute('aria-label').includes(${JSON.stringify(tc.chipSub)}))`;
+      for (let count = 4; count < tc.count; count++) {
+        await wait(`${stepper}`);
+        await cdp.eval(`(${stepper}).click()`);
+        await wait(`(${stepper}).parentElement.querySelector('input').value === '${count + 1}'`);
+      }
+    }
 
     await cdp.eval(`(() => {
       const btn = [...document.querySelectorAll('button')].find(b => /Arbeitsblatt generieren/i.test(b.textContent || ''));
@@ -142,12 +151,29 @@ try {
         }
       }
       const editableCount = document.querySelectorAll('#arbeitsblatt-print-area [data-math-view=student] [data-inline-edit-key]').length;
-      return { pages: pages.length, brokenImgs, totalImgs, editableCount };
+      return {
+        pages: pages.length, brokenImgs, totalImgs, editableCount,
+        exercises: pages.flatMap(page => Array.from(page.querySelectorAll('[data-local-exercise]'))).length,
+        teacherScripts: pages.reduce((sum, page) => sum + page.querySelectorAll('[data-teacher-script]').length, 0),
+        wordBanks: pages.flatMap(page => Array.from(page.querySelectorAll('[data-dialogue-word-bank]'), bank =>
+          Array.from(bank.querySelectorAll('span > span'), word => word.textContent))),
+      };
     })()`)
 
     assert.equal(checks.brokenImgs, 0, `${tc.name}: broken images`)
     assert.ok(checks.totalImgs >= 1, `${tc.name}: illustrated MOSS image rendered`)
     assert.ok(checks.pages >= 1, `${tc.name}: at least 1 page`)
+    if (tc.count) {
+      assert.equal(checks.exercises, tc.count, `${tc.name}: all exercises retained`);
+      assert.equal(checks.teacherScripts, 0, `${tc.name}: no teacher scripts on student pages`);
+    }
+    if (tc.chipSub === 'Mini-Dialoge') {
+      assert.equal(checks.wordBanks.length, checks.pages, `${tc.name}: word bank available on every page`);
+      for (const bank of checks.wordBanks) {
+        assert.equal(new Set(bank).size, tc.count, `${tc.name}: complete word bank`);
+        assert.ok(bank.includes('rubber') && bank.includes('chair'), `${tc.name}: new answers in the word bank`);
+      }
+    }
 
     await cdp.eval("document.documentElement.dataset.worksheetExportAllowed='true'")
     const pdf = Buffer.from(

@@ -20,3 +20,35 @@ assert.equal(new Set(e.ENGLISH_WORDS.map(w=>w.id)).size,96);assert.equal(new Set
 for(const grade of [3,4]){assert.equal(e.getEnglishTopics(grade).length,12);assert(e.getEnglishTopics(grade).every(t=>t.source.includes('/3/englisch/zweistuendig')))}
 assert.deepEqual(e.getEnglishTopics(1),[]);assert.equal(e.ENGLISH_VARIANT,'en-GB');assert.equal(e.ENGLISH_TASK_TYPE,'english_matching')
 console.log('PASS TASK-043: independent 96-pair bilingual oracle across 12 en-GB topics and paired-grade source')
+
+const { generateLocalLanguageArbeitsblatt } = require('../lib/generators/englisch/localLanguageGenerator.ts');
+const types = ['english_dialogue', 'english_listening'];
+for (const grade of [3, 4]) {
+  for (const thema of allowedTopics) {
+    for (let count = 1; count <= 6; count++) {
+      for (let seed = 0; seed < 6; seed++) {
+        const { tasks: [dialogue, listening] } = generateLocalLanguageArbeitsblatt({
+          subject: 'Englisch', grade, thema, seed, selectedTaskTypes: types,
+          taskCounts: { english_dialogue: count, english_listening: count },
+        });
+        assert.equal(new Set(dialogue.items.map(item => item.situation)).size, count);
+        assert.equal(new Set(listening.items.map(item => item.question)).size, count);
+        assert.equal(new Set(listening.solutionItems.map(item => item.script)).size, count);
+        assert.equal(new Set(dialogue.items[0].wordBank).size, count);
+        assert.deepEqual([...dialogue.items[0].wordBank].sort(), dialogue.solutionItems.map(item => item.answer).sort());
+        for (const [index, item] of dialogue.items.entries()) {
+          assert.equal(item.lines.map(line => line.text).join(' ').split('___').length, 2);
+          assert.equal(dialogue.solutionItems[index].id, item.id);
+        }
+        for (const [index, item] of listening.items.entries()) {
+          const solution = listening.solutionItems[index];
+          assert.equal(new Set(item.options).size, 3);
+          assert.equal(solution.id, item.id);
+          assert.ok(item.options[solution.correctIndex]);
+          assert.ok(!('script' in item));
+        }
+      }
+    }
+  }
+}
+console.log('PASS 864 topic, grade, count and seed combinations for dialogues and listening');

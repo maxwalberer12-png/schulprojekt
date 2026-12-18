@@ -576,6 +576,8 @@ export function useArbeitsblattPreview({
               ...(tRec.graphicSize === 'small' || tRec.graphicSize === 'normal' || tRec.graphicSize === 'large' ? { graphicSize: tRec.graphicSize as GeneratedTask['graphicSize'] } : {}),
               ...(Array.isArray(tRec.graphicStyleKeys) ? { graphicStyleKeys: tRec.graphicStyleKeys.map(String) } : {}),
               ...(typeof tRec.paginationGridCols === 'number' ? { paginationGridCols: tRec.paginationGridCols } : {}),
+              ...(type === 'english_dialogue' && Array.isArray(tRec.dialogueWordBank)
+                && tRec.dialogueWordBank.every(word => typeof word === 'string') ? { dialogueWordBank: tRec.dialogueWordBank } : {}),
               instruction,
               items,
               ...(solutionItems ? { solutionItems } : {}),

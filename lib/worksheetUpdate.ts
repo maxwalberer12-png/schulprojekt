@@ -1,4 +1,5 @@
 import type { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
+import type { EnglishDialogueItem, EnglishDialogueSolution } from './curriculum/englisch/englisch'
 import { mathTaskDemandLevel } from './mathTaskDemandPlan'
 
 export const worksheetTaskKey = (task: GeneratedTask) => JSON.stringify([task.type || '', task.title, ...(task.type === 'rechenhaeuser' && task.houseFloors ? [task.houseFloors] : []), ...(task.items.some(mathTaskDemandLevel) ? ['demand-plan'] : [])])
@@ -37,6 +38,16 @@ export function updateWorksheet(generated: GeneratedWorksheet, cache: Map<string
       ? items.map((_, index) => previous.graphicStyleKeys?.[index] ?? task.graphicStyleKeys?.[index] ?? '') : undefined
     const retained = { ...task, items, solutionItems, ...(graphicStyleKeys ? { graphicStyleKeys } : {}) }
     cache.set(key, retained)
-    return { ...retained, items: items.slice(0, count), solutionItems: solutionItems?.slice(0, count), ...(graphicStyleKeys ? { graphicStyleKeys: graphicStyleKeys.slice(0, count) } : {}) }
+    const visibleSolutions = solutionItems?.slice(0, count)
+    let dialogueWordBank = task.dialogueWordBank
+    if (task.type === 'english_dialogue' && visibleSolutions?.length === count) {
+      const answers = (visibleSolutions as EnglishDialogueSolution[]).map(solution => solution.answer)
+      const generatedAnswers = (task.solutionItems as EnglishDialogueSolution[] | undefined)?.map(solution => solution.answer)
+      const bank = task.dialogueWordBank ?? (task.items[0] as EnglishDialogueItem | undefined)?.wordBank
+      dialogueWordBank = bank && answers.every((answer, index) => answer === generatedAnswers?.[index])
+        ? bank
+        : [...answers.slice(1), ...answers.slice(0, 1)]
+    }
+    return { ...retained, items: items.slice(0, count), solutionItems: visibleSolutions, ...(dialogueWordBank ? { dialogueWordBank } : {}), ...(graphicStyleKeys ? { graphicStyleKeys: graphicStyleKeys.slice(0, count) } : {}) }
   }) }
 }

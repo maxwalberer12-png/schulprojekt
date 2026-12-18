@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
-import type { EnglishSentenceTask, EnglishReadingTask, EnglishDialogueTask, EnglishListeningTask } from '../../lib/curriculum/englisch/englisch'
+import type { EnglishSentenceTask, EnglishReadingTask, EnglishListeningTask } from '../../lib/curriculum/englisch/englisch'
+import type { DialogueViewTask } from '../../lib/generators/englisch/localTaskContract'
 
 export function EnglishSentencesSection({
   task,
@@ -135,17 +136,17 @@ export function EnglishDialogueSection({
   task,
   showSolutions,
 }: {
-  task: Pick<EnglishDialogueTask, 'id' | 'type' | 'title' | 'instruction' | 'items' | 'solutionItems'>
+  task: DialogueViewTask
   colorMode: 'color' | 'bw'
   showSolutions: boolean
 }) {
   const solMap = new Map((task.solutionItems || []).map(s => [s.id, s.answer]))
-  const wordBank = task.items.find(i => i.wordBank?.length)?.wordBank || []
+  const wordBank = task.dialogueWordBank ?? task.items.find(i => i.wordBank?.length)?.wordBank ?? []
 
   return (
     <div className="space-y-3 text-[15px] leading-relaxed text-gray-900" lang="en-GB">
       {wordBank.length > 0 && (
-        <div className="rounded-lg border border-gray-400 bg-gray-50 px-3.5 py-2 text-[14px]">
+        <div data-dialogue-word-bank className="rounded-lg border border-gray-400 bg-gray-50 px-3.5 py-2 text-[14px]">
           <span className="font-bold text-gray-800 mr-2">Word Bank:</span>
           <span className="inline-flex flex-wrap gap-2">
             {wordBank.map((w, idx) => (

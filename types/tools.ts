@@ -68,6 +68,8 @@ export interface GeneratedTask {
   /** Stable per-diagram identities, sliced with items across physical pages. */
   graphicStyleKeys?: string[]
   paginationGridCols?: number
+  /** Shared word bank for continued English dialogue sections. */
+  dialogueWordBank?: string[]
   /** Per-card Deutsch differentiation level (AB I / AB II / AB III). */
   deutschNiveau?: 'all' | 'AB I' | 'AB II' | 'AB III'
   id: number

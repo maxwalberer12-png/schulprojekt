@@ -1044,6 +1044,33 @@ function renderPreview(data, formValues, solution = false) {
   }
 }
 
+{
+  const { generateEnglishDialogue } = require('../lib/generators/englisch/dialogueListening.ts');
+  const { EnglishDialogueSection } = require('../components/englisch/EnglishSentencesReadingSection.tsx');
+  const { reflowMathPagesFromMeasurements, verifyMathPaginationIntegrity } = require('../lib/mathWorksheetPagination.ts');
+  const { toLocalRenderableTask } = require('../lib/generators/englisch/localTaskContract.ts');
+  const dialogue = { ...generateEnglishDialogue({ grade: 4, topic: 'school', count: 4 }), id: 1 };
+  const measurement = {
+    taskId: '1', totalHeightPx: 700, headerHeightPx: 80, continuationHeaderHeightPx: 60,
+    bodyHeightPx: 620, itemCount: 4, gridCols: 1,
+    itemHeightsByPrefixPx: Object.fromEntries(dialogue.items.map(item => [item.id, 155])),
+  };
+  const pages = reflowMathPagesFromMeasurements([dialogue], { tasks: { 1: measurement } }, {
+    page1Budget: 500, subsequentBudget: 500,
+  });
+  assert.ok(pages.length > 1, 'The dialogue must span multiple pages');
+  assert.equal(verifyMathPaginationIntegrity([dialogue], pages).valid, true);
+  for (const [task] of pages) {
+    const renderableTask = toLocalRenderableTask(task);
+    assert.deepEqual(renderableTask.dialogueWordBank ?? renderableTask.items[0].wordBank, dialogue.items[0].wordBank);
+    const html = renderToStaticMarkup(React.createElement(EnglishDialogueSection, {
+      task: renderableTask, colorMode: 'bw', showSolutions: false,
+    }));
+    assert.ok(html.includes('Word Bank:'), 'Every dialogue page needs the shared word bank');
+    assert.ok(!html.includes('data-english-answer'), 'Student pages must keep the dialogue blanks');
+  }
+}
+
 console.log('PASS: math_pagination.test.cjs');
 
 // Real length-sheet proportions: keeping the discovery block whole must not
