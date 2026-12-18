@@ -101,6 +101,15 @@ function AnglesLinesSvg({ shape, isSolution, isBW }: { shape: string; isSolution
   const mark = isBW ? '#1e293b' : '#15803d'
   return (
     <svg viewBox="0 0 140 72" className="w-full max-w-[140px] h-auto" aria-label="Geometrische Figur">
+      {/* Dezentes 5-mm-Geodreieck-Karo zum Prüfen und Anlegen */}
+      <g stroke={isBW ? '#e5e7eb' : '#e2e8f0'} strokeWidth={0.6}>
+        {[14, 28, 42, 56, 70, 84, 98, 112, 126].map(gx => (
+          <line key={`vx-${gx}`} x1={gx} y1={4} x2={gx} y2={68} />
+        ))}
+        {[14, 28, 42, 56].map(gy => (
+          <line key={`hy-${gy}`} x1={4} y1={gy} x2={136} y2={gy} />
+        ))}
+      </g>
       {shape === 'rect' && (
         <g>
           <rect x={24} y={14} width={92} height={44} fill={isBW ? '#f8fafc' : '#eff6ff'} stroke={stroke} strokeWidth={1.6} />
@@ -133,21 +142,32 @@ function AnglesLinesSvg({ shape, isSolution, isBW }: { shape: string; isSolution
       )}
       {shape === 'parallel_pair' && (
         <g>
-          <line x1={18} y1={24} x2={122} y2={24} stroke={stroke} strokeWidth={1.8} />
-          <line x1={18} y1={48} x2={122} y2={48} stroke={stroke} strokeWidth={1.8} />
+          <line x1={18} y1={24} x2={120} y2={24} stroke={stroke} strokeWidth={1.8} />
+          <line x1={18} y1={48} x2={120} y2={48} stroke={stroke} strokeWidth={1.8} />
+          <text x={124} y={27} fontSize={8.5} fontWeight={700} fill={stroke}>g</text>
+          <text x={124} y={51} fontSize={8.5} fontWeight={700} fill={stroke}>h</text>
         </g>
       )}
       {shape === 'perp_pair' && (
         <g>
           <line x1={22} y1={46} x2={118} y2={46} stroke={stroke} strokeWidth={1.8} />
           <line x1={70} y1={10} x2={70} y2={62} stroke={stroke} strokeWidth={1.8} />
-          {isSolution && <path d="M 70 36 A 10 10 0 0 1 80 46" fill="none" stroke={mark} strokeWidth={1.4} />}
+          <text x={122} y={49} fontSize={8.5} fontWeight={700} fill={stroke}>g</text>
+          <text x={74} y={14} fontSize={8.5} fontWeight={700} fill={stroke}>h</text>
+          {isSolution && (
+            <>
+              <path d="M 70 36 A 10 10 0 0 1 80 46" fill="none" stroke={mark} strokeWidth={1.5} />
+              <circle cx={74.5} cy={41.5} r={1.3} fill={mark} />
+            </>
+          )}
         </g>
       )}
       {shape === 'skew_pair' && (
         <g>
           <line x1={18} y1={20} x2={120} y2={54} stroke={stroke} strokeWidth={1.8} />
           <line x1={20} y1={52} x2={118} y2={28} stroke={stroke} strokeWidth={1.8} />
+          <text x={122} y={56} fontSize={8.5} fontWeight={700} fill={stroke}>g</text>
+          <text x={120} y={30} fontSize={8.5} fontWeight={700} fill={stroke}>h</text>
         </g>
       )}
     </svg>

@@ -605,43 +605,67 @@ function buildK4BatchBItemCore(
         }
       }
       if (level === 'AB_II') {
-        const bus = 480
-        const kids = 24
-        const entry = 9
-        const total = bus + kids * entry
-        const perKid = total / kids
+        const variants = [
+          { bus: 480, kids: 24, entry: 9, ort: 'Klassenfahrt ins Naturkundemuseum' },
+          { bus: 500, kids: 25, entry: 8, ort: 'Ausflug in den Tierpark' },
+          { bus: 440, kids: 22, entry: 11, ort: 'Schulausflug ins Planetarium' },
+        ]
+        const v = variants[int(0, variants.length - 1)]
+        const total = v.bus + v.kids * v.entry
+        const perKid = total / v.kids
         return {
           k4BatchBPlan: true,
           plannedDemandLevel: level,
           kind: type,
           variant: 'story_k4_two_step',
-          prompt: 'Mehrschrittige Sachaufgabe: Berechne zuerst die Gesamtkosten und dann den Preis pro Kind.',
+          prompt: 'Mehrschrittige Sachaufgabe mit Preistabelle: Berechne zuerst die Gesamtkosten und dann den Preis pro Kind.',
+          table: {
+            title: `Kostenübersicht: ${v.ort}`,
+            headers: ['Posten', 'Angabe'],
+            rows: [
+              ['Teilnehmende Kinder', `${v.kids} Kinder`],
+              ['Bus (pauschal)', `${v.bus} €`],
+              ['Eintritt pro Kind', `${v.entry} €`],
+            ],
+          },
           story: {
-            text: `Für die Klassenfahrt von ${kids} Kindern kostet der Bus ${bus} € und der Eintritt pro Kind ${entry} €.`,
+            text: `Nutze die Preistabelle für die ${v.ort}.`,
             question: 'Wie viel Euro muss jedes Kind insgesamt bezahlen?',
-            calc: `${kids} · ${entry} € = ${kids * entry} €; ${bus} € + ${kids * entry} € = ${total} €; ${total} € : ${kids} = ${perKid} €`,
+            calc: `${v.kids} · ${v.entry} € = ${v.kids * v.entry} €; ${v.bus} € + ${v.kids * v.entry} € = ${total} €; ${total} € : ${v.kids} = ${perKid} €`,
             answer: `Jedes Kind bezahlt insgesamt ${perKid} €.`,
           },
           solution: `Gesamt ${total} € → pro Kind ${perKid} €`,
         }
       }
-      const total = 12500
-      const part1 = 4850
-      const part2 = 3900
-      const rest = total - part1 - part2
+      const budgets = [
+        { total: 12500, p1Label: 'Kletterwand', part1: 4850, p2Label: 'Schaukeln', part2: 3900, unitPrice: 750, itemName: 'Sitzbänke' },
+        { total: 14000, p1Label: 'Fußballtore', part1: 5200, p2Label: 'Tischtennisplatten', part2: 4300, unitPrice: 900, itemName: 'Hochbeete' },
+      ]
+      const b = budgets[int(0, budgets.length - 1)]
+      const rest = b.total - b.part1 - b.part2
       return {
         k4BatchBPlan: true,
         plannedDemandLevel: level,
         kind: type,
         variant: 'story_k4_budget',
-        prompt: 'Mehrschrittige Planungsaufgabe mit großen Zahlen: Notiere alle Zwischenschritte.',
-        story: {
-          text: `Der Förderverein sammelt ${fmtDE(total)} € für den neuen Schulhof. Davon kosten die Kletterwand ${fmtDE(part1)} € und die Schaukeln ${fmtDE(part2)} €.`,
-          question: 'Wie viel Geld bleibt für neue Sitzbänke (je 750 €) übrig, und wie viele Bänke können gekauft werden?',
-          calc: `${fmtDE(part1)} + ${fmtDE(part2)} = ${fmtDE(part1 + part2)} €; Rest: ${fmtDE(rest)} €; ${fmtDE(rest)} : 750 = ${rest / 750} Bänke`,
-          answer: `Es bleiben ${fmtDE(rest)} € übrig; damit können genau ${rest / 750} Sitzbänke gekauft werden.`,
+        prompt: 'Mehrschrittige Planungsaufgabe mit Budgettabelle: Notiere alle Zwischenschritte.',
+        table: {
+          title: 'Budgetplan Förderverein (Schulhof)',
+          headers: ['Position', 'Betrag'],
+          rows: [
+            ['Gesamtbudget', `${fmtDE(b.total)} €`],
+            [b.p1Label, `${fmtDE(b.part1)} €`],
+            [b.p2Label, `${fmtDE(b.part2)} €`],
+            [`Preis pro Stück (${b.itemName})`, `${fmtDE(b.unitPrice)} €`],
+          ],
         },
-        solution: `Rest ${fmtDE(rest)} € → ${rest / 750} Bänke`,
+        story: {
+          text: `Der Förderverein plant neue Geräte für den Schulhof laut Tabelle.`,
+          question: `Wie viel Geld bleibt übrig, und wie viele ${b.itemName} können davon gekauft werden?`,
+          calc: `${fmtDE(b.part1)} + ${fmtDE(b.part2)} = ${fmtDE(b.part1 + b.part2)} €; Rest: ${fmtDE(rest)} €; ${fmtDE(rest)} : ${b.unitPrice} = ${rest / b.unitPrice} Stück`,
+          answer: `Es bleiben ${fmtDE(rest)} € übrig; damit können genau ${rest / b.unitPrice} ${b.itemName} gekauft werden.`,
+        },
+        solution: `Rest ${fmtDE(rest)} € → ${rest / b.unitPrice} ${b.itemName}`,
       }
     }
   }
