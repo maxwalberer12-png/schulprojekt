@@ -1758,8 +1758,14 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     if (plan.cardLevels && Object.keys(plan.cardLevels).length > 0) {
       worksheetCache.current.tasks.clear()
     }
+    const targetFachForCounts = plan.subject || formValues.fach || 'Mathematik'
+    const isDeutschForCounts = targetFachForCounts === 'Deutsch'
     if (plan.taskCounts && Object.keys(plan.taskCounts).length > 0) {
-      setTaskCounts(prev => ({ ...prev, ...plan.taskCounts }))
+      const mappedCounts: Record<string, number> = {}
+      for (const [k, v] of Object.entries(plan.taskCounts)) {
+        mappedCounts[isDeutschForCounts ? DEUTSCH_KEY_TO_LABEL_MAP[k] || k : k] = v
+      }
+      setTaskCounts(prev => ({ ...prev, ...mappedCounts }))
     }
     setFormValues(prev => {
       const next = { ...prev }
@@ -1777,11 +1783,12 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       if (typeof plan.showNotenraster === 'boolean') {
         next.show_notenraster = plan.showNotenraster ? 'true' : 'false'
       }
+      const targetFach = plan.subject || prev.fach || 'Mathematik'
+      const isMathTarget = targetFach === 'Mathematik'
+      const isDeutschTarget = targetFach === 'Deutsch'
       if (plan.cardKeys && plan.cardKeys.length > 0) {
-        const targetFach = plan.subject || prev.fach || 'Mathematik'
-        const isMathTarget = targetFach === 'Mathematik'
         next.aufgabentypen = plan.cardKeys
-          .map(k => (isMathTarget ? MATHE_KEY_TO_LABEL[k] || k : k))
+          .map(k => (isMathTarget ? MATHE_KEY_TO_LABEL[k] || k : isDeutschTarget ? DEUTSCH_KEY_TO_LABEL_MAP[k] || k : k))
           .join(', ')
       }
       if (plan.demandPlans && Object.keys(plan.demandPlans).length > 0) {
@@ -1789,8 +1796,12 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
         next.task_demand_plans = JSON.stringify(merged)
       }
       if (plan.cardLevels && Object.keys(plan.cardLevels).length > 0) {
+        const mappedLevels: Record<string, 'all' | 'AB I' | 'AB II' | 'AB III'> = {}
+        for (const [k, v] of Object.entries(plan.cardLevels)) {
+          mappedLevels[isDeutschTarget ? DEUTSCH_KEY_TO_LABEL_MAP[k] || k : k] = v
+        }
         const currentLevels = readDeutschCardLevels(prev.deutsch_card_levels)
-        const nextLevels = plan.cardKeys ? { ...plan.cardLevels } : { ...currentLevels, ...plan.cardLevels }
+        const nextLevels = plan.cardKeys ? mappedLevels : { ...currentLevels, ...mappedLevels }
         next.deutsch_card_levels = JSON.stringify(nextLevels)
       }
       if (plan.rowDensity) {
