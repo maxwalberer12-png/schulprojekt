@@ -95,6 +95,35 @@ const DIAGRAMS: Record<string, DiagramSpec> = {
       { id: 'schalter', label: 'Schalter', x: 384, y: 264, lineX: 490, lineY: 265 },
     ],
   },
+  bayern34: {
+    diagram: 'bayernkarte',
+    title: 'Orientierung auf der Bayernkarte',
+    alt: 'Schematische Umrisskarte von Bayern mit Nordbayern, Donau, Alpen und Regionen.',
+    note: 'HSU3/4 5.1: Sich im Raum mit Karten zu Bayern orientieren (Flüsse, Alpen, Regionen).',
+    band: '3/4',
+    targets: [
+      { id: 'nordbayern', label: 'Nordbayern (Franken)', x: 322, y: 108, lineX: 210, lineY: 80 },
+      { id: 'donau', label: 'Donau', x: 312, y: 210, lineX: 210, lineY: 190 },
+      { id: 'schwaben', label: 'Schwaben', x: 296, y: 256, lineX: 210, lineY: 290 },
+      { id: 'oberpfalz', label: 'Oberpfalz', x: 396, y: 136, lineX: 490, lineY: 95 },
+      { id: 'niederbayern', label: 'Niederbayern', x: 408, y: 196, lineX: 490, lineY: 195 },
+      { id: 'alpen', label: 'Alpen (Südbayern)', x: 384, y: 248, lineX: 490, lineY: 290 },
+    ],
+  },
+  ernaehrung12: {
+    diagram: 'ernaehrungspyramide',
+    title: 'Die fünf Stufen der Ernährungspyramide',
+    alt: 'Ernährungspyramide mit fünf Stufen von Getränken ganz unten bis Süßigkeiten an der Spitze.',
+    note: 'HSU1/2 2.2: Gesunde Lebensmittel unterscheiden und die Stufen der Ernährungspyramide kennen.',
+    band: '1/2',
+    targets: [
+      { id: 'suessigkeiten', label: 'Süßigkeiten (selten)', x: 350, y: 92, lineX: 210, lineY: 75 },
+      { id: 'getreide', label: 'Brot & Getreide', x: 332, y: 168, lineX: 210, lineY: 175 },
+      { id: 'getraenke', label: 'Getränke (Wasser)', x: 318, y: 255, lineX: 210, lineY: 280 },
+      { id: 'milch', label: 'Milch, Fisch & Ei', x: 365, y: 134, lineX: 490, lineY: 120 },
+      { id: 'obst_gemuese', label: 'Obst & Gemüse', x: 376, y: 210, lineX: 490, lineY: 225 },
+    ],
+  },
 }
 
 export function generateHsuBeschriftung(options: HsuOptions): BeschriftungTask {

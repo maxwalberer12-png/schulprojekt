@@ -355,7 +355,8 @@ const HSU_SYNONYMS: Record<string, string[]> = {
   wasser34: ['wasserkreislauf', 'wasser', 'verdunstung', 'niederschlag', 'aggregatzustand'],
   wald_wiese34: ['wald', 'stockwerke', 'baumkrone', 'strauchschicht', 'moosschicht', 'wiese'],
   strom_magnet34: ['stromkreis', 'strom', 'magnet', 'batterie', 'gluehbirne', 'schalter'],
-  bayern34: ['bayern', 'regierungsbezirk', 'landkreis', 'karte', 'kompass', 'himmelsrichtung'],
+  bayern34: ['bayernkarte', 'bayern', 'regierungsbezirk', 'alpen', 'donau', 'landkreis', 'karte', 'kompass', 'himmelsrichtung'],
+  ernaehrung12: ['ernaehrungspyramide', 'nahrungspyramide', 'pyramide', 'ernaehrung', 'gesunde ernaehrung', 'obst', 'gemuese'],
   pflanze: ['bluetenpflanze', 'bluete', 'wurzel', 'stengel', 'pflanzenteil'],
   koerper12: ['koerperteil', 'skelett', 'gelenk', 'organ'],
 }

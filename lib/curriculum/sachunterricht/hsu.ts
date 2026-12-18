@@ -25,7 +25,7 @@ export const HSU_TOPICS: HsuTopic[] = [
  // Bereich 2: Körper und Gesundheit
  { id:'koerper',label:'Körper: äußere Körperteile',area:2,grades:[1,2,3,4],types:['hsu_beschriftung'],competence:'HSU1/2 2.1: den eigenen Körper beschreiben; in 3/4 produktseitige Wiederholung',source:HSU_SOURCES['1/2'] },
  { id:'sinne12',label:'Körper: Unsere fünf Sinne',area:2,grades:[1,2],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU1/2 2.1: Sinnesorgane und ihre Aufgaben im Alltag benennen',source:HSU_SOURCES['1/2'] },
- { id:'ernaehrung12',label:'Gesundheit: Obst, Gemüse & gesunde Ernährung',area:2,grades:[1,2],types:['hsu_zuordnung'],competence:'HSU1/2 2.2: Gesunde Lebensmittel unterscheiden und bewusst auswählen',source:HSU_SOURCES['1/2'] },
+ { id:'ernaehrung12',label:'Gesundheit: Obst, Gemüse & gesunde Ernährung',area:2,grades:[1,2],types:['hsu_beschriftung','hsu_zuordnung'],competence:'HSU1/2 2.2: Gesunde Lebensmittel unterscheiden und bewusst auswählen',source:HSU_SOURCES['1/2'] },
  { id:'zaehne12',label:'Gesundheit: Zähne & Körperpflege',area:2,grades:[1,2],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU1/2 2.2: Grundlagen der Zahnpflege und Körperhygiene kennen und anwenden',source:HSU_SOURCES['1/2'] },
  // Bereich 3: Natur und Umwelt
  { id:'natur12',label:'Natur: Tiere und Pflanzen ordnen',area:3,grades:[1,2],types:['hsu_zuordnung'],competence:'HSU1/2 3.1: Tiere und Pflanzen der Umgebung beobachten und unterscheiden',source:HSU_SOURCES['1/2'] },
@@ -41,7 +41,7 @@ export const HSU_TOPICS: HsuTopic[] = [
  // Bereich 5: Raum und Mobilität
  { id:'schulweg12',label:'Mobilität: Sicherer Schulweg & Verkehrszeichen',area:5,grades:[1,2],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU1/2 5.2: Sicher als Fußgänger am Straßenverkehr teilnehmen und wichtige Zeichen erkennen',source:HSU_SOURCES['1/2'] },
  { id:'verkehr34',label:'Mobilität: Verkehrserziehung & Fahrrad',area:5,grades:[3,4],types:['hsu_quiz','hsu_lueckentext','hsu_beschriftung'],competence:'HSU3/4 5.2: Verkehrsregeln, Schilder und sicheres Verhalten im Straßenverkehr anwenden',source:HSU_SOURCES['3/4'] },
- { id:'bayern34',label:'Raum: Bayern, Deutschland & Himmelsrichtungen',area:5,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 5.1: Sich im Raum mit Himmelsrichtungen und Karten zu Bayern und Deutschland orientieren',source:HSU_SOURCES['3/4'] },
+ { id:'bayern34',label:'Raum: Bayern, Deutschland & Himmelsrichtungen',area:5,grades:[3,4],types:['hsu_beschriftung','hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 5.1: Sich im Raum mit Himmelsrichtungen und Karten zu Bayern und Deutschland orientieren',source:HSU_SOURCES['3/4'] },
  { id:'karte_kompass34',label:'Raum: Karte, Legende & Maßstab',area:5,grades:[3,4],types:['hsu_quiz','hsu_lueckentext'],competence:'HSU3/4 5.1: Kartenzeichen, Legende und einfache Maßstäbe zur Orientierung nutzen',source:HSU_SOURCES['3/4'] },
  // Bereich 6: Technik und Kultur
  { id:'strom_magnet34',label:'Technik: Strom, Magnetismus & Schwimmen',area:6,grades:[3,4],types:['hsu_quiz','hsu_lueckentext','hsu_beschriftung'],competence:'HSU3/4 6.1: Einfache Stromkreise, magnetische Stoffe und Auftrieb im Alltag erklären',source:HSU_SOURCES['3/4'] },
@@ -59,7 +59,7 @@ export interface HsuSource { url: string; note: string }
 export interface ZuordnungItem { id: string; categories: { id: string; label: string }[]; entries: { id: string; text: string }[] }
 export interface ZuordnungSolution { id: string; answers: { entryId: string; categoryId: string }[] }
 export interface DiagramTarget { id: string; x: number; y: number; lineX: number; lineY: number; label: string }
-export type HsuDiagramId = 'koerper' | 'pflanze' | 'wasserkreislauf' | 'fahrrad' | 'wald' | 'stromkreis'
+export type HsuDiagramId = 'koerper' | 'pflanze' | 'wasserkreislauf' | 'fahrrad' | 'wald' | 'stromkreis' | 'bayernkarte' | 'ernaehrungspyramide'
 export interface BeschriftungItem { id: string; diagram: HsuDiagramId; alt: string; wordBank: string[]; targets: DiagramTarget[] }
 export interface BeschriftungSolution { id: string; answers: { targetId: string; label: string }[] }
 export interface QuizItem { id: string; question: string; options: { id: string; text: string }[] }

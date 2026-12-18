@@ -8,6 +8,8 @@ const DIAGRAM_CAPTIONS: Record<HsuDiagramId, string> = {
   fahrrad: 'Verkehrssicheres Fahrrad',
   wald: 'Stockwerke des Waldes',
   stromkreis: 'Einfacher Stromkreis',
+  bayernkarte: 'Bayernkarte',
+  ernaehrungspyramide: 'Ernährungspyramide',
 }
 
 const DIAGRAM_MOSS_SRC: Record<HsuDiagramId, string> = {
@@ -17,6 +19,8 @@ const DIAGRAM_MOSS_SRC: Record<HsuDiagramId, string> = {
   fahrrad: '/illustrations/moss/hsu-fahrrad.png',
   wald: '/illustrations/moss/hsu-wald.png',
   stromkreis: '/illustrations/moss/hsu-stromkreis.png',
+  bayernkarte: '/illustrations/moss/hsu-bayernkarte.png',
+  ernaehrungspyramide: '/illustrations/moss/hsu-ernaehrungspyramide.png',
 }
 
 function DiagramGraphic({ diagram, colorMode }: { diagram: HsuDiagramId; colorMode: 'color' | 'bw' }) {
