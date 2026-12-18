@@ -33,6 +33,8 @@ export interface WorksheetAssistantActionPlan {
   taskCounts?: Record<string, number>
   /** Optional Probearbeit / Lernzielkontrolle mode (points + Bavarian grade scale) */
   showNotenraster?: boolean
+  /** Optional page extent ('1 Seite (Kompakt)' | '2 Seiten (Ausführlich)') */
+  seitenumfang?: '1 Seite (Kompakt)' | '2 Seiten (Ausführlich)'
   /** Optional uniform row density 1..4 for active cards */
   rowDensity?: 1 | 2 | 3 | 4
   /** Optional worksheet graphic style */

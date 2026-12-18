@@ -256,8 +256,8 @@ export const Satzglieder4Section: React.FC<Satzglieder4SectionProps> = ({
               <div>
                 {/* Header ohne Box */}
                 <div className="flex items-baseline gap-2 pb-1.5 mb-2.5 border-b border-slate-200">
-                  <span className="font-bold text-slate-800 text-sm">{letter}</span>
-                  <div className="text-xs text-slate-600 leading-snug">
+                  <span className="font-bold text-slate-800 text-sm shrink-0 whitespace-nowrap">{letter}</span>
+                  <div className="text-xs text-slate-600 leading-snug min-w-0 flex-1">
                     <SilbenText
                       text={item.anweisung || 'Gliedere den Satz und bestimme die Satzglieder mit den passenden Fragen:'}
                       silbenschriftAktiv={silbenschriftAktiv}

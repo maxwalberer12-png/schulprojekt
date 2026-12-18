@@ -121,6 +121,25 @@ function detectGraphicStyle(msg: string): 'classic' | 'illustrated' | undefined 
   return undefined
 }
 
+function detectPageExtent(msg: string): '1 Seite (Kompakt)' | '2 Seiten (Ausführlich)' | undefined {
+  if (/\b(2\s+seiten|zwei\s+seiten|doppelseite|ausf(?:ue|ü)hrlich|mehrere\s+seiten|mehrblatt)\b/i.test(msg)) {
+    return '2 Seiten (Ausführlich)'
+  }
+  if (/\b(1\s+seite|eine\s+seite|ein\s+(?:din-?a4-?)?blatt|kompakt)\b/i.test(msg)) {
+    return '1 Seite (Kompakt)'
+  }
+  return undefined
+}
+
+const HEAVY_DEUTSCH_TYPES = new Set([
+  'satzglieder_4_komplett',
+  'text_ueberarbeiten_3',
+  'aufsatz_vorgang_3',
+  'aufsatz_bericht_4',
+  'aufsatz_erlebnis_3',
+  'aufsatz_geschichte_4',
+])
+
 function detectProbearbeitMode(msg: string): boolean | undefined {
   if (/\b(ohne\s+punkte|ohne\s+noten|normales?\s+(?:uebungsblatt|übungsblatt|arbeitsblatt)|kein(?:e)?\s+probearbeit)\b/i.test(msg)) {
     return false
@@ -468,6 +487,8 @@ export function buildLocalAssistantPlan(
   const style = detectGraphicStyle(message)
   const title = detectCustomTitle(message)
   const probearbeit = detectProbearbeitMode(message)
+  const pageExtent = detectPageExtent(message)
+  const wantsTwoPages = pageExtent === '2 Seiten (Ausführlich)'
   const cardNiveau = detectCardNiveau(message)
   const relative = detectRelativeAdjustments(message)
   const counts = parseDemandCounts(message)
@@ -488,6 +509,10 @@ export function buildLocalAssistantPlan(
   if (probearbeit !== undefined) {
     plan.showNotenraster = probearbeit
     notes.push(probearbeit ? 'Probearbeit-Modus (Punkte & Notenschlüssel)' : 'Übungsblatt-Modus (ohne Notenraster)')
+  }
+  if (pageExtent) {
+    plan.seitenumfang = pageExtent
+    notes.push(pageExtent)
   }
 
   const effectiveSubject: AssistantSubject = reqSubject || currentState.subject || 'Mathematik'
@@ -584,13 +609,20 @@ export function buildLocalAssistantPlan(
       plan.grade = m.grade
       plan.topicId = m.topic.id
       plan.topicTitle = m.topic.label
-      plan.cardKeys = m.cards
+      // Keep heavy full-page German types (e.g. Satzglieder 4) cleanly on 1 full A4 page unless 2 pages requested
+      const hasHeavy = m.cards.some(c => HEAVY_DEUTSCH_TYPES.has(c))
+      const chosenDeCards = hasHeavy && !wantsTwoPages ? [m.cards[0]] : m.cards
+      plan.cardKeys = chosenDeCards
       if (cardNiveau) {
-        plan.cardLevels = Object.fromEntries(m.cards.map(k => [k, cardNiveau]))
+        plan.cardLevels = Object.fromEntries(chosenDeCards.map(k => [k, cardNiveau]))
         notes.push(`Niveau ${cardNiveau}`)
       }
       if (relative.explicitCount) {
-        plan.taskCounts = Object.fromEntries(m.cards.map(k => [k, relative.explicitCount!]))
+        plan.taskCounts = Object.fromEntries(chosenDeCards.map(k => [k, relative.explicitCount!]))
+      } else {
+        // Fill full DIN A4 page cleanly without leaving empty space or overflowing unintentionally
+        const perCard = hasHeavy ? (wantsTwoPages ? 4 : 2) : chosenDeCards.length === 1 ? (wantsTwoPages ? 10 : 6) : (wantsTwoPages ? 6 : 4)
+        plan.taskCounts = Object.fromEntries(chosenDeCards.map(k => [k, perCard]))
       }
       notes.unshift(`Deutsch Klasse ${m.grade} · ${m.topic.label}`)
     } else if (reqSubject === 'Sachunterricht (HSU)') {
@@ -606,9 +638,22 @@ export function buildLocalAssistantPlan(
       plan.grade = m.grade
       plan.topicId = m.topic.id
       plan.topicTitle = m.topic.label
-      plan.cardKeys = m.cards
-      if (m.cards.includes(HSU_LABELS.hsu_beschriftung) && !relative.explicitCount) {
-        plan.taskCounts = { [HSU_LABELS.hsu_beschriftung]: 1 }
+      let hsuCards = [...m.cards]
+      // If user asks for a full worksheet / Probearbeit on a diagram topic, add Quiz/Lückentext underneath so the A4 page is full
+      const wantsFullHsuSheet =
+        (probearbeit === true || /\b(volles?\s+blatt|ganzes?\s+blatt|arbeitsblatt|2\s+seiten)\b/i.test(message)) &&
+        !/\bnur\s+schaubild\b/i.test(message)
+      if (wantsFullHsuSheet && hsuCards.length === 1 && hsuCards[0] === HSU_LABELS.hsu_beschriftung) {
+        const extraType = m.topic.types.find(t => t === 'hsu_lueckentext' || t === 'hsu_quiz')
+        if (extraType) hsuCards.push(HSU_LABELS[extraType] || extraType)
+      }
+      plan.cardKeys = hsuCards
+      if (!relative.explicitCount) {
+        const hsuCounts: Record<string, number> = {}
+        for (const c of hsuCards) {
+          hsuCounts[c] = c === HSU_LABELS.hsu_beschriftung ? 1 : (wantsTwoPages ? 6 : 4)
+        }
+        plan.taskCounts = hsuCounts
       }
       notes.unshift(`HSU Klasse ${m.grade} · ${m.topic.label}`)
     } else if (reqSubject === 'Englisch') {
@@ -620,6 +665,20 @@ export function buildLocalAssistantPlan(
       if (cardNiveau) {
         plan.cardLevels = Object.fromEntries(m.cards.map(k => [k, cardNiveau]))
         notes.push(`Niveau ${cardNiveau}`)
+      }
+      if (relative.explicitCount) {
+        plan.taskCounts = Object.fromEntries(m.cards.map(k => [k, relative.explicitCount!]))
+      } else {
+        // Fill full DIN A4 page: 6 items for single-card text/dialogue/listening sheets (full 6-item pools!)
+        const enCounts: Record<string, number> = {}
+        for (const c of m.cards) {
+          if (c === LOCAL_TYPE_LABELS.raetsel_suchsel || c === LOCAL_TYPE_LABELS.raetsel_kreuzwort) {
+            enCounts[c] = wantsTwoPages ? 2 : 1
+          } else {
+            enCounts[c] = m.cards.length === 1 ? (wantsTwoPages ? 8 : 6) : 4
+          }
+        }
+        plan.taskCounts = enCounts
       }
       notes.unshift(`Englisch Klasse ${m.grade} · ${m.topic.label} (${m.cards.join(', ')})`)
     }
@@ -642,18 +701,39 @@ export function buildLocalAssistantPlan(
     plan.topicId = match.topic.id
     plan.topicTitle = match.topic.title
     const individualKeys = match.topic.cards.filter(c => c.individual).map(c => c.type)
-    const chosenKeys = match.matchedCards.length > 0 ? match.matchedCards : individualKeys.slice(0, 2)
+    let chosenKeys = match.matchedCards.length > 0 ? [...match.matchedCards] : individualKeys.slice(0, 2)
+    // For full Probearbeiten or 2-page sheets, include 2–3 varied cards of the topic so the A4 page is rich & full
+    if ((probearbeit === true || wantsTwoPages) && !counts.matched && chosenKeys.length === 1 && individualKeys.length >= 2) {
+      for (const extra of individualKeys) {
+        if (!chosenKeys.includes(extra)) chosenKeys.push(extra)
+        if (chosenKeys.length >= (wantsTwoPages ? 4 : 3)) break
+      }
+    }
     plan.cardKeys = chosenKeys
 
     let levels: MathTaskDemandLevel[]
     if (counts.matched) {
       levels = buildLevelsArray(counts.ab1, counts.ab2, counts.ab3)
     } else if (relative.easier || cardNiveau === 'AB I') {
-      levels = ['AB_I', 'AB_I', 'AB_I', 'AB_I', 'AB_I']
+      const len = chosenKeys.length === 1 ? (wantsTwoPages ? 12 : 8) : chosenKeys.length === 2 ? 6 : 4
+      levels = Array<MathTaskDemandLevel>(len).fill('AB_I')
     } else if (relative.harder || cardNiveau === 'AB III') {
-      levels = ['AB_II', 'AB_II', 'AB_III', 'AB_III', 'AB_III']
+      levels = chosenKeys.length === 1
+        ? ['AB_II', 'AB_II', 'AB_II', 'AB_II', 'AB_III', 'AB_III', 'AB_III', 'AB_III']
+        : ['AB_II', 'AB_II', 'AB_III', 'AB_III']
+    } else if (chosenKeys.length === 1) {
+      // Single card fills a full A4 page cleanly (8 tasks: 4× AB I, 3× AB II, 1× AB III)
+      levels = wantsTwoPages
+        ? buildLevelsArray(6, 4, 2)
+        : ['AB_I', 'AB_I', 'AB_I', 'AB_I', 'AB_II', 'AB_II', 'AB_II', 'AB_III']
+    } else if (chosenKeys.length === 2) {
+      levels = wantsTwoPages
+        ? buildLevelsArray(5, 3, 2)
+        : ['AB_I', 'AB_I', 'AB_I', 'AB_II', 'AB_II', 'AB_III']
     } else {
-      levels = ['AB_I', 'AB_I', 'AB_I', 'AB_I', 'AB_II']
+      levels = wantsTwoPages
+        ? buildLevelsArray(4, 2, 1)
+        : ['AB_I', 'AB_I', 'AB_I', 'AB_II']
     }
 
     plan.demandPlans = Object.fromEntries(chosenKeys.map(k => [k, levels]))

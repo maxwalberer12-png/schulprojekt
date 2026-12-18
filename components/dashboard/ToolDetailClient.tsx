@@ -1798,6 +1798,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       if (typeof plan.showNotenraster === 'boolean') {
         next.show_notenraster = plan.showNotenraster ? 'true' : 'false'
       }
+      if (plan.seitenumfang) {
+        next.seitenumfang = plan.seitenumfang
+      }
       const targetFach = plan.subject || prev.fach || 'Mathematik'
       const isMathTarget = targetFach === 'Mathematik'
       const isDeutschTarget = targetFach === 'Deutsch'
