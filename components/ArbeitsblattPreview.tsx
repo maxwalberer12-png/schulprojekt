@@ -11,6 +11,7 @@ import { IllustratedTaskSection } from './mathe/IllustratedTaskFrame'
 import { isGrade1IllustratedTaskType } from '@/lib/mathe/grade1IllustrationCatalog'
 import { rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { getDeutschNiveauMeta, normalizeDeutschNiveau } from '@/lib/deutschDifferentiation'
+import { buildBavarianGradeScale, computeWorksheetTotalPoints, estimateTaskPoints } from '@/lib/probearbeitScoring'
 import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
 import { renderMathTask } from './mathe/MathTaskDispatcher'
@@ -92,6 +93,8 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
  const { totalPagesCount, setViewTab, viewTab, colorMode, activeImageUrl, imagePosition, printBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomScale } = preview
 
   const [activePage, setActivePage] = useState(0)
+  const totalProbearbeitPoints = computeWorksheetTotalPoints(allTasks)
+  const gradeScale = showNotenraster && totalProbearbeitPoints > 0 ? buildBavarianGradeScale(totalProbearbeitPoints) : []
   const [toolsOpen, setToolsOpen] = useState(true)
   useEffect(() => {
     const media = window.matchMedia('(max-width: 767px)')
@@ -288,7 +291,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                 <div className={isMathSheet ? 'math-page-main' : undefined}>
                   {!isSubsequentPage ? (
                     <div data-math-page-chrome="first">
-                      <WorksheetStudentHeader show={preview.showStudentHeader} fields={preview.identityFields} showNotenraster={showNotenraster} />
+                      <WorksheetStudentHeader show={preview.showStudentHeader} fields={preview.identityFields} showNotenraster={showNotenraster} totalPoints={totalProbearbeitPoints} />
 
                       {/* ── 2. KOMPAKTER BLATTTITEL (Aufgabenbereich startet ab ca. 35mm) ── */}
                       <div className="relative mb-2 flex items-center justify-between gap-3">
@@ -390,9 +393,9 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                                 </span>
                               )
                             })()}
-                            {showNotenraster && (
-                              <span className="text-xs text-gray-400 ml-auto font-normal">
-                                (___ P.)
+                            {showNotenraster && estimateTaskPoints(task) > 0 && (
+                              <span data-task-points={estimateTaskPoints(task)} className="text-xs text-gray-700 ml-auto font-semibold whitespace-nowrap">
+                                (___ / {estimateTaskPoints(task)} P.)
                               </span>
                             )}
                           </div>
@@ -490,7 +493,20 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       <span>LÖSUNGSBLATT FÜR DIE LEHRKRAFT (Musterlösung{isSubsequentPage ? ' · Fortsetzung' : ''})</span>
                     </div>
+                    {showNotenraster && totalProbearbeitPoints > 0 && (
+                      <span className="font-semibold text-gray-800">Gesamt: {totalProbearbeitPoints} P.</span>
+                    )}
                   </div>
+                  {!isSubsequentPage && showNotenraster && gradeScale.length > 0 && (
+                    <div data-probearbeit-grade-scale="true" className="mb-2 rounded border border-gray-400 bg-gray-50 px-2.5 py-1 text-[10.5px] text-gray-800 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                      <span className="font-bold text-gray-950">Notenschlüssel (Richtwert):</span>
+                      {gradeScale.map(band => (
+                        <span key={band.note}>
+                          <strong>Note {band.note}:</strong> {band.minPoints}–{band.maxPoints} P.
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="mb-2">
                     <h1 className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0">
