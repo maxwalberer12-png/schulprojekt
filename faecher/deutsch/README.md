@@ -6,7 +6,11 @@
 - API-Einstieg: `app/api/generate/route.ts`, nur Deutsch-Zweig lesen.
 - Gemeinsames A4 und Qualität: `faecher/README.md`, `ARBEITSBLATT_QUALITAET.md`.
 
-Stand: TASK-022 bis TASK-032 im jeweils unten dokumentierten Umfang geprüft. Grenzen der Gesamtblatt-/Umbruchabnahme stehen bei TASK-032.
+Stand: TASK-022 bis TASK-032 sowie Phase 2 (alle 43 strukturierten Deutsch-Typen Klassen 1–4 an gemessene A4-Pipeline, MOSS-Objektstil, Inline-Textbearbeitung & KI-Helfer angebunden) geprüft.
+
+## Phase 2 – Alle 43 strukturierten Deutsch-Typen (Klassen 1–4) im Arbeitsheft-Standard
+- Alle strukturierten Deutsch-Sektionen der Klassen 1–4 (`STRUCTURED_DEUTSCH_TYPE_RE` in [mathWorksheetPagination.ts](../../lib/mathWorksheetPagination.ts)) nutzen jetzt die DOM-gemessene A4-Pipeline, die universelle Inline-Textbearbeitung ([EditableTaskBody.tsx](../../components/EditableTaskBody.tsx)), den MOSS-**Objektstil** (`Normal gezeichnet` ↔ `Illustriert` über [grade1IllustrationCatalog.ts](../../lib/mathe/grade1IllustrationCatalog.ts) & [ArbeitsblattPreview.tsx](../../components/ArbeitsblattPreview.tsx)) sowie den fächerübergreifenden KI-Helfer.
+- `node tests/deutsch_ui_routing.test.cjs` (alle 11 TASK-031-Abnahmetypen & direkte Component-Identität), `node tests/grade1_illustrated_styles.test.cjs --check-assets` (43 MOSS-PNGs), `tsc --noEmit` und der neue Chrome-PDF-Test `node tests/deutsch_all_grades_pdf.test.mjs` (K1 Reimwörter, K2 Wortarten, K3 Zeitformen, K4 Wörtliche Rede – je 1 A4-Seite, 0 defekte Bilder, 0 Konsolenfehler, PNG-Sichtprüfung) bestanden. Lokale Drucksimulation ohne angemeldeten Produktions-Export.
 
 ## TASK-032 – Browser-/PDF-Abnahme
 - Erweiterte Nutzerfreigabe genutzt: `lib/mathWorksheetPagination.ts`, `components/useArbeitsblattPreview.tsx` und `components/ArbeitsblattPrintStyles.tsx` zusätzlich geändert, weil die reine Prüferaufgabe reale Produktfehler fand. Die elf strukturierten Abnahmetypen nutzen jetzt die vorhandene DOM-gemessene A4-Pipeline einschließlich beider Ansichten, ungeteilter Einzelaufgaben, Fortsetzungen, Überfüllungsmeldung und Drucksperre. Fachidentität bleibt Deutsch; ältere freie Deutsch-Textformate und andere Fächer bleiben im bisherigen Vertrag. Keine zweite Pagination aufgebaut.
@@ -133,3 +137,11 @@ Stand: TASK-022 bis TASK-032 im jeweils unten dokumentierten Umfang geprüft. Gr
 
 ### Aufgaben pro Zeile je Aufgabentyp (10.11.2026)
 Explizites Auto und unabhängige Raster für wiederholbare Einzelaufgaben; gemeinsame Quellen, zusammenhängende Texte und maßhaltige Messaufträge bleiben mit erklärtem Hinweis geschützt. Einstellungen laufen durch Themenmix, Seitenentwürfe, Fortsetzungen, Parser, Vorschau und Druck. Geprüfter Stand und nächster Einstieg: [Abschluss und Grenzen](../../scratch/row-density/completion.md), Tests `tests/worksheet_row_density.test.cjs` und `.mjs`. Keine fachliche Gesamtfreigabe; neue Formate gegen die Dichte- und DOM-Prüfung prüfen.
+
+## Phase C – Deutsch Vollausbau: Wörterbucharbeit, Rechtschreib-Strategien & Aufsatz-Werkstatt (AB I–III) (18.12.2026)
+- Alle 43 bestehenden Deutsch-Typen (K1–K4) an gemessene A4-Pagination und MOSS-Objektstil angebunden; Querüberläufe in K3 (`Zeitformen`) und K4 (`Wörtliche Rede`) behoben.
+- Fünf fehlende LehrplanPLUS-Bayern-Module über Klasse 2 bis 4 ergänzt (`lib/generators/deutsch/deutschAusbauGenerator.ts` + `components/deutsch/DeutschAusbauSection.tsx`) mit expliziten Differenzierungs-Badges (**AB I / AB II / AB III**):
+  - K2: `woerterbuch_abc_k2` (ABC & Wörterbuch-Training)
+  - K3: `rechtschreib_strategien_3` (Verlängern d/t, b/p, g/k & Ableiten ä/äu), `aufsatz_vorgang_3` (Aufsatz-Werkstatt: Vorgangsbeschreibung & Anleitung)
+  - K4: `aufsatz_brief_4` (Aufsatz-Werkstatt: Brief, Einladung & Bildergeschichte planen), `woerterbuch_profi_4` (Wörterbucharbeit & Grundformen)
+- Geprüft: `tsc --noEmit`, `tests/deutsch_ui_routing.test.cjs`, `tests/deutsch_ausbau.test.cjs` (alle 5 Module × AB I–III + A4-Pagination + MOSS-Objektstil) sowie Chrome-PDF-Test `tests/deutsch_all_grades_pdf.test.mjs` inkl. `deutsch-k3-aufsatz-vorgang` & `deutsch-k4-woerterbuch-profi` (PNG-Sichtprüfung ohne Beschnitt, 0 Konsolenfehler). Weiterhin keine vollständige amtliche Lehrplanabdeckung und kein physischer Papierdrucker-Test. Nächster Einstieg: Abschluss-Build & Vorschau-Übersicht.

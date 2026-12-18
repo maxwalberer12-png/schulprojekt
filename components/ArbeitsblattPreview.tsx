@@ -7,6 +7,9 @@ import { WorksheetGraphicStyleProvider, WorksheetGraphicStyleControl } from './W
 import { WorksheetStudentHeader } from './WorksheetStudentHeader'
 import { WorksheetEditableText } from './WorksheetEditableText'
 import { EditableTaskBody } from './EditableTaskBody'
+import { IllustratedTaskSection } from './mathe/IllustratedTaskFrame'
+import { isGrade1IllustratedTaskType } from '@/lib/mathe/grade1IllustrationCatalog'
+import { rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
 import { renderMathTask } from './mathe/MathTaskDispatcher'
@@ -396,7 +399,17 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                           overrides={parsed.inlineTextOverrides}
                           onOverrideChange={props.onInlineTextOverrideChange}
                         >
-                          {renderMathTask(task, colorMode, false, deutschRenderOptions)}
+                          {!/mathe/i.test(props.formValues?.fach || '') && isGrade1IllustratedTaskType(rowDensityTypeKey(task.type || '')) ? (
+                            <IllustratedTaskSection
+                              type={rowDensityTypeKey(task.type || '')}
+                              styleKey={task.graphicStyleKeys?.[0] || `${task.documentPageId || ''}:${task.id}:${rowDensityTypeKey(task.type || '')}`}
+                              colorMode={colorMode}
+                            >
+                              {renderMathTask(task, colorMode, false, deutschRenderOptions)}
+                            </IllustratedTaskSection>
+                          ) : (
+                            renderMathTask(task, colorMode, false, deutschRenderOptions)
+                          )}
                         </EditableTaskBody>
 
                         {/* Bild-Position: Zwischen Aufgabe 1 und 2 */}

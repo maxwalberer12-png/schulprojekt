@@ -296,6 +296,19 @@ export const LEHRPLAN_DEUTSCH_KLASSE_2: DeutschThema[] = [
     erlaubteAufgabentypen: ['silben_k2', 'wortbausteine_k2', 'komposita_k2', 'silbentrennung_k2', 'gross_kleinschreibung_k2'],
     defaultSelectedTypes: ['silben_k2', 'komposita_k2'],
   },
+  {
+    id: 'k2_de_woerterbuch_abc',
+    label: 'ABC & Wörterbuch-Training (Alphabetisch ordnen)',
+    bereich: 'Richtig schreiben / Arbeitstechniken',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler ordnen Wörter nach dem 1. und 2. Buchstaben alphabetisch und nutzen erste Nachschlagetechniken im Grundschulwörterbuch.',
+    regeln: [
+      'Sicherer Umgang mit dem Alphabet (Buchstabennachbarn)',
+      'Alphabetisches Ordnen nach dem 1. und 2. Buchstaben',
+    ],
+    erlaubteAufgabentypen: ['woerterbuch_abc_k2'],
+    defaultSelectedTypes: ['woerterbuch_abc_k2'],
+  },
 ]
 
 export const LEHRPLAN_DEUTSCH_KLASSE_3: DeutschThema[] = [
@@ -374,6 +387,33 @@ export const LEHRPLAN_DEUTSCH_KLASSE_3: DeutschThema[] = [
     ],
     erlaubteAufgabentypen: ['dehnung_schaerfung_3', 'wortstamm_bausteine'],
     defaultSelectedTypes: ['dehnung_schaerfung_3'],
+  },
+  {
+    id: 'k3_de_rechtschreib_strategien',
+    label: 'Rechtschreib-Strategien: Verlängern (d/t, b/p, g/k) & Ableiten (ä/äu)',
+    bereich: 'Richtig schreiben',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler wenden die Rechtschreibstrategien Verlängern und Ableiten gezielt an, um Auslautverhärtung und Umlaute sicher zu schreiben.',
+    regeln: [
+      'Verlängern am Wortende (Hund → Hunde, Korb → Körbe, Berg → Berge)',
+      'Ableiten von verwandten Wörtern mit a/au (Bäume ← Baum, kälter ← kalt)',
+    ],
+    erlaubteAufgabentypen: ['rechtschreib_strategien_3'],
+    defaultSelectedTypes: ['rechtschreib_strategien_3'],
+  },
+  {
+    id: 'k3_de_aufsatz_vorgang',
+    label: 'Aufsatz-Werkstatt: Vorgangsbeschreibung & Anleitung',
+    bereich: 'Texte verfassen',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler gliedern Handlungsabläufe logisch, nutzen treffende zeitliche Satzanfänge sowie präzise Verben im Präsens.',
+    regeln: [
+      'Logische Reihenfolge der Schritte einhalten',
+      'Abwechslungsreiche Satzanfänge (Zuerst, Danach, Anschließend, Zum Schluss)',
+      'Sachliche Sprache im Präsens mit genauen Verben',
+    ],
+    erlaubteAufgabentypen: ['aufsatz_vorgang_3'],
+    defaultSelectedTypes: ['aufsatz_vorgang_3'],
   },
 ]
 
@@ -458,6 +498,33 @@ export const LEHRPLAN_DEUTSCH_KLASSE_4: DeutschThema[] = [
     erlaubteAufgabentypen: ['adjektive_steigern_4', 'pronomen_praepositionen_4', 'lesetext_4klasse'],
     defaultSelectedTypes: ['adjektive_steigern_4', 'pronomen_praepositionen_4'],
   },
+  {
+    id: 'k4_de_aufsatz_brief',
+    label: 'Aufsatz-Werkstatt: Brief, Einladung & Bildergeschichte planen',
+    bereich: 'Texte verfassen',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler beherrschen formale Merkmale von Briefen und Einladungen und gliedern Erzähltexte in Einleitung, Hauptteil und Schluss.',
+    regeln: [
+      'Briefaufbau: Ort & Datum, Anrede mit Komma, Hauptteil, Grußformel ohne Satzzeichen',
+      'Einladung: W-Fragen vollständig beantworten',
+      'Bildergeschichte: Einleitung, Höhepunkt und runder Schluss mit treffenden Verben',
+    ],
+    erlaubteAufgabentypen: ['aufsatz_brief_4'],
+    defaultSelectedTypes: ['aufsatz_brief_4'],
+  },
+  {
+    id: 'k4_de_woerterbuch_profi',
+    label: 'Wörterbucharbeit: Grundformen bilden & nach dem 3. Buchstaben ordnen',
+    bereich: 'Richtig schreiben / Arbeitstechniken',
+    kompetenzZitat:
+      'Die Schülerinnen und Schüler führen gebeugte Wörter sicher auf ihre Nachschlageform zurück und orientieren sich zügig im Wörterbuch.',
+    regeln: [
+      'Verben im Infinitiv, Nomen im Singular, Adjektive in der Grundstufe nachschlagen',
+      'Exaktes alphabetisches Ordnen bis zum 3. und 4. Buchstaben',
+    ],
+    erlaubteAufgabentypen: ['woerterbuch_profi_4'],
+    defaultSelectedTypes: ['woerterbuch_profi_4'],
+  },
 ]
 
 export const LEHRPLAN_DEUTSCH: Record<number, DeutschThema[]> = {
@@ -507,6 +574,7 @@ export const DEUTSCH_TASK_TYPES_KLASSE_2 = [
   'komposita_k2',
   'silbentrennung_k2',
   'zeitformen_k2',
+  'woerterbuch_abc_k2',
 ] as const
 
 export type DeutschTaskTypeKlasse2 = (typeof DEUTSCH_TASK_TYPES_KLASSE_2)[number]
@@ -522,6 +590,8 @@ export const DEUTSCH_TASK_TYPES_KLASSE_3 = [
   'subjekt_praedikat',
   'dehnung_schaerfung_3',
   'lesetext_3klasse',
+  'rechtschreib_strategien_3',
+  'aufsatz_vorgang_3',
 ] as const
 
 export type DeutschTaskTypeKlasse3 = (typeof DEUTSCH_TASK_TYPES_KLASSE_3)[number]
@@ -538,6 +608,8 @@ export const DEUTSCH_TASK_TYPES_KLASSE_4 = [
   'adjektive_steigern_4',
   'pronomen_praepositionen_4',
   'lesetext_4klasse',
+  'aufsatz_brief_4',
+  'woerterbuch_profi_4',
 ] as const
 
 export type DeutschTaskTypeKlasse4 = (typeof DEUTSCH_TASK_TYPES_KLASSE_4)[number]
@@ -577,6 +649,7 @@ export const DEUTSCH_KEY_TO_LABEL_MAP: Record<string, string> = {
   komposita_k2: 'Zusammengesetzte Nomen (Komposita)',
   silbentrennung_k2: 'Silbentrennung am Zeilenende',
   zeitformen_k2: 'Zeitformen: Gegenwart (Präsens) & Vergangenheit (Präteritum)',
+  woerterbuch_abc_k2: 'ABC & Wörterbuch-Training (AB I–III)',
 
   // Klasse 3
   wortstamm_bausteine: 'Wortstamm & Wortbausteine (Vor- und Nachsilben)',
@@ -587,6 +660,8 @@ export const DEUTSCH_KEY_TO_LABEL_MAP: Record<string, string> = {
   dehnung_schaerfung_3: 'Dehnung & Schärfung (ie, h, ck, tz, Doppellaute)',
   lesetext_3klasse: 'Lesetext mit Verständnisfragen (3. Klasse)',
   satzglieder_3: 'Satzglieder untersuchen (Klasse 3)',
+  rechtschreib_strategien_3: 'Rechtschreib-Strategien: Verlängern & Ableiten (AB I–III)',
+  aufsatz_vorgang_3: 'Aufsatz-Werkstatt: Vorgangsbeschreibung (AB I–III)',
 
   // Klasse 4
   satzglieder_4_komplett: 'Satzglieder bestimmen (Subjekt, Prädikat, Objekte, Adverbiale)',
@@ -597,6 +672,8 @@ export const DEUTSCH_KEY_TO_LABEL_MAP: Record<string, string> = {
   adjektive_steigern_4: 'Adjektive steigern (Positiv, Komparativ, Superlativ)',
   pronomen_praepositionen_4: 'Pronomen & Präpositionen (Fälle und Begleiter)',
   lesetext_4klasse: 'Lesetext mit Verständnisfragen (4. Klasse)',
+  aufsatz_brief_4: 'Aufsatz-Werkstatt: Brief & Bildergeschichte (AB I–III)',
+  woerterbuch_profi_4: 'Wörterbucharbeit & Grundformen (AB I–III)',
 }
 
 /**

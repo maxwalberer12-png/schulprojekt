@@ -8,7 +8,10 @@ import { composeWorksheetDocument } from '@/lib/worksheetDocument'
 
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
 import { WorksheetHistoryProvider, WorksheetHistoryControls, useWorksheetHistory, useWorksheetHistoryParticipant } from '../WorksheetHistory'
+import { mathCard } from '@/lib/curriculum/mathe/mathTaskRegistry'
 import { LocalWorksheetStorage } from '../LocalWorksheetStorage'
+import { WorksheetAssistantPanel } from './WorksheetAssistantPanel'
+import type { WorksheetAssistantActionPlan } from '@/lib/worksheetAssistantTypes'
 import Link from 'next/link'
 import {
   ArrowLeft, Clock, Sparkles, FileText, Mail, BookOpen, Layers,
@@ -28,7 +31,7 @@ import { getCategoryMeta } from '@/config/tools.config'
 import { getMathTaskMaxCount } from '@/lib/mathTaskCountPolicy'
 import { TaskTypeCards } from './TaskTypeCards'
 import { normalizeRechenhausFloors } from '@/lib/rechenhaeuser'
-import { WorksheetGraphicStyleProvider } from '@/components/WorksheetGraphicStyle'
+import { WorksheetGraphicStyleProvider, useWorksheetSheetGraphicStyle } from '@/components/WorksheetGraphicStyle'
 import { TopicSelect } from './TopicSelect'
 
 import { parseTaskTypeSelection } from '@/lib/taskTypeSelection'
@@ -1032,7 +1035,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       // Beim Anwählen Standardwert setzen (3 Aufgaben):
       setTaskCounts((prev) => ({
         ...prev,
-        [type]: prev[type] ?? (isLocalEnglishPuzzle && type!==LOCAL_TYPE_LABELS.english_matching ? 1 : 3),
+        [type]: prev[type] ?? (isLocalEnglishPuzzle
+          ? (type === LOCAL_TYPE_LABELS.english_matching ? 3 : type === LOCAL_TYPE_LABELS.english_sentences || type === LOCAL_TYPE_LABELS.english_reading ? 4 : 1)
+          : 3),
       }))
     }
 
@@ -1697,6 +1702,54 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       if (owner === activeDocumentPage) setOutput(raw)
       else { pageDrafts.current[owner].raw = raw; setDocumentPageIds(ids => [...ids]) }
     } catch { /* Unstructured streamed text has no editable structured tasks. */ }
+  }
+  const { style: sheetGraphicStyle, setStyle: setSheetGraphicStyle } = useWorksheetSheetGraphicStyle()
+  const applyAssistantPlan = (plan: WorksheetAssistantActionPlan) => {
+    if (plan.graphicStyle && setSheetGraphicStyle) {
+      setSheetGraphicStyle(plan.graphicStyle)
+    }
+    if (plan.documentTitle) {
+      setDocumentTitle(plan.documentTitle)
+    }
+    if (plan.topicId) {
+      setSavedMathTopics([])
+    }
+    setFormValues(prev => {
+      const next = { ...prev }
+      if (plan.subject) {
+        next.fach = plan.subject
+      } else if (plan.grade || plan.topicTitle) {
+        next.fach = 'Mathematik'
+      }
+      if (plan.grade) {
+        next.klasse = `${plan.grade}. Klasse`
+      }
+      if (plan.topicTitle) {
+        next.thema = plan.topicTitle
+      }
+      if (plan.cardKeys && plan.cardKeys.length > 0) {
+        const isMathTarget = !plan.subject || plan.subject === 'Mathematik'
+        next.aufgabentypen = plan.cardKeys
+          .map(k => (isMathTarget ? MATHE_KEY_TO_LABEL[k] || k : k))
+          .join(', ')
+      }
+      if (plan.demandPlans && Object.keys(plan.demandPlans).length > 0) {
+        const merged = plan.cardKeys ? plan.demandPlans : { ...readMathTaskDemandPlans(prev.task_demand_plans), ...plan.demandPlans }
+        next.task_demand_plans = JSON.stringify(merged)
+      }
+      if (plan.rowDensity) {
+        const currentDensities = JSON.parse(prev.task_row_densities || '{}') as Record<string, number>
+        const targetKeys = plan.cardKeys?.length
+          ? plan.cardKeys
+          : subjectActiveTypes.map(t => rowDensityTypeKey(t))
+        const updatedDensities = { ...currentDensities }
+        for (const k of targetKeys) {
+          updatedDensities[rowDensityTypeKey(k)] = plan.rowDensity
+        }
+        next.task_row_densities = JSON.stringify(updatedDensities)
+      }
+      return next
+    })
   }
   const editDocumentInlineText = (key: string, value: string) => {
     try {
@@ -2467,6 +2520,25 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
         {isWorksheet && <aside data-worksheet-advanced className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
                     <WorksheetHistoryControls />
+                    {isWorksheet && (
+                      <WorksheetAssistantPanel
+                        currentState={{
+                          subject: (formValues.fach as 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch') || 'Mathematik',
+                          grade: normGrade as 1 | 2 | 3 | 4,
+                          topicId: isMath ? resolveMathTopicRoute(normGrade, formValues.thema)?.id : undefined,
+                          topicTitle: formValues.thema,
+                          activeCardKeys: subjectActiveTypes.map(t => {
+                            if (!isMath) return t
+                            const routeId = resolveMathTopicRoute(normGrade, formValues.thema)?.id
+                            return (routeId && mathCard(routeId, t)?.type) || MATHE_LABEL_TO_KEY[t] || t
+                          }),
+                          demandPlans: taskDemandPlans,
+                          graphicStyle: sheetGraphicStyle === 'illustrated' ? 'illustrated' : 'classic',
+                          documentTitle,
+                        }}
+                        onApplyPlan={applyAssistantPlan}
+                      />
+                    )}
                     <LocalWorksheetStorage />
                     <div id="worksheet-tools-slot" />
                     <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">

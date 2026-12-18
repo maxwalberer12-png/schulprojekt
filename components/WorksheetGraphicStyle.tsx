@@ -42,6 +42,10 @@ export function WorksheetGraphicStylePreview({ children }: { children: ReactNode
   const context = useContext(GraphicContext)
   return <GraphicContext.Provider value={{ ...context, change: undefined }}>{children}</GraphicContext.Provider>
 }
+export function useWorksheetSheetGraphicStyle() {
+  const { style, setStyle } = useContext(GraphicContext)
+  return { style, setStyle }
+}
 export function WorksheetGraphicStyleControl() {
   const context = useContext(GraphicContext)
   return <label className="block w-full text-xs text-gray-700">Objektstil

@@ -14,6 +14,7 @@
 
 import { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import { findDeutschThema } from '@/lib/curriculum/deutsch/deutsch'
+import { generateDeutschAusbauTask } from './deutschAusbauGenerator'
 import {
   WORTFAMILIEN_KLASSE_3,
   VERBEN_ZEITFORMEN_LISTE_KLASSE_3,
@@ -629,6 +630,12 @@ export function normalizeDeutsch3TaskType(rawType: string): string {
   if (norm.includes('subjekt') || norm.includes('praedikat') || norm.includes('prädikat')) {
     return 'subjekt_praedikat'
   }
+  if (norm.includes('rechtschreib_strateg') || norm.includes('verlaengern') || norm.includes('verlängern') || norm.includes('ableiten')) {
+    return 'rechtschreib_strategien_3'
+  }
+  if (norm.includes('aufsatz_vorgang') || norm.includes('vorgangsbeschreibung')) {
+    return 'aufsatz_vorgang_3'
+  }
   if (norm.includes('dehnung') || norm.includes('schaerfung') || norm.includes('schärfung') || norm.includes('doppellaut') || norm.includes('rechtschreib')) {
     return 'dehnung_schaerfung_3'
   }
@@ -656,6 +663,10 @@ export function generateSingleDeutsch3Task(type: string, count: number, thema?: 
       return generateDehnungSchaerfung3Task(count, thema)
     case 'lesetext_3klasse':
       return generateLesetext3KlasseTask(count, thema)
+    case 'rechtschreib_strategien_3':
+      return generateDeutschAusbauTask('rechtschreib_strategien_3', count)
+    case 'aufsatz_vorgang_3':
+      return generateDeutschAusbauTask('aufsatz_vorgang_3', count)
     default:
       return generateWortstammTask(count, thema)
   }
