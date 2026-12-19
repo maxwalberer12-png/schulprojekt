@@ -1,8 +1,8 @@
 'use client'
-import { Printer, BookOpen, FileText, FileCheck, ZoomIn, ZoomOut } from 'lucide-react'
+import { Printer, BookOpen, FileText, FileCheck, FileDown, ZoomIn, ZoomOut } from 'lucide-react'
 import type { useArbeitsblattPreview } from './useArbeitsblattPreview'
 
-export function ArbeitsblattToolbar({ fontControlId, worksheetFont, changeWorksheetFont, fontReady = true, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, showNotenraster, onNotenrasterChange, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
+export function ArbeitsblattToolbar({ fontControlId, worksheetFont, changeWorksheetFont, fontReady = true, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, printBoth, setPrintBoth, handlePrint, handleExportDocx, isExportingDocx, isMathSheet, mathPrintCheck, showNotenraster, onNotenrasterChange, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }: ReturnType<typeof useArbeitsblattPreview>) {
  return (<div className="worksheet-toolbar no-print bg-white px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -232,6 +232,21 @@ export function ArbeitsblattToolbar({ fontControlId, worksheetFont, changeWorksh
             />
             <span>Beide drucken</span>
           </label>
+
+          {/* Word-Export-Button (.docx) */}
+          {handleExportDocx && (
+            <button
+              type="button"
+              data-export-docx-toolbar
+              onClick={handleExportDocx}
+              disabled={!fontReady || isExportingDocx || (isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}
+              title="Als bearbeitbares Microsoft-Word-Dokument (.docx) herunterladen"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold shadow-2xs transition-all active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            >
+              <FileDown className="w-4 h-4 text-blue-600" />
+              <span>{isExportingDocx ? 'Word …' : 'Word (.docx)'}</span>
+            </button>
+          )}
 
           {/* Druck-Button */}
           <button

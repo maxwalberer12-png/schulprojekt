@@ -135,7 +135,14 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
       </details>
       <IllustrationLibrary controller={illustrations} pageIndex={currentPage} />
       </details></WorksheetToolsPortal>
-      <WorksheetHeaderPortal view={viewTab} onView={setViewTab} onPrint={handlePrint} printDisabled={!preview.fontReady || (isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}>
+      <WorksheetHeaderPortal
+        view={viewTab}
+        onView={setViewTab}
+        onPrint={handlePrint}
+        onExportDocx={preview.handleExportDocx}
+        isExportingDocx={preview.isExportingDocx}
+        printDisabled={!preview.fontReady || (isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}
+      >
       <div className="worksheet-preview-header no-print" aria-label="Arbeitsblatt-Vorschau und Einstellungen">
       <ArbeitsblattToolbar {...preview} />
       <WorksheetGraphicStyleControl />

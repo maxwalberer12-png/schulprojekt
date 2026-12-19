@@ -3,9 +3,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 /** Keep the document owner mounted; only its screen controls leave the canvas. */
-export function WorksheetHeaderPortal({ children, view, onView, onPrint, printDisabled }: {
+export function WorksheetHeaderPortal({ children, view, onView, onPrint, onExportDocx, isExportingDocx, printDisabled }: {
   children: ReactNode; view: 'student' | 'solution'; onView: (view: 'student' | 'solution') => void
-  onPrint: () => void; printDisabled: boolean
+  onPrint: () => void; onExportDocx?: () => void; isExportingDocx?: boolean; printDisabled: boolean
 }) {
   const [target, setTarget] = useState<HTMLElement | null>(null)
   useEffect(() => { setTarget(document.getElementById('dashboard-worksheet-controls')) }, [])
@@ -37,6 +37,11 @@ export function WorksheetHeaderPortal({ children, view, onView, onPrint, printDi
       <summary title="Schrift, Farbe, Zoom und weitere Blatteinstellungen">Blattoptionen</summary>
       <div className="global-worksheet-popover" aria-label="Blatteinstellungen">{children}</div>
     </details>
+    {onExportDocx && (
+      <button type="button" data-export-docx className="global-worksheet-docx" onClick={onExportDocx} disabled={printDisabled || isExportingDocx} title="Als bearbeitbares Word-Dokument (.docx) herunterladen">
+        {isExportingDocx ? 'Word …' : 'Word (.docx)'}
+      </button>
+    )}
     <button type="button" className="global-worksheet-print" onClick={onPrint} disabled={printDisabled} title="Arbeitsblatt drucken oder als PDF speichern">Drucken / PDF</button>
   </div>, target)
 }

@@ -59,9 +59,9 @@ export function WorksheetExportGate() {
       onCancel={() => setRequested(false)} onClose={() => setRequested(false)}
       onClick={event => { if (event.target === event.currentTarget) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) setRequested(false) } }}>
       <p className="worksheet-export-eyebrow">Dein Arbeitsblatt bleibt geöffnet</p>
-      <h2 id={titleId}>Drucken und PDF mit Anmeldung</h2>
-      <p id={descriptionId}>Du kannst den Generator ohne Konto ausprobieren und dein Arbeitsblatt bearbeiten. Zum Drucken oder Speichern als PDF musst du angemeldet sein.</p>
-      <p>Die Anmeldung öffnet sich in einem neuen Tab. Kehre danach zu diesem Arbeitsblatt zurück und klicke erneut auf „Drucken / PDF“.</p>
+      <h2 id={titleId}>Drucken, PDF und Word mit Anmeldung</h2>
+      <p id={descriptionId}>Du kannst den Generator ohne Konto ausprobieren und dein Arbeitsblatt bearbeiten. Zum Drucken, Speichern als PDF oder Word-Export musst du angemeldet sein.</p>
+      <p>Die Anmeldung öffnet sich in einem neuen Tab. Kehre danach zu diesem Arbeitsblatt zurück und starte den Export erneut.</p>
       <div className="worksheet-export-actions">
         <a data-export-login-link href="/login?next=%2Fdashboard%2Ftool%2Faufgaben-differenziert" target="_blank" rel="noopener noreferrer">Anmelden ↗</a>
         <button type="button" data-export-continue onClick={() => setRequested(false)}>Weiter bearbeiten</button>

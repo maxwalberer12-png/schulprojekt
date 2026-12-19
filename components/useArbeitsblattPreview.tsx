@@ -1,5 +1,7 @@
 'use client'
 import { requireWorksheetExportLogin } from '@/lib/worksheetExportAccess'
+import { captureWorksheetGraphicsFromDom, fetchImageAsPngBytes } from '@/lib/docx/domGraphicCapture'
+import { buildDocxFilename, buildWorksheetDocxBlob } from '@/lib/docx/worksheetDocxBuilder'
 import { inspectDocumentLayout } from '@/lib/worksheetDocument'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useWorksheetHistoryParticipant } from './WorksheetHistory'
@@ -84,7 +86,10 @@ export function useArbeitsblattPreview({
   const [measureBothMathViews, setMeasureBothMathViews] = useState(false)
   const measurePassRef = useRef<number>(0)
   const [mathPrintCheck, setMathPrintCheck] = useState({ ready: false, errors: [] as string[] })
-  const [mathDomSnapshot, setMathDomSnapshot] = useState<MathDomMeasurementSnapshot | null>(null)
+  const [mathDomSnapshotState, setMathDomSnapshotState] = useState<{
+    key: string
+    snapshot: MathDomMeasurementSnapshot
+  } | null>(null)
 
   // ── Vorschau-Skalierung (DIN-A4 Responsive Fit) ───────────────────
   const [zoomMode, setZoomMode] = useState<'fit-width' | 'fit-page' | 'custom'>('fit-page')
@@ -620,6 +625,59 @@ export function useArbeitsblattPreview({
     }
   }, [rawContent, formValues, taskCounts])
 
+  const [isExportingDocx, setIsExportingDocx] = useState(false)
+
+  const handleExportDocx = async () => {
+    if (!await requireWorksheetExportLogin()) return
+    if (isExportingDocx || !allTasks.length) return
+    setIsExportingDocx(true)
+    try {
+      const targetView: 'student' | 'solution' | 'both' = printBoth ? 'both' : viewTab
+      const area = printAreaRef.current
+      const studentGraphics =
+        targetView === 'student' || targetView === 'both'
+          ? await captureWorksheetGraphicsFromDom(area, 'student')
+          : undefined
+      const solutionGraphics =
+        targetView === 'solution' || targetView === 'both'
+          ? await captureWorksheetGraphicsFromDom(area, 'solution')
+          : undefined
+      const headerIllustration =
+        activeImageUrl && imagePosition !== 'hidden'
+          ? await fetchImageAsPngBytes(activeImageUrl)
+          : null
+
+      const blob = await buildWorksheetDocxBlob({
+        title: parsed.title || 'Arbeitsblatt',
+        tasks: allTasks,
+        fach: formValues.fach,
+        klasse: formValues.klasse,
+        view: targetView,
+        showStudentHeader,
+        identityFields,
+        showNotenraster,
+        colorMode,
+        studentGraphics,
+        solutionGraphics,
+        headerIllustration,
+      })
+
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = buildDocxFilename(parsed.title || 'Arbeitsblatt', targetView)
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (err) {
+      console.error('[docx-export] Fehler beim Word-Export:', err)
+      window.alert('Der Word-Export ist fehlgeschlagen. Bitte versuche es erneut.')
+    } finally {
+      setIsExportingDocx(false)
+    }
+  }
+
   const handlePrint = async () => {
     if (!await requireWorksheetExportLogin()) return
     if (!fontReady) return
@@ -882,25 +940,50 @@ export function useArbeitsblattPreview({
   // ── Dynamische Paginierung mit voller DIN-A4-Raumausnutzung (ohne Zerschneiden von Aufgabenblöcken) ──
   const taskCountsKey = useMemo(() => JSON.stringify(taskCounts || {}), [taskCounts])
 
+  const layoutSnapshotKey = useMemo(
+    () =>
+      JSON.stringify([
+        rawContent,
+        showStudentHeader,
+        identityFields,
+        formValues.thema,
+        formValues.klasse,
+        formValues.seitenumfang,
+        formValues.fach,
+        taskCountsKey,
+        taskIllustrations.revision,
+        workGridRevision,
+        worksheetFont,
+        fontReady,
+        activeImageUrl,
+        imagePosition,
+      ]),
+    [
+      rawContent,
+      showStudentHeader,
+      identityFields,
+      formValues.thema,
+      formValues.klasse,
+      formValues.seitenumfang,
+      formValues.fach,
+      taskCountsKey,
+      taskIllustrations.revision,
+      workGridRevision,
+      worksheetFont,
+      fontReady,
+      activeImageUrl,
+      imagePosition,
+    ]
+  )
+  const mathDomSnapshot =
+    mathDomSnapshotState?.key === layoutSnapshotKey ? mathDomSnapshotState.snapshot : null
+
   useEffect(() => {
     measurePassRef.current = 0
     setMeasureBothMathViews(true)
-    setMathDomSnapshot(null)
+    setMathDomSnapshotState(null)
     setMathPrintCheck({ ready: false, errors: [] })
-  }, [
-    rawContent,
-    showStudentHeader,
-    identityFields,
-    formValues.thema,
-    formValues.klasse,
-    formValues.seitenumfang,
-    formValues.fach,
-    taskCountsKey,
-    taskIllustrations.revision,
-    workGridRevision,
-    worksheetFont,
-    fontReady,
-  ])
+  }, [layoutSnapshotKey])
 
   const mathLayout = useMemo(() => {
     if (!isMathSheet || (allTasks.length === 0 && !parsed.documentPages?.length)) return null
@@ -1165,36 +1248,31 @@ export function useArbeitsblattPreview({
       if (mathLayout?.oversizedTasks.length) geometryErrors.push('Ein Aufgabenblock ist höher als eine A4-Seite.')
       setMathPrintCheck({ ready: true, errors: geometryErrors })
 
-      setMathDomSnapshot((prevSnap) => {
-        if (measurePassRef.current >= 12) return prevSnap
-        const nextTasks: Record<string, TaskDomMeasurement> = {
-          ...(prevSnap?.tasks || {}),
-        }
+      setMathDomSnapshotState((prevState) => {
+        if (measurePassRef.current >= 12) return prevState
+        const prevSnap = prevState?.key === layoutSnapshotKey ? prevState.snapshot : null
+        const nextTasks: Record<string, TaskDomMeasurement> = {}
 
+        const validTaskIds = new Set<string>(allTasks.map((t) => String(t.id ?? '')))
         const allSeenIds = new Set<string>([
           ...Object.keys(taskMapByView.student),
           ...Object.keys(taskMapByView.solution),
         ])
 
         for (const taskId of Array.from(allSeenIds)) {
+          if (!validTaskIds.has(taskId)) continue
           const s = taskMapByView.student[taskId]
           const l = taskMapByView.solution[taskId]
           const existing = prevSnap?.tasks?.[taskId]
           const origTask = allTasks.find((t) => String(t.id ?? '') === taskId)
           const expectedItems = Array.isArray(origTask?.items) ? origTask!.items.length : 1
 
-          const headerHeightPx = Math.max(
-            s?.headerH || 0,
-            l?.headerH || 0,
-            existing?.headerHeightPx || 0,
-            22
-          )
-          const continuationHeaderHeightPx = Math.max(
-            s?.contHeaderH || 0,
-            l?.contHeaderH || 0,
-            existing?.continuationHeaderHeightPx || 0,
-            20
-          )
+          const currentHeaderH = Math.max(s?.headerH || 0, l?.headerH || 0)
+          const headerHeightPx =
+            currentHeaderH > 0 ? currentHeaderH : existing?.headerHeightPx || 22
+          const currentContHeaderH = Math.max(s?.contHeaderH || 0, l?.contHeaderH || 0)
+          const continuationHeaderHeightPx =
+            currentContHeaderH > 0 ? currentContHeaderH : existing?.continuationHeaderHeightPx || 20
           // Complete current measurements replace stale, larger chunk layouts.
           // Keeping the historical maximum permanently reserves space for rows
           // that disappeared when pagination changed the number of columns.
@@ -1202,22 +1280,35 @@ export function useArbeitsblattPreview({
           const bodyHeightPx = completeBodies.length
             ? Math.max(16, ...completeBodies.map(view => view!.bodyH))
             : Math.max(s?.bodyH || 0, l?.bodyH || 0, existing?.bodyHeightPx || 0, 16)
-          const itemCount = Math.max(
-            s?.itemCount || 0,
-            l?.itemCount || 0,
-            existing?.itemCount || 0,
-            expectedItems
-          )
+          const itemCount = expectedItems
           const gridCols =
             s?.gridCols ||
             l?.gridCols ||
-            existing?.gridCols ||
             (origTask ? getMathTaskGridCols(origTask, expectedItems) : 1)
 
-          const individualPrefixes = new Set([...Object.keys(existing?.itemHeightsByPrefixPx || {}), ...Object.keys(s?.itemHeights || {}), ...Object.keys(l?.itemHeights || {})])
+          const individualPrefixes = new Set([
+            ...Object.keys(existing?.itemHeightsByPrefixPx || {}),
+            ...Object.keys(s?.itemHeights || {}),
+            ...Object.keys(l?.itemHeights || {}),
+          ])
           const itemHeightsByPrefixPx = individualPrefixes.size
-            ? Object.fromEntries(Array.from(individualPrefixes).map(prefix => [prefix, Math.max(existing?.itemHeightsByPrefixPx?.[prefix] || 0, s?.itemHeights[prefix] || 0, l?.itemHeights[prefix] || 0)]))
+            ? Object.fromEntries(
+                Array.from(individualPrefixes).map(prefix => {
+                  const currentItemH = Math.max(s?.itemHeights[prefix] || 0, l?.itemHeights[prefix] || 0)
+                  return [
+                    prefix,
+                    currentItemH > 0 ? currentItemH : existing?.itemHeightsByPrefixPx?.[prefix] || 0,
+                  ]
+                })
+              )
             : undefined
+          const currentSystematicExtra = Math.max(
+            ...[s, l].map(view =>
+              view && view.rowHeights.length > 1
+                ? Math.max(0, view.rowHeights[0] - Math.max(...view.rowHeights.slice(1)))
+                : 0
+            )
+          )
           nextTasks[taskId] = {
             taskId,
             totalHeightPx: headerHeightPx + bodyHeightPx,
@@ -1228,9 +1319,9 @@ export function useArbeitsblattPreview({
             gridCols,
             itemHeightsByPrefixPx,
             systematicRowExtraPx: origTask?.items.some(item => typeof item === 'object' && item !== null && (item as Record<string, unknown>).systematic === true)
-              ? Math.max(existing?.systematicRowExtraPx || 0,
-                ...[s, l].map(view => view && view.rowHeights.length > 1
-                  ? Math.max(0, view.rowHeights[0] - Math.max(...view.rowHeights.slice(1))) : 0))
+              ? currentSystematicExtra > 0
+                ? currentSystematicExtra
+                : existing?.systematicRowExtraPx || 0
               : undefined,
           }
         }
@@ -1240,17 +1331,11 @@ export function useArbeitsblattPreview({
           printableHeightPx: MATH_A4_PRINTABLE_HEIGHT_PX,
           safetyBufferPx: prevSnap?.safetyBufferPx ?? 8,
           page1ChromeHeightPx:
-            measuredP1Chrome > 0
-              ? Math.max(measuredP1Chrome, prevSnap?.page1ChromeHeightPx || 0)
-              : prevSnap?.page1ChromeHeightPx,
+            measuredP1Chrome > 0 ? measuredP1Chrome : prevSnap?.page1ChromeHeightPx,
           subsequentChromeHeightPx:
-            measuredSubChrome > 0
-              ? Math.max(measuredSubChrome, prevSnap?.subsequentChromeHeightPx || 0)
-              : prevSnap?.subsequentChromeHeightPx,
+            measuredSubChrome > 0 ? measuredSubChrome : prevSnap?.subsequentChromeHeightPx,
           footerHeightPx:
-            measuredFooter > 0
-              ? Math.max(measuredFooter, prevSnap?.footerHeightPx || 0)
-              : prevSnap?.footerHeightPx,
+            measuredFooter > 0 ? measuredFooter : prevSnap?.footerHeightPx,
           compactionStage: mathLayout?.compactionStage ?? 0,
           tasks: nextTasks,
         }
@@ -1281,12 +1366,12 @@ export function useArbeitsblattPreview({
           nextSnap.safetyBufferPx = updateMathMeasurementSafetyBuffer(prevSnap.safetyBufferPx, measuredOverrunPx, chromeDiff <= 2 && maxTaskDiff <= 2)
           const safetyDiff = Math.abs((nextSnap.safetyBufferPx ?? 8) - (prevSnap.safetyBufferPx ?? 8))
           if (chromeDiff <= 2 && maxTaskDiff <= 2 && safetyDiff === 0) {
-            return prevSnap
+            return prevState
           }
         }
 
         measurePassRef.current += 1
-        return nextSnap
+        return { key: layoutSnapshotKey, snapshot: nextSnap }
       })
     }
 
@@ -1297,6 +1382,7 @@ export function useArbeitsblattPreview({
     }
     const onExternalChange = () => {
       measurePassRef.current = 0
+      setMathDomSnapshotState(null)
       setMathPrintCheck({ ready: false, errors: [] })
       scheduleAfterAssets()
     }
@@ -1335,9 +1421,10 @@ export function useArbeitsblattPreview({
     workGridRevision,
     worksheetFont,
     fontReady,
+    layoutSnapshotKey,
   ])
 
   const totalPagesCount = pages.length
   const hasMultiplePages = totalPagesCount > 1
-  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, identityFields, changeIdentityField, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, onNotenrasterChange, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
+  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, identityFields, changeIdentityField, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, handleExportDocx, isExportingDocx, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, onNotenrasterChange, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
 }
