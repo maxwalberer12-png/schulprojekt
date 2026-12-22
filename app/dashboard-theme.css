@@ -26,6 +26,24 @@
     background-color: var(--dashboard-panel);
     border-color: var(--dashboard-border);
   }
+  [data-dashboard-theme="light"] .dashboard-hero {
+    background: linear-gradient(135deg, #fffdf8 0%, #f8f2e6 60%, #eef4ff 100%);
+    border-color: #d9cfbe;
+    color: #182230;
+  }
+  [data-dashboard-theme="light"] .dashboard-subject-card {
+    background-color: #fffdf9;
+    border-color: #ddd3c2;
+  }
+  [data-dashboard-theme="light"] .dashboard-subject-card:hover {
+    background-color: #ffffff;
+    border-color: #b7c8e6;
+    box-shadow: 0 10px 24px -12px rgba(24, 34, 48, 0.14);
+  }
+  [data-dashboard-theme="light"] .dashboard-feature-card {
+    background-color: #faf6ee;
+    border-color: #dfd6c6;
+  }
   [data-dashboard-theme="dark"] {
     color-scheme: dark;
     color: #e5edf8;
@@ -62,12 +80,32 @@
   [data-dashboard-theme="dark"] :is(.bg-blue-50, .bg-blue-100, [class*="bg-blue-50/"], [class*="bg-blue-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #172f50; }
   [data-dashboard-theme="dark"] :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, [class*="text-blue-950"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #a7ccff; }
   [data-dashboard-theme="dark"] :is(.border-blue-100, .border-blue-200):not(.arbeitsblatt-page, .arbeitsblatt-page *) { border-color: #34547a; }
-  [data-dashboard-theme="dark"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #14382d; }
+  [data-dashboard-theme="dark"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, [class*="bg-emerald-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #14382d; }
   [data-dashboard-theme="dark"] :is(.text-green-600, .text-green-700, .text-green-800, .text-emerald-600, .text-emerald-700, .text-emerald-800):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #9de6bd; }
-  [data-dashboard-theme="dark"] :is(.bg-amber-50, .bg-yellow-50, [class*="bg-amber-50/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #3b2d17; }
+  [data-dashboard-theme="dark"] :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, [class*="bg-amber-50/"], [class*="bg-amber-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #3b2d17; }
   [data-dashboard-theme="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #f8d38b; }
+  [data-dashboard-theme="dark"] :is(.bg-violet-50, .bg-violet-100, .bg-purple-50, .bg-purple-100, [class*="bg-violet-100/"], [class*="bg-purple-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #2d1f47; }
+  [data-dashboard-theme="dark"] :is(.text-violet-700, .text-violet-800, .text-purple-700, .text-purple-800):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #d8c2ff; }
   [data-dashboard-theme="dark"] :is(.bg-red-50, .bg-rose-50):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #41232d; }
   [data-dashboard-theme="dark"] :is(.text-red-600, .text-red-700, .text-red-800, .text-rose-600, .text-rose-700):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #ffb4bd; }
+  [data-dashboard-theme="dark"] .dashboard-hero {
+    background: linear-gradient(135deg, #132033 0%, #16263d 55%, #1a2d49 100%);
+    border-color: #2d4260;
+    color: #eef3fb;
+  }
+  [data-dashboard-theme="dark"] .dashboard-subject-card {
+    background-color: #131e2e;
+    border-color: #2b3c54;
+  }
+  [data-dashboard-theme="dark"] .dashboard-subject-card:hover {
+    background-color: #18263a;
+    border-color: #4b6a96;
+    box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.55);
+  }
+  [data-dashboard-theme="dark"] .dashboard-feature-card {
+    background-color: #111b2a;
+    border-color: #26354a;
+  }
   [data-dashboard-theme="dark"] :is(button, a):is([class*="hover:bg-gray-50"], [class*="hover:bg-gray-100"], [class*="hover:bg-blue-50"]):hover:not(.arbeitsblatt-page, .arbeitsblatt-page *) {
     background-color: #263950;
     color: #eef3fb;
