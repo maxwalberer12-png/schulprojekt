@@ -419,6 +419,24 @@ export function getMathTaskGridCols(task: GeneratedTask, countOverride?: number)
   }
 
   if (
+    tType === 'rechendreiecke' ||
+    tType === 'rechendreieck' ||
+    tType === 'zwanzigerfeld' ||
+    tType === 'zehnerfeld' ||
+    tType === 'zehnerstopp' ||
+    tType === 'analogie' ||
+    tType === 'analogieaufgaben' ||
+    tType === 'aufgabenfamilien' ||
+    tType === 'aufgabenfamilie' ||
+    tType === 'tausch_umkehraufgaben' ||
+    /rechendreieck|zwanzigerfeld|zehnerfeld|zehnerstopp|stopp bei der 10|analogie|aufgabenfamilie/i.test(
+      meta
+    )
+  ) {
+    return itemCount === 4 ? 4 : 3
+  }
+
+  if (
     tType === 'zehnerstangen_einer' ||
     tType === 'dienes_blocks' ||
     tType === 'stellenwert_hze' ||
@@ -795,12 +813,23 @@ export function estimateMathPageHeight(tasks: GeneratedTask[]): number {
   return total
 }
 
+function usesUniformPaginationGrid(task: GeneratedTask): boolean {
+  if (Array.isArray(task.items) && task.items.some(mathTaskDemandLevel)) return false
+  if (supportsTaskGraphicSize(task.type || '')) return false
+  if (hasWorkGrid(task)) return false
+  if (task.rowDensity) return false
+  if (/^hsu_/.test(task.type || '') || isLocalLanguageType(task.type)) return false
+  if (STRUCTURED_DEUTSCH_TYPE_RE.test(task.type || '')) return false
+  return getMathTaskGridCols(task) > 1
+}
+
 function createTaskSlice(
   task: GeneratedTask,
   start: number,
   end: number,
   isContinuation: boolean
 ): GeneratedTask {
+  const { paginationGridCols: _prevPaginationGridCols, ...baseTask } = task
   const items = Array.isArray(task.items) ? task.items.slice(start, end) : []
   const hasSolutions = Array.isArray(task.solutionItems)
   const solutionItems = hasSolutions ? task.solutionItems!.slice(start, end) : undefined
@@ -811,9 +840,9 @@ function createTaskSlice(
     : undefined
 
   return {
-    ...task,
+    ...baseTask,
     title: isContinuation ? `${baseTitle} (Fortsetzung)` : task.title,
-    paginationGridCols: getMathTaskGridCols(task),
+    ...(usesUniformPaginationGrid(task) ? { paginationGridCols: getMathTaskGridCols(task) } : {}),
     instruction: isContinuation ? '' : task.instruction,
     items,
     ...(dialogueWordBank ? { dialogueWordBank } : {}),

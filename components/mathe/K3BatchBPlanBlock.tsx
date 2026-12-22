@@ -92,7 +92,7 @@ export function K3BatchBPlanBlock({ task, isSolution, colorMode = 'color' }: Pro
   const borderCol = isBW ? 'border-slate-500' : 'border-slate-300'
 
   return (
-    <div className="grid grid-cols-12 gap-2">
+    <div data-self-managed-grid="true" className="grid grid-cols-12 gap-2">
       {items.map((item, idx) => {
         const prefix = item.prefix || `${String.fromCharCode(97 + (idx % 26))})`
         const colSpan = spans[idx] ?? 6
@@ -100,6 +100,7 @@ export function K3BatchBPlanBlock({ task, isSolution, colorMode = 'color' }: Pro
           <div
             key={`${item.kind}-${idx}`}
             data-demand-level={item.plannedDemandLevel}
+            data-math-measure-item={prefix}
             style={{ gridColumn: `span ${colSpan} / span ${colSpan}` }}
             className={`min-w-0 rounded-md border ${borderCol} bg-white px-2.5 py-2 break-inside-avoid flex flex-col justify-between gap-1.5`}
           >

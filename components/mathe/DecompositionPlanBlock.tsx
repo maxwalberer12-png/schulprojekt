@@ -43,7 +43,7 @@ export function DecompositionPlanBlock({ task, type, solution, colorMode, render
   const columns = type === 'zwanzigerfeld' ? 3 : 4
   const wording = (text: string) => type === 'zwanzigerfeld' && colorMode === 'color'
     ? text.replace(/dunkl/g, 'rot').replace(/hell/g, 'blau') : text
-  return <div className="grid gap-x-3 gap-y-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+  return <div data-self-managed-grid="true" className="grid gap-x-3 gap-y-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
     {(task.items as DecompositionPlanItem[]).map((item, index) => {
       const wrapper = { 'data-demand-level': item.plannedDemandLevel, 'data-math-measure-item': item.prefix }
       if ('routineItem' in item) return <div key={index} {...wrapper} className="min-w-0 break-inside-avoid">

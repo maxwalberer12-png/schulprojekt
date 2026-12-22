@@ -20,9 +20,8 @@ export function ArbeitsblattPrintStyles() {
         .math-scope .task-block svg:not([data-fixed-scale="true"]) { max-width: 100% !important; height: auto; }
         .math-scope .task-block .overflow-x-auto > table { width: 100% !important; table-layout: fixed !important; }
         .math-scope .task-block th, .math-scope .task-block td { overflow-wrap: break-word; min-width: 0 !important; }
-        .math-scope .task-block[data-pagination-grid-cols] > .grid:not([data-row-density]),
-        .math-scope .task-block[data-pagination-grid-cols] > [data-editable-task-body] > .grid:not([data-row-density]),
-        .math-scope .task-block[data-pagination-grid-cols="1"] [data-editable-task-body] .grid:not([data-row-density]) { grid-template-columns: repeat(var(--pagination-grid-cols), minmax(0, 1fr)) !important; }
+        .math-scope .task-block[data-pagination-grid-cols] > .grid:not([data-row-density]):not(.grid-cols-12):not([data-self-managed-grid]),
+        .math-scope .task-block[data-pagination-grid-cols] > [data-editable-task-body] > .grid:not([data-row-density]):not(.grid-cols-12):not([data-self-managed-grid]) { grid-template-columns: repeat(var(--pagination-grid-cols), minmax(0, 1fr)) !important; }
         .worksheet-inline-editable { cursor: text; border-radius: 3px; transition: background-color 120ms ease, box-shadow 120ms ease; }
         .worksheet-inline-editable:hover { background-color: rgba(219, 234, 254, 0.45); }
         .worksheet-inline-editable:focus { outline: none; background-color: #ffffff; box-shadow: 0 0 0 1.5px #60a5fa; }
