@@ -10,6 +10,7 @@ import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
 import { WorksheetHistoryProvider, WorksheetHistoryControls, useWorksheetHistory, useWorksheetHistoryParticipant } from '../WorksheetHistory'
 import { mathCard } from '@/lib/curriculum/mathe/mathTaskRegistry'
 import { LocalWorksheetStorage } from '../LocalWorksheetStorage'
+import { CloudWorksheetArchive } from '../CloudWorksheetArchive'
 import { WorksheetAssistantPanel } from './WorksheetAssistantPanel'
 import type { WorksheetAssistantActionPlan } from '@/lib/worksheetAssistantTypes'
 import Link from 'next/link'
@@ -2623,6 +2624,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     )}
                     <WorksheetHistoryControls />
                     <LocalWorksheetStorage />
+                    <CloudWorksheetArchive />
                     <div id="worksheet-tools-slot" />
                     <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
                       <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">

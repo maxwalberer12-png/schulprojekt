@@ -7,7 +7,7 @@
 - [x] Phase 3: Dashboard & Benutzeroberfläche (Kacheln, Filter, Zwei-Spalten-Layout)
 - [x] Phase 4: KI-Backend & Streaming (/api/generate mit PII-Filter und Vercel AI SDK)
 - [x] Phase 4b: Didaktischer Lehrplan-Abgleich (LehrplanPLUS Bayern) & Interaktiver A4-Arbeitsblatt-Editor
-- [ ] Phase 5: Export-Funktionen (Word-Export .docx, erweiterte Archivierung)
+- [x] Phase 5: Export-Funktionen & Cloud-Archiv (Word-Export .docx, Supabase-Archiv mit RLS & Ordnern)
 
 ---
 
@@ -85,9 +85,14 @@
 
 ---
 
-## Phase 5: Export-Funktionen ⏳
-**Status:** Teilweise umgesetzt (Druckansicht & 1-Klick-Kopieren aktiv)
+## Phase 5: Export-Funktionen & Cloud-Archiv ✅
+**Status:** Umgesetzt (Druck-/PDF-Export, nativer Word-Export `.docx` für alle 4 Fächer, lokale IndexedDB-Ablage & Supabase-Cloud-Archiv mit RLS und Ordnern)
 
-### Geplant / Nächste Schritte:
-- Word-Export (.docx)
-- Erweiterte Archivierungs- und Exportformate
+### Umgesetzt:
+- Nativer bearbeitbarer Word-Export (`.docx`) für alle 4 Fächer inkl. SVG-/MOSS-Grafiken & Auth-Gate
+- Lokale Browser-Ablage („Auf diesem Gerät“) über IndexedDB (`lib/localWorksheetStore.ts`)
+- Supabase-Cloud-Archiv („Meine Arbeitsblätter“) mit RLS (`auth.uid() = owner_id`), Ordnern, Suche, Duplizieren und optimistischer Konfliktprüfung (`supabase/migrations/20261222_worksheets_archive.sql`, `app/api/worksheets/`, `components/CloudWorksheetArchive.tsx`)
+
+### Offen vor öffentlichem Pilotstart:
+- Einmaliges Ausführen der SQL-Migration in der Ziel-Supabase-Instanz & Live-Test mit zwei getrennten Konten
+- Launch-Checkliste abarbeiten (`docs/site-launch-checklist.md`)
