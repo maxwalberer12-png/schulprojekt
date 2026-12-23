@@ -1730,9 +1730,16 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     appliedQueryRef.current = true
     const params = new URLSearchParams(window.location.search)
     const qFach = params.get('fach')
+    const qKlasse = params.get('klasse')
     const qMode = params.get('mode')
     if (qFach && ['Mathematik', 'Deutsch', 'Sachunterricht (HSU)', 'Englisch'].includes(qFach)) {
       handleChange('fach', qFach)
+    }
+    if (qKlasse) {
+      const normalized = /^[1-4]$/.test(qKlasse.trim()) ? `${qKlasse.trim()}. Klasse` : qKlasse.trim()
+      if (['1. Klasse', '2. Klasse', '3. Klasse', '4. Klasse'].includes(normalized)) {
+        handleChange('klasse', normalized)
+      }
     }
     if (qMode === 'probearbeit') {
       handleChange('show_notenraster', 'true')
