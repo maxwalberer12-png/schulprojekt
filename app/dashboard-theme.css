@@ -127,4 +127,14 @@
   [data-dashboard-theme="dark"] .a4-paper-thumb {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 30px -12px rgba(0, 0, 0, 0.65);
   }
+  .direct-canvas-desk {
+    background-color: #efe8da;
+    background-image: radial-gradient(rgba(115, 103, 83, 0.22) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  [data-dashboard-theme="dark"] .direct-canvas-desk {
+    background-color: #0e1726;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
 }

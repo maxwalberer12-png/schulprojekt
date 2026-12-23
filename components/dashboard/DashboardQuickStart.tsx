@@ -648,17 +648,54 @@ const STUDIO_SUBJECTS = [
 
 const DIRECTION_STORAGE_KEY = 'schul-assistent.dashboard-direction'
 
+const DIRECT_SUBJECTS: {
+  id: 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch'
+  label: string
+  grades: ('1' | '2' | '3' | '4')[]
+}[] = [
+  { id: 'Mathematik', label: 'Mathe', grades: ['1', '2', '3', '4'] },
+  { id: 'Deutsch', label: 'Deutsch', grades: ['1', '2', '3', '4'] },
+  { id: 'Sachunterricht (HSU)', label: 'HSU', grades: ['1', '2', '3', '4'] },
+  { id: 'Englisch', label: 'Englisch', grades: ['3', '4'] },
+]
+
+function resolveDirectTemplate(
+  subject: 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch',
+  grade: '1' | '2' | '3' | '4',
+  probearbeit: boolean
+): PaperTemplate {
+  if (probearbeit) {
+    return (
+      TEMPLATES.find(t => t.isProbearbeit && t.subject === subject) ??
+      TEMPLATES.find(t => t.isProbearbeit) ??
+      TEMPLATES[0]
+    )
+  }
+  return (
+    TEMPLATES.find(
+      t => !t.isProbearbeit && t.subject === subject && t.grades.includes(grade)
+    ) ??
+    TEMPLATES.find(t => !t.isProbearbeit && t.subject === subject) ??
+    TEMPLATES[0]
+  )
+}
+
 export function DashboardQuickStart() {
   const [direction, setDirection] = useState<DirectionMode>('vorlagen-tisch')
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('Alle')
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('Alle')
   const [studioQuery, setStudioQuery] = useState('')
+  const [directSubject, setDirectSubject] = useState<
+    'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch'
+  >('Mathematik')
+  const [directGrade, setDirectGrade] = useState<'1' | '2' | '3' | '4'>('1')
+  const [directProbearbeit, setDirectProbearbeit] = useState(false)
   const [recentItems, setRecentItems] = useState<RecentEntry[]>([])
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(DIRECTION_STORAGE_KEY)
-      if (saved === 'studio' || saved === 'vorlagen-tisch') {
+      if (saved === 'studio' || saved === 'vorlagen-tisch' || saved === 'direkt-editor') {
         setDirection(saved)
       }
     } catch {
@@ -666,7 +703,7 @@ export function DashboardQuickStart() {
     }
   }, [])
 
-  const selectDirection = (next: 'vorlagen-tisch' | 'studio') => {
+  const selectDirection = (next: DirectionMode) => {
     setDirection(next)
     try {
       localStorage.setItem(DIRECTION_STORAGE_KEY, next)
@@ -740,27 +777,52 @@ export function DashboardQuickStart() {
     })
   }, [studioQuery])
 
+  const directTemplate = useMemo(
+    () => resolveDirectTemplate(directSubject, directGrade, directProbearbeit),
+    [directSubject, directGrade, directProbearbeit]
+  )
+
+  const directEditorHref = useMemo(() => {
+    const params = new URLSearchParams()
+    params.set('fach', directSubject)
+    params.set('klasse', `${directGrade}. Klasse`)
+    if (directProbearbeit) params.set('mode', 'probearbeit')
+    return `/dashboard/tool/aufgaben-differenziert?${params.toString()}`
+  }, [directSubject, directGrade, directProbearbeit])
+
   return (
     <section
-      aria-label={direction === 'studio' ? 'Redaktions-Studio' : 'Vorlagen-Tisch'}
+      aria-label={
+        direction === 'studio'
+          ? 'Redaktions-Studio'
+          : direction === 'direkt-editor'
+            ? 'Direkt-Arbeitsfläche'
+            : 'Vorlagen-Tisch'
+      }
       data-dashboard-direction={direction}
       className="space-y-8 pb-10"
     >
-      {/* Schlichte Kopfzeile mit Live-Umschalter zwischen Richtung 1 und 2 */}
+      {/* Schlichte Kopfzeile mit Live-Umschalter zwischen allen 3 Richtungen */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-gray-200 pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            {direction === 'studio' ? 'Schreibtisch' : 'Vorlagen'}
+            {direction === 'studio'
+              ? 'Schreibtisch'
+              : direction === 'direkt-editor'
+                ? 'Direkt auf dem Blatt'
+                : 'Vorlagen'}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             {direction === 'studio'
               ? 'Reduzierter Arbeitsbereich für Fächer, Entwürfe und schnelle Arbeitsblätter.'
-              : 'Wähle ein DIN-A4-Blatt als Ausgangspunkt oder beginne mit einem leeren Arbeitsblatt.'}
+              : direction === 'direkt-editor'
+                ? 'Kein Dashboard-Umweg: Fach und Klasse direkt über dem DIN-A4-Blatt wählen und loslegen.'
+                : 'Wähle ein DIN-A4-Blatt als Ausgangspunkt oder beginne mit einem leeren Arbeitsblatt.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Live-Umschalter für die UI-Richtungen */}
+          {/* Live-Umschalter für alle 3 UI-Richtungen */}
           <div
             role="group"
             aria-label="Ansichtsrichtung"
@@ -792,12 +854,19 @@ export function DashboardQuickStart() {
             >
               2 · Studio
             </button>
-            <span
-              title="Richtung 3 (Direkt-Editor) kann bei Bedarf ergänzt werden"
-              className="px-2.5 py-1 text-slate-400 select-none cursor-default"
+            <button
+              type="button"
+              data-direction-option="direkt-editor"
+              aria-pressed={direction === 'direkt-editor'}
+              onClick={() => selectDirection('direkt-editor')}
+              className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
+                direction === 'direkt-editor'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 hover:bg-gray-100 hover:text-slate-900'
+              }`}
             >
               3 · Direkt
-            </span>
+            </button>
           </div>
 
           <Link
@@ -810,7 +879,142 @@ export function DashboardQuickStart() {
         </div>
       </div>
 
-      {direction === 'studio' ? (
+      {direction === 'direkt-editor' ? (
+        /* ── RICHTUNG 3: ZERO-DASHBOARD (Excalidraw / MyBlatt Canvas) ── */
+        <div className="direct-canvas-desk rounded-2xl border border-gray-200 p-4 sm:p-6 min-h-[640px] flex flex-col items-center justify-between gap-6">
+          {/* Schwebende Werkzeugleiste über dem Blatt */}
+          <div className="w-full max-w-3xl flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-3 py-2 shadow-sm">
+            {/* Fach */}
+            <div className="inline-flex items-center gap-1" role="group" aria-label="Fach">
+              {DIRECT_SUBJECTS.map(subj => {
+                const active = directSubject === subj.id
+                return (
+                  <button
+                    key={subj.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setDirectSubject(subj.id)
+                      if (!subj.grades.includes(directGrade)) {
+                        setDirectGrade(subj.grades[0])
+                      }
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-600 hover:bg-gray-100 hover:text-slate-900'
+                    }`}
+                  >
+                    {subj.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            <span className="h-4 w-px bg-gray-200 hidden sm:inline-block" aria-hidden="true" />
+
+            {/* Klasse */}
+            <div className="inline-flex items-center gap-1" role="group" aria-label="Klasse">
+              {(
+                DIRECT_SUBJECTS.find(s => s.id === directSubject)?.grades ?? [
+                  '1',
+                  '2',
+                  '3',
+                  '4',
+                ]
+              ).map(grade => {
+                const active = directGrade === grade
+                return (
+                  <button
+                    key={grade}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setDirectGrade(grade)}
+                    className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors tabular-nums ${
+                      active
+                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                        : 'text-slate-500 hover:bg-gray-100 hover:text-slate-900 border border-transparent'
+                    }`}
+                  >
+                    Kl. {grade}
+                  </button>
+                )
+              })}
+            </div>
+
+            <span className="h-4 w-px bg-gray-200 hidden sm:inline-block" aria-hidden="true" />
+
+            {/* Übungsblatt / Probearbeit */}
+            <button
+              type="button"
+              aria-pressed={directProbearbeit}
+              onClick={() => setDirectProbearbeit(prev => !prev)}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border ${
+                directProbearbeit
+                  ? 'bg-amber-50 text-amber-800 border-amber-300'
+                  : 'text-slate-600 border-gray-200 hover:bg-gray-100'
+              }`}
+            >
+              {directProbearbeit ? 'Probearbeit aktiv' : 'Als Probearbeit'}
+            </button>
+
+            <Link
+              href={directEditorHref}
+              className="sm:ml-auto inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors"
+            >
+              <span>Im Editor öffnen</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {/* Großes, greifbares DIN-A4-Blatt mittig auf der Arbeitsfläche */}
+          <Link
+            href={directEditorHref}
+            className="group relative w-full max-w-[370px] focus:outline-none"
+          >
+            <div className="a4-paper-thumb relative aspect-[210/297] w-full rounded-[6px] border border-slate-300/90 p-5 sm:p-6 overflow-hidden transition-all duration-200 group-hover:-translate-y-1 group-hover:ring-2 group-hover:ring-blue-500/70">
+              <div className="h-full flex flex-col justify-between select-none pointer-events-none origin-top scale-[1.18] sm:scale-[1.26] w-[84%] sm:w-[79%] mx-auto">
+                <div>
+                  <SheetMiniatureContent kind={directTemplate.kind} />
+                </div>
+                <div className="pt-1 border-t border-slate-200/80 flex justify-between text-[5px] text-slate-400">
+                  <span>
+                    DIN A4 · {directSubject} · {directGrade}. Klasse
+                  </span>
+                  <span>Seite 1</span>
+                </div>
+              </div>
+
+              <div className="absolute inset-x-0 bottom-3 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="rounded-full bg-slate-900/90 text-white px-3 py-1 text-[11px] font-medium shadow-sm">
+                  Klicken zum Bearbeiten →
+                </span>
+              </div>
+            </div>
+          </Link>
+
+          {/* Dezente Fußleiste: letzte Blätter oder Hinweis */}
+          <div className="w-full max-w-3xl flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>
+              Aktive Auswahl:{' '}
+              <strong className="font-medium text-slate-800">
+                {directSubject} · {directGrade}. Klasse
+                {directProbearbeit ? ' · Probearbeit' : ''}
+              </strong>
+            </span>
+            {recentItems.length > 0 ? (
+              <Link
+                href="/dashboard/tool/aufgaben-differenziert"
+                className="text-blue-600 hover:underline font-medium"
+              >
+                Zuletzt: „{recentItems[0].title}“ weiterbearbeiten →
+              </Link>
+            ) : (
+              <span>Klick auf das Blatt startet direkt den Generator</span>
+            )}
+          </div>
+        </div>
+      ) : direction === 'studio' ? (
         /* ── RICHTUNG 2: REDAKTIONS-STUDIO (monochrom, Notion / Craft / Linear) ── */
         <div className="max-w-4xl mx-auto space-y-10 pt-2">
           {/* Zentrale Schnellstart- & Filterzeile */}
