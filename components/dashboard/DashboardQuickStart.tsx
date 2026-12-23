@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Plus, Clock, Cloud, HardDrive } from 'lucide-react'
+import { Plus, Clock, Cloud, HardDrive, Search, ArrowUpRight } from 'lucide-react'
 import {
   defaultLocalWorksheetStore,
   type LocalWorksheetSummary,
@@ -619,11 +619,61 @@ function buildTemplateHref(tpl: PaperTemplate, activeGrade: GradeFilter): string
   return `/dashboard/tool/aufgaben-differenziert?${params.toString()}`
 }
 
+const STUDIO_SUBJECTS = [
+  {
+    fach: 'Mathematik' as const,
+    label: 'Mathematik',
+    meta: '58 Themen · Rechenformate, Geometrie & Sachaufgaben',
+    grades: ['1', '2', '3', '4'] as const,
+  },
+  {
+    fach: 'Deutsch' as const,
+    label: 'Deutsch',
+    meta: '51 Typen · Lineatur 1–4, Rechtschreibung, Grammatik & Literatur',
+    grades: ['1', '2', '3', '4'] as const,
+  },
+  {
+    fach: 'Sachunterricht (HSU)' as const,
+    label: 'Sachunterricht (HSU)',
+    meta: '21 Themen · 6 Lernbereiche & 8 beschriftbare Schaubilder',
+    grades: ['1', '2', '3', '4'] as const,
+  },
+  {
+    fach: 'Englisch' as const,
+    label: 'Englisch (en-GB)',
+    meta: '12 Themen · Matching, Reading, Mini-Dialoge & Listening',
+    grades: ['3', '4'] as const,
+  },
+]
+
+const DIRECTION_STORAGE_KEY = 'schul-assistent.dashboard-direction'
+
 export function DashboardQuickStart() {
-  const [direction] = useState<DirectionMode>('vorlagen-tisch')
+  const [direction, setDirection] = useState<DirectionMode>('vorlagen-tisch')
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('Alle')
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('Alle')
+  const [studioQuery, setStudioQuery] = useState('')
   const [recentItems, setRecentItems] = useState<RecentEntry[]>([])
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DIRECTION_STORAGE_KEY)
+      if (saved === 'studio' || saved === 'vorlagen-tisch') {
+        setDirection(saved)
+      }
+    } catch {
+      /* Optional display preference */
+    }
+  }, [])
+
+  const selectDirection = (next: 'vorlagen-tisch' | 'studio') => {
+    setDirection(next)
+    try {
+      localStorage.setItem(DIRECTION_STORAGE_KEY, next)
+    } catch {
+      /* Optional display preference */
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -679,25 +729,38 @@ export function DashboardQuickStart() {
     })
   }, [subjectFilter, gradeFilter])
 
+  const studioTemplates = useMemo(() => {
+    const q = studioQuery.trim().toLowerCase()
+    if (!q) return TEMPLATES
+    return TEMPLATES.filter(tpl => {
+      const haystack = `${tpl.title} ${tpl.subject} ${tpl.subjectShort} ${tpl.gradeLabel} ${
+        tpl.isProbearbeit ? 'probearbeit noten punkte' : ''
+      }`.toLowerCase()
+      return q.split(/\s+/).every(token => haystack.includes(token))
+    })
+  }, [studioQuery])
+
   return (
     <section
-      aria-label="Vorlagen-Tisch"
+      aria-label={direction === 'studio' ? 'Redaktions-Studio' : 'Vorlagen-Tisch'}
       data-dashboard-direction={direction}
-      className="space-y-8 pb-8"
+      className="space-y-8 pb-10"
     >
-      {/* Schlichte Kopfzeile mit Richtungs-Umschalter (aktuell Richtung 1 aktiv) */}
+      {/* Schlichte Kopfzeile mit Live-Umschalter zwischen Richtung 1 und 2 */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-gray-200 pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Vorlagen
+            {direction === 'studio' ? 'Schreibtisch' : 'Vorlagen'}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Wähle ein DIN-A4-Blatt als Ausgangspunkt oder beginne mit einem leeren Arbeitsblatt.
+            {direction === 'studio'
+              ? 'Reduzierter Arbeitsbereich für Fächer, Entwürfe und schnelle Arbeitsblätter.'
+              : 'Wähle ein DIN-A4-Blatt als Ausgangspunkt oder beginne mit einem leeren Arbeitsblatt.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Vorbereiteter Umschalter für die 3 UI-Richtungen */}
+          {/* Live-Umschalter für die UI-Richtungen */}
           <div
             role="group"
             aria-label="Ansichtsrichtung"
@@ -705,19 +768,32 @@ export function DashboardQuickStart() {
           >
             <button
               type="button"
-              aria-pressed="true"
-              className="rounded-lg bg-blue-600 text-white px-2.5 py-1 font-medium"
+              data-direction-option="vorlagen-tisch"
+              aria-pressed={direction === 'vorlagen-tisch'}
+              onClick={() => selectDirection('vorlagen-tisch')}
+              className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
+                direction === 'vorlagen-tisch'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 hover:bg-gray-100 hover:text-slate-900'
+              }`}
             >
               1 · Vorlagen-Tisch
             </button>
-            <span
-              title="Richtung 2 wird bei Bedarf als Nächstes ergänzt"
-              className="px-2.5 py-1 text-slate-400 select-none cursor-default"
+            <button
+              type="button"
+              data-direction-option="studio"
+              aria-pressed={direction === 'studio'}
+              onClick={() => selectDirection('studio')}
+              className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
+                direction === 'studio'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 hover:bg-gray-100 hover:text-slate-900'
+              }`}
             >
               2 · Studio
-            </span>
+            </button>
             <span
-              title="Richtung 3 wird bei Bedarf als Nächstes ergänzt"
+              title="Richtung 3 (Direkt-Editor) kann bei Bedarf ergänzt werden"
               className="px-2.5 py-1 text-slate-400 select-none cursor-default"
             >
               3 · Direkt
@@ -733,6 +809,180 @@ export function DashboardQuickStart() {
           </Link>
         </div>
       </div>
+
+      {direction === 'studio' ? (
+        /* ── RICHTUNG 2: REDAKTIONS-STUDIO (monochrom, Notion / Craft / Linear) ── */
+        <div className="max-w-4xl mx-auto space-y-10 pt-2">
+          {/* Zentrale Schnellstart- & Filterzeile */}
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={studioQuery}
+                onChange={e => setStudioQuery(e.target.value)}
+                placeholder="Was brauchst du für morgen? (z. B. Mathe 3, Fahrrad, Silben, Probearbeit …)"
+                aria-label="Vorlagen und Themen filtern"
+                className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-white text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 mr-1">Direkt:</span>
+              <Link
+                href="/dashboard/tool/aufgaben-differenziert"
+                className="px-2.5 py-1 rounded-md border border-gray-200 hover:border-gray-300 text-slate-700 hover:text-slate-900 transition-colors"
+              >
+                Neues Arbeitsblatt
+              </Link>
+              <Link
+                href="/dashboard/tool/aufgaben-differenziert?mode=probearbeit"
+                className="px-2.5 py-1 rounded-md border border-gray-200 hover:border-gray-300 text-slate-700 hover:text-slate-900 transition-colors"
+              >
+                Probearbeit mit Notenschlüssel
+              </Link>
+              {studioQuery && (
+                <button
+                  type="button"
+                  onClick={() => setStudioQuery('')}
+                  className="ml-auto text-xs text-blue-600 hover:underline"
+                >
+                  Filter zurücksetzen
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Zuletzt geöffnet (schlichte Zeilen, keine Karten) */}
+          {recentItems.length > 0 && !studioQuery && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between border-b border-gray-200 pb-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+                  Zuletzt bearbeitet
+                </h2>
+                <Link
+                  href="/dashboard/tool/aufgaben-differenziert"
+                  className="text-xs text-slate-500 hover:text-slate-900 transition-colors"
+                >
+                  Archiv öffnen →
+                </Link>
+              </div>
+              <ul className="divide-y divide-gray-100">
+                {recentItems.map(item => (
+                  <li key={item.id}>
+                    <Link
+                      href="/dashboard/tool/aufgaben-differenziert"
+                      className="group flex items-center justify-between gap-4 py-2.5 px-2 -mx-2 rounded-lg hover:bg-gray-100/70 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {item.source === 'cloud' ? (
+                          <Cloud className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        ) : (
+                          <HardDrive className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        )}
+                        <span className="text-sm font-medium text-slate-900 group-hover:text-blue-600 truncate">
+                          {item.title}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0 text-xs text-slate-500 tabular-nums">
+                        {item.subject && <span className="hidden sm:inline">{item.subject}</span>}
+                        {item.grade && <span>{item.grade}</span>}
+                        <span className="text-slate-400">{formatShortDate(item.updatedAt)}</span>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Fächer & Jahrgangsstufen (1-Klick-Sprung, rein typografisch) */}
+          {!studioQuery && (
+            <div className="space-y-2">
+              <div className="border-b border-gray-200 pb-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+                  Fächer &amp; Jahrgänge
+                </h2>
+              </div>
+              <ul className="divide-y divide-gray-100">
+                {STUDIO_SUBJECTS.map(subj => (
+                  <li
+                    key={subj.fach}
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 py-3.5"
+                  >
+                    <Link
+                      href={`/dashboard/tool/aufgaben-differenziert?fach=${encodeURIComponent(subj.fach)}`}
+                      className="group min-w-0"
+                    >
+                      <div className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                        {subj.label}
+                      </div>
+                      <div className="text-xs text-slate-500 mt-0.5">{subj.meta}</div>
+                    </Link>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {subj.grades.map(grade => (
+                        <Link
+                          key={grade}
+                          href={`/dashboard/tool/aufgaben-differenziert?fach=${encodeURIComponent(subj.fach)}&klasse=${encodeURIComponent(`${grade}. Klasse`)}`}
+                          className="px-2.5 py-1 rounded-md border border-gray-200 text-xs font-medium text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors tabular-nums"
+                        >
+                          Kl. {grade}
+                        </Link>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Kuratiertes Vorlagen-Verzeichnis als ruhige Liste */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-2">
+              <h2 className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+                {studioQuery ? `Treffer (${studioTemplates.length})` : 'Vorlagen-Verzeichnis'}
+              </h2>
+              <span className="text-[11px] text-slate-400 tabular-nums">
+                {studioTemplates.length} Einträge
+              </span>
+            </div>
+
+            {studioTemplates.length === 0 ? (
+              <p className="py-8 text-sm text-slate-500 text-center">
+                Keine passenden Vorlagen für „{studioQuery}“.
+              </p>
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {studioTemplates.map(tpl => (
+                  <li key={tpl.id}>
+                    <Link
+                      href={buildTemplateHref(tpl, 'Alle')}
+                      className="group flex items-center justify-between gap-4 py-2.5 px-2 -mx-2 rounded-lg hover:bg-gray-100/70 transition-colors"
+                    >
+                      <div className="flex items-baseline gap-3 min-w-0">
+                        <span className="text-sm font-medium text-slate-900 group-hover:text-blue-600 truncate">
+                          {tpl.title}
+                        </span>
+                        <span className="text-xs text-slate-400 shrink-0 hidden sm:inline">
+                          {tpl.subjectShort}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="text-xs text-slate-500 tabular-nums">
+                          {tpl.gradeLabel}
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* ── RICHTUNG 1: VORLAGEN-TISCH (DIN-A4-Miniaturen) ── */
+        <>
 
       {/* Zuletzt bearbeitete eigene Arbeitsblätter (nur wenn vorhanden) */}
       {recentItems.length > 0 && (
@@ -873,6 +1123,8 @@ export function DashboardQuickStart() {
             </Link>
           ))}
         </div>
+      )}
+        </>
       )}
     </section>
   )
