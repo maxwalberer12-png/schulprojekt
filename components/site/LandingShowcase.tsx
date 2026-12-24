@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { siteConfig } from '@/lib/site/config'
+import { GrundschulLineatur } from '@/components/deutsch/GrundschulLineatur'
 
 const SCHAUBILDER = [
   {
@@ -50,37 +51,40 @@ const SCHAUBILDER = [
 
 const LINEATUREN = [
   {
-    grade: 1,
+    grade: 1 as const,
     label: 'Kl. 1',
+    height: 54,
     spec: 'Lineatur 1 · 48 px · Dach, Mittelband & Keller',
     word: 'Sonne',
-    lines: 4,
-    house: true,
   },
   {
-    grade: 2,
+    grade: 2 as const,
     label: 'Kl. 2',
+    height: 42,
     spec: 'Lineatur 2 · 30 px · Schmaleres Schreibband',
     word: 'Frühling',
-    lines: 4,
-    house: true,
   },
   {
-    grade: 3,
+    grade: 3 as const,
     label: 'Kl. 3',
+    height: 36,
     spec: 'Lineatur 3 · 22 px · Doppelzeile mit Unterlänge',
     word: 'Satzglieder',
-    lines: 2,
-    house: false,
   },
   {
-    grade: 4,
+    grade: 4 as const,
     label: 'Kl. 4',
+    height: 36,
     spec: 'Lineatur 4 · 24 px · Einfache Grundlinie',
     word: 'Rechtschreibung',
-    lines: 1,
-    house: false,
   },
+] as const
+
+const WORKSHEET_FONTS = [
+  { id: 'andika', label: 'Andika', family: "'WorksheetAndika', sans-serif" },
+  { id: 'nunito', label: 'Nunito', family: "'WorksheetNunito', sans-serif" },
+  { id: 'lexend', label: 'Lexend', family: "'WorksheetLexend', sans-serif" },
+  { id: 'atkinson', label: 'Atkinson', family: "'WorksheetAtkinson', sans-serif" },
 ] as const
 
 const AB_LEVELS = [
@@ -160,10 +164,12 @@ const CATALOG_SUBJECTS = [
 export function BentoShowcase() {
   const [activeSchaubild, setActiveSchaubild] = useState(0)
   const [activeLineatur, setActiveLineatur] = useState(0)
+  const [activeFont, setActiveFont] = useState(0)
   const [activeAb, setActiveAb] = useState(0)
 
   const schaubild = SCHAUBILDER[activeSchaubild]
   const lineatur = LINEATUREN[activeLineatur]
+  const font = WORKSHEET_FONTS[activeFont]
   const ab = AB_LEVELS[activeAb]
 
   return (
@@ -226,42 +232,59 @@ export function BentoShowcase() {
           </div>
         </article>
 
-        {/* KACHEL 2: LIVE-LINEATUREN 1-4 (5 Spalten) */}
+        {/* KACHEL 2: LIVE-LINEATUREN 1-4 & SCHRIFTART (5 Spalten) */}
         <article className="bento-card bento-span-5">
           <div className="bento-meta">
-            <span>02 / SCHREIBRAUM</span>
+            <span>02 / SCHREIBRAUM &amp; SCHRIFT</span>
             <span>Lineatur 1–4</span>
           </div>
-          <h3>Echte Grundschul-Lineaturen.</h3>
+          <h3>Echte Grundschul-Lineaturen &amp; Leseschriften.</h3>
           <p className="bento-copy">
-            Passende Zeilenhöhen von Klasse 1 bis 4 – mit Dach, Mittelband, Keller und kopierfestem Kontrast.
+            Dieselbe SVG-Lineatur wie im Generator – wähle Jahrgangsstufe und Grundschulschriftart live aus.
           </p>
 
-          <div className="bento-seg" role="group" aria-label="Lineatur wählen">
-            {LINEATUREN.map((item, idx) => (
-              <button
-                key={item.grade}
-                type="button"
-                aria-pressed={activeLineatur === idx}
-                onClick={() => setActiveLineatur(idx)}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="bento-controls-row">
+            <div className="bento-seg" role="group" aria-label="Lineatur wählen">
+              {LINEATUREN.map((item, idx) => (
+                <button
+                  key={item.grade}
+                  type="button"
+                  aria-pressed={activeLineatur === idx}
+                  onClick={() => setActiveLineatur(idx)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="bento-seg" role="group" aria-label="Schriftart wählen">
+              {WORKSHEET_FONTS.map((f, idx) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={activeFont === idx}
+                  onClick={() => setActiveFont(idx)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="bento-lineatur-paper" data-grade={lineatur.grade}>
-            <div className="bento-lineatur-row">
-              {lineatur.house && (
-                <span className="bento-house-mark" aria-hidden="true">
-                  ⌂
-                </span>
-              )}
-              <div className="bento-lines" data-lines={lineatur.lines}>
-                <span className="bento-lineatur-word">{lineatur.word}</span>
-              </div>
+            <div className="bento-lineatur-live">
+              <GrundschulLineatur
+                jahrgangsstufe={lineatur.grade}
+                height={lineatur.height}
+                solutionText={lineatur.word}
+                isSolution={true}
+                isBwMode={false}
+                showHouse={true}
+                fontFamily={font.family}
+              />
             </div>
-            <p className="bento-lineatur-spec">{lineatur.spec}</p>
+            <p className="bento-lineatur-spec">
+              {lineatur.spec} · {font.label}
+            </p>
           </div>
         </article>
 

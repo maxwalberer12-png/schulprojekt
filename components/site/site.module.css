@@ -1329,6 +1329,12 @@
   color: var(--panel);
 }
 
+.root :global(.bento-controls-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
 .root :global(.bento-lineatur-paper) {
   margin-top: auto;
   background: #ffffff;
@@ -1336,52 +1342,8 @@
   border-radius: 6px;
   padding: 20px 18px 14px;
 }
-.root :global(.bento-lineatur-row) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.root :global(.bento-lineatur-live) {
   margin-bottom: 14px;
-}
-.root :global(.bento-house-mark) {
-  font-size: 20px;
-  color: var(--ink-muted);
-  line-height: 1;
-}
-.root :global(.bento-lines) {
-  flex: 1;
-  position: relative;
-  height: 54px;
-  display: flex;
-  align-items: center;
-  padding-left: 10px;
-  background-image:
-    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ink) 1.5px, transparent 1.5px),
-    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px);
-  background-size: 100% 1px, 100% 1px, 100% 2px, 100% 1px;
-  background-position: 0 2px, 0 19px, 0 36px, 0 52px;
-  background-repeat: no-repeat;
-}
-.root :global(.bento-lines[data-lines='2']) {
-  height: 36px;
-  background-image:
-    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ink) 1.5px, transparent 1.5px);
-  background-size: 100% 1px, 100% 2px;
-  background-position: 0 4px, 0 28px;
-}
-.root :global(.bento-lines[data-lines='1']) {
-  height: 36px;
-  background-image: linear-gradient(to bottom, var(--ink) 1.5px, transparent 1.5px);
-  background-size: 100% 2px;
-  background-position: 0 28px;
-}
-.root :global(.bento-lineatur-word) {
-  font-family: SiteSerif, Georgia, serif;
-  font-size: 22px;
-  color: var(--ink);
-  letter-spacing: 0.02em;
 }
 .root :global(.bento-lineatur-spec) {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

@@ -11,6 +11,7 @@ export interface GrundschulLineaturProps {
   isBwMode?: boolean;
   dotted?: boolean;
   jahrgangsstufe?: 1 | 2 | 3 | 4;
+  fontFamily?: string;
 }
 
 /**
@@ -30,6 +31,7 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
   isBwMode = false,
   dotted = false,
   jahrgangsstufe = 1,
+  fontFamily,
 }) => {
   // Standardhöhen je nach Jahrgangsstufe
   const defaultHeight =
@@ -65,6 +67,9 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
     : Math.max(18, Math.round(bandHeight * 1.8));
   const displayText = isSolution && solutionText ? solutionText : vorlageText;
   const isGreenSolution = isSolution && (Boolean(solutionText) || Boolean(vorlageText));
+  const resolvedFontFamily =
+    fontFamily ||
+    "'WorksheetAndika', 'WorksheetNunito', 'Century Gothic', 'Tw Cen MT', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif";
 
   return (
     <div
@@ -246,10 +251,10 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
               <text
                 x="8"
                 y={yBaseline}
-                fontFamily="'Century Gothic', 'Tw Cen MT', 'Nunito', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
+                fontFamily={resolvedFontFamily}
                 fontSize={fontSize}
                 fontWeight="700"
-                letterSpacing="0.06em"
+                letterSpacing="0.04em"
                 fill={isBwMode ? '#111111' : '#16a34a'}
                 dominantBaseline="alphabetic"
               >
@@ -259,10 +264,10 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
               <text
                 x="8"
                 y={yBaseline}
-                fontFamily="'Century Gothic', 'Tw Cen MT', 'Nunito', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
+                fontFamily={resolvedFontFamily}
                 fontSize={fontSize}
                 fontWeight="600"
-                letterSpacing="0.08em"
+                letterSpacing="0.06em"
                 fill={isBwMode ? '#999999' : '#cbd5e1'}
                 stroke={isBwMode ? '#333333' : '#64748b'}
                 strokeWidth={isBwMode ? 0.6 : 0.8}
