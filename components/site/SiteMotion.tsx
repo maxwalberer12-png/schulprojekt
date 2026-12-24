@@ -13,7 +13,7 @@ export function SiteMotion() {
     const seen = new WeakSet<HTMLElement>()
     const nodes = Array.from(
       root.querySelectorAll<HTMLElement>(
-        '.section-heading > *, .product-grid > figure, .feature-notes > article, .subject-list > article, .process > h2, .three-col > article, .gallery-grid > article, .pilot-note > h2, .pilot-note > p, .example-page > div, .closing > *'
+        '.section-heading > *, .bento-card, .dark-band-step, .compare-card, .catalog-preview, .product-grid > figure, .feature-notes > article, .subject-list > article, .process > h2, .three-col > article, .gallery-grid > article, .pilot-note > h2, .pilot-note > p, .example-page > div, .closing > *'
       )
     )
 

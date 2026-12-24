@@ -1,7 +1,8 @@
 import { SiteFrame } from './SiteFrame'
 import { SiteDemo } from './SiteDemo'
 import { WorksheetExample } from './WorksheetExample'
-import {ProductStory,ExampleGallery} from './ProductStory'
+import { ProductStory, ExampleGallery } from './ProductStory'
+import { BentoShowcase, InteractiveSubjectCatalog } from './LandingShowcase'
 import { siteConfig, fieldOrMissing } from '@/lib/site/config'
 
 export const pageTitles: Record<string,string> = {start:'Arbeitsblätter für deinen Grundschulalltag',funktionen:'Was dein Arbeitsblatt braucht.',beispiele:'Vom Thema zum eigenen Blatt.',preise:'Ein Pilot. Klare Erwartungen.',hilfe:'Gut starten. In Ruhe weiterkommen.',kontakt:'Wir bleiben im Gespräch.',impressum:'Impressum',datenschutz:'Datenschutz',nutzungsbedingungen:'Nutzungsbedingungen'}
@@ -15,11 +16,51 @@ function Legal({slug}: {slug:string}) {return <><Intro slug={slug}><p className=
 export function PublicPage({slug}: {slug:string}) {
   return <SiteFrame motion={!['impressum','datenschutz','nutzungsbedingungen'].includes(slug)}>{slug==='start'? <>
     <section className="hero hero-focused"><div className="hero-copy"><p className="eyebrow">DEIN UNTERRICHT. DEIN MATERIAL.</p><h1>Arbeitsblätter, die zu deiner Klasse passen.</h1><p className="hero-description">Wähle Aufgaben, bestimme Umfang und Gestaltung und drucke dein Blatt mit passenden Lösungen.</p><div className="actions"><a className="button" href={siteConfig.generatorPath}>Arbeitsblatt erstellen ↗</a><a className="text-link" href="#beispiel-demo">Beispiel ausprobieren ↓</a></div><p className="hero-fine">Ohne Anmeldung ausprobieren · Drucken &amp; PDF mit Konto</p><a className="text-link hero-learn" href="#so-funktioniert-es">So funktioniert es ↓</a></div><SiteDemo/></section>
-    <div className="subject-strip"><span>Raum für verschiedene Lernwege.</span><span>Mathematik</span><span>Deutsch</span><span>HSU</span><span>Englisch 3/4</span></div>
+    <div className="subject-strip"><span>LehrplanPLUS Bayern · DIN A4</span><span>Mathematik</span><span>Deutsch</span><span>Sachunterricht / HSU</span><span>Englisch 3/4</span></div>
+    <BentoShowcase/>
+    <section id="so-funktioniert-es" className="section dark-band">
+      <div className="dark-band-inner">
+        <div className="section-heading">
+          <div><p className="eyebrow">VOM THEMA ZUM KLASSENSATZ</p><h2>Drei Schritte. Kein Formatierungs-Frust.</h2></div>
+          <p>Du bestimmst Inhalt, Umfang und Niveau – der Satzspiegel passt sich automatisch an DIN A4 an.</p>
+        </div>
+        <div className="three-col">
+          {[['01','Thema & Niveau wählen','Fach, Klasse und Aufgabentypen auswählen – einzeln oder als fertige Kurzübung auf AB I–III.'],['02','Direkt auf dem Blatt feinschleifen','Texte inline anpassen, einzelne Aufgaben tauschen, Schaubilder ergänzen oder Probearbeit zuschalten.'],['03','Drucken, PDF oder Word (.docx)','Schülerblatt und Lösungsblatt synchron im S/W-Kopierdruck, als PDF oder bearbeitbare Word-Datei sichern.']].map(([n,t,p])=>(
+            <article key={n} className="dark-band-step"><span>{n}</span><h3>{t}</h3><p>{p}</p></article>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section className="section"><div className="section-heading"><div><p className="eyebrow">VIER FÄCHER · EIN ATELIER</p><h2>Ein Einstieg. Alle Grundschulfächer.</h2></div><p>Fahre über ein Fach für die Live-Vorschau oder<br/>springe direkt in den Generator.</p></div><InteractiveSubjectCatalog/></section>
+    <section className="section compare-section">
+      <div className="section-heading">
+        <div><p className="eyebrow">ZEITGEWINN IM SCHULALLTAG</p><h2>Schluss mit verrutschten Tabellen.</h2></div>
+      </div>
+      <div className="compare-grid">
+        <article className="compare-card compare-old">
+          <span className="compare-tag">Bisher · ~45 Minuten</span>
+          <h3>Manuell in Word basteln</h3>
+          <ul>
+            <li>Tabellen, Kästchen und Seitenumbrüche verrutschen ständig</li>
+            <li>Grundschul-Lineaturen und Silbenbögen fehlen oder müssen gebastelt werden</li>
+            <li>Lösungsblatt komplett ein zweites Mal abtippen</li>
+            <li>Passende, kopierfeste Grafiken mühsam zusammensuchen</li>
+          </ul>
+        </article>
+        <article className="compare-card compare-new">
+          <span className="compare-tag">Schul-Assistent · ~2 Minuten</span>
+          <h3>Fertiger DIN-A4-Satzspiegel</h3>
+          <ul>
+            <li>Exaktes DIN-A4-Layout ohne Überlauf – mit einem Klick auf 1 oder 2 Seiten</li>
+            <li>Lineaturen 1–4, Rechenkästchen, AB I–III und Probearbeit-Notenschlüssel eingebaut</li>
+            <li>Passendes Lösungsblatt entsteht immer automatisch mit</li>
+            <li>Über 50 eigene Grundschul-Illustrationen &amp; 8 2D-Schaubilder sofort verfügbar</li>
+          </ul>
+        </article>
+      </div>
+    </section>
     <ProductStory/>
-    <section className="section"><div className="section-heading"><div><p className="eyebrow">WAS STEHT HEUTE AN?</p><h2>Ein Einstieg. Vier Fächer.</h2></div><p>Ausgewählte Themen für die Grundschule.<br/>Keine vollständige Lehrplanabdeckung.</p></div><Subjects/></section>
-    <section className="section process"><p className="eyebrow">SO WIRD EIN BLATT DARAUS</p><h2>Wählen. Prüfen. Mitnehmen.</h2><div className="three-col">{[['01','Den Fokus setzen','Fach, Jahrgang und Thema auswählen. Aufgaben und Mengen auf deine Lerngruppe abstimmen.'],['02','Das Ergebnis prüfen','Vorschau und Lösungen ansehen. Inhalt und Umfang vor dem Unterricht kontrollieren.'],['03','Auf Papier bringen','Schülerblatt, Lösungsblatt oder beides drucken. PDF über den Browser sichern.']].map(([n,t,p])=><article key={n}><span>{n}</span><h3>{t}</h3><p>{p}</p></article>)}</div></section>
-    <section className="section pilot-note"><p className="eyebrow">KLAR &amp; VERLÄSSLICH</p><h2>Druckfertig, kopierfest und auf dem neuesten Stand.</h2><p>Erstelle und prüfe Arbeitsblätter sowie Probearbeiten ohne Anmeldung. Mit deinem Konto stehen dir PDF- und S/W-Druck, bearbeitbarer Word-Export (.docx) sowie dein persönliches Arbeitsblatt-Archiv zur Verfügung.</p><a href="/preise" className="text-link">Zum aktuellen Pilotstand →</a></section>
+    <section className="section pilot-note"><p className="eyebrow">KLAR &amp; VERLÄSSLICH</p><h2>Druckfertig, kopierfest und sofort ausprobierbar.</h2><p>Erstelle und prüfe Arbeitsblätter sowie Probearbeiten ohne Anmeldung. Mit deinem Konto stehen dir PDF- und S/W-Druck, bearbeitbarer Word-Export (.docx) sowie dein persönliches Arbeitsblatt-Archiv zur Verfügung.</p><a href="/preise" className="text-link">Zum aktuellen Pilotstand →</a></section>
   </> : ['impressum','datenschutz','nutzungsbedingungen'].includes(slug)? <Legal slug={slug}/> : <>
     <Intro slug={slug}><p>{({funktionen:'Ein klarer Ablauf vom Lerninhalt bis zur Druckvorschau. Du entscheidest, welche Aufgaben deine Klasse bearbeitet.',beispiele:'Drei echte Arbeitsblätter aus dem Generator. Vergrößere die Vorschauen, öffne die PDFs oder stelle dein eigenes Blatt zusammen.',preise:'Schul-Assistent befindet sich in einer Pilotphase. Hier gibt es keinen Tarifabschluss und keine Zahlungsabwicklung.',hilfe:'Die wichtigsten Antworten zur Erstellung, Druckausgabe und Anmeldung.',kontakt:'Fragen zum Pilot, ein Problem mit dem Konto oder ein Hinweis zu einem Arbeitsblatt? Hier findest du den aktuellen Kontaktstand.'} as Record<string,string>)[slug]}</p></Intro>
     {slug==='funktionen'&&<ProductStory detail/>}
