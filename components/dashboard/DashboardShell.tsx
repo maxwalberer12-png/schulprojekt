@@ -6,12 +6,7 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 import {
-  GraduationCap,
   LogOut,
-  BookOpen,
-  Calculator,
-  Compass,
-  Languages,
   ClipboardCheck,
   ChevronRight,
   ChevronLeft,
@@ -24,34 +19,10 @@ import {
 } from 'lucide-react'
 
 const SIDEBAR_SUBJECTS = [
-  {
-    fach: 'Mathematik',
-    label: 'Mathematik',
-    grades: 'Kl. 1–4',
-    icon: Calculator,
-    iconTone: 'bg-blue-50 text-blue-700',
-  },
-  {
-    fach: 'Deutsch',
-    label: 'Deutsch',
-    grades: 'Kl. 1–4',
-    icon: BookOpen,
-    iconTone: 'bg-emerald-50 text-emerald-700',
-  },
-  {
-    fach: 'Sachunterricht (HSU)',
-    label: 'Sachunterricht',
-    grades: 'Kl. 1–4',
-    icon: Compass,
-    iconTone: 'bg-amber-50 text-amber-800',
-  },
-  {
-    fach: 'Englisch',
-    label: 'Englisch (en-GB)',
-    grades: 'Kl. 3–4',
-    icon: Languages,
-    iconTone: 'bg-violet-50 text-violet-700',
-  },
+  { fach: 'Mathematik', label: 'Mathematik', grades: '1–4', code: 'MA' },
+  { fach: 'Deutsch', label: 'Deutsch', grades: '1–4', code: 'DE' },
+  { fach: 'Sachunterricht (HSU)', label: 'Sachunterricht', grades: '1–4', code: 'SU' },
+  { fach: 'Englisch', label: 'Englisch (en-GB)', grades: '3–4', code: 'EN' },
 ] as const
 
 interface DashboardShellProps {
@@ -127,15 +98,15 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
         </button>
         <div id="dashboard-navigation" className={`flex flex-col h-full min-h-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
         {/* Logo */}
-        <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-          <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-            <GraduationCap className="w-5 h-5 text-white" />
+        <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-200">
+          <div className="atelier-cta w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 font-serif text-sm font-bold tracking-tight">
+            SA
           </div>
           <div>
-            <span className="font-bold text-gray-900 text-base leading-tight block">
+            <span className="font-semibold text-gray-900 text-sm tracking-tight leading-tight block">
               Schul-Assistent
             </span>
-            <span className="text-xs text-gray-400">KI für Grundschule</span>
+            <span className="text-[11px] text-gray-500">Lehrmittel-Atelier</span>
           </div>
           {/* Mobile Close */}
           <button
@@ -149,101 +120,96 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 overflow-y-auto">
+        <nav className="flex-1 px-4 py-5 overflow-y-auto">
           {/* Übersicht */}
           <Link
             href="/dashboard"
             onClick={() => setSidebarOpen(false)}
             className={`
-              flex items-center gap-3 px-3 py-2.5 rounded-xl mb-1 text-sm font-medium transition-all
+              flex items-center gap-2.5 px-3 py-2 rounded-lg mb-1 text-sm font-medium transition-colors
               ${pathname === '/dashboard'
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                ? 'atelier-pill-active'
+                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
               }
             `}
           >
-            <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-            <span>Übersicht</span>
-            {pathname === '/dashboard' && (
-              <ChevronRight className="w-4 h-4 ml-auto opacity-50" />
-            )}
+            <LayoutDashboard className="w-4 h-4 flex-shrink-0 opacity-80" />
+            <span>Lichttisch</span>
           </Link>
 
           {/* Fächer */}
-          <div className="mt-5 mb-2 px-3">
-            <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+          <div className="mt-6 mb-2 px-3">
+            <span className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-[0.12em]">
               Fächer
             </span>
           </div>
 
           {SIDEBAR_SUBJECTS.map((item) => {
-            const Icon = item.icon
             const href = `/dashboard/tool/aufgaben-differenziert?fach=${encodeURIComponent(item.fach)}`
             return (
               <Link
                 key={item.fach}
                 href={href}
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center gap-3 px-3 py-2 rounded-xl mb-0.5 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-all group"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg mb-0.5 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors group"
               >
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${item.iconTone}`}>
-                  <Icon className="w-3.5 h-3.5" />
-                </div>
-                <span className="truncate">{item.label}</span>
-                <span className="ml-auto text-[11px] text-gray-400">{item.grades}</span>
+                <span className="font-mono text-[10px] tracking-wider text-gray-400 w-5 shrink-0">
+                  {item.code}
+                </span>
+                <span className="truncate font-medium">{item.label}</span>
+                <span className="ml-auto font-mono text-[10.5px] text-gray-400 tabular-nums">
+                  {item.grades}
+                </span>
               </Link>
             )
           })}
 
-          {/* Schnellaktionen */}
-          <div className="mt-5 mb-2 px-3">
-            <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
-              Modus
+          {/* Prüfungsformat */}
+          <div className="mt-6 mb-2 px-3">
+            <span className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-[0.12em]">
+              Format
             </span>
           </div>
 
           <Link
             href="/dashboard/tool/aufgaben-differenziert?mode=probearbeit"
             onClick={() => setSidebarOpen(false)}
-            className="flex items-center gap-3 px-3 py-2 rounded-xl mb-0.5 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-all group"
+            className="flex items-center gap-3 px-3 py-2 rounded-lg mb-0.5 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors group"
           >
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 bg-amber-50 text-amber-800">
-              <ClipboardCheck className="w-3.5 h-3.5" />
-            </div>
-            <span className="truncate">Probearbeit erstellen</span>
-            <ChevronRight className="w-3.5 h-3.5 ml-auto opacity-0 group-hover:opacity-40 transition-opacity" />
+            <ClipboardCheck className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <span className="truncate font-medium">Probearbeit</span>
+            <ChevronRight className="w-3.5 h-3.5 ml-auto opacity-0 group-hover:opacity-50 transition-opacity" />
           </Link>
         </nav>
 
         {/* User & Logout */}
-        <div className="border-t border-gray-100 p-4 space-y-3">
-          {/* DSGVO-Badge */}
-          <div className="flex items-center gap-2 px-3 py-2 bg-green-50 rounded-xl">
-            <Shield className="w-4 h-4 text-green-600 flex-shrink-0" />
-            <span className="text-xs text-green-700 font-medium">DSGVO-konform · EU-Daten</span>
-          </div>
-
+        <div className="border-t border-gray-200 p-4 space-y-3">
           {/* User */}
           <div className="flex items-center gap-3 px-1">
-            <div className="w-9 h-9 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">
+            <div className="w-8 h-8 border border-gray-300 bg-gray-100 text-gray-800 rounded-full flex items-center justify-center font-medium text-xs flex-shrink-0">
               {userInitial}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-gray-900 truncate">{user?.email ?? 'Gast'}</p>
-              <p className="text-xs text-gray-400">{user ? 'Lehrkraft' : 'PDF-Export nach Anmeldung'}</p>
+              <p className="text-[11px] text-gray-500">{user ? 'Lehrkraft' : 'Export nach Anmeldung'}</p>
             </div>
           </div>
 
-          {/* Logout */}
+          {/* Logout / Login */}
           {user ? <form action="/api/auth/signout" method="POST">
             <button
               type="submit"
-              className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
+              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
               <span>Abmelden</span>
             </button>
-          </form> : <Link href="/login" className="block px-3 py-2.5 text-sm text-blue-700">Anmelden</Link>}
+          </form> : <Link href="/login" className="block px-3 py-2 text-xs font-medium text-gray-800 border border-gray-200 rounded-lg text-center hover:bg-gray-100 transition-colors">Anmelden</Link>}
+
+          <p className="px-1 text-[10.5px] text-gray-400 flex items-center gap-1.5">
+            <Shield className="w-3 h-3 shrink-0" />
+            <span>DSGVO · EU-Hosting · Keine Schülerdaten</span>
+          </p>
         </div>
         </div>
       </aside>
@@ -289,10 +255,10 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
 
           {/* Mobile Logo (when sidebar closed) */}
           <div className="flex items-center gap-2 lg:hidden">
-            <div className="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-4 h-4 text-white" />
+            <div className="atelier-cta w-7 h-7 rounded-lg flex items-center justify-center font-serif text-xs font-bold tracking-tight">
+              SA
             </div>
-            <span className="font-bold text-gray-900 text-sm">Schul-Assistent</span>
+            <span className="font-semibold text-gray-900 text-sm">Schul-Assistent</span>
           </div>
         </header>
 
