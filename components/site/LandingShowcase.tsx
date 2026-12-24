@@ -277,7 +277,7 @@ export function BentoShowcase() {
                 height={lineatur.height}
                 solutionText={lineatur.word}
                 isSolution={true}
-                isBwMode={false}
+                isBwMode={true}
                 showHouse={true}
                 fontFamily={font.family}
               />

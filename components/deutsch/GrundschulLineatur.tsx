@@ -59,12 +59,12 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
   const yBaseline = isKlasse4 || isKlasse3 ? actualHeight - Math.ceil(actualHeight * 0.22) - 1 : 2 * bandHeight;
   const yKellerBottom = actualHeight - 1;
 
-  const houseWidth = 14;
-  const houseTotalWidth = houseWidth + 3;
+  const houseWidth = jahrgangsstufe === 2 ? 20 : 26;
+  const houseTotalWidth = houseWidth + 4;
 
   const fontSize = isKlasse4 || isKlasse3
     ? Math.max(13, Math.round(actualHeight * 0.72))
-    : Math.max(18, Math.round(bandHeight * 1.8));
+    : Math.max(18, Math.round(bandHeight * 1.95));
   const displayText = isSolution && solutionText ? solutionText : vorlageText;
   const isGreenSolution = isSolution && (Boolean(solutionText) || Boolean(vorlageText));
   const resolvedFontFamily =
@@ -89,43 +89,43 @@ export const GrundschulLineatur: React.FC<GrundschulLineaturProps> = ({
         >
           {/* Dach (y=1 bis y=bandHeight) */}
           <polygon
-            points={`1.5,${yWohnzimmerTop} ${houseWidth / 2 + 0.5},${yDachTop + 0.5} ${houseWidth - 0.5},${yWohnzimmerTop}`}
-            fill={isBwMode ? '#f3f3f3' : '#fee2e2'}
-            stroke={isBwMode ? '#555555' : '#ef4444'}
-            strokeWidth="0.9"
+            points={`1.5,${yWohnzimmerTop} ${houseWidth / 2},${yDachTop + 0.5} ${houseWidth - 1.5},${yWohnzimmerTop}`}
+            fill={isBwMode ? '#ebebeb' : '#f5d0c8'}
+            stroke={isBwMode ? '#444444' : '#b83724'}
+            strokeWidth="1"
             strokeLinejoin="round"
           />
 
           {/* Wohnzimmer (y=bandHeight bis y=2*bandHeight) */}
           <rect
-            x="1.5"
+            x="3"
             y={yWohnzimmerTop}
-            width={houseWidth - 2}
+            width={houseWidth - 6}
             height={bandHeight}
-            fill={isBwMode ? '#ffffff' : '#fef9c3'}
-            stroke={isBwMode ? '#555555' : '#f59e0b'}
-            strokeWidth="0.9"
+            fill={isBwMode ? '#ffffff' : '#faf6ee'}
+            stroke={isBwMode ? '#444444' : '#52525b'}
+            strokeWidth="1"
           />
-          {/* Dezentes Wohnzimmer-Fenster */}
+          {/* Wohnzimmer-Fenster */}
           <rect
-            x={houseWidth / 2 - 2}
-            y={yWohnzimmerTop + bandHeight * 0.25}
-            width={5}
-            height={bandHeight * 0.5}
-            fill={isBwMode ? '#f3f3f3' : '#dbeafe'}
-            stroke={isBwMode ? '#555555' : '#3b82f6'}
-            strokeWidth="0.5"
+            x={houseWidth / 2 - 3.5}
+            y={yWohnzimmerTop + bandHeight * 0.22}
+            width={7}
+            height={bandHeight * 0.56}
+            fill={isBwMode ? '#f2f2f2' : '#e0eefb'}
+            stroke={isBwMode ? '#555555' : '#64748b'}
+            strokeWidth="0.7"
           />
 
           {/* Keller endet wie die Lineatur innerhalb der SVG-Kontur. */}
           <rect
-            x="1.5"
+            x="3"
             y={yBaseline}
-            width={houseWidth - 2}
+            width={houseWidth - 6}
             height={yKellerBottom - yBaseline}
-            fill={isBwMode ? '#e5e5e5' : '#f1f5f9'}
-            stroke={isBwMode ? '#555555' : '#64748b'}
-            strokeWidth="0.9"
+            fill={isBwMode ? '#e5e5e5' : '#e2e8f0'}
+            stroke={isBwMode ? '#444444' : '#64748b'}
+            strokeWidth="1"
           />
         </svg>
       )}
