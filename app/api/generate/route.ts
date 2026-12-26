@@ -2,7 +2,7 @@ import { streamText } from 'ai'
 import { mistral } from '@ai-sdk/mistral'
 import { createClient } from '@/lib/supabase/server'
 import { applyPiiFilter, filterPromptFields, buildPrompt } from '@/lib/pii-filter'
-import { getToolById } from '@/config/tools.config'
+import { getToolById, TOOLS } from '@/config/tools.config'
 import { getCurriculumGuidelines, parseGradeNumber } from '@/lib/curriculum/lehrplanplus'
 import {
   MatheThema,
@@ -786,9 +786,56 @@ function parseAndNormalizeWorksheet(
   return worksheet
 }
 
+const GENERATE_RATE_WINDOW_MS = 60_000
+const GENERATE_MAX_PER_WINDOW = 20
+const generateHitsByUser = new Map<string, number[]>()
+
+function hasSupabaseConfig(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+  )
+}
+
+function consumeGenerateRateLimit(userId: string): boolean {
+  const now = Date.now()
+  const recent = (generateHitsByUser.get(userId) ?? []).filter(
+    ts => now - ts < GENERATE_RATE_WINDOW_MS
+  )
+  if (recent.length >= GENERATE_MAX_PER_WINDOW) {
+    generateHitsByUser.set(userId, recent)
+    return false
+  }
+  recent.push(now)
+  generateHitsByUser.set(userId, recent)
+  if (generateHitsByUser.size > 1000) {
+    generateHitsByUser.forEach((list, k) => {
+      if (list.every(ts => now - ts >= GENERATE_RATE_WINDOW_MS)) {
+        generateHitsByUser.delete(k)
+      }
+    })
+  }
+  return true
+}
+
+const ACTIVE_TOOL_IDS = new Set(TOOLS.map(t => t.id))
+
 // ── Route Handler ──────────────────────────────────────────────
 export async function POST(req: Request) {
   try {
+    if (!hasSupabaseConfig()) {
+      return new Response(
+        JSON.stringify({
+          error: 'Supabase ist in dieser Umgebung nicht konfiguriert.',
+          code: 'CONFIG_MISSING',
+        }),
+        {
+          status: 503,
+          headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        }
+      )
+    }
+
     // 1. Auth-Check: Nur eingeloggte Lehrkräfte dürfen generieren
     const supabase = createClient()
     const {
@@ -799,13 +846,29 @@ export async function POST(req: Request) {
     if (authError || !user) {
       return new Response(
         JSON.stringify({ error: 'Nicht autorisiert. Bitte erneut anmelden.' }),
-        { status: 401, headers: { 'Content-Type': 'application/json' } }
+        { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
+      )
+    }
+
+    if (!consumeGenerateRateLimit(user.id)) {
+      return new Response(
+        JSON.stringify({
+          error: 'Zu viele Generierungen in kurzer Zeit. Bitte warte einen Moment.',
+          code: 'RATE_LIMITED',
+        }),
+        { status: 429, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
       )
     }
 
     // 2. Request parsen
     const body = (await req.json()) as GenerateRequest
     const toolId = body.toolId || body.id || 'aufgaben-differenziert'
+    if (!ACTIVE_TOOL_IDS.has(toolId)) {
+      return new Response(
+        JSON.stringify({ error: 'Dieses Werkzeug ist nicht verfügbar.', code: 'TOOL_NOT_FOUND' }),
+        { status: 404, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
+      )
+    }
     const incomingFields: Record<string, string> =
       body.fields && typeof body.fields === 'object'
         ? (body.fields as Record<string, string>)

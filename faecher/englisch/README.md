@@ -1,12 +1,11 @@
 # Englisch
 
-- Gemeinsamer Generierungsweg: `app/api/generate/route.ts`, nach Fach suchen.
-- Konfiguration gezielt mit `rg -n 'Englisch' app lib` finden.
-- Noch kein eigener lokaler Generator-/Rendererbestand eingerichtet; keine Fachabnahme behaupten.
-- Neue lokale Logik unter `lib/generators/englisch/`, eigene Darstellung unter `components/englisch/` anlegen.
+- Lokale Generatoren & Verträge: `lib/generators/englisch/` (en-GB Matching, Sätze, Reading, Mini-Dialoge, Teacher Listening, Suchsel & Kreuzworträtsel).
+- Darstellung: `components/englisch/` (inkl. `ClassroomSpeechPlayer` für `en-GB`-Hörverstehen).
+- Themenkatalog: `lib/curriculum/englisch/englisch.ts` (Klassen 3 & 4, `School` / `Animals` / `In Town` u. a.).
 - Gemeinsame A4-/Platz-/Qualitätsregeln: `faecher/README.md`, `ARBEITSBLATT_QUALITAET.md`.
 
-Der aktuelle Umsetzungsschwerpunkt bleibt Mathe. Dieser Index ist kein Nachweis fertiger Fachfunktionen.
+Stand: TASK-043 bis TASK-052 sowie Phase 4/5 (Vorleser `en-GB`, gemeinsame DOM-gemessene A4-Pipeline, `.docx`-Export und Offline-Vorschau) geprüft. Keine vollständige Spracherwerbs- oder Hörverstehens-Studioaudio-Freigabe.
 
 ## TASK-043 – Englisch 3/4 und kuratierter Wortschatz
 - Offiziellen Fachlehrplan Englisch 3/4 zweistündig live gelesen: E3/4 1.1 Leseverstehen/Schreiben, 1.2 sprachliche Mittel, 3 Wortschatzstrategien, 4.1 Tiere und 4.2 Schule. Die Jahresaufteilung und 16 ausgewählte Wörter sind Produktentscheidungen, keine Vollabdeckung oder vollständige amtliche Wortliste. Hörverstehen/Sprechen werden nicht durch Matching ersetzt.

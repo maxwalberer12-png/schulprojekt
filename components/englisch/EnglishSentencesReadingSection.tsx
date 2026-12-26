@@ -2,6 +2,7 @@
 import React from 'react'
 import type { EnglishSentenceTask, EnglishReadingTask, EnglishListeningTask } from '../../lib/curriculum/englisch/englisch'
 import type { DialogueViewTask } from '../../lib/generators/englisch/localTaskContract'
+import { ClassroomSpeechPlayer } from '../audio/ClassroomSpeechPlayer'
 
 export function EnglishSentencesSection({
   task,
@@ -260,7 +261,15 @@ export function EnglishListeningSection({
       </table>
       {showSolutions && (
         <div data-teacher-script className="rounded-lg border-2 border-gray-700 bg-gray-50 px-4 py-3">
-          <div className="mb-1 font-bold text-gray-950">Teacher Read-Aloud Script (bitte zweimal langsam vorlesen)</div>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-gray-950">Teacher Read-Aloud Script (bitte zweimal langsam vorlesen)</span>
+          </div>
+          <ClassroomSpeechPlayer
+            lang="en-GB"
+            title="Hörtext (en-GB)"
+            sentences={task.items.map((item, idx) => `${idx + 1}. ${solMap.get(item.id)?.script || ''}`).filter(s => s.trim().length > 3)}
+            compact
+          />
           <ol className="m-0 list-none space-y-1 pl-0 text-[14px]">
             {task.items.map((item, idx) => (
               <li key={item.id}>

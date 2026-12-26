@@ -30,6 +30,24 @@ export function useArbeitsblattPreview({
   onIdentityFieldsChange,
   onStudentHeaderChange,
   onNotenrasterChange,
+  probearbeitGroup = 'A',
+  onProbearbeitGroupChange,
+  onShareWorksheet,
+  shareCopied = false,
+  tripletTier = null,
+  onTripletTierChange,
+  onBuildBatchPacket,
+  onOpenEvaluator,
+  onOpenCorrection,
+  onOpenLiveRoom,
+  printFormat: controlledPrintFormat,
+  onPrintFormatChange,
+  smartboardOpen: controlledSmartboardOpen,
+  onSmartboardOpenChange,
+  preferredFont,
+  preferredColorMode,
+  regionId,
+  parentFooterLang,
   customizationSource,
 }: ArbeitsblattPreviewProps) {
   // ── Umschalter: [ 📝 Schülerblatt (Standard) | 🔑 Lösungsblatt ] ──
@@ -187,6 +205,36 @@ export function useArbeitsblattPreview({
   }
 
   const showNotenraster = formValues.show_notenraster === 'true'
+  const [foldSolutionStrip, setFoldSolutionStrip] = useState<boolean>(false)
+  const effectiveFoldSolutionStrip = !showNotenraster && foldSolutionStrip
+  const [qrSelfCheck, setQrSelfCheck] = useState<boolean>(false)
+  const effectiveQrSelfCheck = !showNotenraster && qrSelfCheck
+  const [localPrintFormat, setLocalPrintFormat] = useState<'a4' | 'a5_half' | 'a6_cards'>('a4')
+  const printFormat = controlledPrintFormat ?? localPrintFormat
+  const setPrintFormat = (fmt: 'a4' | 'a5_half' | 'a6_cards') => {
+    setLocalPrintFormat(fmt)
+    onPrintFormatChange?.(fmt)
+  }
+  const [localSmartboardOpen, setLocalSmartboardOpen] = useState(false)
+  const smartboardOpen = controlledSmartboardOpen ?? localSmartboardOpen
+  const setSmartboardOpen = (open: boolean) => {
+    setLocalSmartboardOpen(open)
+    onSmartboardOpenChange?.(open)
+  }
+
+  useEffect(() => {
+    if (preferredFont && preferredFont !== worksheetFont) {
+      changeWorksheetFont(preferredFont)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preferredFont])
+
+  useEffect(() => {
+    if (preferredColorMode && preferredColorMode !== colorMode) {
+      setColorMode(preferredColorMode)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preferredColorMode])
 
   // ── Parser: Zerlegt Output strikt in GeneratedWorksheet ──────────
   const parsed: ParsedWorksheetState = useMemo(() => {
@@ -626,6 +674,72 @@ export function useArbeitsblattPreview({
   }, [rawContent, formValues, taskCounts])
 
   const [isExportingDocx, setIsExportingDocx] = useState(false)
+  const [isExportingPdf, setIsExportingPdf] = useState(false)
+
+  const collectActiveStylesCss = (): string => {
+    const chunks: string[] = []
+    if (typeof document === 'undefined') return ''
+    for (let i = 0; i < document.styleSheets.length; i++) {
+      const sheet = document.styleSheets[i]
+      try {
+        const rules = sheet.cssRules
+        for (let j = 0; j < rules.length; j++) {
+          chunks.push(rules[j].cssText)
+        }
+      } catch {
+        // Cross-origin stylesheet skipped intentionally
+      }
+    }
+    return chunks.join('\n')
+  }
+
+  const handleExportServerPdf = async () => {
+    if (!await requireWorksheetExportLogin()) return
+    if (isExportingPdf || !fontReady) return
+    const area = printAreaRef.current
+    if (!area) return
+    setIsExportingPdf(true)
+    try {
+      await document.fonts.ready
+      const css = collectActiveStylesCss()
+      const wrapperAttr = `data-color-mode="${colorMode}"`
+      const html = `<div id="arbeitsblatt-print-area" ${wrapperAttr}>${area.innerHTML}</div>`
+      const safeTitle = (parsed.title || 'arbeitsblatt').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'arbeitsblatt'
+      const res = await fetch('/api/export-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          html,
+          css,
+          title: parsed.title || 'Arbeitsblatt',
+          filename: `${safeTitle}.pdf`,
+        }),
+      })
+      if (res.status === 503) {
+        // Graceful fallback to browser print dialog if Chromium or Supabase PDF route is unavailable
+        await handlePrint()
+        return
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        window.alert(errData?.error || 'PDF-Export fehlgeschlagen. Nutze alternativ „Drucken / PDF“.')
+        return
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${safeTitle}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      await handlePrint()
+    } finally {
+      setIsExportingPdf(false)
+    }
+  }
 
   const handleExportDocx = async () => {
     if (!await requireWorksheetExportLogin()) return
@@ -657,6 +771,10 @@ export function useArbeitsblattPreview({
         identityFields,
         showNotenraster,
         colorMode,
+        regionId,
+        probearbeitGroup: showNotenraster ? probearbeitGroup : undefined,
+        tripletTier,
+        parentFooterLang,
         studentGraphics,
         solutionGraphics,
         headerIllustration,
@@ -1426,5 +1544,5 @@ export function useArbeitsblattPreview({
 
   const totalPagesCount = pages.length
   const hasMultiplePages = totalPagesCount > 1
-  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, identityFields, changeIdentityField, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, handleExportDocx, isExportingDocx, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, onNotenrasterChange, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
+  return { pageOwners: mathLayout && 'pageOwners' in mathLayout ? mathLayout.pageOwners : undefined, fontControlId: `${printAreaId}-font`, identityFields, changeIdentityField, showStudentHeader, changeStudentHeader, worksheetFont, changeWorksheetFont, fontReady, fontError, totalPagesCount, setViewTab, viewTab, setColorMode, colorMode, activeImageUrl, isGeneratingImage, imagePosition, handleSetPosition, onRegenerateIllustration, printBoth, setPrintBoth, handlePrint, handleExportDocx, isExportingDocx, handleExportServerPdf, isExportingPdf, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, taskIllustrations, printAreaRef, measureBothMathViews, pages, showNotenraster, onNotenrasterChange, probearbeitGroup, onProbearbeitGroupChange, foldSolutionStrip: effectiveFoldSolutionStrip, setFoldSolutionStrip, qrSelfCheck: effectiveQrSelfCheck, setQrSelfCheck, onShareWorksheet, shareCopied, tripletTier, onTripletTierChange, onBuildBatchPacket, onOpenEvaluator, onOpenCorrection, onOpenLiveRoom, printFormat, setPrintFormat, smartboardOpen, setSmartboardOpen, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomMode, setZoomMode, zoomScale, customScale, setCustomScale, zoomIn, zoomOut }
 }

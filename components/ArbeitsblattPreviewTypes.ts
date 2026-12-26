@@ -38,6 +38,29 @@ export interface ArbeitsblattPreviewProps {
   onIdentityFieldsChange?: (fields: WorksheetIdentityFields) => void
   onStudentHeaderChange?: (show: boolean) => void
   onNotenrasterChange?: (show: boolean) => void
+  probearbeitGroup?: 'A' | 'B'
+  onProbearbeitGroupChange?: (group: 'A' | 'B') => void
+  onShareWorksheet?: () => void
+  shareCopied?: boolean
+  tripletTier?: 'basis' | 'regel' | 'profi' | null
+  onTripletTierChange?: (tier: 'basis' | 'regel' | 'profi' | null) => void
+  onBuildBatchPacket?: (kind: 'triplet' | 'probearbeit_ab', includeSolutions: boolean) => import('@/lib/batchPrintPacket').BatchPacketSpec | null
+  onMoveTask?: (taskId: number | string, direction: 'up' | 'down') => void
+  onRemoveTask?: (taskId: number | string) => void
+  onRerollWorksheet?: () => void
+  onOpenEvaluator?: () => void
+  onOpenCorrection?: () => void
+  onOpenLiveRoom?: () => void
+  regionId?: 'BY' | 'BW' | 'NRW' | 'NI' | 'HE' | 'BE' | 'DE_ALL' | 'AT' | 'CH'
+  inclusionMode?: 'none' | 'lrs' | 'large_print'
+  showSelfCheckSmiley?: boolean
+  parentFooterLang?: 'none' | 'de' | 'tr' | 'ar' | 'uk' | 'ru' | 'pl' | 'en'
+  printFormat?: 'a4' | 'a5_half' | 'a6_cards'
+  onPrintFormatChange?: (format: 'a4' | 'a5_half' | 'a6_cards') => void
+  smartboardOpen?: boolean
+  onSmartboardOpenChange?: (open: boolean) => void
+  preferredFont?: 'standard' | 'andika' | 'nunito' | 'lexend' | 'atkinson'
+  preferredColorMode?: 'color' | 'bw'
 }
 export interface ParsedWorksheetState {
   documentPages?: string[]

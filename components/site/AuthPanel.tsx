@@ -65,7 +65,7 @@ export function AuthPanel({initialMode,account=false}: {initialMode:AuthMode;acc
   if(sessionState==='loading')return <div className="auth-card" role="status">Deine Sitzung wird geprüft …</div>
   if((account||initialMode==='update')&&sessionState!=='signed-in') return <div className="auth-card">{status}<p>{sessionState==='unavailable'?'Kontofunktionen sind gerade nicht verfügbar.':'Bitte melde dich an, um dein Konto zu verwalten. Zum Zurücksetzen deines Passworts kannst du einen E-Mail-Link anfordern.'}</p><a href="/login">Zur Anmeldung →</a><br/><a href="/passwort-vergessen">Neuen Rücksetzlink anfordern →</a></div>
   return <div className="auth-card" aria-busy={busy}>
-    {account&&<><h2>Dein Zugang</h2><p className="account-email">Angemeldet als <strong>{userEmail}</strong></p><p className="hint">Sitzung durch den Auth-Dienst geprüft. Keine Arbeitsblätter im Konto gespeichert.</p><a href="/passwort-zuruecksetzen">Passwort ändern →</a><br/><button className="visibility" type="button" disabled={busy} onClick={()=>{changeMode('email')}}>E-Mail-Adresse ändern</button><button className="button" type="button" disabled={busy} onClick={()=>void submit(undefined,'logout')}>{busy?'Bitte warten …':'Abmelden'}</button></>}
+    {account&&<><h2>Dein Zugang</h2><p className="account-email">Angemeldet als <strong>{userEmail}</strong></p><p className="hint">Sitzung geprüft. Deine gespeicherten Arbeitsblätter findest du direkt im Arbeitsblatt-Editor unter „Meine Arbeitsblätter“.</p><a href="/dashboard">Zum Lichttisch &amp; Arbeitsblatt-Archiv →</a><br/><a href="/passwort-zuruecksetzen">Passwort ändern →</a><br/><button className="visibility" type="button" disabled={busy} onClick={()=>{changeMode('email')}}>E-Mail-Adresse ändern</button><button className="button" type="button" disabled={busy} onClick={()=>void submit(undefined,'logout')}>{busy?'Bitte warten …':'Abmelden'}</button></>}
     {status}
     {(!account||mode==='email')&&<form onSubmit={e=>void submit(e)}>
       {initialMode==='login'&&<div className="actions" aria-label="Zugangsart"><button type="button" className="visibility" aria-pressed={mode==='login'} onClick={()=>changeMode('login')} disabled={busy}>Anmelden</button></div>}
@@ -79,6 +79,6 @@ export function AuthPanel({initialMode,account=false}: {initialMode:AuthMode;acc
       {mode==='reset'&&<a href="/login">Zurück zur Anmeldung →</a>}
       {(mode==='update'||mode==='email')&&<a href="/konto">Zum Konto →</a>}
     </form>}
-    {account&&<><p className="hint">Eine Cloud-Ablage für Arbeitsblätter ist noch nicht verfügbar.</p><a href="/kontakt">Kontolöschung oder Auskunft anfragen →</a></>}
+    {account&&<><p className="hint">Verwende auch im Konto-Archiv keine personenbezogenen Schülerdaten.</p><a className="visibility" href="/api/account/export" download="schul-assistent-datenexport.json">Meine Daten exportieren (JSON)</a><br/><a href="/kontakt">Kontolöschung oder Auskunft anfragen →</a></>}
   </div>
 }

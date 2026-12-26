@@ -30,6 +30,9 @@ type EditionSpec = {
   defaultGrade: '1' | '2' | '3' | '4'
   gradeLabel: string
   competency: string
+  topicId: string
+  cardKeys: string[]
+  useLineatur?: boolean
   kind:
     | 'mathe-k1-zerlegung'
     | 'deutsch-k1-silben'
@@ -57,6 +60,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '1',
     gradeLabel: 'Kl. 1',
     competency: 'M1/2 1.1 · Zahlen darstellen',
+    topicId: 'k1_zr10_zerlegung',
+    cardKeys: ['rechenhaeuser', 'schuettelboxen'],
     kind: 'mathe-k1-zerlegung',
   },
   {
@@ -70,6 +75,9 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '1',
     gradeLabel: 'Kl. 1',
     competency: 'D1/2 4.3 · Silben & Laute',
+    topicId: 'k1_de_silben',
+    cardKeys: ['silbenboegen'],
+    useLineatur: true,
     kind: 'deutsch-k1-silben',
   },
   {
@@ -83,6 +91,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '2',
     gradeLabel: 'Kl. 2',
     competency: 'M1/2 1.2 · Multiplikation & Größen',
+    topicId: 'k2_einmaleins_kern',
+    cardKeys: ['einmaleins_punktefeld', 'einmaleins_tauschaufgaben'],
     kind: 'mathe-k2-einmaleins',
   },
   {
@@ -96,6 +106,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '2',
     gradeLabel: 'Kl. 2',
     competency: 'D1/2 4.3 · Wortarten untersuchen',
+    topicId: 'k2_de_wortarten',
+    cardKeys: ['nomen_verb_adjektiv_k2'],
     kind: 'deutsch-k2-wortarten',
   },
   {
@@ -109,6 +121,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '2',
     gradeLabel: 'Kl. 1–2',
     competency: 'HSU1/2 2.1 · Körper & Gesundheit',
+    topicId: 'ernaehrung12',
+    cardKeys: ['hsu_beschriftung'],
     kind: 'hsu-ernaehrung',
   },
   {
@@ -122,6 +136,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '3',
     gradeLabel: 'Kl. 3',
     competency: 'M3/4 1.2 · Schriftliche Verfahren',
+    topicId: 'k3_zr1000_schriftlich',
+    cardKeys: ['schriftlich_addition', 'schriftlich_subtraktion'],
     kind: 'mathe-k3-schriftlich',
   },
   {
@@ -135,6 +151,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '4',
     gradeLabel: 'Kl. 3–4',
     competency: 'HSU3/4 5.2 · Mobilität & Verkehr',
+    topicId: 'verkehr34',
+    cardKeys: ['hsu_beschriftung'],
     kind: 'hsu-fahrrad',
   },
   {
@@ -148,6 +166,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '3',
     gradeLabel: 'Kl. 3–4',
     competency: 'D3/4 4.3 · Satzbau & Rechtschreibung',
+    topicId: 'k3_de_satzglieder',
+    cardKeys: ['umstellprobe_3'],
     kind: 'deutsch-k3-satzglieder',
   },
   {
@@ -161,6 +181,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '3',
     gradeLabel: 'Kl. 3–4',
     competency: 'HSU3/4 3.1 · Natur & Umwelt',
+    topicId: 'wasser34',
+    cardKeys: ['hsu_beschriftung'],
     kind: 'hsu-wasserkreislauf',
   },
   {
@@ -174,6 +196,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '3',
     gradeLabel: 'Kl. 3–4',
     competency: 'E3/4 1.1 · Leseverstehen & Wortschatz',
+    topicId: 'school',
+    cardKeys: ['english_matching', 'english_dialogue'],
     kind: 'englisch-mix',
   },
   {
@@ -187,6 +211,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '4',
     gradeLabel: 'Kl. 4',
     competency: 'HSU3/4 5.1 · Raum & Karte',
+    topicId: 'bayern34',
+    cardKeys: ['hsu_beschriftung'],
     kind: 'hsu-bayern',
   },
   {
@@ -200,6 +226,8 @@ const EDITIONS: EditionSpec[] = [
     defaultGrade: '4',
     gradeLabel: 'Kl. 4',
     competency: 'M3/4 2.2 · Geometrie & Sachrechnen',
+    topicId: 'k4_flaeche_umfang',
+    cardKeys: ['flaecheninhalt_einzeln', 'umfang_einzeln'],
     kind: 'mathe-k4-geometrie',
   },
 ]
@@ -222,6 +250,7 @@ const GRADE_FILTERS: { id: GradeFilter; label: string }[] = [
 
 type RecentEntry = {
   id: string
+  rawId: string
   title: string
   subject: string
   grade: string
@@ -866,6 +895,13 @@ function buildEditionHref(
       ? gradeFilter
       : edition.defaultGrade
   params.set('klasse', `${chosenGrade}. Klasse`)
+  params.set('topic', edition.topicId)
+  if (edition.cardKeys.length > 0) {
+    params.set('cards', edition.cardKeys.join(','))
+  }
+  if (edition.useLineatur) {
+    params.set('lineatur', '1')
+  }
   if (probearbeit) {
     params.set('mode', 'probearbeit')
   }
@@ -893,6 +929,7 @@ export function DashboardQuickStart() {
         for (const item of cloudRes.value as CloudWorksheetSummary[]) {
           combined.push({
             id: `cloud-${item.id}`,
+            rawId: item.id,
             title: item.title,
             subject: item.subject,
             grade: item.grade,
@@ -905,6 +942,7 @@ export function DashboardQuickStart() {
         for (const item of localRes.value as LocalWorksheetSummary[]) {
           combined.push({
             id: `local-${item.id}`,
+            rawId: item.id,
             title: item.title,
             subject: item.subject,
             grade: item.grade,
@@ -1089,26 +1127,30 @@ export function DashboardQuickStart() {
               </Link>
             </div>
             <ul className="space-y-1.5">
-              {recentItems.map(item => (
-                <li key={item.id}>
-                  <Link
-                    href="/dashboard/tool/aufgaben-differenziert"
-                    className="flex items-center justify-between gap-2 text-xs text-slate-700 hover:text-slate-900"
-                  >
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      {item.source === 'cloud' ? (
-                        <Cloud className="w-3 h-3 text-slate-400 shrink-0" />
-                      ) : (
-                        <HardDrive className="w-3 h-3 text-slate-400 shrink-0" />
-                      )}
-                      <span className="truncate font-medium">{item.title}</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-slate-400 shrink-0 tabular-nums">
-                      {formatShortDate(item.updatedAt)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {recentItems.map(item => {
+                const openParam = item.source === 'cloud' ? 'openCloud' : 'openLocal'
+                const href = `/dashboard/tool/aufgaben-differenziert?${openParam}=${encodeURIComponent(item.rawId)}`
+                return (
+                  <li key={item.id}>
+                    <Link
+                      href={href}
+                      className="flex items-center justify-between gap-2 text-xs text-slate-700 hover:text-slate-900"
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        {item.source === 'cloud' ? (
+                          <Cloud className="w-3 h-3 text-slate-400 shrink-0" />
+                        ) : (
+                          <HardDrive className="w-3 h-3 text-slate-400 shrink-0" />
+                        )}
+                        <span className="truncate font-medium">{item.title}</span>
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-400 shrink-0 tabular-nums">
+                        {formatShortDate(item.updatedAt)}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </div>
         )}
@@ -1229,7 +1271,13 @@ export function DashboardQuickStart() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <Link
+              href="/werkzeuge/vertretung"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-xs font-medium text-slate-700 hover:bg-gray-100 transition-colors"
+            >
+              Vertretung (20 s)
+            </Link>
             <Link
               href="/dashboard/tool/aufgaben-differenziert"
               className="px-3.5 py-2 rounded-lg border border-gray-300 text-xs font-medium text-slate-700 hover:bg-gray-100 transition-colors"

@@ -382,6 +382,27 @@ export function CloudWorksheetArchive({
     }
   }
 
+  const deepLinkOpenedRef = useRef(false)
+  useEffect(() => {
+    if (
+      deepLinkOpenedRef.current ||
+      authState !== 'signed-in' ||
+      !historyStore ||
+      typeof window === 'undefined'
+    ) {
+      return
+    }
+    const params = new URLSearchParams(window.location.search)
+    const openCloudId = params.get('openCloud')?.trim()
+    if (!openCloudId) return
+    deepLinkOpenedRef.current = true
+    void handleOpen(openCloudId)
+    params.delete('openCloud')
+    const nextSearch = params.toString()
+    window.history.replaceState(null, '', window.location.pathname + (nextSearch ? `?${nextSearch}` : ''))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authState, historyStore])
+
   const startEdit = (item: CloudWorksheetSummary) => {
     setEditingId(item.id)
     setEditTitleInput(item.title)

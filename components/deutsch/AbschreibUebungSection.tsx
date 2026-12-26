@@ -4,6 +4,7 @@ import { AbschreibUebungItemData } from '@/lib/generators/deutsch/deutschGenerat
 import { SilbenText } from './SilbenText'
 import { GrundschulLineatur } from './GrundschulLineatur'
 import { DeutschIcon } from './DeutschIcons'
+import { ClassroomSpeechPlayer } from '../audio/ClassroomSpeechPlayer'
 
 export interface AbschreibUebungSectionProps {
   items: unknown[]
@@ -238,6 +239,16 @@ export const AbschreibUebungSection: React.FC<AbschreibUebungSectionProps> = ({
 
   return (
     <div ref={containerRef} className={`w-full py-1.5 ${isBwMode ? '[&_*]:!text-black [&_*]:!decoration-neutral-600' : ''} ${className}`.trim()}>
+      {isSolution && parsedItems.length > 0 && (
+        <div className="mb-3 max-w-3xl mx-auto">
+          <ClassroomSpeechPlayer
+            lang="de-DE"
+            title="Diktat / Vorlesen (de-DE)"
+            sentences={parsedItems.map(item => item.vorlageSatz)}
+            compact
+          />
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-3 max-w-3xl mx-auto w-full">
         {parsedItems.map((item, idx) => {
           const letter = `${String.fromCharCode(97 + idx)})`

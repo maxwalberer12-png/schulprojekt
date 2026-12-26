@@ -96,3 +96,42 @@
 ### Offen vor öffentlichem Pilotstart:
 - Einmaliges Ausführen der SQL-Migration in der Ziel-Supabase-Instanz & Live-Test mit zwei getrennten Konten
 - Launch-Checkliste abarbeiten (`docs/site-launch-checklist.md`)
+
+---
+
+## Phase 6: Grundschul-Lehrmittel-Atelier Komplettausbau ✅
+**Status:** Implementiert & per Build/Test-Matrix verifiziert (26.12.2026)
+
+### Umgesetzt:
+- **Sicherheit & Konsistenz (Phase 0):** Auth/Rate-Limit in `/api/worksheet-assistant`, defensive `middleware.ts`, Alt-Tool-404, bereinigte Website-/Konto-Widersprüche, Sprachhygiene, echte Lichttisch-Deep-Links (`topic`, `cards`, `openLocal`, `openCloud`).
+- **Praxis-Superpowers (Phase 1A):** Probearbeit Gruppe A/B, Knick-Kontrollstreifen (`Knick-Lösung`), Zero-PII Teilen-Link, 5-cm-Maßstabs-Kontrollbalken.
+- **DACH, Klassen-DNA & Inklusion (Phase 1B):** 9 Regionen (DE/AT/CH mit Notenskalen 1–6 / 1–5 / 6–1), `ClassDnaDialog`, Inklusionsmodi (`lrs` / `large_print`), 7-sprachige Eltern-Brücke (inkl. `rtl` für Arabisch), 3-Smiley-Einschätzungsleiste.
+- **Zwillingsdruck, Formate & 3-Tab-Werkbank (Phase 1B/2):** Stigmatisierungsfreie 3-fach-Differenzierung (`○ Basis | ◇ Regel | △ Profi`), `A5 (2×)` Halbblatt, `A6-Karten` (gespiegelter Duplexdruck), `SmartboardPresenter` (16:9), `ProbearbeitEvaluator` (anonymer Notenspiegel + 5-Min.-Förderblatt), `UnifiedWorksheetArchive`, schwebende Block-Mikro-Toolbar & Tastaturkürzel (`Alt+P`, `Alt+S`, `Alt+R`).
+- **Werkzeuge, SEO-Katalog & Schulleitungs-Hub (Phase 2):** `/werkzeuge/notenschluessel`, `/werkzeuge/lineatur`, `/werkzeuge/vertretung` (20-s-Paket), `/arbeitsblatt` + 128 SSG-Seiten `/arbeitsblatt/[slug]`, `/schulen` (Lizenz-Ampel, Datenschutz-Steckbrief & Förderverein-Antrag), `sitemap.ts`, `robots.ts`.
+- **DSGVO-Export, PWA & EU-Blueprint (Phase 3):** `/api/account/export` (401-geschützt, JSON-Download), sicheres Caching in `public/sw.js` + `manifest.webmanifest` + `PwaRegistrar`, `Dockerfile`, `docker-compose.eu.yml`, `docs/deployment-eu-hetzner.md`.
+
+### Offen (manuelle Freigaben & Betrieb):
+- Betreiberdaten, Rechtsprüfung (Impressum/Datenschutz/AVV/Nutzungsbedingungen) & `SITE_LAUNCH_STRICT=true` Audit
+- Ziel-Hosting (Hetzner/EU), SMTP (SPF/DKIM/DMARC), Live-Supabase-Migration & physischer Papierdrucktest (A5, A6-Duplex, Knick-Lösung, 5-cm-Balken)
+
+---
+
+## Phase 7: Härtung, Atelier Studio UI/UX, Korrekturhilfe & Klassenraum Live ✅
+**Status:** Implementiert & per Build/E2E-Matrix verifiziert (26.12.2026)
+
+### Umgesetzt:
+- **Härtung & Konsistenz:** Alle 13 `LiveLandingPlayground`-Deep-Links korrigiert, `/api/textbook-scan` (EU-first Mistral Pixtral + `sharp`-EXIF-Stripping + UI-Top-Level-Parsing), `Permissions-Policy` (`camera=(self), microphone=(self)`) & `Content-Security-Policy` in `next.config.mjs`, `/api/generate` (`hasSupabaseConfig`, Rate-Limit 20/Min, Alt-Tool-Block), lokale Fonts (`AtelierSans`/`AtelierSerif`) inkl. `Type0`-Druck-Fallback.
+- **Atelier Studio UI/UX:** Einheitliche Light/Dark `--atelier-*`-Tokens, strukturierte Toolbar-Zonen (alle `data-*`/`aria-*`-Verträge erhalten), `CommandPalette` (`Strg+K` / `Cmd+K`, 138 Einträge).
+- **Atelier Korrektur (`/werkzeuge/korrektur`):** Anonyme Stapelkorrektur (Aufgaben/Proben, Diktat, Aufsatz), DACH-Notenskalen, Fehler-Heatmap, 1-Klick-Förderblatt, druckbare A4-Rückmeldezettel inkl. QR-Code und lokales On-Device-Kamera-Overlay („Röntgen-Folie“, 0 Upload).
+- **Klassenraum Live (`/lernraum` & `/lernraum/beitreten`):** Kahoot-Lernraum für Klasse 1–4 ohne Schülerkonten (16 Tier-Avatare, 4 S/W-sichere Formkarten, `Klassen-Mission`, `Lern-Duell`, serverlose `#q=`-Selbstlern-Station), Supabase-Realtime-EU + lokaler `BroadcastChannel`/`localStorage`-Fallback.
+
+### Offen (manuelle Freigaben & Praxis-Tests):
+- Live-Supabase-Multi-Device-Test im echten Schul-WLAN (physische Tablets)
+- Echter 20-Minuten-Praxistest mit Grundschullehrkräften
+- Externe Launch-Checkliste (`docs/site-launch-checklist.md`) & optionales Refactoring der Alt-Monolithen
+
+### Ergänzung Alltagstauglichkeit (26.12.2026) ✅
+- **Fokus-Modus** als Standard in `components/ArbeitsblattToolbar.tsx` (`Weitere Optionen` klappbar)
+- **Einheitlicher Arbeitsplatz** unter `/dashboard/werkzeug/[slug]` (alle 7 Werkzeuge innerhalb derselben Dashboard-Sidebar, inkl. freiem Druck ohne Login-Gate)
+- **Schulbuch-Vertretungspaket** mit gestrichelten Rechenkästchen, echter `GrundschulLineatur` 1–4 und quadratischen HSU-Ankreuzkästchen
+- **Eigene Lernwörter & Texte** (`/dashboard/werkzeug/eigene-woerter` & `/werkzeuge/eigene-woerter`): Abschreiben, Silben, Buchstabensalat, Suchsel, Vokabel-Matching, Lückentext mit Wortspeicher + 1-Klick-Live-Quiz

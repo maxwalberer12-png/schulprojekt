@@ -2,14 +2,36 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  const publicGenerator =
+    pathname === '/dashboard' ||
+    /^\/dashboard\/tool\/[^/]+\/?$/.test(pathname) ||
+    /^\/dashboard\/werkzeug\/[^/]+\/?$/.test(pathname)
+  const protectedAccountRoute = pathname === '/konto' || pathname.startsWith('/konto/')
+  const protectedDashboardRoute = pathname.startsWith('/dashboard') && !publicGenerator
+  const isLoginRoute = pathname === '/login'
+  const needsAuthMiddleware =
+    protectedDashboardRoute || protectedAccountRoute || isLoginRoute || publicGenerator
+
+  // Öffentliche Marketing-, Hilfe- und Rechtsseiten nicht von Supabase blockieren lassen.
+  if (!needsAuthMiddleware) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  const allowDevAuthBypass =
+    process.env.NODE_ENV === 'development' &&
+    process.env.ALLOW_DEV_AUTH_BYPASS === 'true'
+
+  let authenticatedUser = null
+  if (supabaseUrl && supabaseAnonKey) {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll()
@@ -26,25 +48,16 @@ export async function middleware(request: NextRequest) {
           )
         },
       },
-    }
-  )
+    })
 
-  // WICHTIG: Kein Code zwischen createServerClient und supabase.auth.getUser() einfügen!
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
+    // WICHTIG: Kein Code zwischen createServerClient und supabase.auth.getUser() einfügen!
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
 
-  const authenticatedUser = authError ? null : user
-  const { pathname } = request.nextUrl
-  const allowDevAuthBypass =
-    process.env.NODE_ENV === 'development' &&
-    process.env.ALLOW_DEV_AUTH_BYPASS === 'true'
-
-  // Generatorübersicht und einzelne Tools dürfen auch Gäste ausprobieren.
-  const publicGenerator = pathname === '/dashboard' || /^\/dashboard\/tool\/[^/]+\/?$/.test(pathname)
-  const protectedAccountRoute = pathname === '/konto' || pathname.startsWith('/konto/')
-  const protectedDashboardRoute = pathname.startsWith('/dashboard') && !publicGenerator
+    authenticatedUser = authError ? null : user
+  }
 
   if ((protectedDashboardRoute || protectedAccountRoute) && !authenticatedUser) {
     if (allowDevAuthBypass) {
@@ -59,7 +72,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Eingeloggte Nutzer von /login weglenken
-  if (pathname === '/login' && authenticatedUser) {
+  if (isLoginRoute && authenticatedUser) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)

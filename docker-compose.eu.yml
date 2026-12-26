@@ -1,0 +1,107 @@
+# EU-Deployment-Vorlage für Schul-Assistent (z. B. Hetzner Nürnberg/Falkenstein)
+# Nutzung:
+#   Standard (nur App):          docker compose -f docker-compose.eu.yml up -d --build
+#   Mit cookie-freier Analyse:   docker compose -f docker-compose.eu.yml --profile analytics up -d --build
+#   Mit PDF-Worker-Platzhalter:  docker compose -f docker-compose.eu.yml --profile pdf-worker up -d --build
+#
+# Alle sensiblen Werte ausschließlich in einer lokalen .env-Datei pflegen (niemals committen!).
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    container_name: schul-assistent-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      PDF_WORKER_URL: ${PDF_WORKER_URL:-}
+    ports:
+      # Bewusst nur an Localhost gebunden – öffentlicher Zugriff ausschließlich über TLS-Reverse-Proxy.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - atelier-net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Optionales Profil "analytics": Selbst gehostetes, cookie-freies Umami (EU-Server, keine Dritt-CDNs).
+  umami-db:
+    profiles: ["analytics"]
+    image: postgres:16-alpine
+    container_name: schul-assistent-umami-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${UMAMI_DB_NAME:-umami}
+      POSTGRES_USER: ${UMAMI_DB_USER:-umami}
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?Bitte UMAMI_DB_PASSWORD in .env setzen}
+    volumes:
+      - umami-db-data:/var/lib/postgresql/data
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - atelier-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${UMAMI_DB_USER:-umami} -d ${UMAMI_DB_NAME:-umami}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  umami:
+    profiles: ["analytics"]
+    image: ghcr.io/umami-software/umami:postgresql-latest
+    container_name: schul-assistent-umami
+    restart: unless-stopped
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${UMAMI_DB_USER:-umami}:${UMAMI_DB_PASSWORD:?Bitte UMAMI_DB_PASSWORD in .env setzen}@umami-db:5432/${UMAMI_DB_NAME:-umami}
+      APP_SECRET: ${UMAMI_APP_SECRET:?Bitte UMAMI_APP_SECRET in .env setzen}
+      DISABLE_TELEMETRY: "1"
+    ports:
+      # Ebenfalls nur lokal – optional über eigene Subdomain am Reverse Proxy freigeben.
+      - "127.0.0.1:${UMAMI_PORT:-3001}:3000"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - atelier-net
+
+  # Optionales Profil "pdf-worker": Platzhalter für einen künftigen serverseitigen Chromium-PDF-Dienst.
+  # Aktuell noch nicht an die Next.js-App angebunden; nur im internen Docker-Netzwerk erreichbar.
+  pdf-worker:
+    profiles: ["pdf-worker"]
+    image: ${PDF_WORKER_IMAGE:-gotenberg/gotenberg:8}
+    container_name: schul-assistent-pdf-worker
+    restart: unless-stopped
+    expose:
+      - "3000"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - atelier-net
+
+networks:
+  atelier-net:
+    driver: bridge
+
+volumes:
+  umami-db-data:

@@ -9,9 +9,20 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['var(--font-sans)', 'var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
       },
       colors: {
+        atelier: {
+          bg: 'var(--atelier-bg)',
+          surface: 'var(--atelier-surface)',
+          elevated: 'var(--atelier-surface-elevated)',
+          ink: 'var(--atelier-ink)',
+          soft: 'var(--atelier-ink-soft)',
+          border: 'var(--atelier-border)',
+          accent: 'var(--atelier-accent)',
+          correction: 'var(--atelier-correction)',
+        },
         // Schul-Assistent Design System
         primary: {
           50: '#eff6ff',

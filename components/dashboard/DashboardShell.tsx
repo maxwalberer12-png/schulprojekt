@@ -16,7 +16,22 @@ import {
   Moon,
   Sun,
   X,
+  SlidersHorizontal,
+  Zap,
+  Calculator,
+  CalendarDays,
+  AlignJustify,
+  BookOpen,
+  Building2,
+  Search,
+  CheckSquare,
+  Radio,
+  PenLine,
 } from 'lucide-react'
+import { CommandPalette } from '@/components/dashboard/CommandPalette'
+import ClassDnaDialog from '@/components/ClassDnaDialog'
+import { DEFAULT_CLASS_DNA, loadClassDna, type TeacherClassDna } from '@/lib/teacherProfile'
+import { getRegionalProfile } from '@/lib/regionalProfile'
 
 const SIDEBAR_SUBJECTS = [
   { fach: 'Mathematik', label: 'Mathematik', grades: '1–4', code: 'MA' },
@@ -35,6 +50,24 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [classDna, setClassDna] = useState<TeacherClassDna>(DEFAULT_CLASS_DNA)
+  const [classDnaOpen, setClassDnaOpen] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setCommandOpen(prev => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [])
+
+  useEffect(() => {
+    setClassDna(loadClassDna())
+  }, [])
 
   useEffect(() => {
     try { if (localStorage.getItem('schul-assistent.theme') === 'dark') setTheme('dark') }
@@ -62,9 +95,11 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
 
   const userInitial = (user?.email ?? 'G').charAt(0).toUpperCase()
 
+  const isFreeAtelierTool = Boolean(pathname?.startsWith('/dashboard/werkzeug/'))
+
   return (
     <div data-dashboard-theme={theme} className="min-h-screen bg-slate-50 flex">
-      <WorksheetExportGate />
+      {!isFreeAtelierTool && <WorksheetExportGate />}
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -180,6 +215,42 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
             <span className="truncate font-medium">Probearbeit</span>
             <ChevronRight className="w-3.5 h-3.5 ml-auto opacity-0 group-hover:opacity-50 transition-opacity" />
           </Link>
+
+          {/* Alltags-Werkzeuge */}
+          <div className="mt-6 mb-2 px-3">
+            <span className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-[0.12em]">
+              Werkzeuge
+            </span>
+          </div>
+          {([
+            ['/dashboard/werkzeug/eigene-woerter', 'Eigene Wörter & Texte', PenLine],
+            ['/dashboard/werkzeug/vertretung', 'Vertretung (20 s)', Zap],
+            ['/dashboard/werkzeug/wochenplan', 'Wochenplan', CalendarDays],
+            ['/dashboard/werkzeug/korrektur', 'Korrekturhilfe', CheckSquare],
+            ['/dashboard/werkzeug/lernraum', 'Lernraum Live', Radio],
+            ['/dashboard/werkzeug/notenschluessel', 'Notenschlüssel', Calculator],
+            ['/dashboard/werkzeug/lineatur', 'Blanko-Lineatur', AlignJustify],
+            ['/arbeitsblatt', 'Themenkatalog', BookOpen],
+            ['/schulen', 'Für Schulen', Building2],
+          ] as const).map(([href, label, ToolIcon]) => {
+            const isActive = pathname === href
+            return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => setSidebarOpen(false)}
+              className={`flex items-center gap-3 px-3 py-1.5 rounded-lg mb-0.5 text-sm transition-colors ${
+                isActive
+                  ? 'atelier-pill-active font-semibold'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              }`}
+            >
+              <ToolIcon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'opacity-90' : 'text-gray-400'}`} aria-hidden="true" />
+              <span className="truncate font-medium">{label}</span>
+            </Link>
+            )
+          })}
         </nav>
 
         {/* User & Logout */}
@@ -217,7 +288,7 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
       {/* ── MAIN CONTENT ────────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0 lg:ml-0">
         {/* Top Bar */}
-        <header data-dashboard-header className={`bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4 sticky top-0 z-10 ${sidebarCollapsed ? 'lg:pl-14' : ''}`}>
+        <header data-dashboard-header className={`bg-white border-b border-gray-200 px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center gap-2 sm:gap-4 sticky top-0 z-10 ${sidebarCollapsed ? 'lg:pl-14' : ''}`}>
           {/* Mobile Hamburger */}
           <button
             className="lg:hidden text-gray-500 hover:text-gray-700 p-1"
@@ -233,12 +304,39 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
           <div className="dashboard-greeting flex-1 min-w-0">
             <p className="text-sm font-medium text-gray-600 hidden sm:block truncate">
               {pathname === '/dashboard'
-                ? 'Grundschul-Werkstatt · LehrplanPLUS Bayern'
+                ? `Grundschul-Werkstatt · ${getRegionalProfile(classDna.region).curriculumLabel}`
                 : 'Arbeitsblatt-Generator'}
             </p>
           </div>
 
           <div id="dashboard-worksheet-controls" className="no-print" />
+
+          <button
+            type="button"
+            data-command-palette-trigger="true"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Schnellsuche öffnen (Strg+K)"
+            title="Schnellsuche über alle Themen & Werkzeuge (Strg+K / Cmd+K)"
+            className="-my-1.5 sm:-my-2 inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#dfdad0] bg-white px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-[#54504a] hover:bg-[#faf8f4] hover:text-[#14161a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d3c6a]"
+          >
+            <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden md:inline">Suche</span>
+            <kbd className="hidden md:inline rounded border border-[#dfdad0] bg-[#f4f1ea] px-1 py-0.5 font-mono text-[10px] text-[#54504a]">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            data-class-dna-trigger="true"
+            onClick={() => setClassDnaOpen(true)}
+            title="Klassen-DNA anpassen: Bundesland/Region, Standardschrift, Inklusion & Eltern-Brücke"
+            className="-my-1.5 sm:-my-2 inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">
+              {getRegionalProfile(classDna.region).shortLabel}
+              {classDna.classLabel ? ` · ${classDna.classLabel}` : ` · Kl. ${classDna.defaultGrade}`}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -267,6 +365,13 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
           {children}
         </main>
       </div>
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} inAtelier={true} />
+      <ClassDnaDialog
+        open={classDnaOpen}
+        onClose={() => setClassDnaOpen(false)}
+        value={classDna}
+        onSave={next => setClassDna(next)}
+      />
     </div>
   )
 }

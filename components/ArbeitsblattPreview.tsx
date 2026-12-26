@@ -12,6 +12,15 @@ import { isGrade1IllustratedTaskType } from '@/lib/mathe/grade1IllustrationCatal
 import { rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { getDeutschNiveauMeta, normalizeDeutschNiveau } from '@/lib/deutschDifferentiation'
 import { buildBavarianGradeScale, computeWorksheetTotalPoints, estimateTaskPoints } from '@/lib/probearbeitScoring'
+import { extractCompactAnswersForTasks, hasMeasurementScaleTask } from '@/lib/worksheetEnhancements'
+import { buildRegionalGradeScale, getRegionalProfile } from '@/lib/regionalProfile'
+import { PARENT_FOOTER_ENTRIES } from '@/lib/inclusionAndParents'
+import { TRIPLET_META, getTripletBadgeTitle, buildTripletVariantNote } from '@/lib/differentiationTriplet'
+import { encodeQrSolutionPayload, renderQrSvgMarkup } from '@/lib/qrSvg'
+import type { BatchPacketSpec } from '@/lib/batchPrintPacket'
+import { BatchPacketDialog } from './BatchPacketPrintLayer'
+import { A5HalfSheetView, A6FlashcardsView, SmartboardPresenter } from './formats/WorksheetAltFormats'
+import { ArrowUp, ArrowDown, Trash2 } from 'lucide-react'
 import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
 import { renderMathTask } from './mathe/MathTaskDispatcher'
@@ -93,8 +102,67 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
  const { totalPagesCount, setViewTab, viewTab, colorMode, activeImageUrl, imagePosition, printBoth, handlePrint, isMathSheet, mathPrintCheck, mathLayout, onSwitchToMultiPage, allTasks, editWorkGrid, printAreaRef, measureBothMathViews, pages, showNotenraster, parsed, renderImage, renderTaskIllustration, hasMultiplePages, containerRef, zoomScale } = preview
 
   const [activePage, setActivePage] = useState(0)
+  const [batchPacketKind, setBatchPacketKind] = useState<'triplet' | 'probearbeit_ab' | null>(null)
+  const [batchIncludeSolutions, setBatchIncludeSolutions] = useState(false)
+  const [activeBatchPrint, setActiveBatchPrint] = useState<BatchPacketSpec | null>(null)
+  const [clientOrigin, setClientOrigin] = useState('')
+  useEffect(() => {
+    if (typeof window !== 'undefined') setClientOrigin(window.location.origin)
+  }, [])
+  useEffect(() => {
+    if (!activeBatchPrint) return
+    const reset = () => setActiveBatchPrint(null)
+    window.addEventListener('afterprint', reset)
+    return () => window.removeEventListener('afterprint', reset)
+  }, [activeBatchPrint])
+  const activePacketSpec =
+    batchPacketKind && preview.onBuildBatchPacket
+      ? preview.onBuildBatchPacket(batchPacketKind, batchIncludeSolutions)
+      : null
+  const qrPayload =
+    preview.qrSelfCheck && !showNotenraster && allTasks.length > 0
+      ? (() => {
+          const compactGroups = extractCompactAnswersForTasks(allTasks, allTasks)
+          const token = encodeQrSolutionPayload(
+            parsed.title || 'Arbeitsblatt',
+            compactGroups.map(g => ({
+              n: g.taskNumber,
+              label: `Aufgabe ${g.taskNumber}`,
+              answers: g.answers,
+            }))
+          )
+          const url = `${clientOrigin || 'https://schul-assistent.local'}/loesung#d=${token}`
+          return { url, svg: renderQrSvgMarkup(url, { sizePx: 60, quietZone: 2 }) }
+        })()
+      : null
+  const handlePrintBatchPacket = () => {
+    if (!activePacketSpec) return
+    setActiveBatchPrint(activePacketSpec)
+    setBatchPacketKind(null)
+    window.setTimeout(() => {
+      window.print()
+    }, 180)
+  }
+  const regionProfile = getRegionalProfile(props.regionId)
   const totalProbearbeitPoints = computeWorksheetTotalPoints(allTasks)
-  const gradeScale = showNotenraster && totalProbearbeitPoints > 0 ? buildBavarianGradeScale(totalProbearbeitPoints) : []
+  const gradeScale =
+    showNotenraster && totalProbearbeitPoints > 0
+      ? props.regionId && props.regionId !== 'BY'
+        ? buildRegionalGradeScale(totalProbearbeitPoints, props.regionId)
+        : buildBavarianGradeScale(totalProbearbeitPoints)
+      : []
+  const parentFooter =
+    props.parentFooterLang && props.parentFooterLang !== 'none'
+      ? PARENT_FOOTER_ENTRIES[props.parentFooterLang]
+      : null
+  const activeTripletMeta = preview.tripletTier ? TRIPLET_META[preview.tripletTier] : null
+  const inclusionMode = props.inclusionMode && props.inclusionMode !== 'none' ? props.inclusionMode : undefined
+  const inclusionStyle: CSSProperties | undefined =
+    inclusionMode === 'lrs'
+      ? { letterSpacing: '0.03em', lineHeight: 1.6 }
+      : inclusionMode === 'large_print'
+        ? { fontSize: '1.12em', lineHeight: 1.6 }
+        : undefined
   const [toolsOpen, setToolsOpen] = useState(true)
   useEffect(() => {
     const media = window.matchMedia('(max-width: 767px)')
@@ -141,10 +209,10 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
         onPrint={handlePrint}
         onExportDocx={preview.handleExportDocx}
         isExportingDocx={preview.isExportingDocx}
-        printDisabled={!preview.fontReady || (isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}
+        printDisabled={!preview.fontReady || (preview.printFormat === 'a4' && isMathSheet && (!mathPrintCheck.ready || mathPrintCheck.errors.length > 0))}
       >
       <div className="worksheet-preview-header no-print" aria-label="Arbeitsblatt-Vorschau und Einstellungen">
-      <ArbeitsblattToolbar {...preview} />
+      <ArbeitsblattToolbar {...preview} onOpenBatchPacket={kind => setBatchPacketKind(kind)} />
       <WorksheetGraphicStyleControl />
 
       {/* ── Scrollbarer Bereich mit DIN-A4-Darstellung ───────────── */}
@@ -250,7 +318,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
               data-worksheet-font-ready={String(preview.fontReady)}
               data-color-mode={colorMode}
           data-math-sheet={isMathSheet ? 'true' : undefined}
-          data-math-print-ready={isMathSheet ? String(mathPrintCheck.ready && mathPrintCheck.errors.length === 0) : undefined}
+          data-math-print-ready={isMathSheet ? (activeBatchPrint || preview.printFormat !== 'a4' ? 'true' : String(mathPrintCheck.ready && mathPrintCheck.errors.length === 0)) : undefined}
           data-math-layout-errors={isMathSheet ? JSON.stringify(mathPrintCheck.errors) : undefined}
           data-math-active-view={viewTab}
           data-math-print-both={String(printBoth)}
@@ -268,9 +336,97 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
           className={`w-full flex flex-col items-center gap-6${isMathSheet ? ' is-math-sheet math-scope' : ''}`}
         >
         {/* ═══════════════════════════════════════════════════════════
+            1-KLICK-SAMMELDRUCK (Paket ○◇△ oder Gruppe A + B)
+            ═══════════════════════════════════════════════════════════ */}
+        {activeBatchPrint && activeBatchPrint.entries.map((entry, bIdx) => {
+          let packetTasks: typeof allTasks = []
+          let packetTitle = parsed.title
+          try {
+            const p = JSON.parse(entry.worksheetJson || '{}')
+            if (Array.isArray(p.tasks)) packetTasks = p.tasks
+            if (typeof p.titel === 'string' && p.titel.trim()) packetTitle = p.titel
+            else if (typeof p.title === 'string' && p.title.trim()) packetTitle = p.title
+          } catch { /* ignore invalid entry */ }
+          const packetPoints = computeWorksheetTotalPoints(packetTasks)
+          const packetGradeScale =
+            entry.probearbeitGroup && packetPoints > 0
+              ? props.regionId && props.regionId !== 'BY'
+                ? buildRegionalGradeScale(packetPoints, props.regionId)
+                : buildBavarianGradeScale(packetPoints)
+              : []
+          return (
+            <div
+              key={entry.id}
+              data-batch-print-page="true"
+              data-batch-entry-badge={entry.badge}
+              className={`arbeitsblatt-page w-full max-w-[794px] bg-white text-gray-900 p-6 min-h-[1040px] flex flex-col justify-between font-sans ${bIdx > 0 ? 'print-page-break' : ''}`}
+            >
+              <div>
+                <div className="border-b-2 border-gray-900 pb-1.5 mb-2 flex items-baseline justify-between gap-2 text-xs">
+                  <span className="font-bold text-gray-950">{entry.badge}</span>
+                  <span className="text-gray-700">{entry.isSolution ? 'Lösungsblatt' : 'Name: ___________________   Datum: ________'}</span>
+                </div>
+                {entry.probearbeitGroup && !entry.isSolution && packetGradeScale.length > 0 && (
+                  <div className="mb-2 rounded border border-gray-400 bg-gray-50 px-2 py-1 text-[10px] flex flex-wrap gap-x-2.5">
+                    <span className="font-bold">Gesamt: {packetPoints} P.</span>
+                    {packetGradeScale.map(band => (
+                      <span key={band.note}>Note {band.note}: {band.minPoints}–{band.maxPoints} P.</span>
+                    ))}
+                  </div>
+                )}
+                <h1 className="font-sans font-bold text-gray-950 text-lg leading-tight mb-2">
+                  {entry.isSolution ? `Lösungen: ${packetTitle}` : packetTitle}
+                </h1>
+                <div className="space-y-3">
+                  {packetTasks.map((task, tIdx) => (
+                    <div key={`${entry.id}-t-${tIdx}`} className="task-block break-inside-avoid">
+                      <div className="flex items-baseline gap-1.5 mb-0.5">
+                        <span className="text-sm font-bold text-gray-950">{tIdx + 1}.</span>
+                        <span className="text-sm font-bold text-gray-950">{task.title}</span>
+                      </div>
+                      {task.instruction && (
+                        <p className="italic text-xs text-gray-600 mb-1">{task.instruction}</p>
+                      )}
+                      {renderMathTask(task, colorMode, Boolean(entry.isSolution), deutschRenderOptions)}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="arbeitsblatt-footer border-t border-gray-300 pt-2 mt-4 flex justify-between items-center text-[10px] text-gray-600">
+                <span>Schul-Assistent Grundschule · {regionProfile.curriculumLabel}</span>
+                <span>{entry.badge} · Seite {bIdx + 1} von {activeBatchPrint.entries.length}</span>
+              </div>
+            </div>
+          )
+        })}
+
+        {/* ═══════════════════════════════════════════════════════════
+            ALTERNATIVE FORMATE: 2× DIN A5 oder 4× DIN A6 Karteikarten
+            ═══════════════════════════════════════════════════════════ */}
+        {!activeBatchPrint && preview.printFormat === 'a5_half' && (
+          <A5HalfSheetView
+            title={parsed.title}
+            subtitle={regionProfile.curriculumLabel}
+            tasks={allTasks}
+            showSolutions={viewTab === 'solution'}
+            tripletSymbol={activeTripletMeta?.symbol}
+            footerText={`Schul-Assistent · ${regionProfile.curriculumLabel}`}
+            renderTask={(task, sol) => renderMathTask(task, colorMode, sol, deutschRenderOptions)}
+          />
+        )}
+        {!activeBatchPrint && preview.printFormat === 'a6_cards' && (
+          <A6FlashcardsView
+            title={parsed.title}
+            tasks={allTasks}
+            includeDuplexBack={true}
+            tripletSymbol={activeTripletMeta?.symbol}
+          />
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════
             SCHÜLERBLATT (Klassische Kopiervorlage)
             ═══════════════════════════════════════════════════════════ */}
-        {((isMathSheet && measureBothMathViews) || viewTab === 'student' || printBoth) &&
+        {!activeBatchPrint && preview.printFormat === 'a4' && ((isMathSheet && measureBothMathViews) || viewTab === 'student' || printBoth) &&
           pages.map((pageTasks, pageIdx) => {
             const isSubsequentPage = pageIdx > 0
             const totalPageItems = pageTasks.reduce((acc, t) => acc + (t.items?.length || 1), 0)
@@ -285,6 +441,8 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                 data-math-page-index={pageIdx + 1}
                 data-document-page-id={preview.pageOwners?.[pageIdx] || '0'}
                 data-document-page-active={props.activeDocumentPage === (preview.pageOwners?.[pageIdx] || '0') ? 'true' : undefined}
+                data-inclusion-mode={inclusionMode}
+                data-triplet-tier={preview.tripletTier || undefined}
                 onClick={() => props.onSelectDocumentPage?.(preview.pageOwners?.[pageIdx] || '0', pageIdx)}
                 className={`
                   arbeitsblatt-page w-full max-w-[794px] bg-white text-gray-900 rounded-xs shadow-xl border border-gray-300
@@ -292,13 +450,23 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                   ${isSubsequentPage ? 'print-page-break' : ''}
                   ${viewTab === 'solution' && !printBoth ? (isMathSheet ? 'math-measure-only' : 'hidden') : 'block'}
                 `}
-                style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', position: 'relative' }}
+                style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', position: 'relative', ...inclusionStyle }}
               >
+                {activeTripletMeta && (
+                  <span
+                    data-triplet-symbol={activeTripletMeta.tier}
+                    title={getTripletBadgeTitle(activeTripletMeta.tier)}
+                    aria-label={getTripletBadgeTitle(activeTripletMeta.tier)}
+                    className="absolute top-3 right-3 text-sm font-bold text-gray-800 select-none leading-none"
+                  >
+                    {activeTripletMeta.symbol}
+                  </span>
+                )}
                 <WorksheetIllustrationLayer controller={illustrations} pageIndex={pageIdx} colorMode={colorMode} editable={viewTab === 'student'} />
                 <div className={isMathSheet ? 'math-page-main' : undefined}>
                   {!isSubsequentPage ? (
                     <div data-math-page-chrome="first">
-                      <WorksheetStudentHeader show={preview.showStudentHeader} fields={preview.identityFields} showNotenraster={showNotenraster} totalPoints={totalProbearbeitPoints} />
+                      <WorksheetStudentHeader show={preview.showStudentHeader} fields={preview.identityFields} showNotenraster={showNotenraster} totalPoints={totalProbearbeitPoints} probearbeitGroup={showNotenraster ? preview.probearbeitGroup : undefined} />
 
                       {/* ── 2. KOMPAKTER BLATTTITEL (Aufgabenbereich startet ab ca. 35mm) ── */}
                       <div className="relative mb-2 flex items-center justify-between gap-3">
@@ -332,6 +500,8 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                   )}
 
                   {/* ── 3. AUFGABEN-STRUKTUR ──────────────────────────── */}
+                  <div className={preview.foldSolutionStrip ? 'flex items-stretch gap-2.5' : undefined}>
+                  <div className={preview.foldSolutionStrip ? 'flex-1 min-w-0' : undefined}>
                   {(() => {
                     if (!isSubsequentPage && parsed.isFallback && parsed.rawFallback) {
                       return (
@@ -405,6 +575,46 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                                 (___ / {estimateTaskPoints(task)} P.)
                               </span>
                             )}
+                            {(props.onMoveTask || props.onRemoveTask) && !/\(Fortsetzung\)/i.test(task.title || '') && (
+                              <span
+                                data-task-micro-toolbar="true"
+                                className="no-print ml-auto inline-flex items-center gap-0.5 opacity-60 hover:opacity-100 focus-within:opacity-100 transition-opacity"
+                              >
+                                {props.onMoveTask && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={e => { e.stopPropagation(); props.onMoveTask?.(task.id, 'up') }}
+                                      title="Aufgabenblock nach oben"
+                                      aria-label="Aufgabenblock nach oben"
+                                      className="p-1 rounded hover:bg-gray-100 text-gray-600 hover:text-gray-900"
+                                    >
+                                      <ArrowUp className="w-3 h-3" aria-hidden="true" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={e => { e.stopPropagation(); props.onMoveTask?.(task.id, 'down') }}
+                                      title="Aufgabenblock nach unten"
+                                      aria-label="Aufgabenblock nach unten"
+                                      className="p-1 rounded hover:bg-gray-100 text-gray-600 hover:text-gray-900"
+                                    >
+                                      <ArrowDown className="w-3 h-3" aria-hidden="true" />
+                                    </button>
+                                  </>
+                                )}
+                                {props.onRemoveTask && allTasks.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={e => { e.stopPropagation(); props.onRemoveTask?.(task.id) }}
+                                    title="Aufgabenblock entfernen"
+                                    aria-label="Aufgabenblock entfernen"
+                                    className="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-700"
+                                  >
+                                    <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                  </button>
+                                )}
+                              </span>
+                            )}
                           </div>
 
                           {/* Aufgabenstellung / Anweisung kursiv abgesetzt */}
@@ -454,11 +664,101 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                   {renderImage('bottom')}
                 </div>
               )}
+                  </div>
+                  {preview.foldSolutionStrip && (
+                    <div
+                      data-fold-solution-strip="true"
+                      role="complementary"
+                      aria-label="Knick-Kontrollstreifen zur Selbstkontrolle"
+                      className="w-[96px] shrink-0 border-l-[1.5px] border-dashed border-gray-700 pl-2 py-0.5 text-[9px] leading-snug text-gray-900 font-sans flex flex-col gap-1.5"
+                    >
+                      <div className="font-bold uppercase tracking-wider text-[8px] text-gray-800 border-b border-gray-400 pb-0.5">
+                        ✂ Knick-Lösung
+                      </div>
+                      {extractCompactAnswersForTasks(pageTasks, allTasks).map(group => (
+                        <div key={group.taskNumber} className="space-y-0.5">
+                          <div className="font-bold text-gray-950">{group.taskNumber}.</div>
+                          {group.answers.length > 0 ? (
+                            <ol className="list-none space-y-0.5 pl-0">
+                              {group.answers.map((ans, ai) => (
+                                <li key={ai} className="break-words text-gray-900">
+                                  <span className="font-mono text-[8px] text-gray-600">{String.fromCharCode(97 + ai)})</span> {ans}
+                                </li>
+                              ))}
+                            </ol>
+                          ) : (
+                            <p className="text-[8px] italic text-gray-600">Lösungsblatt</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  </div>
             </div>
 
+            {/* ── OPTIONALE EINSCHÄTZUNGSLEISTE & ELTERN-BRÜCKE ── */}
+            {props.showSelfCheckSmiley && !isSubsequentPage && !showNotenraster && (
+              <div data-self-check-bar="true" className="mt-3 pt-2 border-t border-dotted border-gray-400 flex items-center justify-end gap-3 text-[11px] text-gray-800 font-sans">
+                <span className="font-medium">So ging es mir:</span>
+                {(['gut', 'mittel', 'schwer'] as const).map((mood, mi) => (
+                  <span key={mood} className="inline-flex items-center gap-1" aria-label={mood}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="1.6" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.5" />
+                      <circle cx="9" cy="10" r="1" fill="#111111" />
+                      <circle cx="15" cy="10" r="1" fill="#111111" />
+                      {mi === 0 && <path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2" />}
+                      {mi === 1 && <line x1="8.5" y1="15.5" x2="15.5" y2="15.5" />}
+                      {mi === 2 && <path d="M8.5 16.5c1-1.5 2.2-2.1 3.5-2.1s2.5.6 3.5 2.1" />}
+                    </svg>
+                  </span>
+                ))}
+              </div>
+            )}
+            {parentFooter && !isSubsequentPage && (
+              <div
+                data-parent-footer={parentFooter.lang}
+                dir={parentFooter.dir}
+                className="mt-2 pt-1.5 border-t border-gray-300 text-[10px] leading-snug text-gray-700 font-sans"
+              >
+                {parentFooter.text}
+              </div>
+            )}
+
+            {qrPayload && !isSubsequentPage && (
+              <div
+                data-qr-self-check="true"
+                data-qr-url={qrPayload.url}
+                className="mt-1 pt-1 border-t border-dotted border-gray-400 flex items-center justify-end gap-2 text-[9px] leading-tight text-gray-800 font-sans"
+              >
+                <div className="text-right">
+                  <div className="font-bold text-gray-950">QR-Selbstkontrolle</div>
+                  <div className="text-gray-600">Lösungen lokal auf dem iPad · ohne Anmeldung</div>
+                </div>
+                <div
+                  className="shrink-0 bg-white border border-gray-300 p-0.5"
+                  dangerouslySetInnerHTML={{ __html: qrPayload.svg }}
+                />
+              </div>
+            )}
+
             {/* ── 4. SCHLANKE FUßZEILE ────────────────────────── */}
-            <div className={`arbeitsblatt-footer border-t border-gray-300 pt-2 mt-4 ${isMathSheet ? 'print:mt-2 print:pt-1.5 ' : ''}flex justify-between items-center text-xs text-gray-400 font-sans`}>
-              <span>Schul-Assistent Grundschule · LehrplanPLUS</span>
+            <div className={`arbeitsblatt-footer border-t border-gray-300 pt-2 mt-4 ${isMathSheet ? 'print:mt-2 print:pt-1.5 ' : ''}flex justify-between items-center gap-2 text-xs text-gray-400 font-sans`}>
+              <span>Schul-Assistent Grundschule · {regionProfile.curriculumLabel}</span>
+              {hasMeasurementScaleTask(pageTasks) && (
+                <span
+                  data-scale-check-bar="true"
+                  className="inline-flex items-center gap-1.5 text-[9.5px] font-mono text-gray-700"
+                  title="Maßstabskontrolle für den Schulkopierer (muss genau 5 cm lang sein)"
+                >
+                  <svg width="50mm" height="8" viewBox="0 0 50 8" aria-label="Prüfstrecke genau 5 Zentimeter" className="shrink-0">
+                    <line x1="0" y1="4" x2="50" y2="4" stroke="#111111" strokeWidth="0.7" />
+                    <line x1="0" y1="1" x2="0" y2="7" stroke="#111111" strokeWidth="0.7" />
+                    <line x1="25" y1="2.2" x2="25" y2="5.8" stroke="#111111" strokeWidth="0.5" />
+                    <line x1="50" y1="1" x2="50" y2="7" stroke="#111111" strokeWidth="0.7" />
+                  </svg>
+                  <span>5 cm</span>
+                </span>
+              )}
               <span>{hasMultiplePages ? `Seite ${pageIdx + 1} von ${totalPagesCount}` : 'Seite 1'}</span>
             </div>
           </div>
@@ -469,7 +769,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
         {/* ═══════════════════════════════════════════════════════════
             BLATT 2: LÖSUNGSBLATT FÜR DIE LEHRKRAFT
             ═══════════════════════════════════════════════════════════ */}
-        {((isMathSheet && measureBothMathViews) || viewTab === 'solution' || printBoth) &&
+        {!activeBatchPrint && preview.printFormat === 'a4' && ((isMathSheet && measureBothMathViews) || viewTab === 'solution' || printBoth) &&
           pages.map((pageTasks, pageIdx) => {
             const isSubsequentPage = pageIdx > 0
             const totalPageItems = pageTasks.reduce((acc, t) => acc + (t.items?.length || 1), 0)
@@ -498,7 +798,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                   <div className="border-b border-emerald-700 py-1 mb-2 text-xs text-gray-700 flex justify-between items-baseline">
                     <div className="flex items-center gap-1.5 font-bold text-emerald-800 text-xs">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>LÖSUNGSBLATT FÜR DIE LEHRKRAFT (Musterlösung{isSubsequentPage ? ' · Fortsetzung' : ''})</span>
+                      <span>LÖSUNGSBLATT FÜR DIE LEHRKRAFT (Musterlösung{showNotenraster ? ` · Gruppe ${preview.probearbeitGroup || 'A'}` : ''}{activeTripletMeta ? ` · ${buildTripletVariantNote(activeTripletMeta.tier)}` : ''}{isSubsequentPage ? ' · Fortsetzung' : ''})</span>
                     </div>
                     {showNotenraster && totalProbearbeitPoints > 0 && (
                       <span className="font-semibold text-gray-800">Gesamt: {totalProbearbeitPoints} P.</span>
@@ -577,6 +877,24 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
           </div>
         </div>
 </div>
+
+      {/* ── 1-Klick-Klassensatz-Sammeldruck Dialog ───────────────── */}
+      <BatchPacketDialog
+        packet={activePacketSpec}
+        includeSolutions={batchIncludeSolutions}
+        onIncludeSolutionsChange={setBatchIncludeSolutions}
+        onClose={() => setBatchPacketKind(null)}
+        onPrintPacket={handlePrintBatchPacket}
+      />
+
+      {/* ── 16:9 Smartboard-Präsentationsmodus ───────────────────── */}
+      <SmartboardPresenter
+        open={Boolean(preview.smartboardOpen)}
+        onClose={() => preview.setSmartboardOpen(false)}
+        title={parsed.title}
+        tasks={allTasks}
+        renderTask={(task, sol) => renderMathTask(task, colorMode, sol, deutschRenderOptions)}
+      />
 
       {/* ── Print-Styles für DIN A4 ──────────────────────────────── */}
       <ArbeitsblattPrintStyles />

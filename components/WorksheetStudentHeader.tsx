@@ -1,6 +1,6 @@
 export type WorksheetIdentityFields = Record<'name' | 'klasse' | 'datum', { visible: boolean; text: string }>
 
-export function WorksheetStudentHeader({ show = true, showNotenraster = false, totalPoints, fields }: { show?: boolean; showNotenraster?: boolean; totalPoints?: number; fields?: WorksheetIdentityFields }) {
+export function WorksheetStudentHeader({ show = true, showNotenraster = false, totalPoints, probearbeitGroup, fields }: { show?: boolean; showNotenraster?: boolean; totalPoints?: number; probearbeitGroup?: 'A' | 'B'; fields?: WorksheetIdentityFields }) {
   if (!show && !showNotenraster) return null
 
   if (showNotenraster) {
@@ -13,6 +13,7 @@ export function WorksheetStudentHeader({ show = true, showNotenraster = false, t
       <div
         data-student-identity-line="true"
         data-probearbeit-box="true"
+        data-probearbeit-group={probearbeitGroup || 'A'}
         className="mb-3 rounded-lg border-[1.5px] border-gray-900 bg-white font-sans text-[12px] text-gray-900 overflow-hidden"
       >
         <div className="grid grid-cols-12">
@@ -23,6 +24,14 @@ export function WorksheetStudentHeader({ show = true, showNotenraster = false, t
                 <span className="break-words min-w-0 font-medium">{nameText}</span>
               ) : (
                 <div className="flex-1 border-b border-gray-600 h-3.5" />
+              )}
+              {probearbeitGroup && (
+                <span
+                  data-probearbeit-group-badge={probearbeitGroup}
+                  className="ml-1 shrink-0 rounded border border-gray-900 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-gray-950 uppercase"
+                >
+                  Gruppe {probearbeitGroup}
+                </span>
               )}
             </div>
             <div className="flex items-baseline gap-4">

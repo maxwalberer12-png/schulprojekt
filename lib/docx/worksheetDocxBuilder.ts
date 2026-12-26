@@ -36,6 +36,10 @@ import {
   computeWorksheetTotalPoints,
   estimateTaskPoints,
 } from '../probearbeitScoring'
+import { buildRegionalGradeScale, getRegionalProfile, type RegionId } from '../regionalProfile'
+import { PARENT_FOOTER_ENTRIES } from '../inclusionAndParents'
+import type { ParentFooterLang } from '../teacherProfile'
+import { TRIPLET_META, type TripletTier } from '../differentiationTriplet'
 import type { CapturedTaskGraphic } from './domGraphicCapture'
 
 export interface WorksheetDocxExportOptions {
@@ -48,6 +52,10 @@ export interface WorksheetDocxExportOptions {
   identityFields?: WorksheetIdentityFields
   showNotenraster: boolean
   colorMode?: 'color' | 'bw'
+  regionId?: RegionId
+  probearbeitGroup?: 'A' | 'B'
+  tripletTier?: TripletTier | null
+  parentFooterLang?: ParentFooterLang
   studentGraphics?: Map<string, CapturedTaskGraphic[]>
   solutionGraphics?: Map<string, CapturedTaskGraphic[]>
   headerIllustration?: CapturedTaskGraphic | null
@@ -377,9 +385,11 @@ function buildHeaderTable(options: WorksheetDocxExportOptions, totalPoints: numb
   })
 }
 
-function buildGradeScaleTable(totalPoints: number): Table {
-  const bands = buildBavarianGradeScale(totalPoints)
-  const colW = Math.floor(CONTENT_WIDTH / 6)
+function buildGradeScaleTable(totalPoints: number, regionId?: RegionId): Table {
+  const bands = regionId && regionId !== 'BY'
+    ? buildRegionalGradeScale(totalPoints, regionId)
+    : buildBavarianGradeScale(totalPoints)
+  const colW = Math.floor(CONTENT_WIDTH / Math.max(1, bands.length))
   return new Table({
     width: { size: CONTENT_WIDTH, type: WidthType.DXA },
     borders: BOX_BORDERS,
@@ -387,7 +397,7 @@ function buildGradeScaleTable(totalPoints: number): Table {
       new TableRow({
         children: bands.map((b, i) =>
           cell([para(`Note ${b.note}`, { bold: true, size: 18, align: AlignmentType.CENTER, spaceAfter: 0 })], {
-            widthDxa: i === 5 ? CONTENT_WIDTH - colW * 5 : colW,
+            widthDxa: i === bands.length - 1 ? CONTENT_WIDTH - colW * (bands.length - 1) : colW,
             shading: 'E2E8F0',
             margins: { top: 50, bottom: 50, left: 40, right: 40 },
           })
@@ -404,7 +414,7 @@ function buildGradeScaleTable(totalPoints: number): Table {
               }),
             ],
             {
-              widthDxa: i === 5 ? CONTENT_WIDTH - colW * 5 : colW,
+              widthDxa: i === bands.length - 1 ? CONTENT_WIDTH - colW * (bands.length - 1) : colW,
               shading: 'F8FAFC',
               margins: { top: 50, bottom: 50, left: 40, right: 40 },
             }
@@ -1495,7 +1505,12 @@ function buildWorksheetHalf(
     blocks.push(imageParagraph(options.headerIllustration, 200))
   }
 
-  const displayTitle = isSolution ? `${options.title} – Lösungsblatt` : options.title
+  const regionProfile = getRegionalProfile(options.regionId)
+  const groupSuffix = options.showNotenraster && options.probearbeitGroup ? ` · Gruppe ${options.probearbeitGroup}` : ''
+  const tierPrefix = options.tripletTier ? `${TRIPLET_META[options.tripletTier].symbol} ` : ''
+  const displayTitle = isSolution
+    ? `${tierPrefix}${options.title} – Lösungsblatt${groupSuffix}`
+    : `${tierPrefix}${options.title}${groupSuffix}`
   blocks.push(
     para(displayTitle, {
       bold: true,
@@ -1508,8 +1523,8 @@ function buildWorksheetHalf(
   )
 
   if (isSolution && options.showNotenraster && totalPoints > 0) {
-    blocks.push(para(`Notenschlüssel (Orientierung, Gesamt: ${totalPoints} P.):`, { bold: true, size: 18, spaceAfter: 40 }))
-    blocks.push(buildGradeScaleTable(totalPoints))
+    blocks.push(para(`Notenschlüssel (${regionProfile.examLabel}, Gesamt: ${totalPoints} P.):`, { bold: true, size: 18, spaceAfter: 40 }))
+    blocks.push(buildGradeScaleTable(totalPoints, options.regionId))
     blocks.push(para('', { spaceAfter: 100 }))
   }
 
@@ -1520,6 +1535,13 @@ function buildWorksheetHalf(
     blocks.push(...buildTaskBody(task, isSolution, graphics))
     blocks.push(para('', { spaceAfter: 80 }))
   })
+
+  if (!isSolution && options.parentFooterLang && options.parentFooterLang !== 'none') {
+    const entry = PARENT_FOOTER_ENTRIES[options.parentFooterLang]
+    if (entry) {
+      blocks.push(para(entry.text, { size: 17, color: '475569', spaceBefore: 120, spaceAfter: 0 }))
+    }
+  }
 
   return blocks
 }

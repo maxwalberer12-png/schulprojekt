@@ -8,8 +8,12 @@
     --dashboard-panel: #faf8f4;
     --dashboard-muted: #ece7dd;
     --dashboard-border: #dfdad0;
+    --atelier-bg: #f4f1ea;
+    --atelier-surface: #faf8f4;
+    --atelier-surface-elevated: #ffffff;
     --atelier-ink: #14161a;
-    --atelier-ink-soft: #5c5852;
+    --atelier-ink-soft: #54504a;
+    --atelier-border: #dfdad0;
     --atelier-accent: #1d3c6a;
     --atelier-correction: #b83724;
   }
@@ -56,9 +60,13 @@
     --dashboard-panel: #12161e;
     --dashboard-muted: #191f2a;
     --dashboard-border: #252d3b;
+    --atelier-bg: #0c0f14;
+    --atelier-surface: #12161e;
+    --atelier-surface-elevated: #181e29;
     --atelier-ink: #f2f0ea;
     --atelier-ink-soft: #9aa3b2;
-    --atelier-accent: #8cb4f5;
+    --atelier-border: #252d3b;
+    --atelier-accent: #7aa7f0;
     --atelier-correction: #e26d5c;
   }
 

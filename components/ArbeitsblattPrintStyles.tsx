@@ -308,6 +308,92 @@ export function ArbeitsblattPrintStyles() {
           :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-50"] { background-color: #fafafa !important; }
           :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-100"],
           :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-100"] { background-color: #f5f5f5 !important; }
+
+          /* Phase 4: Print rules for A5 half-sheet, A6 duplex flashcards, fold strip, scale bar, inclusion */
+          [data-task-micro-toolbar="true"] {
+            display: none !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-print-format="a5_half"] header,
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-print-format="a6_cards"] header {
+            display: flex !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-print-format="a5_half"] {
+            height: 1040px !important;
+            max-height: 1040px !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-print-format="a5_half"] [data-a5-half] {
+            height: 500px !important;
+            max-height: 500px !important;
+            overflow: hidden !important;
+            padding: 12px 18px !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-print-format="a6_cards"] .arbeitsblatt-page {
+            height: 1040px !important;
+            max-height: 1040px !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+            padding: 12px !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-print-format="a6_cards"] [data-card-side] {
+            min-height: 465px !important;
+            max-height: 480px !important;
+            overflow: hidden !important;
+            padding: 16px !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-fold-solution-strip="true"] {
+            color: #000000 !important;
+            border-left: 1.5px dashed #111111 !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-scale-check-bar="true"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-self-check-bar="true"],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-parent-footer],
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-qr-self-check="true"] {
+            color: #111111 !important;
+            border-color: #333333 !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-qr-self-check="true"] svg {
+            display: block !important;
+            shape-rendering: crispEdges !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]):has([data-batch-print-page="true"]) {
+            display: block !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-batch-print-page="true"] {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            visibility: visible !important;
+            position: relative !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 1040px !important;
+            max-height: 1040px !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-batch-print-page="true"] + [data-batch-print-page="true"] {
+            break-before: page !important;
+            page-break-before: always !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-inclusion-mode="lrs"] {
+            letter-spacing: 0.03em !important;
+            line-height: 1.6 !important;
+          }
+          :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area]) [data-inclusion-mode="large_print"] {
+            font-size: 1.12em !important;
+            line-height: 1.6 !important;
+          }
           :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-200"],
           :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-gray-200"] { background-color: #e5e5e5 !important; }
           :is([id="arbeitsblatt-print-area"], [data-worksheet-print-area])[data-color-mode="bw"] [class*="bg-slate-300"],

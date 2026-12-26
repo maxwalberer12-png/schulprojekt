@@ -5,12 +5,33 @@ import { isBasicTablesTopic, type BasicTablesSettings } from '@/lib/generators/m
 import { applyTaskRowDensity, taskDensityValue, rowDensityChoices, rowDensityRestriction, rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { applyTaskGraphicSize, normalizeTaskGraphicSize, type TaskGraphicSize } from '@/lib/taskGraphicSize'
 import { composeWorksheetDocument } from '@/lib/worksheetDocument'
+import { buildWorksheetShareUrl, parseWorksheetShareCounts, type ProbearbeitGroup } from '@/lib/worksheetEnhancements'
 
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
 import { WorksheetHistoryProvider, WorksheetHistoryControls, useWorksheetHistory, useWorksheetHistoryParticipant } from '../WorksheetHistory'
 import { mathCard } from '@/lib/curriculum/mathe/mathTaskRegistry'
-import { LocalWorksheetStorage } from '../LocalWorksheetStorage'
-import { CloudWorksheetArchive } from '../CloudWorksheetArchive'
+import UnifiedWorksheetArchive from '../UnifiedWorksheetArchive'
+import ProbearbeitEvaluator from '../ProbearbeitEvaluator'
+import { CLASS_DNA_UPDATED_EVENT, DEFAULT_CLASS_DNA, loadClassDna, type TeacherClassDna } from '@/lib/teacherProfile'
+import { buildTripletFormPatch, type TripletTier } from '@/lib/differentiationTriplet'
+import {
+  buildProbearbeitAbBatchPacket,
+  buildTripletBatchPacket,
+  type BatchPacketSpec,
+} from '@/lib/batchPrintPacket'
+import type { WorksheetPrintFormat } from '@/lib/worksheetFormats'
+import { computeWorksheetTotalPoints } from '@/lib/probearbeitScoring'
+import {
+  CORRECTION_TRANSFER_KEY,
+  encodeCorrectionTransferPayload,
+  extractCorrectionSpecFromWorksheet,
+  type CorrectionSubject,
+} from '@/lib/correctionAssistant'
+import {
+  LIVEROOM_TRANSFER_KEY,
+  buildQuizFromWorksheet,
+  type LiveQuizSubject,
+} from '@/lib/liveRoom/worksheetToQuiz'
 import { WorksheetAssistantPanel } from './WorksheetAssistantPanel'
 import type { WorksheetAssistantActionPlan } from '@/lib/worksheetAssistantTypes'
 import Link from 'next/link'
@@ -1729,21 +1750,120 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     if (!isWorksheet || appliedQueryRef.current || typeof window === 'undefined') return
     appliedQueryRef.current = true
     const params = new URLSearchParams(window.location.search)
+    // Wenn ein gespeichertes Arbeitsblatt direkt geöffnet wird, Query-Defaults nicht anwenden.
+    if (params.get('openLocal') || params.get('openCloud')) return
+
     const qFach = params.get('fach')
     const qKlasse = params.get('klasse')
+    const qTopic = params.get('topic')
+    const qCards = params.get('cards')
     const qMode = params.get('mode')
-    if (qFach && ['Mathematik', 'Deutsch', 'Sachunterricht (HSU)', 'Englisch'].includes(qFach)) {
-      handleChange('fach', qFach)
-    }
-    if (qKlasse) {
-      const normalized = /^[1-4]$/.test(qKlasse.trim()) ? `${qKlasse.trim()}. Klasse` : qKlasse.trim()
-      if (['1. Klasse', '2. Klasse', '3. Klasse', '4. Klasse'].includes(normalized)) {
-        handleChange('klasse', normalized)
+    const qLineatur = params.get('lineatur')
+    const qCounts = params.get('counts')
+
+    if (!qFach && !qKlasse && !qTopic && !qCards && !qMode && !qLineatur && !qCounts) return
+
+    const nextFach =
+      qFach && ['Mathematik', 'Deutsch', 'Sachunterricht (HSU)', 'Englisch'].includes(qFach)
+        ? qFach
+        : formValues.fach || 'Mathematik'
+    const normalizedSubject = normalizeSubjectKey(nextFach)
+
+    const rawGradeNum = qKlasse
+      ? Number.parseInt(qKlasse.match(/\d+/)?.[0] || '1', 10)
+      : Number.parseInt((formValues.klasse || '1').match(/\d+/)?.[0] || '1', 10)
+    const clampedGrade = (
+      normalizedSubject === 'Englisch'
+        ? Math.min(Math.max(rawGradeNum || 3, 3), 4)
+        : Math.min(Math.max(rawGradeNum || 1, 1), 4)
+    ) as 1 | 2 | 3 | 4
+    const nextKlasse = `${clampedGrade}. Klasse`
+
+    let resolvedThema: string | undefined
+    let resolvedCards: string[] = []
+    const requestedKeys = qCards
+      ? qCards.split(',').map(s => s.trim()).filter(Boolean)
+      : []
+
+    if (normalizedSubject === 'Mathematik') {
+      const gradeTopics = MATH_UI_TOPICS.filter(e => e.klasse === clampedGrade)
+      const matched = qTopic
+        ? gradeTopics.find(e => e.id === qTopic || e.titel === qTopic)
+        : undefined
+      resolvedThema = matched?.titel || gradeTopics[0]?.titel
+      if (requestedKeys.length > 0) {
+        resolvedCards = requestedKeys.map(k => MATHE_KEY_TO_LABEL[k] || k)
+      }
+    } else if (normalizedSubject === 'Deutsch') {
+      const deTopics =
+        clampedGrade === 4
+          ? LEHRPLAN_DEUTSCH_KLASSE_4
+          : clampedGrade === 3
+            ? LEHRPLAN_DEUTSCH_KLASSE_3
+            : clampedGrade === 2
+              ? LEHRPLAN_DEUTSCH_KLASSE_2
+              : LEHRPLAN_DEUTSCH_KLASSE_1
+      const langTopics = getLocalLanguageTopics('Deutsch', clampedGrade)
+      const matchedDe = qTopic
+        ? deTopics.find(t => t.id === qTopic || t.label === qTopic)
+        : undefined
+      const matchedLang = qTopic
+        ? langTopics.find(t => t.id === qTopic || t.label === qTopic)
+        : undefined
+      resolvedThema = matchedDe?.label || matchedLang?.label || deTopics[0]?.label
+      if (requestedKeys.length > 0) {
+        resolvedCards = requestedKeys.map(
+          k => DEUTSCH_KEY_TO_LABEL_MAP[k] || (LOCAL_TYPE_LABELS as Record<string, string>)[k] || k
+        )
+      }
+    } else if (normalizedSubject === 'Sachunterricht') {
+      const hsuTopic = qTopic ? resolveHsuTopic(clampedGrade, qTopic) : resolveHsuTopic(clampedGrade)
+      resolvedThema = hsuTopic.label
+      if (requestedKeys.length > 0) {
+        resolvedCards = requestedKeys
+          .map(k => (HSU_LABELS as Record<string, string>)[k] || k)
+          .filter(label => hsuTopic.types.some(t => HSU_LABELS[t] === label))
+      }
+    } else if (normalizedSubject === 'Englisch') {
+      const enTopics = getLocalLanguageTopics('Englisch', clampedGrade)
+      const matchedEn = qTopic
+        ? enTopics.find(t => t.id === qTopic || t.label === qTopic)
+        : undefined
+      const chosenEn = matchedEn || enTopics[0]
+      resolvedThema = chosenEn?.label
+      if (requestedKeys.length > 0 && chosenEn) {
+        resolvedCards = requestedKeys
+          .map(k => (LOCAL_TYPE_LABELS as Record<string, string>)[k] || k)
+          .filter(label => chosenEn.types.some(t => LOCAL_TYPE_LABELS[t] === label))
       }
     }
-    if (qMode === 'probearbeit') {
-      handleChange('show_notenraster', 'true')
+
+    const parsedShareCounts = parseWorksheetShareCounts(qCounts)
+    const hydratedCounts: Record<string, number> = {}
+    for (const [k, count] of Object.entries(parsedShareCounts)) {
+      const label =
+        normalizedSubject === 'Mathematik'
+          ? MATHE_KEY_TO_LABEL[k] || k
+          : normalizedSubject === 'Deutsch'
+            ? DEUTSCH_KEY_TO_LABEL_MAP[k] || (LOCAL_TYPE_LABELS as Record<string, string>)[k] || k
+            : normalizedSubject === 'Sachunterricht'
+              ? (HSU_LABELS as Record<string, string>)[k] || k
+              : (LOCAL_TYPE_LABELS as Record<string, string>)[k] || k
+      hydratedCounts[label] = count
     }
+
+    setSavedMathTopics([])
+    worksheetCache.current.tasks.clear()
+    setTaskCounts(hydratedCounts)
+    setFormValues(prev => ({
+      ...prev,
+      fach: nextFach,
+      klasse: nextKlasse,
+      ...(resolvedThema ? { thema: resolvedThema } : {}),
+      aufgabentypen: resolvedCards.join(', '),
+      show_notenraster: qMode === 'probearbeit' ? 'true' : prev.show_notenraster,
+      use_lineatur: qLineatur === '1' ? 'true' : prev.use_lineatur,
+    }))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isWorksheet])
   const [assistantUndoSnapshot, setAssistantUndoSnapshot] = useState<{
@@ -1800,8 +1920,28 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       if (plan.grade) {
         next.klasse = `${plan.grade}. Klasse`
       }
-      if (plan.topicTitle) {
-        next.thema = plan.topicTitle
+      if (plan.topicTitle || plan.topicId) {
+        const targetFachForTopic = plan.subject || prev.fach || 'Mathematik'
+        const targetGradeForTopic = plan.grade || normGrade
+        const resolvedMathTopic =
+          targetFachForTopic === 'Mathematik'
+            ? (plan.topicId && resolveMathTopicRoute(targetGradeForTopic, plan.topicId)) ||
+              (plan.topicTitle && resolveMathTopicRoute(targetGradeForTopic, plan.topicTitle))
+            : undefined
+        if (resolvedMathTopic) {
+          next.thema = resolvedMathTopic.title
+          if (!plan.cardKeys || plan.cardKeys.length === 0) {
+            const fallbackKeys =
+              resolvedMathTopic.defaultSelectedTypes?.length
+                ? resolvedMathTopic.defaultSelectedTypes
+                : resolvedMathTopic.types.slice(0, 3)
+            next.aufgabentypen = fallbackKeys
+              .map(k => MATHE_KEY_TO_LABEL[k] || k)
+              .join(', ')
+          }
+        } else if (plan.topicTitle) {
+          next.thema = plan.topicTitle
+        }
       }
       if (typeof plan.showNotenraster === 'boolean') {
         next.show_notenraster = plan.showNotenraster ? 'true' : 'false'
@@ -1855,6 +1995,371 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       if (owner === activeDocumentPage || !pageDrafts.current[owner]) setOutput(raw)
       else { pageDrafts.current[owner].raw = raw; setDocumentPageIds(ids => [...ids]) }
     } catch { /* Unstructured streamed text has no editable structured tasks. */ }
+  }
+
+  const [probearbeitGroup, setProbearbeitGroup] = useState<ProbearbeitGroup>('A')
+  const probearbeitGroupOutputsRef = useRef<Partial<Record<ProbearbeitGroup, string>>>({})
+  const [shareCopied, setShareCopied] = useState(false)
+  const [classDna, setClassDna] = useState<TeacherClassDna>(DEFAULT_CLASS_DNA)
+  const [classDnaCustomized, setClassDnaCustomized] = useState(false)
+  const [tripletTier, setTripletTier] = useState<TripletTier | null>(null)
+  const [printFormat, setPrintFormat] = useState<WorksheetPrintFormat>('a4')
+  const [smartboardOpen, setSmartboardOpen] = useState(false)
+  const [evaluatorOpen, setEvaluatorOpen] = useState(false)
+  const [rightWorkbenchTab, setRightWorkbenchTab] = useState<'helfer' | 'format' | 'archiv'>('helfer')
+
+  useEffect(() => {
+    const applyDna = (next: TeacherClassDna, explicitSave: boolean) => {
+      setClassDna(next)
+      const differsFromDefault =
+        next.region !== DEFAULT_CLASS_DNA.region ||
+        next.defaultFont !== DEFAULT_CLASS_DNA.defaultFont ||
+        next.defaultColorMode !== DEFAULT_CLASS_DNA.defaultColorMode ||
+        Boolean(next.classLabel) ||
+        next.inclusionMode !== 'none' ||
+        next.parentFooterLang !== 'none' ||
+        next.showSelfCheckSmiley
+      if (explicitSave || differsFromDefault) {
+        setClassDnaCustomized(true)
+      }
+      if (next.classLabel) {
+        setIdentityFields(prev => ({
+          ...prev,
+          klasse: { ...prev.klasse, text: next.classLabel },
+        }))
+      }
+    }
+    applyDna(loadClassDna(), false)
+    const onUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<TeacherClassDna>).detail
+      applyDna(detail ?? loadClassDna(), true)
+    }
+    window.addEventListener(CLASS_DNA_UPDATED_EVENT, onUpdate)
+    return () => window.removeEventListener(CLASS_DNA_UPDATED_EVENT, onUpdate)
+  }, [])
+
+  useEffect(() => {
+    if (!isWorksheet) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey) return
+      const key = event.key.toLowerCase()
+      if (key === 'p') {
+        event.preventDefault()
+        handleChange('show_notenraster', formValues.show_notenraster === 'true' ? 'false' : 'true')
+      } else if (key === 's') {
+        event.preventDefault()
+        setSmartboardOpen(open => !open)
+      } else if (key === 'r') {
+        event.preventDefault()
+        worksheetCache.current.tasks.clear()
+        void handleGenerate(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isWorksheet, formValues.show_notenraster])
+
+  const parsedTasksForTools = useMemo<GeneratedTask[]>(() => {
+    try {
+      const parsed = JSON.parse(documentOutput || '{}') as GeneratedWorksheet
+      return Array.isArray(parsed.tasks) ? parsed.tasks : []
+    } catch {
+      return []
+    }
+  }, [documentOutput])
+
+  const handleTripletTierChange = (nextTier: TripletTier | null) => {
+    setTripletTier(nextTier)
+    if (!nextTier) return
+    const { formPatch, countPatch } = buildTripletFormPatch(
+      nextTier,
+      formValues,
+      taskCounts,
+      subjectActiveTypes
+    )
+    worksheetCache.current.tasks.clear()
+    setTaskCounts(prev => ({ ...prev, ...countPatch }))
+    setFormValues(prev => ({ ...prev, ...formPatch }))
+  }
+
+  const handleMoveTask = (taskId: number | string, direction: 'up' | 'down') => {
+    try {
+      const source = JSON.parse(output || '{}') as GeneratedWorksheet
+      if (!Array.isArray(source.tasks)) return
+      const idx = source.tasks.findIndex(t => String(t.id) === String(taskId))
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1
+      if (idx < 0 || targetIdx < 0 || targetIdx >= source.tasks.length) return
+      const nextTasks = [...source.tasks]
+      const [moved] = nextTasks.splice(idx, 1)
+      nextTasks.splice(targetIdx, 0, moved)
+      setOutput(JSON.stringify({ ...source, tasks: nextTasks }))
+    } catch { /* Ignore unstructured drafts */ }
+  }
+
+  const handleRemoveTask = (taskId: number | string) => {
+    try {
+      const source = JSON.parse(output || '{}') as GeneratedWorksheet
+      if (!Array.isArray(source.tasks) || source.tasks.length <= 1) return
+      const nextTasks = source.tasks.filter(t => String(t.id) !== String(taskId))
+      if (nextTasks.length === source.tasks.length) return
+      setOutput(JSON.stringify({ ...source, tasks: nextTasks }))
+    } catch { /* Ignore unstructured drafts */ }
+  }
+
+  const handleCreateRemedialSheet = (task: GeneratedTask) => {
+    const taskType = task.type || ''
+    const nextLabel =
+      (isMath ? MATHE_KEY_TO_LABEL[taskType] : isDeutsch ? DEUTSCH_KEY_TO_LABEL_MAP[taskType] : isHsu ? (HSU_LABELS as Record<string, string>)[taskType] : (LOCAL_TYPE_LABELS as Record<string, string>)[taskType]) ||
+      task.title ||
+      subjectActiveTypes[0]
+    worksheetCache.current.tasks.clear()
+    setTripletTier('basis')
+    setPrintFormat('a5_half')
+    setDocumentTitle(`5-Minuten-Förderung: ${task.title || nextLabel}`)
+    setFormValues(prev => ({
+      ...prev,
+      show_notenraster: 'false',
+      show_wortspeicher: 'true',
+      silbenschrift_aktiv: 'true',
+      use_lineatur: 'true',
+      math_demand_mode: 'AB I',
+      ...(nextLabel ? { aufgabentypen: nextLabel } : {}),
+    }))
+    if (nextLabel) {
+      setTaskCounts({ [nextLabel]: 3 })
+    }
+  }
+
+  useEffect(() => {
+    setProbearbeitGroup('A')
+    probearbeitGroupOutputsRef.current = {}
+  }, [formValues.fach, formValues.klasse, formValues.thema, formValues.show_notenraster])
+
+  const handleProbearbeitGroupChange = (nextGroup: ProbearbeitGroup) => {
+    if (nextGroup === probearbeitGroup) return
+    if (output) {
+      probearbeitGroupOutputsRef.current[probearbeitGroup] = output
+    }
+    setProbearbeitGroup(nextGroup)
+    const cached = probearbeitGroupOutputsRef.current[nextGroup]
+    if (cached) {
+      setOutput(cached)
+      return
+    }
+    worksheetCache.current.tasks.clear()
+    void handleGenerate(true)
+  }
+
+  const generateWorksheetSnapshotForConfig = (
+    overrideForm: Record<string, string>,
+    overrideCounts: Record<string, number>,
+    seedOffset: number
+  ): string => {
+    const selectedTypes = [...subjectActiveTypes]
+    const grade = normGrade
+    if (isLocalEnglishPuzzle) {
+      let generated = generateLocalLanguageArbeitsblatt({
+        subject: normalizeSubjectKey(currentFach),
+        grade,
+        thema: overrideForm.thema || formValues.thema,
+        selectedTaskTypes: selectedTypes,
+        taskCounts: overrideCounts,
+        seed: worksheetVersion + seedOffset,
+      })
+      if (isEnglish) generated = applyDeutschDifferentiation(generated, deutschCardLevels, LOCAL_TYPE_LABELS)
+      return JSON.stringify(generated)
+    }
+    if (isHsu) {
+      return JSON.stringify(
+        generateHsuArbeitsblatt({
+          grade,
+          thema: overrideForm.thema || formValues.thema,
+          selectedTaskTypes: selectedTypes,
+          taskCounts: overrideCounts,
+          seed: worksheetVersion + seedOffset,
+        })
+      )
+    }
+    if (isMath) {
+      const curTasksPerLevel = parseInt((overrideForm.anzahl_aufgaben || '3').match(/\d+/)?.[0] || '3', 10)
+      return JSON.stringify(
+        generateUniversalMathArbeitsblatt({
+          grade,
+          thema: overrideForm.thema || formValues.thema,
+          selectedTaskTypes: selectedTypes,
+          tasksPerLevel: curTasksPerLevel,
+          taskCounts: overrideCounts,
+          basicTables,
+          wallRows: Number(overrideForm.wall_rows || 3),
+          houseFloors,
+          demandMode: parseMathDemandMode(overrideForm.math_demand_mode),
+          taskDemandPlans,
+        })
+      )
+    }
+    if (isDeutsch) {
+      const deSel = resolveDeutschTaskSelection(selectedTypes, overrideCounts)
+      if (grade === 1) {
+        const k1Levels: Record<string, string> = { ...deutschCardLevels }
+        for (const [k, label] of Object.entries(DEUTSCH_KEY_TO_LABEL_MAP)) {
+          if (deutschCardLevels[label]) k1Levels[k] = deutschCardLevels[label]
+        }
+        return JSON.stringify(
+          applyDeutschDifferentiation(
+            generateDeutschArbeitsblatt({
+              thema: overrideForm.thema || LEHRPLAN_DEUTSCH_KLASSE_1[0].label,
+              ...deSel,
+              cardLevels: k1Levels,
+            }),
+            deutschCardLevels,
+            DEUTSCH_KEY_TO_LABEL_MAP
+          )
+        )
+      }
+      if (grade === 2) {
+        return JSON.stringify(
+          applyDeutschDifferentiation(
+            generateDeutsch2Arbeitsblatt({
+              thema: overrideForm.thema || LEHRPLAN_DEUTSCH_KLASSE_2[0].label,
+              ...deSel,
+              cardLevels: deutschCardLevels,
+            }),
+            deutschCardLevels,
+            DEUTSCH_KEY_TO_LABEL_MAP
+          )
+        )
+      }
+      if (grade === 3) {
+        return JSON.stringify(
+          applyDeutschDifferentiation(
+            generateDeutsch3Arbeitsblatt({
+              thema: overrideForm.thema || LEHRPLAN_DEUTSCH_KLASSE_3[0].label,
+              ...deSel,
+              cardLevels: deutschCardLevels,
+            }),
+            deutschCardLevels,
+            DEUTSCH_KEY_TO_LABEL_MAP
+          )
+        )
+      }
+      return JSON.stringify(
+        applyDeutschDifferentiation(
+          generateDeutsch4Arbeitsblatt({
+            thema: overrideForm.thema || LEHRPLAN_DEUTSCH_KLASSE_4[0].label,
+            ...deSel,
+            cardLevels: deutschCardLevels,
+          }),
+          deutschCardLevels,
+          DEUTSCH_KEY_TO_LABEL_MAP
+        )
+      )
+    }
+    return output || ''
+  }
+
+  const handleBuildBatchPacket = (
+    kind: 'triplet' | 'probearbeit_ab',
+    includeSolutions: boolean
+  ): BatchPacketSpec | null => {
+    const baseTitle = (() => {
+      try {
+        const parsed = JSON.parse(documentOutput || output || '{}') as GeneratedWorksheet & { title?: string }
+        return parsed.titel || parsed.title || formValues.thema || 'Arbeitsblatt'
+      } catch {
+        return formValues.thema || 'Arbeitsblatt'
+      }
+    })()
+
+    if (kind === 'probearbeit_ab') {
+      const groupAJson =
+        probearbeitGroup === 'A' && output
+          ? output
+          : probearbeitGroupOutputsRef.current.A || generateWorksheetSnapshotForConfig(formValues, taskCounts, 11)
+      const groupBJson =
+        probearbeitGroup === 'B' && output
+          ? output
+          : probearbeitGroupOutputsRef.current.B || generateWorksheetSnapshotForConfig(formValues, taskCounts, 37)
+      probearbeitGroupOutputsRef.current.A = groupAJson
+      probearbeitGroupOutputsRef.current.B = groupBJson
+      return buildProbearbeitAbBatchPacket(baseTitle, groupAJson, groupBJson, includeSolutions)
+    }
+
+    const tiers: TripletTier[] = ['basis', 'regel', 'profi']
+    const payloads = {} as Record<TripletTier, string>
+    tiers.forEach((tier, idx) => {
+      const { formPatch, countPatch } = buildTripletFormPatch(
+        tier,
+        formValues,
+        taskCounts,
+        subjectActiveTypes
+      )
+      payloads[tier] = generateWorksheetSnapshotForConfig(
+        { ...formValues, ...formPatch },
+        { ...taskCounts, ...countPatch },
+        (idx + 1) * 17
+      )
+    })
+    return buildTripletBatchPacket(baseTitle, payloads, includeSolutions)
+  }
+
+  const handleShareWorksheet = async () => {
+    if (typeof window === 'undefined') return
+    const fach = formValues.fach || 'Mathematik'
+    const normalizedSubject = normalizeSubjectKey(fach)
+    let topicId: string | undefined = formValues.thema
+    if (normalizedSubject === 'Mathematik') {
+      topicId = resolveMathTopicRoute(normGrade, formValues.thema)?.id || formValues.thema
+    } else if (normalizedSubject === 'Deutsch') {
+      topicId = activeDeutschThema?.id || activeLocalLanguageTopic?.id || formValues.thema
+    } else if (normalizedSubject === 'Sachunterricht') {
+      topicId = activeHsuTopic?.id || formValues.thema
+    } else if (normalizedSubject === 'Englisch') {
+      topicId = activeLocalLanguageTopic?.id || formValues.thema
+    }
+
+    const toCanonicalKey = (label: string): string => {
+      if (normalizedSubject === 'Mathematik') {
+        const routeId = resolveMathTopicRoute(normGrade, formValues.thema)?.id
+        return (routeId && mathCard(routeId, label)?.type) || MATHE_LABEL_TO_KEY[label] || label
+      }
+      if (normalizedSubject === 'Deutsch') {
+        const deEntry = Object.entries(DEUTSCH_KEY_TO_LABEL_MAP).find(([, v]) => v === label)
+        if (deEntry) return deEntry[0]
+      }
+      if (normalizedSubject === 'Sachunterricht') {
+        const hsuEntry = Object.entries(HSU_LABELS).find(([, v]) => v === label)
+        if (hsuEntry) return hsuEntry[0]
+      }
+      const langEntry = Object.entries(LOCAL_TYPE_LABELS).find(([, v]) => v === label)
+      return langEntry ? langEntry[0] : label
+    }
+
+    const cards = subjectActiveTypes.map(toCanonicalKey)
+    const counts: Record<string, number> = {}
+    for (const label of subjectActiveTypes) {
+      const c = taskCounts[label]
+      if (typeof c === 'number' && Number.isFinite(c) && c > 0) {
+        counts[toCanonicalKey(label)] = c
+      }
+    }
+
+    const url = buildWorksheetShareUrl(window.location.origin, {
+      fach,
+      klasse: formValues.klasse || `${normGrade}. Klasse`,
+      topic: topicId,
+      cards,
+      counts,
+      mode: formValues.show_notenraster === 'true' ? 'probearbeit' : 'uebungsblatt',
+      lineatur: formValues.use_lineatur === 'true',
+    })
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareCopied(true)
+      setTimeout(() => setShareCopied(false), 2500)
+    } catch {
+      console.error('Teilen-Link konnte nicht kopiert werden')
+    }
   }
 
   const handleCopy = async () => {
@@ -2530,6 +3035,77 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     onIdentityFieldsChange={setIdentityFields}
                     onStudentHeaderChange={show => setFormValues(prev => ({ ...prev, show_student_header: String(show) }))}
                     onNotenrasterChange={show => handleChange('show_notenraster', show ? 'true' : 'false')}
+                    probearbeitGroup={probearbeitGroup}
+                    onProbearbeitGroupChange={handleProbearbeitGroupChange}
+                    onShareWorksheet={handleShareWorksheet}
+                    shareCopied={shareCopied}
+                    tripletTier={tripletTier}
+                    onTripletTierChange={handleTripletTierChange}
+                    onBuildBatchPacket={handleBuildBatchPacket}
+                    onMoveTask={handleMoveTask}
+                    onRemoveTask={handleRemoveTask}
+                    onOpenEvaluator={() => setEvaluatorOpen(true)}
+                    onOpenCorrection={() => {
+                      const rawFach = formValues.fach || 'Mathematik'
+                      const subj: CorrectionSubject =
+                        rawFach === 'Deutsch' ||
+                        rawFach === 'Sachunterricht (HSU)' ||
+                        rawFach === 'Englisch'
+                          ? rawFach
+                          : 'Mathematik'
+                      const gradeNum = Math.min(
+                        4,
+                        Math.max(1, Number.parseInt((formValues.klasse || '2').match(/\d+/)?.[0] || '2', 10))
+                      ) as 1 | 2 | 3 | 4
+                      const spec = extractCorrectionSpecFromWorksheet({
+                        title: documentTitle || formValues.thema || `${subj}-Probe · ${gradeNum}. Klasse`,
+                        subject: subj,
+                        grade: gradeNum,
+                        regionId: classDna.region,
+                        tasks: parsedTasksForTools,
+                      })
+                      try {
+                        sessionStorage.setItem(CORRECTION_TRANSFER_KEY, encodeCorrectionTransferPayload(spec))
+                      } catch {
+                        // Continue gracefully even if sessionStorage is unavailable
+                      }
+                      window.location.href = '/dashboard/werkzeug/korrektur?from=editor'
+                    }}
+                    onOpenLiveRoom={() => {
+                      const rawFach = formValues.fach || 'Mathematik'
+                      const subj: LiveQuizSubject =
+                        rawFach === 'Deutsch' ||
+                        rawFach === 'Sachunterricht (HSU)' ||
+                        rawFach === 'Englisch'
+                          ? rawFach
+                          : 'Mathematik'
+                      const gradeNum = Math.min(
+                        4,
+                        Math.max(1, Number.parseInt((formValues.klasse || '2').match(/\d+/)?.[0] || '2', 10))
+                      ) as 1 | 2 | 3 | 4
+                      const deck = buildQuizFromWorksheet({
+                        title: documentTitle || formValues.thema || `${subj}-Quiz · ${gradeNum}. Klasse`,
+                        subject: subj,
+                        grade: gradeNum,
+                        tasks: parsedTasksForTools,
+                      })
+                      try {
+                        sessionStorage.setItem(LIVEROOM_TRANSFER_KEY, JSON.stringify(deck))
+                      } catch {
+                        // Continue gracefully even if sessionStorage is unavailable
+                      }
+                      window.location.href = '/dashboard/werkzeug/lernraum?from=editor'
+                    }}
+                    regionId={classDna.region}
+                    inclusionMode={classDna.inclusionMode}
+                    showSelfCheckSmiley={classDna.showSelfCheckSmiley}
+                    parentFooterLang={classDna.parentFooterLang}
+                    printFormat={printFormat}
+                    onPrintFormatChange={setPrintFormat}
+                    smartboardOpen={smartboardOpen}
+                    onSmartboardOpenChange={setSmartboardOpen}
+                    preferredFont={classDnaCustomized ? classDna.defaultFont : undefined}
+                    preferredColorMode={classDnaCustomized ? classDna.defaultColorMode : undefined}
                     worksheetVersion={worksheetVersion}
                     rawContent={documentOutput}
                     activeDocumentPage={activeDocumentPage}
@@ -2605,7 +3181,36 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
         </div>
 
         {isWorksheet && <aside data-worksheet-advanced className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
-                    {isWorksheet && (
+                    <div id="worksheet-tools-slot" />
+                    <div
+                      role="tablist"
+                      aria-label="Werkbank-Bereiche"
+                      className="grid grid-cols-3 gap-1 p-1 mb-2.5 rounded-xl bg-gray-100 border border-gray-200 text-[11px] font-semibold"
+                    >
+                      {([
+                        ['helfer', 'Helfer'],
+                        ['format', 'Format'],
+                        ['archiv', 'Archiv'],
+                      ] as const).map(([tabId, label]) => (
+                        <button
+                          key={tabId}
+                          type="button"
+                          role="tab"
+                          data-workbench-tab={tabId}
+                          aria-selected={rightWorkbenchTab === tabId}
+                          onClick={() => setRightWorkbenchTab(tabId)}
+                          className={`min-h-[34px] rounded-lg transition-colors ${
+                            rightWorkbenchTab === tabId
+                              ? 'bg-white text-slate-900 shadow-sm border border-gray-200'
+                              : 'text-gray-600 hover:text-gray-900 border border-transparent'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className={rightWorkbenchTab === 'helfer' ? 'space-y-2.5' : 'hidden'}>
                       <WorksheetAssistantPanel
                         currentState={{
                           subject: (formValues.fach as 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch') || 'Mathematik',
@@ -2628,11 +3233,21 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                         onUndoLastPlan={undoAssistantPlan}
                         canUndoPlan={assistantUndoSnapshot !== null}
                       />
-                    )}
-                    <WorksheetHistoryControls />
-                    <LocalWorksheetStorage />
-                    <CloudWorksheetArchive />
-                    <div id="worksheet-tools-slot" />
+                      <WorksheetHistoryControls />
+                    </div>
+
+                    <div className={rightWorkbenchTab === 'archiv' ? 'space-y-2.5' : 'hidden'}>
+                      <UnifiedWorksheetArchive />
+                    </div>
+
+                    <div className={rightWorkbenchTab === 'format' ? 'space-y-2.5 text-xs text-slate-600' : 'hidden'}>
+                      <p className="rounded-lg border border-gray-200 bg-gray-50 p-2.5 leading-relaxed">
+                        Schaltflächen für <strong>Schüler/Lösung</strong>, <strong>Probearbeit A/B</strong>, <strong>3-fach-Differenzierung</strong>, <strong>A5/A6/Tafel</strong>, <strong>Word</strong> und <strong>Druck</strong> stehen oben immer griffbereit. Nutze das Menü unten für Lineatur, Rechenkästchen und Zahlenmauern.
+                      </p>
+                      <p className="rounded-lg border border-gray-200 bg-white p-2.5 text-[11px] leading-relaxed text-slate-500">
+                        Tastenkürzel: <strong>Alt+P</strong> Probearbeit · <strong>Alt+S</strong> Tafelansicht · <strong>Alt+R</strong> Neue Zahlen
+                      </p>
+                    </div>
                     <details className="group rounded-xl border border-gray-200 bg-white transition-all overflow-hidden">
                       <summary className="flex items-center justify-between p-3.5 text-xs font-semibold text-gray-800 cursor-pointer select-none hover:bg-gray-50 list-none">
                         <div className="flex items-center gap-2">
@@ -2859,6 +3474,16 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
           aria-label="Ausgewählte Seite entfernen" title={activeDocumentPage === '0' ? 'Seite 1 bleibt immer bestehen' : 'Ausgewählte Seite entfernen'}>− Seite</button>
         <span aria-live="polite">Aufgaben für Seite {Math.max(0, physicalPageOwners.indexOf(activeDocumentPage)) + 1}</span>
       </footer>}
+      {isWorksheet && (
+        <ProbearbeitEvaluator
+          open={evaluatorOpen}
+          onClose={() => setEvaluatorOpen(false)}
+          totalPoints={computeWorksheetTotalPoints(parsedTasksForTools) || 20}
+          regionId={classDna.region}
+          tasks={parsedTasksForTools}
+          onCreateRemedialSheet={handleCreateRemedialSheet}
+        />
+      )}
     </div>
   )
 }

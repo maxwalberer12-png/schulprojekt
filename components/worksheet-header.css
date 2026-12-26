@@ -13,7 +13,7 @@
   .global-worksheet-popover { position: absolute; right: 16px; top: calc(100% + 6px); width: min(600px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 85px)); overflow: auto; overscroll-behavior: contain; background: var(--dashboard-panel, #faf6ee); color: var(--dashboard-foreground, #273142); border: 1px solid var(--dashboard-border, #ded7cb); border-radius: 10px; box-shadow: 0 12px 35px #0003; padding: 8px; z-index: 50; }
   .global-worksheet-popover .worksheet-preview-header { max-height: none; overflow: visible; border: 0; background: transparent; }
   .global-worksheet-popover .worksheet-toolbar { padding: 8px; gap: 12px; background: transparent; border: 0; box-shadow: none; justify-content: flex-start; }
-  .global-worksheet-popover .worksheet-toolbar > :first-child { display: none; }
+  .global-worksheet-popover .worksheet-toolbar .worksheet-toolbar-heading { display: none; }
   .global-worksheet-popover .worksheet-toolbar p { display: none; }
   .global-worksheet-popover .worksheet-toolbar .worksheet-font-control { width: 210px; }
   .global-worksheet-popover .worksheet-toolbar > label { width: auto; }

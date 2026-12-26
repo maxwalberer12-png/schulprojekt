@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateText } from 'ai'
 import { mistral } from '@ai-sdk/mistral'
+import { createClient } from '@/lib/supabase/server'
 import { applyPiiFilter } from '@/lib/pii-filter'
 import {
   buildCompactCatalogSummary,
@@ -12,6 +13,53 @@ import type {
   WorksheetAssistantRequest,
   WorksheetAssistantResponse,
 } from '@/lib/worksheetAssistantTypes'
+
+// Sliding-window in-memory rate limits (best-effort protection per server instance)
+const RATE_WINDOW_MS = 60_000
+const MAX_TOTAL_PER_WINDOW = 30
+const MAX_LLM_PER_WINDOW = 8
+const totalHits = new Map<string, number[]>()
+const llmHits = new Map<string, number[]>()
+
+function getClientKey(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const realIp = req.headers.get('x-real-ip')?.trim()
+  return forwarded || realIp || 'local'
+}
+
+function consumeRateLimit(bucket: Map<string, number[]>, key: string, max: number): boolean {
+  const now = Date.now()
+  const recent = (bucket.get(key) ?? []).filter(ts => now - ts < RATE_WINDOW_MS)
+  if (recent.length >= max) {
+    bucket.set(key, recent)
+    return false
+  }
+  recent.push(now)
+  bucket.set(key, recent)
+  // Prevent unbounded growth across long-lived instances
+  if (bucket.size > 1000) {
+    bucket.forEach((list, k) => {
+      if (list.every(ts => now - ts >= RATE_WINDOW_MS)) bucket.delete(k)
+    })
+  }
+  return true
+}
+
+async function hasAuthenticatedUser(): Promise<boolean> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) {
+    return false
+  }
+  try {
+    const supabase = createClient()
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser()
+    return !error && Boolean(user)
+  } catch {
+    return false
+  }
+}
 
 const OLLAMA_PLAN_SCHEMA = {
   type: 'object',
@@ -79,6 +127,14 @@ async function tryOllamaQwen(
 
 export async function POST(req: NextRequest) {
   try {
+    const clientKey = getClientKey(req)
+    if (!consumeRateLimit(totalHits, clientKey, MAX_TOTAL_PER_WINDOW)) {
+      return NextResponse.json(
+        { error: 'Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment.' },
+        { status: 429 }
+      )
+    }
+
     const body = (await req.json()) as Partial<WorksheetAssistantRequest>
     const rawMessage = typeof body.message === 'string' ? body.message.trim() : ''
     if (!rawMessage || rawMessage.length > 600) {
@@ -113,7 +169,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(response)
     }
 
-    // 3. Direct LLM path: local Ollama Qwen (0-Euro, private) first, then optional Mistral Small (EU)
+    // 3. Protect external/local LLM compute: require signed-in user (except explicit local dev bypass),
+    // respect ALLOW_LLM_GENERATION=false, and apply stricter per-minute LLM rate limit.
+    const llmDisabled = process.env.ALLOW_LLM_GENERATION === 'false'
+    const allowDevLlm =
+      process.env.NODE_ENV === 'development' &&
+      process.env.ALLOW_DEV_AUTH_BYPASS === 'true'
+    const canUseLlm = !llmDisabled && (allowDevLlm || (await hasAuthenticatedUser()))
+
+    if (!canUseLlm || !consumeRateLimit(llmHits, clientKey, MAX_LLM_PER_WINDOW)) {
+      const fallbackResponse: WorksheetAssistantResponse = {
+        reply: local.confident
+          ? local.reply
+          : preferAi && !canUseLlm && !llmDisabled
+            ? 'Für die erweiterte Freitext-Erkennung bitte anmelden. Nenne sonst einfach Fach, Klasse und Thema (z. B. „Mathe Klasse 3 Schriftliche Addition“).'
+            : local.reply,
+        plan: local.plan,
+        source: local.confident ? 'local' : 'local-fallback',
+        hasChanges: Object.keys(local.plan).length > 0,
+        needsClarification: local.needsClarification,
+      }
+      return NextResponse.json(fallbackResponse)
+    }
+
+    // 4. Direct LLM path: local Ollama (skipped on Vercel loopback) first, then optional Mistral Small (EU)
     const catalog = buildCompactCatalogSummary()
     const systemPrompt = [
       'Du bist der KI-Arbeitsblatt-Helfer für die Grundschule (Klassen 1–4, LehrplanPLUS Bayern: Mathematik, Deutsch, Sachunterricht (HSU), Englisch).',
@@ -164,15 +243,21 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3a. Local Qwen via Ollama (if running locally on 127.0.0.1:11434)
-    try {
-      const ollamaRes = await tryOllamaQwen(systemPrompt, userPrompt)
-      if (ollamaRes) {
-        const built = parseAndRespond(ollamaRes.text, 'ollama', ollamaRes.model)
-        if (built) return NextResponse.json(built)
+    // 4a. Local Qwen via Ollama (only when not targeting loopback on Vercel)
+    const configuredOllamaUrl = (process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').trim()
+    const isVercelLoopback =
+      process.env.VERCEL === '1' &&
+      /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(configuredOllamaUrl)
+    if (!isVercelLoopback) {
+      try {
+        const ollamaRes = await tryOllamaQwen(systemPrompt, userPrompt)
+        if (ollamaRes) {
+          const built = parseAndRespond(ollamaRes.text, 'ollama', ollamaRes.model)
+          if (built) return NextResponse.json(built)
+        }
+      } catch (ollamaErr) {
+        console.warn('[worksheet-assistant] Ollama Qwen fallback:', ollamaErr)
       }
-    } catch (ollamaErr) {
-      console.warn('[worksheet-assistant] Ollama Qwen fallback:', ollamaErr)
     }
 
     // 3b. Optional Mistral Small (EU) if MISTRAL_API_KEY is configured

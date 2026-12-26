@@ -2,8 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'AtelierSans';
+  src: url('/site/fonts/manrope.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'AtelierSerif';
+  src: url('/site/fonts/newsreader.ttf') format('truetype');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --font-inter: 'Inter', sans-serif;
+  --font-inter: 'AtelierSans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'AtelierSans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'AtelierSerif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --atelier-bg: #f4f1ea;
+  --atelier-surface: #faf8f4;
+  --atelier-surface-elevated: #ffffff;
+  --atelier-ink: #14161a;
+  --atelier-ink-soft: #54504a;
+  --atelier-border: #dfdad0;
+  --atelier-accent: #1d3c6a;
+  --atelier-correction: #b83724;
 }
 
 * {
@@ -16,9 +42,9 @@ html {
 }
 
 body {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  color: #111827;
-  background-color: #f9fafb;
+  font-family: var(--font-sans);
+  color: var(--atelier-ink);
+  background-color: var(--atelier-bg);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,13 +52,18 @@ body {
 
 /* Fokus-Styles für Barrierefreiheit */
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--atelier-accent);
   outline-offset: 2px;
 }
 
-/* Smooth Transitions */
-* {
-  transition-property: color, background-color, border-color, box-shadow;
+/* Gezielte Transitions statt pauschaler *-Regel */
+button,
+a,
+input,
+select,
+textarea,
+label {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
@@ -49,7 +80,13 @@ body {
     margin: 10mm 12mm 12mm 12mm;
   }
 
+  :root {
+    --font-sans: Arial, 'Liberation Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-inter: Arial, 'Liberation Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+
   body {
+    font-family: Arial, 'Liberation Sans', 'Segoe UI', system-ui, sans-serif;
     background: #ffffff !important;
     color: #000000 !important;
     -webkit-print-color-adjust: exact !important;

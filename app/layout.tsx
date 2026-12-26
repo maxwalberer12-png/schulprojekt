@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { PwaRegistrar } from '@/components/PwaRegistrar'
 import './globals.css'
 import './dashboard-theme.css'
 import '@/components/worksheet-fonts.css'
@@ -7,17 +7,12 @@ import '@/components/worksheet-header.css'
 import '@/components/worksheet-illustration-browser.css'
 import '@/components/dashboard/topic-select.css'
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
-
 export const metadata: Metadata = {
-  title: 'Schul-Assistent – KI-Assistent für Grundschullehrkräfte',
+  title: 'Schul-Assistent – Lehrmittel-Atelier für die Grundschule',
   description:
-    'DSGVO-konformer KI-Assistent für Grundschullehrkräfte. Erstellen Sie Berichte, Elternbriefe und Unterrichtsmaterial – schnell, sicher und datenschutzkonform.',
-  keywords: 'Schule, Grundschule, Lehrkraft, KI, Assistent, DSGVO',
+    'Druckfertige DIN-A4-Arbeitsblätter und Probearbeiten für die Grundschule (Klassen 1–4) in Mathematik, Deutsch, Sachunterricht und Englisch – deterministisch, mit Lösungsblatt, Word-Export und ohne Schülerdaten.',
+  keywords: 'Grundschule, Arbeitsblätter, Mathematik, Deutsch, Sachunterricht, Englisch, Lineatur, DIN A4, DSGVO',
+  manifest: '/manifest.webmanifest',
 }
 
 export default function RootLayout({
@@ -26,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="de" className={inter.variable}>
-      <body className="font-sans antialiased">{children}</body>
+    <html lang="de">
+      <body className="font-sans antialiased">{children}<PwaRegistrar /></body>
     </html>
   )
 }

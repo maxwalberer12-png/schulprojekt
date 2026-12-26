@@ -333,6 +333,20 @@ export function LocalWorksheetStorage({
     }
   }
 
+  const deepLinkOpenedRef = useRef(false)
+  useEffect(() => {
+    if (deepLinkOpenedRef.current || !historyStore || typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const openLocalId = params.get('openLocal')?.trim()
+    if (!openLocalId) return
+    deepLinkOpenedRef.current = true
+    void handleOpenProject(openLocalId)
+    params.delete('openLocal')
+    const nextSearch = params.toString()
+    window.history.replaceState(null, '', window.location.pathname + (nextSearch ? `?${nextSearch}` : ''))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [historyStore])
+
   const handleStartRename = (item: LocalWorksheetSummary) => {
     setConfirmDeleteId(null)
     setRenamingId(item.id)
