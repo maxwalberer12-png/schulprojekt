@@ -1,7 +1,7 @@
 import { streamText } from 'ai'
 import { mistral } from '@ai-sdk/mistral'
 import { createClient } from '@/lib/supabase/server'
-import { applyPiiFilter, filterPromptFields, buildPrompt } from '@/lib/pii-filter'
+import { filterPromptFields, buildPrompt } from '@/lib/pii-filter'
 import { getToolById, TOOLS } from '@/config/tools.config'
 import { getCurriculumGuidelines, parseGradeNumber } from '@/lib/curriculum/lehrplanplus'
 import {
@@ -916,20 +916,30 @@ export async function POST(req: Request) {
     const anzahl_aufgaben = (incomingFields.anzahl_aufgaben || body.anzahl_aufgaben || '3 Aufgaben').trim()
     const rawTasksPerLevel = body.tasksPerLevel ?? incomingFields.tasksPerLevel ?? anzahl_aufgaben
     const tasksPerLevel = (() => {
-      if (typeof rawTasksPerLevel === 'number' && rawTasksPerLevel > 0) return rawTasksPerLevel
+      if (typeof rawTasksPerLevel === 'number' && Number.isFinite(rawTasksPerLevel) && rawTasksPerLevel > 0) {
+        return Math.min(20, Math.max(1, Math.floor(rawTasksPerLevel)))
+      }
       const match = String(rawTasksPerLevel).match(/\d+/)
-      return match ? Math.max(1, parseInt(match[0], 10)) : 3
+      return match ? Math.min(20, Math.max(1, parseInt(match[0], 10))) : 3
     })()
 
     const rawTaskCounts = body.taskCounts ?? incomingFields.taskCounts
     const taskCounts: Record<string, number> = (() => {
+      const clampCounts = (obj: Record<string, unknown>) => {
+        const out: Record<string, number> = {}
+        for (const [k, v] of Object.entries(obj)) {
+          const n = Number(v)
+          if (Number.isFinite(n) && n > 0) out[k] = Math.min(25, Math.max(1, Math.floor(n)))
+        }
+        return out
+      }
       if (rawTaskCounts && typeof rawTaskCounts === 'object') {
-        return rawTaskCounts as Record<string, number>
+        return clampCounts(rawTaskCounts as Record<string, unknown>)
       }
       if (typeof rawTaskCounts === 'string') {
         try {
           const parsed = JSON.parse(rawTaskCounts)
-          if (parsed && typeof parsed === 'object') return parsed as Record<string, number>
+          if (parsed && typeof parsed === 'object') return clampCounts(parsed as Record<string, unknown>)
         } catch {}
       }
       return {}
@@ -967,9 +977,13 @@ export async function POST(req: Request) {
       )
     }
 
-    // 4. PII-Filter anwenden (DSGVO-Pflicht!)
+    // 4. PII-Filter anwenden (DSGVO-Pflicht! Auch für alle System-Prompt-Variablen!)
     //    Filtert alle Eingabefelder – Schülernamen werden zu [KIND]
     const filteredFields = filterPromptFields(fields)
+    const safeGlobalThema = filteredFields.thema || ''
+    const safeGlobalKlasse = filteredFields.klasse || ''
+    const safeGlobalFach = filteredFields.fach || ''
+    const safeGlobalAufgabentypen = filteredFields.aufgabentypen || ''
 
     // 5. Fachkategorie ermitteln (Mathematik, Sachunterricht/HSU, Deutsch, Englisch)
     const lowerFach = fach.toLowerCase()
@@ -1206,8 +1220,8 @@ export async function POST(req: Request) {
         'Du bist ein erfahrener Grundschullehrer und Didaktik-Experte für Grundschul-Arbeitsblätter.\n\n' +
         (guardDirectives ? `${guardDirectives}\n` : '') +
         `${themaDirectives}\n` +
-        `STRIKTE VORGABE: Das Arbeitsblatt ist für Klasse ${klasse || '1. Klasse'}. Halte dich strikt an den bayerischen LehrplanPLUS: ${curriculumRules}.\n` +
-        `Erstelle AUSSCHLIESSLICH Aufgaben für folgende ausgewählte Aufgabentypen: ${taskTypesListStr}.\n` +
+        `STRIKTE VORGABE: Das Arbeitsblatt ist für Klasse ${safeGlobalKlasse || '1. Klasse'}. Halte dich strikt an den bayerischen LehrplanPLUS: ${curriculumRules}.\n` +
+        `Erstelle AUSSCHLIESSLICH Aufgaben für folgende ausgewählte Aufgabentypen: ${safeGlobalAufgabentypen || taskTypesListStr}.\n` +
         'Ignoriere alle anderen Aufgabentypen vollständig!\n\n' +
         `ANZAHL DER AUFGABENBLÖCKE & TEILAUFGABEN (STRIKT VERBINDLICH):\n` +
         `- Erstelle EXAKT ${taskCount} Aufgabenblöcke im JSON-Objekt – genau eine Aufgabe pro ausgewähltem Aufgabentyp (${taskTypesListStr})!\n` +
@@ -1251,21 +1265,21 @@ export async function POST(req: Request) {
         'ANTWORTFORMAT:\n' +
         'Liefere AUSSCHLIESSLICH das valide JSON-Objekt zurück. Kein vorangestellter oder nachfolgender Fließtext, kein Markdown-Codeblock.'
 
-      const safeThema = applyPiiFilter(thema || 'Rechnen').filtered
-      const safeKontext = kontext ? applyPiiFilter(kontext).filtered : ''
+      const safeThema = safeGlobalThema || 'Rechnen'
+      const safeKontext = filteredFields.kontext || ''
       prompt =
         `Erstelle das Arbeitsblatt als valides JSON-Objekt für folgende Einstellungen:\n` +
-        `Fach: ${fach || 'Mathematik'}\n` +
-        `Jahrgangsstufe: ${klasse || '1. Klasse'}\n` +
+        `Fach: ${safeGlobalFach || 'Mathematik'}\n` +
+        `Jahrgangsstufe: ${safeGlobalKlasse || '1. Klasse'}\n` +
         `Thema: ${safeThema}\n` +
         (safeKontext ? `Kontext: ${safeKontext}\n` : '') +
-        `Ausgewählte Aufgabentypen (${taskCount}): ${taskTypesListStr}\n` +
+        `Ausgewählte Aufgabentypen (${taskCount}): ${safeGlobalAufgabentypen || taskTypesListStr}\n` +
         `Aufgaben pro Niveau: EXAKT ${tasksPerLevel} Teilaufgaben pro Aufgabenblock (${exampleLetters})\n\n` +
         `WICHTIG:\n` +
         `- Das Thema "${safeThema}" MUSS in ALLEN ${taskCount} Aufgabenblöcken primär umgesetzt werden!\n` +
-        `- Erstelle EXAKT ${taskCount} Aufgabenblöcke im tasks-Array des JSON-Objekts, passend zu den ausgewählten Typen: ${taskTypesListStr}.\n` +
+        `- Erstelle EXAKT ${taskCount} Aufgabenblöcke im tasks-Array des JSON-Objekts, passend zu den ausgewählten Typen: ${safeGlobalAufgabentypen || taskTypesListStr}.\n` +
         `- JEDER generierte Aufgabenblock MUSS EXAKT ${tasksPerLevel} durchnummerierte Teilaufgaben (${exampleLetters}) im items-Array enthalten. Nicht mehr und nicht weniger!\n` +
-        `- Halte dich strikt an den bayerischen LehrplanPLUS für ${klasse}: ${curriculumRules}.\n` +
+        `- Halte dich strikt an den bayerischen LehrplanPLUS für ${safeGlobalKlasse}: ${curriculumRules}.\n` +
         `- Liefere AUSSCHLIESSLICH das valide JSON-Objekt.`
     } else {
       prompt = buildPrompt(tool.promptTemplate, filteredFields)
@@ -1301,6 +1315,7 @@ export async function POST(req: Request) {
         const ollamaRes = await fetch(chatUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(45_000),
           body: JSON.stringify({
             model: ollamaModel,
             messages: [
@@ -1339,6 +1354,8 @@ export async function POST(req: Request) {
         return new Response(JSON.stringify(normalized, null, 2), {
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'private, no-store',
+            'X-Content-Type-Options': 'nosniff',
           },
         })
       }
@@ -1347,6 +1364,7 @@ export async function POST(req: Request) {
       const ollamaRes = await fetch(chatUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(45_000),
         body: JSON.stringify({
           model: ollamaModel,
           messages: [
@@ -1475,15 +1493,15 @@ export async function POST(req: Request) {
           error:
             'Ollama ist nicht erreichbar. Bitte stelle sicher, dass Ollama läuft (ollama serve).',
         }),
-        { status: 503, headers: { 'Content-Type': 'application/json' } }
+        { status: 503, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } }
       )
     }
 
     return new Response(
       JSON.stringify({
-        error: message || 'Generierung fehlgeschlagen. Bitte erneut versuchen.',
+        error: 'Generierung fehlgeschlagen. Bitte erneut versuchen.',
       }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
+      { status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } }
     )
   }
 }

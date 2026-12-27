@@ -98,8 +98,8 @@ for (const url of sampleUrls) {
   assert.equal(matrix[4 * version + 9][8], true, `V${version} dark module must be true`)
 }
 
-// Capacity overflow must throw clearly
-assert.throws(() => generateQrMatrix('x'.repeat(400)), /too large/i)
+// Capacity overflow must throw clearly (Version 25 ECC-L max = 1273 bytes)
+assert.throws(() => generateQrMatrix('x'.repeat(1300)), /too large/i)
 
 // 2. SVG markup checks
 const svg = renderQrSvgMarkup('https://schul-assistent.de/loesung#d=test', { sizePx: 140, quietZone: 2 })

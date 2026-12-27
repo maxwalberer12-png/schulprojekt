@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import {
   AlertCircle,
   ArrowUpRight,
@@ -33,6 +34,7 @@ import {
 import { REGIONAL_PROFILES, getRegionalProfile, type RegionId } from '@/lib/regionalProfile'
 import { loadClassDna } from '@/lib/teacherProfile'
 import { renderQrSvgMarkup } from '@/lib/qrSvg'
+import { useModalFocusTrap } from '@/lib/useModalFocusTrap'
 
 const SUBJECTS: CorrectionSubject[] = [
   'Mathematik',
@@ -102,6 +104,8 @@ function makeEmptyPaper(paperNo: number, spec: CorrectionSpec): AnonymousPaperEn
 }
 
 export function CorrectionDeskClient() {
+  const pathname = usePathname()
+  const inAtelier = Boolean(pathname?.startsWith('/dashboard'))
   const [spec, setSpec] = useState<CorrectionSpec>(() =>
     buildDefaultCorrectionSpec('Mathematik', 2, 'BY', 'tasks')
   )
@@ -117,27 +121,35 @@ export function CorrectionDeskClient() {
   const [cameraOpacity, setCameraOpacity] = useState<number>(50)
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [loadedFromEditor, setLoadedFromEditor] = useState<boolean>(false)
+  const [origin, setOrigin] = useState<string>('')
+  const [showQrOnCards, setShowQrOnCards] = useState<boolean>(true)
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const cameraDialogRef = useRef<HTMLDivElement | null>(null)
+  useModalFocusTrap(cameraOpen, cameraDialogRef, () => setCameraOpen(false))
 
-  // Client-only hydration: load Klassen-DNA and optional 1-click editor transfer
+  // Client-only hydration: load Klassen-DNA, origin, and optional 1-click editor transfer
   useEffect(() => {
+    setOrigin(window.location.origin)
     const dna = loadClassDna()
     let nextSpec: CorrectionSpec | null = null
     if (typeof window !== 'undefined') {
       const fromQuery = new URLSearchParams(window.location.search).get('from') === 'editor'
-      try {
-        const raw = sessionStorage.getItem(CORRECTION_TRANSFER_KEY)
-        if (raw && (fromQuery || raw.length > 0)) {
-          const decoded = decodeCorrectionTransferPayload(raw)
-          if (decoded && decoded.tasks.length > 0) {
-            nextSpec = { ...decoded, regionId: decoded.regionId || dna.region }
-            setLoadedFromEditor(true)
+      if (fromQuery) {
+        try {
+          const raw = sessionStorage.getItem(CORRECTION_TRANSFER_KEY)
+          if (raw) {
+            sessionStorage.removeItem(CORRECTION_TRANSFER_KEY)
+            const decoded = decodeCorrectionTransferPayload(raw)
+            if (decoded && decoded.tasks.length > 0) {
+              nextSpec = { ...decoded, regionId: decoded.regionId || dna.region }
+              setLoadedFromEditor(true)
+            }
           }
+        } catch {
+          // Ignore unavailable sessionStorage
         }
-      } catch {
-        // Ignore unavailable sessionStorage
       }
     }
     const resolved =
@@ -213,6 +225,12 @@ export function CorrectionDeskClient() {
     nextGrade: 1 | 2 | 3 | 4,
     nextMode: CorrectionMode = spec.mode
   ) => {
+    if (
+      papers.length > 0 &&
+      !window.confirm(`Alle ${papers.length} erfassten Hefte verwerfen und neu beginnen?`)
+    ) {
+      return
+    }
     const fresh = buildDefaultCorrectionSpec(nextSubject, nextGrade, spec.regionId, nextMode)
     setSpec(fresh)
     setPapers([])
@@ -251,6 +269,7 @@ export function CorrectionDeskClient() {
   }
 
   const deletePaper = (paperNo: number) => {
+    if (!window.confirm(`Heft #${String(paperNo).padStart(2, '0')} wirklich löschen?`)) return
     setPapers(prev => prev.filter(p => p.paperNo !== paperNo))
     if (draft.paperNo === paperNo) {
       setDraft(makeEmptyPaper(paperNo, spec))
@@ -280,17 +299,18 @@ export function CorrectionDeskClient() {
   }
 
   const qrCardMarkup = useMemo(() => {
+    if (!showQrOnCards || !origin) return ''
     try {
-      const origin = typeof window !== 'undefined' ? window.location.origin : ''
       const url = `${origin}${diagnosis.remedialDeepLink}`
       return renderQrSvgMarkup(url.length > 260 ? `${origin}/dashboard/tool/aufgaben-differenziert` : url, {
         sizePx: 54,
         quietZone: 2,
+        ariaLabel: 'QR-Code zur passenden Übung',
       })
     } catch {
       return ''
     }
-  }, [diagnosis.remedialDeepLink])
+  }, [diagnosis.remedialDeepLink, origin, showQrOnCards])
 
   // Chunk papers into pages of 6 printable feedback cards
   const printSheets = useMemo(() => {
@@ -303,7 +323,7 @@ export function CorrectionDeskClient() {
   }, [papers, draft])
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+    <div className={`mx-auto w-full max-w-6xl pb-16 print:max-w-none print:px-0 print:pb-0 ${inAtelier ? '' : 'px-4 sm:px-6'}`}>
       <style dangerouslySetInnerHTML={{ __html: PRINT_STYLES }} />
 
       {/* ── STEUERLEISTE (ZERO-PII & MODI) ── */}
@@ -351,7 +371,7 @@ export function CorrectionDeskClient() {
               data-correction-mode-select="true"
               value={spec.mode}
               onChange={e =>
-                setSpec(prev => ({ ...prev, mode: e.target.value as CorrectionMode }))
+                handleSubjectOrGradeChange(spec.subject, spec.grade, e.target.value as CorrectionMode)
               }
               className="w-full min-h-[40px] rounded-xl border border-[#c5bfb3] bg-white px-3 text-sm font-normal text-[#14161a]"
             >
@@ -759,6 +779,7 @@ export function CorrectionDeskClient() {
                   <button
                     key={key}
                     type="button"
+                    aria-pressed={tone === key}
                     onClick={() => setTone(key)}
                     className={`px-2 py-1 rounded-md text-[11px] font-semibold ${
                       tone === key
@@ -770,6 +791,15 @@ export function CorrectionDeskClient() {
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setDraft(prev => ({ ...prev, customNote: draftEval.feedbackText }))}
+                className="text-[11px] font-semibold text-[#1d3c6a] underline underline-offset-2 hover:text-[#14161a]"
+              >
+                Vorschlag ins Feld übernehmen
+              </button>
             </div>
             <textarea
               id="correction-feedback-text"
@@ -790,7 +820,9 @@ export function CorrectionDeskClient() {
             onClick={handleSaveAndNext}
             className="w-full min-h-[46px] rounded-xl bg-[#14161a] px-4 py-2.5 text-sm font-semibold text-[#faf8f4] hover:bg-[#262a33]"
           >
-            Heft #{String(draft.paperNo).padStart(2, '0')} speichern &amp; nächstes Heft
+            {papers.some(p => p.paperNo === draft.paperNo)
+              ? `Änderung für Heft #${String(draft.paperNo).padStart(2, '0')} speichern`
+              : `Heft #${String(draft.paperNo).padStart(2, '0')} speichern & nächstes Heft`}
           </button>
 
           {/* Stapel-Übersicht */}
@@ -803,6 +835,11 @@ export function CorrectionDeskClient() {
                 <button
                   type="button"
                   onClick={() => {
+                    if (
+                      !window.confirm(`Alle ${papers.length} erfassten Hefte wirklich löschen?`)
+                    ) {
+                      return
+                    }
                     setPapers([])
                     setActivePaperNo(1)
                     setDraft(makeEmptyPaper(1, spec))
@@ -859,7 +896,7 @@ export function CorrectionDeskClient() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-[#14161a]">
-                Klassendiagnose &amp; Fehler-Heatmap
+                Klassenübersicht &amp; häufigste Fehler
               </h2>
               <p className="text-xs text-[#54504a]">
                 {diagnosis.count} anonyme Hefte · Ø {formatDe(diagnosis.evaluation.averageGrade, 2)} ·{' '}
@@ -895,7 +932,14 @@ export function CorrectionDeskClient() {
                           {row.errorRatePercent} % Fehlerquote
                         </span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#ece7dd]">
+                      <div
+                        className="h-2.5 w-full overflow-hidden rounded-full bg-[#ece7dd]"
+                        role="progressbar"
+                        aria-label={`Fehlerquote ${row.title}`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={row.errorRatePercent}
+                      >
                         <div
                           className="h-full rounded-full bg-[#b83724]"
                           style={{ width: `${row.errorRatePercent}%` }}
@@ -942,15 +986,26 @@ export function CorrectionDeskClient() {
 
       {/* ── DRUCKVORSCHAU: A4-RÜCKMELDEZETTEL (6/SEITE) ── */}
       <div className="no-print mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dcd7cd] bg-[#faf8f4] px-4 py-3 text-xs text-[#54504a]">
-        <label className="inline-flex items-center gap-2 font-semibold text-[#14161a] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={showGradeOnCards}
-            onChange={e => setShowGradeOnCards(e.target.checked)}
-            className="h-4 w-4 accent-[#1d3c6a]"
-          />
-          <span>Note auf Rückmeldezetteln anzeigen (für Klasse 1–2 oft aus)</span>
-        </label>
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="inline-flex items-center gap-2 font-semibold text-[#14161a] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showGradeOnCards}
+              onChange={e => setShowGradeOnCards(e.target.checked)}
+              className="h-4 w-4 accent-[#1d3c6a]"
+            />
+            <span>Note auf Rückmeldezetteln anzeigen (für Klasse 1–2 oft aus)</span>
+          </label>
+          <label className="inline-flex items-center gap-2 font-semibold text-[#14161a] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showQrOnCards}
+              onChange={e => setShowQrOnCards(e.target.checked)}
+              className="h-4 w-4 accent-[#1d3c6a]"
+            />
+            <span>Übungs-QR-Code (für Lehrkraft / Zuhause)</span>
+          </label>
+        </div>
         <span>Druckfertiger A4-Schnittbogen · 6 Karten pro Seite · inkl. lokalem Übungs-QR-Code</span>
       </div>
 
@@ -958,9 +1013,9 @@ export function CorrectionDeskClient() {
         {printSheets.map((sheet, sheetIdx) => (
           <div
             key={sheetIdx}
-            className="korrektur-sheet arbeitsblatt-page mx-auto w-full max-w-[794px] rounded-xl border border-[#dcd7cd] bg-white p-5 shadow-sm"
+            className="korrektur-sheet arbeitsblatt-page atelier-paper mx-auto w-full max-w-[794px] rounded-xl border border-[#dcd7cd] bg-white p-5 shadow-sm"
           >
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 print:grid-cols-2">
               {sheet.map(paper => {
                 const ev = computePaperEvaluation(paper, spec, tone)
                 return (
@@ -1021,12 +1076,13 @@ export function CorrectionDeskClient() {
           onClick={() => setCameraOpen(false)}
         >
           <div
+            ref={cameraDialogRef}
             className="w-full max-w-2xl overflow-hidden rounded-2xl bg-[#14161a] text-[#faf8f4] shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/15 px-4 py-3">
               <div>
-                <h3 className="text-sm font-bold">Lokaler Kamera-Abgleich („Röntgen-Folie“)</h3>
+                <h2 className="text-sm font-bold">Kamera-Lösungshilfe (lokal)</h2>
                 <p className="text-[11px] text-[#dcd7cd]">
                   100 % auf diesem Gerät · Es wird kein einziges Bild gespeichert oder übertragen.
                 </p>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -29,6 +30,8 @@ import {
   computeHardestQuestions,
   formatPinDisplay,
   generateRoomPin,
+  isAllowedAnimalAvatar,
+  makeAnonymousAvatar,
   type LiveRoomMode,
   type LiveRoomPhase,
   type LiveRoomPlayer,
@@ -47,6 +50,8 @@ const SUBJECTS: LiveQuizSubject[] = [
 const GRADES: (1 | 2 | 3 | 4)[] = [1, 2, 3, 4]
 
 export function LiveRoomHostClient() {
+  const pathname = usePathname()
+  const inAtelier = Boolean(pathname?.startsWith('/dashboard'))
   const [subject, setSubject] = useState<LiveQuizSubject>('Mathematik')
   const [grade, setGrade] = useState<1 | 2 | 3 | 4>(2)
   const [deck, setDeck] = useState<LiveQuizDeck>(() =>
@@ -56,7 +61,7 @@ export function LiveRoomHostClient() {
   const [mode, setMode] = useState<LiveRoomMode>('coop')
   const [timerSeconds, setTimerSeconds] = useState<number>(30)
   const [accuracyFirst, setAccuracyFirst] = useState<boolean>(true)
-  const [pin, setPin] = useState<string>('482915')
+  const [pin, setPin] = useState<string>('')
   const [roomReady, setRoomReady] = useState<boolean>(false)
   const [origin, setOrigin] = useState<string>('')
   const [phase, setPhase] = useState<LiveRoomPhase>('lobby')
@@ -70,26 +75,33 @@ export function LiveRoomHostClient() {
   const [fullscreen, setFullscreen] = useState(false)
 
   const transportRef = useRef<LiveRoomTransport | null>(null)
-  const hostIdRef = useRef<string>('host-smartboard')
+  const hostIdRef = useRef<string>('')
+  const [hostToken, setHostToken] = useState<string>('')
   const containerRef = useRef<HTMLDivElement | null>(null)
   const roundStartRef = useRef<number>(Date.now())
 
-  // Client-only init: generate fresh random PIN, read origin, load optional editor deck transfer
+  // Client-only init: generate fresh random PIN + per-session hostId, read origin, load optional editor deck transfer
   useEffect(() => {
+    const newHostId = `host-${Math.random().toString(36).slice(2, 10)}`
+    hostIdRef.current = newHostId
+    setHostToken(newHostId)
     setOrigin(window.location.origin)
     setPin(generateRoomPin())
     setRoomReady(true)
     try {
       const fromQuery = new URLSearchParams(window.location.search).get('from') === 'editor'
-      const raw = sessionStorage.getItem(LIVEROOM_TRANSFER_KEY)
-      if (raw && (fromQuery || raw.length > 0)) {
-        const parsed = JSON.parse(raw) as LiveQuizDeck
-        if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
-          setDeck(parsed)
-          setSubject(parsed.subject)
-          setGrade(parsed.grade)
-          setMode(parsed.grade <= 2 ? 'coop' : 'duel')
-          setLoadedFromEditor(true)
+      if (fromQuery) {
+        const raw = sessionStorage.getItem(LIVEROOM_TRANSFER_KEY)
+        if (raw) {
+          sessionStorage.removeItem(LIVEROOM_TRANSFER_KEY)
+          const parsed = JSON.parse(raw) as LiveQuizDeck
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            setDeck(parsed)
+            setSubject(parsed.subject)
+            setGrade(parsed.grade)
+            setMode(parsed.grade <= 2 ? 'coop' : 'duel')
+            setLoadedFromEditor(true)
+          }
         }
       }
     } catch {
@@ -170,17 +182,23 @@ export function LiveRoomHostClient() {
 
   // Connect transport for current PIN
   useEffect(() => {
+    if (!pin) return
     const transport = createLiveRoomTransport(pin)
     transportRef.current = transport
     setTransportKind(transport.kind)
 
     const unsub = transport.subscribe(msg => {
       if (msg.type === 'join') {
-        const playerId = String(msg.payload?.playerId || msg.senderId)
-        const avatar = String(msg.payload?.avatar || 'Fuchs')
+        const rawPlayerId = String(msg.payload?.playerId || msg.senderId || '')
+        if (!/^p-[a-z0-9]{4,16}$/.test(rawPlayerId)) return
+        const rawAvatar = String(msg.payload?.avatar || '').trim()
         setPlayers(prev => {
-          if (prev.some(p => p.playerId === playerId)) return prev
-          return [...prev, { playerId, avatar, score: 0, correctCount: 0 }]
+          if (prev.length >= 40) return prev
+          if (prev.some(p => p.playerId === rawPlayerId)) return prev
+          const safeAvatar = isAllowedAnimalAvatar(rawAvatar)
+            ? rawAvatar
+            : makeAnonymousAvatar(prev.length)
+          return [...prev, { playerId: rawPlayerId, avatar: safeAvatar, score: 0, correctCount: 0 }]
         })
         transport.send({
           type: 'state',
@@ -190,7 +208,8 @@ export function LiveRoomHostClient() {
         })
       } else if (msg.type === 'answer') {
         if (phaseRef.current !== 'question') return
-        const playerId = String(msg.payload?.playerId || msg.senderId)
+        const playerId = String(msg.payload?.playerId || msg.senderId || '')
+        if (!/^p-[a-z0-9]{4,16}$/.test(playerId)) return
         const choiceRaw = Number(msg.payload?.choice)
         if (![0, 1, 2, 3].includes(choiceRaw)) return
         const choice = choiceRaw as 0 | 1 | 2 | 3
@@ -230,6 +249,7 @@ export function LiveRoomHostClient() {
 
   // Broadcast latest state whenever key phase/round data changes
   useEffect(() => {
+    if (!pin) return
     transportRef.current?.send({
       type: 'state',
       pin,
@@ -284,11 +304,14 @@ export function LiveRoomHostClient() {
   }
 
   const resetRoom = () => {
+    const newHostId = `host-${Math.random().toString(36).slice(2, 10)}`
+    hostIdRef.current = newHostId
+    setHostToken(newHostId)
     setPhase('lobby')
     setRoundIndex(0)
     setRoundChoices({})
     setRoundStats([])
-    setPlayers(prev => prev.map(p => ({ ...p, score: 0, correctCount: 0 })))
+    setPlayers([])
     setPin(generateRoomPin())
   }
 
@@ -303,16 +326,23 @@ export function LiveRoomHostClient() {
     setRoundStats([])
   }
 
-  const joinUrl = `${origin}/lernraum/beitreten?pin=${pin}`
+  const joinUrl = pin
+    ? `${origin}/lernraum/beitreten?pin=${pin}${hostToken ? `&h=${encodeURIComponent(hostToken)}` : ''}`
+    : ''
   const selfPacedHash = useMemo(() => encodeSelfPacedQuiz(deck), [deck])
   const selfPacedUrl = `${origin}/lernraum/beitreten${selfPacedHash}`
 
   const joinQrMarkup = useMemo(() => {
+    if (mode !== 'station' && !pin) return ''
     try {
       const target = mode === 'station' ? selfPacedUrl : joinUrl
       return renderQrSvgMarkup(target || `https://local.invalid/lernraum/beitreten?pin=${pin}`, {
         sizePx: 196,
         quietZone: 2,
+        ariaLabel:
+          mode === 'station'
+            ? 'QR-Code für die Selbstlern-Station'
+            : 'QR-Code zum Beitreten im Klassenraum Live',
       })
     } catch {
       return ''
@@ -359,7 +389,7 @@ export function LiveRoomHostClient() {
     <div
       ref={containerRef}
       data-liveroom-host="true"
-      className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6"
+      className={`mx-auto w-full max-w-6xl pb-16 ${inAtelier ? '' : 'px-4 sm:px-6'}`}
     >
       {/* Status & Fullscreen Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dcd7cd] bg-[#faf8f4] px-4 py-3">
@@ -546,18 +576,33 @@ export function LiveRoomHostClient() {
                   data-liveroom-ready={roomReady ? 'true' : 'false'}
                   className="font-mono text-4xl font-bold tracking-[0.12em] tabular-nums text-[#14161a] sm:text-5xl"
                 >
-                  {formatPinDisplay(pin)}
+                  {pin ? formatPinDisplay(pin) : '··· ···'}
                 </p>
               )}
             </div>
 
-            {joinQrMarkup && (
+            {mode !== 'station' && transportKind !== 'supabase-eu' && (
               <div
-                className="rounded-2xl border-2 border-[#14161a] bg-white p-3 shadow-sm"
-                aria-label="QR-Code zum Beitreten"
+                role="note"
+                className="w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-left text-[11.5px] leading-snug text-amber-950"
+              >
+                <strong>Vorschau-Modus (nur auf diesem Gerät):</strong> Externe Kinder-Tablets können sich hier nicht live verbinden. Nutze für Tablets ohne Live-Server bitte den Modus <strong>„Selbstlern-Station“</strong>.
+              </div>
+            )}
+
+            {joinQrMarkup ? (
+              <div
+                data-qr-box="true"
+                className="atelier-paper rounded-2xl border-2 border-[#14161a] bg-white p-3 shadow-sm"
                 dangerouslySetInnerHTML={{ __html: joinQrMarkup }}
               />
-            )}
+            ) : mode === 'station' ? (
+              <div className="w-full rounded-2xl border border-[#dcd7cd] bg-white p-4 text-xs text-[#54504a] space-y-2">
+                <p>
+                  Dieses Quiz ist zu umfangreich für einen einzelnen QR-Code. Teile stattdessen den direkten Link über das Button unten.
+                </p>
+              </div>
+            ) : null}
 
             <div className="w-full space-y-2 border-t border-[#dcd7cd] pt-4">
               <div className="flex items-center justify-center gap-2 text-sm font-semibold text-[#14161a]">
@@ -736,11 +781,13 @@ export function LiveRoomHostClient() {
               Runde abgeschlossen
             </p>
             <h2 className="text-3xl font-bold text-[#14161a] sm:text-4xl">
-              {mode === 'coop'
-                ? classStars >= classGoal
-                  ? 'Klassenziel geschafft! Starke Teamleistung!'
-                  : `Toll mitgemacht! ${classStars} gemeinsame Sterne!`
-                : 'Starke Runde!'}
+              {players.length === 0
+                ? 'Stark mitgemacht! Alle Fragen gemeinsam gelöst.'
+                : mode === 'coop'
+                  ? classStars >= classGoal
+                    ? 'Klassenziel geschafft! Starke Teamleistung!'
+                    : `Toll mitgemacht! ${classStars} gemeinsame Sterne!`
+                  : 'Starke Runde!'}
             </h2>
           </div>
 

@@ -108,7 +108,7 @@ export function BlankLineaturPrinter() {
     : current.gridHeightWithoutHeaderMm || 260
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 print:space-y-0">
       <style>{`
         @media print {
           @page {
@@ -224,7 +224,7 @@ export function BlankLineaturPrinter() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="button inline-flex items-center gap-2"
+            className="atelier-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             Blanko-Blatt drucken / PDF
@@ -245,7 +245,7 @@ export function BlankLineaturPrinter() {
       </section>
 
       {/* Echte druckbare DIN-A4-Fläche */}
-      <div className="overflow-x-auto rounded-xl border border-[#c5bfb3] bg-[#ebe6dc] p-4 sm:p-8 print:overflow-visible print:rounded-none print:border-0 print:bg-white print:p-0">
+      <div className="atelier-lighttable overflow-x-auto rounded-xl border border-[#c5bfb3] p-4 sm:p-8 print:overflow-visible print:rounded-none print:border-0 print:bg-white print:p-0">
         <section
           id="arbeitsblatt-print-area"
           aria-label={`DIN-A4-Vorschau ${current.label}`}

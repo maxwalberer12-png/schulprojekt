@@ -202,11 +202,15 @@ export async function POST(request: Request) {
     })
   } catch (err) {
     const code = (err as { code?: string })?.code
-    if (code === 'PDF_ENGINE_UNAVAILABLE') {
+    const msg = err instanceof Error ? err.message : ''
+    if (code === 'PDF_ENGINE_UNAVAILABLE' || msg === 'PDF_QUEUE_FULL') {
       return NextResponse.json(
         {
-          error: 'Die Server-PDF-Engine ist auf diesem System nicht verfügbar.',
-          code: 'PDF_ENGINE_UNAVAILABLE',
+          error:
+            msg === 'PDF_QUEUE_FULL'
+              ? 'Die PDF-Engine ist gerade ausgelastet. Bitte versuche es in wenigen Sekunden erneut.'
+              : 'Die Server-PDF-Engine ist auf diesem System nicht verfügbar.',
+          code: msg === 'PDF_QUEUE_FULL' ? 'PDF_ENGINE_BUSY' : 'PDF_ENGINE_UNAVAILABLE',
           fallback: 'browser_print',
         },
         { status: 503, headers: NO_STORE_HEADERS }

@@ -49,23 +49,50 @@ function SelfCheckSmileys() {
 export function WeeklyPlanBuilder() {
   const [grade, setGrade] = useState<1 | 2 | 3 | 4>(2)
   const [preset, setPreset] = useState<WeeklyPlanPresetId>('mixed')
-  const [weekTitle, setWeekTitle] = useState<string>('Wochenplan · KW ___')
+  const [weekTitle, setWeekTitle] = useState<string>('Mein Wochenplan (vom ___ bis ___)')
   const [classLabel, setClassLabel] = useState<string>('')
-  const [regionId, setRegionId] = useState<string>('')
   const [showStars, setShowStars] = useState<boolean>(true)
   const [showCheckedCol, setShowCheckedCol] = useState<boolean>(true)
   const [overrides, setOverrides] = useState<Record<string, string>>({})
+  const [hydratedPlan, setHydratedPlan] = useState<boolean>(false)
 
-  // Optional Werte aus Klassen-DNA erst clientseitig laden (SSR-sicher)
+  // Clientseitig Klassen-DNA & gespeicherten Wochenplan laden (SSR-sicher)
   useEffect(() => {
     const dna = loadClassDna()
-    if (dna.classLabel) {
-      setClassLabel(dna.classLabel)
+    if (dna.classLabel) setClassLabel(dna.classLabel)
+    try {
+      const saved = localStorage.getItem('schul-assistent.weekly-plan.v1')
+      if (saved) {
+        const parsed = JSON.parse(saved) as {
+          grade?: 1 | 2 | 3 | 4
+          preset?: WeeklyPlanPresetId
+          weekTitle?: string
+          classLabel?: string
+          overrides?: Record<string, string>
+        }
+        if (parsed.grade && [1, 2, 3, 4].includes(parsed.grade)) setGrade(parsed.grade)
+        if (parsed.preset) setPreset(parsed.preset)
+        if (typeof parsed.weekTitle === 'string') setWeekTitle(parsed.weekTitle)
+        if (typeof parsed.classLabel === 'string') setClassLabel(parsed.classLabel)
+        if (parsed.overrides && typeof parsed.overrides === 'object') setOverrides(parsed.overrides)
+      }
+    } catch {
+      // Ignore unavailable storage
     }
-    if (dna.region) {
-      setRegionId(dna.region)
-    }
+    setHydratedPlan(true)
   }, [])
+
+  useEffect(() => {
+    if (!hydratedPlan) return
+    try {
+      localStorage.setItem(
+        'schul-assistent.weekly-plan.v1',
+        JSON.stringify({ grade, preset, weekTitle, classLabel, overrides })
+      )
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [hydratedPlan, grade, preset, weekTitle, classLabel, overrides])
 
   const topicOptions = useMemo(() => getWeeklyPlanTopicOptions(grade), [grade])
 
@@ -130,7 +157,7 @@ export function WeeklyPlanBuilder() {
   const displayClass = classLabel.trim() ? `${classLabel.trim()} (Kl. ${grade})` : `${grade}. Klasse`
 
   return (
-    <div className="wpb-root space-y-8">
+    <div className="wpb-root space-y-8 print:space-y-0">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -353,7 +380,7 @@ export function WeeklyPlanBuilder() {
       <article
         id="wochenplan-print-area"
         aria-label="Druckvorschau Wochenplan"
-        className="arbeitsblatt-page rounded-xl border border-[#c5bfb3] bg-white p-5 shadow-sm sm:p-8"
+        className="arbeitsblatt-page atelier-paper rounded-xl border border-[#c5bfb3] bg-white p-5 shadow-sm sm:p-8"
       >
         {/* Kopfzeile */}
         <header className="border-b-2 border-[#14161a] pb-4">
@@ -368,11 +395,6 @@ export function WeeklyPlanBuilder() {
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#14161a]">
               <span className="rounded border border-[#14161a] px-2.5 py-1">{displayClass}</span>
-              {regionId && (
-                <span className="rounded border border-[#c5bfb3] px-2 py-1 font-mono text-[11px] text-[#54504a]">
-                  {regionId}
-                </span>
-              )}
             </div>
           </div>
 
@@ -382,7 +404,7 @@ export function WeeklyPlanBuilder() {
             </div>
             <div className="flex items-end justify-between border-b border-[#7a746c] pb-1 text-xs text-[#54504a]">
               <span>
-                {mandatoryCount} ● Pflicht{showStars ? ` · ${starCount} ★ Wahl` : ''}
+                {mandatoryCount} ● Pflicht{showStars ? ` · ${starCount} ★ Sternchen` : ''}
               </span>
               <span className="font-mono">ca. {totalMinutes} Min.</span>
             </div>
@@ -451,7 +473,7 @@ export function WeeklyPlanBuilder() {
                         title={isMandatory ? 'Pflichtaufgabe' : 'Sternchenaufgabe'}
                       >
                         <span aria-hidden="true">{isMandatory ? '●' : '★'}</span>
-                        <span>{isMandatory ? 'Pflicht' : 'Stern'}</span>
+                        <span>{isMandatory ? 'Pflicht' : 'Sternchen'}</span>
                       </span>
                     </td>
                     <td className="border border-[#c5bfb3] px-2 py-3 text-center">
@@ -465,9 +487,11 @@ export function WeeklyPlanBuilder() {
                     <td className="no-print border border-[#c5bfb3] px-2.5 py-3 text-center whitespace-nowrap">
                       <a
                         href={item.generatorHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-md border border-[#14161a] bg-[#faf8f4] px-2.5 py-1.5 text-xs font-semibold text-[#14161a] hover:bg-[#14161a] hover:text-[#faf8f4]"
                       >
-                        <span>Im Atelier</span>
+                        <span>Blatt erstellen</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </td>

@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useRef } from 'react'
 import { Download, Layers, Printer, X } from 'lucide-react'
 import type { BatchPacketSpec } from '@/lib/batchPrintPacket'
+import { useModalFocusTrap } from '@/lib/useModalFocusTrap'
 
 export interface BatchPacketDialogProps {
   packet: BatchPacketSpec | null
@@ -23,14 +24,8 @@ export function BatchPacketDialog({
   onDownloadPdfPacket,
   isExportingPdf = false,
 }: BatchPacketDialogProps) {
-  useEffect(() => {
-    if (!packet) return
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [packet, onClose])
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useModalFocusTrap(Boolean(packet), dialogRef, onClose)
 
   if (!packet) return null
 
@@ -47,6 +42,7 @@ export function BatchPacketDialog({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
@@ -58,7 +54,12 @@ export function BatchPacketDialog({
             <div>
               <h2 className="text-sm font-bold text-slate-900">{packet.title}</h2>
               <p className="text-xs text-slate-500">
-                {studentCount} Schülerblätter{solutionCount > 0 ? ` + ${solutionCount} Lösungsblätter` : ''} in einem Druckauftrag
+                {studentCount === 1 ? '1 Schülerblatt' : `${studentCount} Schülerblätter`}
+                {solutionCount === 1
+                  ? ' + 1 Lösungsblatt'
+                  : solutionCount > 1
+                    ? ` + ${solutionCount} Lösungsblätter`
+                    : ''} in einem Druckauftrag
               </p>
             </div>
           </div>

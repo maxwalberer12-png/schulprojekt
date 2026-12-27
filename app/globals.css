@@ -56,6 +56,22 @@ body {
   outline-offset: 2px;
 }
 
+/* Dezente Scrollbar für Kinder-Tierauswahl außerhalb des Dashboards */
+[data-avatar-picker] {
+  scrollbar-width: thin;
+  scrollbar-color: #c5bfb3 transparent;
+}
+[data-avatar-picker]::-webkit-scrollbar {
+  width: 6px;
+}
+[data-avatar-picker]::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-avatar-picker]::-webkit-scrollbar-thumb {
+  background-color: #c5bfb3;
+  border-radius: 9999px;
+}
+
 /* Gezielte Transitions statt pauschaler *-Regel */
 button,
 a,

@@ -533,18 +533,18 @@ export function buildRemedialDeepLink(
   const tagId = topTag?.id || ''
 
   if (spec.subject === 'Mathematik') {
-    if (tagId === 'zehneruebergang' && spec.grade === 1) {
-      params.set('topic', 'k1_zr20_mit_uebergang')
-      params.set('cards', 'zehnerstopp,kopfrechnen')
+    if (tagId === 'zehneruebergang') {
+      params.set('topic', spec.grade === 1 ? 'k1_zr20_mit_uebergang' : spec.grade === 2 ? 'k2_zr100_addition_subtraktion' : 'k3_zr1000_addition_subtraktion')
+      if (spec.grade === 1) params.set('cards', 'zehnerstopp,kopfrechnen')
     } else if (tagId === 'uebertrag' && spec.grade >= 3) {
-      params.set('topic', 'k3_zr1000_schriftlich')
+      params.set('topic', spec.grade === 3 ? 'k3_zr1000_schriftlich' : 'k4_zr1000000_schriftlich')
       params.set('cards', 'schriftlich_addition,schriftlich_subtraktion')
     } else if (tagId === 'stellenwert' && spec.grade === 2) {
       params.set('topic', 'k2_zr100_orientierung')
       params.set('cards', 'stellenwert_ze_einzeln')
     } else if (tagId === 'stellenwert' && spec.grade >= 3) {
-      params.set('topic', 'k3_zr1000_orientierung')
-      params.set('cards', 'stellenwert_hze_einzeln')
+      params.set('topic', spec.grade === 3 ? 'k3_zr1000_orientierung' : 'k4_zr1000000_orientierung')
+      params.set('cards', spec.grade === 3 ? 'stellenwert_hze_einzeln' : 'stellenwerttafel_k4')
     } else if (tagId === 'antwortsatz_fehlt') {
       params.set('topic', spec.grade === 1 ? 'k1_sachaufgaben' : spec.grade === 2 ? 'k2_sachaufgaben' : spec.grade === 3 ? 'k3_sachaufgaben' : 'k4_sachaufgaben_komplex')
     } else if (weakestTask?.topicHint) {
@@ -552,11 +552,19 @@ export function buildRemedialDeepLink(
     }
   } else if (spec.subject === 'Deutsch') {
     if (tagId === 'das_dass') {
+      params.set('klasse', '4. Klasse')
       params.set('topic', 'k4_de_rechtschreibung')
       params.set('cards', 'das_oder_dass')
     } else if (tagId === 'gross_klein') {
-      params.set('topic', spec.grade >= 2 ? 'k2_de_lautbuchstabe' : 'k1_de_gross_kleinschreibung')
+      if (spec.grade === 1) {
+        params.set('topic', 'k1_de_gross_kleinschreibung')
+      } else if (spec.grade === 2) {
+        params.set('topic', 'k2_de_lautbuchstabe')
+      } else {
+        params.set('topic', spec.grade === 3 ? 'k3_de_rechtschreibung' : 'k4_de_rechtschreibung')
+      }
     } else if (tagId === 'satzbau') {
+      params.set('klasse', '3. Klasse')
       params.set('topic', 'k3_de_satzglieder')
       params.set('cards', 'umstellprobe_3')
     }
@@ -603,13 +611,25 @@ export function computeClassDiagnosis(
       : []
 
   const tagCounts = new Map<string, number>()
+  const affectedPapersByTag = new Map<string, number>()
   for (const paper of papers) {
+    const seenThisPaper = new Set<string>()
     for (const tid of paper.errorTags || []) {
       tagCounts.set(tid, (tagCounts.get(tid) ?? 0) + 1)
+      if (!seenThisPaper.has(tid)) {
+        seenThisPaper.add(tid)
+        affectedPapersByTag.set(tid, (affectedPapersByTag.get(tid) ?? 0) + 1)
+      }
     }
     if (spec.mode === 'dictation' && paper.dictationCounts) {
       for (const [cid, count] of Object.entries(paper.dictationCounts)) {
-        if (count > 0) tagCounts.set(cid, (tagCounts.get(cid) ?? 0) + count)
+        if (count > 0) {
+          tagCounts.set(cid, (tagCounts.get(cid) ?? 0) + count)
+          if (!seenThisPaper.has(cid)) {
+            seenThisPaper.add(cid)
+            affectedPapersByTag.set(cid, (affectedPapersByTag.get(cid) ?? 0) + 1)
+          }
+        }
       }
     }
   }
@@ -624,10 +644,11 @@ export function computeClassDiagnosis(
           return d ? { id: d.id, label: d.label, shortTip: d.shortTip, remedialHint: d.label } : undefined
         })()
       if (!tag) return null
+      const affected = affectedPapersByTag.get(id) ?? 0
       return {
         tag,
         count,
-        sharePercent: papers.length > 0 ? Math.round((count / papers.length) * 100) : 0,
+        sharePercent: papers.length > 0 ? Math.min(100, Math.round((affected / papers.length) * 100)) : 0,
       }
     })
     .filter((entry): entry is { tag: ErrorTag; count: number; sharePercent: number } => entry !== null)

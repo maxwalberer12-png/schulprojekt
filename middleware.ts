@@ -18,6 +18,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request })
   }
 
+  // Anonyme Gäste im öffentlichen Generator ohne Session-Cookie nicht unnötig bei Supabase abfragen.
+  if (publicGenerator && request.cookies.getAll().every(c => !c.name.startsWith('sb-'))) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })

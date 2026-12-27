@@ -73,6 +73,31 @@ export const ANIMAL_AVATARS = [
   'Neugieriges Eichhörnchen',
 ] as const
 
+export const ANIMAL_AVATAR_ICONS: Record<(typeof ANIMAL_AVATARS)[number], string> = {
+  'Schlauer Fuchs': '🦊',
+  'Mutiger Igel': '🦔',
+  'Kluge Eule': '🦉',
+  'Fleißiger Biber': '🦫',
+  'Ruhiger Dachs': '🦡',
+  'Schneller Luchs': '🐱',
+  'Fröhlicher Otter': '🦦',
+  'Lieber Panda': '🐼',
+  'Sanfter Koala': '🐨',
+  'Starker Falke': '🦅',
+  'Lustige Robbe': '🦭',
+  'Treuer Hirsch': '🦌',
+  'Wacher Specht': '🐦',
+  'Flinker Hase': '🐰',
+  'Tapferer Bär': '🐻',
+  'Neugieriges Eichhörnchen': '🐿️',
+}
+
+const ANIMAL_AVATAR_SET: ReadonlySet<string> = new Set(ANIMAL_AVATARS)
+
+export function isAllowedAnimalAvatar(name: string): boolean {
+  return ANIMAL_AVATAR_SET.has(name.trim())
+}
+
 export interface LiveRoomPlayer {
   playerId: string
   avatar: string

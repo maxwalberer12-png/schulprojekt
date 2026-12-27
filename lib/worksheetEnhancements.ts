@@ -50,6 +50,38 @@ function extractItemShortAnswer(item: unknown): string | null {
       : shorten(item.wortart)
   }
 
+  // Boolean / Richtig-Falsch items (HSU & Englisch)
+  if (typeof item.isTrue === 'boolean') {
+    const label = item.isTrue ? 'Richtig' : 'Falsch'
+    return typeof item.statement === 'string' && item.statement.trim()
+      ? shorten(`${label}`)
+      : label
+  }
+
+  // Multiple-choice correctId / correctIndex resolved against options
+  if (Array.isArray(item.options) && item.options.length > 0) {
+    if (typeof item.correctIndex === 'number' && Number.isInteger(item.correctIndex) && item.options[item.correctIndex] !== undefined) {
+      const opt = item.options[item.correctIndex]
+      const text = typeof opt === 'string' ? opt : isRecord(opt) ? String(opt.label ?? opt.text ?? opt.value ?? '') : ''
+      if (text.trim()) return shorten(text)
+    }
+    if (typeof item.correctId === 'string' && item.correctId.trim()) {
+      const found = item.options.find(opt => isRecord(opt) && String(opt.id ?? '') === item.correctId)
+      if (found) {
+        const text = isRecord(found) ? String(found.label ?? found.text ?? found.value ?? '') : String(found)
+        if (text.trim()) return shorten(text)
+      }
+    }
+  }
+
+  // Labeling / matching solution objects
+  if (typeof item.label === 'string' && item.label.trim()) {
+    return shorten(item.label)
+  }
+  if (typeof item.wordId === 'string' && typeof item.meaningId === 'string') {
+    return shorten(`${item.wordId} = ${item.meaningId}`)
+  }
+
   // Direct common answer fields across Mathe, Deutsch, HSU, Englisch
   for (const key of [
     'solution',
@@ -118,10 +150,16 @@ export function extractCompactAnswersForTasks(
     const taskNumber = globalIdx >= 0 ? globalIdx + 1 : idx + 1
     const answers: string[] = []
 
-    // 1. Prefer structured task-level solutions if present
+    // 1. Prefer structured task-level solutionItems (used by HSU & Englisch) then legacy solutions
     const taskRec = task as unknown as Record<string, unknown>
-    if (Array.isArray(taskRec.solutions) && taskRec.solutions.length > 0) {
-      for (const sol of taskRec.solutions) {
+    const structuredSolutions =
+      Array.isArray(task.solutionItems) && task.solutionItems.length > 0
+        ? task.solutionItems
+        : Array.isArray(taskRec.solutions) && taskRec.solutions.length > 0
+          ? taskRec.solutions
+          : null
+    if (structuredSolutions) {
+      for (const sol of structuredSolutions) {
         const extracted = extractItemShortAnswer(sol)
         if (extracted) answers.push(extracted)
       }

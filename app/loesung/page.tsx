@@ -10,24 +10,25 @@ export const metadata: Metadata = {
 
 export default function LoesungPage() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f4f1ea] text-[#14161a]">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#f4f1ea] text-[#14161a]">
       <header className="border-b border-[#dcd7cd] bg-[#faf8f4]">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a
-            href="/"
-            className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-sm font-semibold text-[#54504a] hover:text-[#14161a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83724]"
-          >
-            ← Zur Startseite
-          </a>
-          <span className="text-xs font-semibold tracking-wide text-[#7a746c] uppercase">
-            Selbstkontrolle
+        <div className="mx-auto flex max-w-2xl items-center justify-center px-4 py-3 sm:px-6">
+          <span className="text-xs font-semibold tracking-[0.14em] text-[#5f5a53] uppercase">
+            Lösungen prüfen
           </span>
         </div>
       </header>
 
-      <main>
+      <main className="flex-1">
         <QrSolutionCheckClient />
       </main>
+
+      <footer className="border-t border-[#dcd7cd] bg-[#faf8f4] px-4 py-4 text-center text-[11px] text-[#5f5a53]">
+        <span>100 % lokal auf diesem Gerät · Keine Anmeldung · Keine Speicherung · </span>
+        <a href="/" className="underline underline-offset-2 hover:text-[#14161a]">
+          Für Lehrkräfte: Startseite
+        </a>
+      </footer>
     </div>
   )
 }

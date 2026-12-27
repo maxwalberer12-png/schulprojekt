@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useId, useMemo, useState } from 'react'
-import { AlertCircle, BarChart3, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { AlertCircle, BarChart3, Printer, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { useModalFocusTrap } from '@/lib/useModalFocusTrap'
 import {
   buildRegionalGradeScale,
   evaluateClassScores,
@@ -53,6 +54,8 @@ export default function ProbearbeitEvaluator({
   const titleId = useId()
   const scoreInputId = useId()
   const taskSelectId = useId()
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useModalFocusTrap(open, dialogRef, onClose)
 
   const [rawInput, setRawInput] = useState('')
   const [selectedTaskIndex, setSelectedTaskIndex] = useState<string>('')
@@ -115,6 +118,7 @@ export default function ProbearbeitEvaluator({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -192,7 +196,7 @@ export default function ProbearbeitEvaluator({
           {/* Anonymous score input */}
           <section className="space-y-2 print:hidden">
             <label htmlFor={scoreInputId} className="block text-sm font-medium text-stone-800">
-              Erreichte Punktzahlen (kommasepariert oder durch Leerzeichen getrennt)
+              Erreichte Punkte eingeben (mit Komma oder Leerzeichen trennen, z. B. 22, 19, 14)
             </label>
             <textarea
               id={scoreInputId}
@@ -205,7 +209,7 @@ export default function ProbearbeitEvaluator({
             {hasIgnoredNonNumeric && (
               <p className="flex items-center gap-1.5 text-xs text-stone-700">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Nicht-numerische Einträge (z. B. Text oder Namen) werden automatisch ignoriert.
+                Text oder Namen werden automatisch ignoriert – bitte nur Zahlen eingeben.
               </p>
             )}
           </section>
@@ -324,7 +328,15 @@ export default function ProbearbeitEvaluator({
           )}
         </div>
 
-        <div className="flex items-center justify-end border-t border-stone-200 bg-stone-50 px-5 py-3.5 print:hidden">
+        <div className="flex items-center justify-end gap-2 border-t border-stone-200 bg-stone-50 px-5 py-3.5 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-1"
+          >
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            Auswertung drucken
+          </button>
           <button
             type="button"
             onClick={onClose}

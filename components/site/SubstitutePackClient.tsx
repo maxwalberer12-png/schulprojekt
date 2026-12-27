@@ -42,7 +42,7 @@ export function SubstitutePackClient() {
   const isSolution = viewMode === 'solution'
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 print:space-y-0">
       <style>{`
         @media print {
           @page {
@@ -194,20 +194,20 @@ export function SubstitutePackClient() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="button inline-flex items-center gap-2"
+            className="atelier-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
-            Paket drucken / PDF
+            {isSolution ? 'Lehrer- & Lösungsblatt drucken / PDF' : 'Schülerpaket drucken / PDF'}
           </button>
           <a
             href={siteConfig.generatorPath}
-            className="inline-flex min-h-[48px] items-center gap-1.5 px-2 text-sm font-semibold text-[#54504a] underline-offset-4 hover:text-[#14161a] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-semibold text-[#54504a] underline-offset-4 hover:text-[#14161a] hover:underline"
           >
             Atelier öffnen
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
           <span className="ml-auto font-mono text-[11px] text-[#7a746c]">
-            Variante #{pack.seed}
+            Aufgabensatz {pack.seed}
           </span>
         </div>
       </section>
@@ -237,10 +237,12 @@ export function SubstitutePackClient() {
           </h2>
         </header>
 
-        {/* 3-Zeilen-Ablaufplan für die Vertretungskraft */}
+        {/* 3-Zeilen-Ablaufplan für die Vertretungskraft (nicht auf gedrucktem Schülerblatt) */}
         <section
           aria-label="Ablaufplan für die Vertretungskraft"
-          className="task-block mt-5 rounded-lg border border-[#c5bfb3] bg-[#faf8f4] p-4 print:border-[#111111] print:bg-white"
+          className={`task-block mt-5 rounded-lg border border-[#c5bfb3] bg-[#faf8f4] p-4 print:border-[#111111] print:bg-white ${
+            !isSolution ? 'no-print' : ''
+          }`}
         >
           <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#14161a] print:text-black">
             Kurz-Ablaufplan für die Vertretungskraft (3 Schritte)
@@ -280,7 +282,11 @@ export function SubstitutePackClient() {
               <p className="mt-3 text-sm font-medium text-[#14161a] print:text-black">
                 {station.instruction}
               </p>
-              <p className="mt-1.5 text-xs italic text-[#54504a] print:text-black">
+              <p
+                className={`mt-1.5 text-xs italic text-[#54504a] print:text-black ${
+                  !isSolution ? 'no-print' : ''
+                }`}
+              >
                 Hinweis für die Vertretungskraft: {station.teacherNote}
               </p>
 

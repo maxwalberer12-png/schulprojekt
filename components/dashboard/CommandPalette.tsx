@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, BookOpen, Compass, Search, Wrench, X } from 'lucide-react'
 import { PUBLIC_TOPIC_CATALOG } from '@/lib/site/publicCatalog'
+import { useModalFocusTrap } from '@/lib/useModalFocusTrap'
 
 export interface CommandPaletteItem {
   id: string
@@ -169,6 +170,9 @@ export function CommandPalette({ open, onClose, inAtelier = false }: CommandPale
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
 
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const listboxId = useId()
+  useModalFocusTrap(open, dialogRef, onClose)
   const allItems = useMemo(() => buildCommandPaletteItems(inAtelier), [inAtelier])
   const results = useMemo(() => filterCommandPaletteItems(allItems, query, 14), [allItems, query])
 
@@ -224,6 +228,7 @@ export function CommandPalette({ open, onClose, inAtelier = false }: CommandPale
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -239,11 +244,15 @@ export function CommandPalette({ open, onClose, inAtelier = false }: CommandPale
             ref={inputRef}
             id="command-palette-input"
             data-command-palette-input="true"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listboxId}
+            aria-activedescendant={results[activeIndex] ? `cp-opt-${results[activeIndex].id}` : undefined}
             type="text"
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="Thema, Fach oder Werkzeug suchen … (z. B. Bruchrechnen, Korrektur, Lernraum)"
-            className="w-full bg-transparent text-sm text-[#14161a] placeholder:text-[#7a746c] focus:outline-none"
+            placeholder="Thema, Fach oder Werkzeug suchen … (z. B. Einmaleins, Wortarten, Korrektur, Lernraum)"
+            className="w-full bg-transparent text-sm text-[#14161a] placeholder:text-[#5f5a53] focus:outline-none"
           />
           <button
             type="button"
@@ -256,6 +265,7 @@ export function CommandPalette({ open, onClose, inAtelier = false }: CommandPale
         </div>
 
         <ul
+          id={listboxId}
           role="listbox"
           aria-label="Suchergebnisse"
           className="max-h-[55vh] overflow-y-auto p-2 space-y-0.5"
@@ -274,9 +284,15 @@ export function CommandPalette({ open, onClose, inAtelier = false }: CommandPale
                     ? Compass
                     : BookOpen
               return (
-                <li key={item.id} role="option" aria-selected={selected}>
+                <li
+                  key={item.id}
+                  id={`cp-opt-${item.id}`}
+                  role="option"
+                  aria-selected={selected}
+                >
                   <button
                     type="button"
+                    tabIndex={-1}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => {
                       onClose()

@@ -432,19 +432,32 @@ function fromBase64Url(token: string): string {
 }
 
 export function encodeSelfPacedQuiz(deck: LiveQuizDeck): string {
-  const compact = {
-    t: deck.title.slice(0, 80),
+  const build = (includeExp: boolean, maxQ: number, expLimit: number) => ({
+    t: deck.title.slice(0, 48),
     s: deck.subject,
     g: deck.grade,
-    q: deck.questions.slice(0, 10).map(q => ({
-      p: q.prompt,
-      o: q.options,
-      c: q.correctIndex,
-      e: q.explanation,
-      l: q.taskTypeLabel,
-    })),
+    q: deck.questions.slice(0, maxQ).map(q => {
+      const entry: { p: string; o: string[]; c: number; e?: string; l?: string } = {
+        p: q.prompt,
+        o: q.options,
+        c: q.correctIndex,
+      }
+      if (includeExp && q.explanation) entry.e = q.explanation.slice(0, expLimit)
+      return entry
+    }),
+  })
+  // Try full compact quiz first; shrink explanations/count if needed so URL stays QR-friendly (< 1200 chars)
+  const attempts: Array<[boolean, number, number]> = [
+    [true, 10, 64],
+    [true, 8, 48],
+    [false, 8, 0],
+    [false, 6, 0],
+  ]
+  for (const [inc, maxQ, expLen] of attempts) {
+    const token = `#q=${toBase64Url(JSON.stringify(build(inc, maxQ, expLen)))}`
+    if (token.length <= 1180) return token
   }
-  return `#q=${toBase64Url(JSON.stringify(compact))}`
+  return `#q=${toBase64Url(JSON.stringify(build(false, 6, 0)))}`
 }
 
 export function decodeSelfPacedQuiz(hash: string): LiveQuizDeck | null {

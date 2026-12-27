@@ -908,7 +908,7 @@ function buildEditionHref(
   return `/dashboard/tool/aufgaben-differenziert?${params.toString()}`
 }
 
-export function DashboardQuickStart() {
+export function DashboardQuickStart({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('Alle')
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('Alle')
   const [activeId, setActiveId] = useState<string>(EDITIONS[0].id)
@@ -919,9 +919,10 @@ export function DashboardQuickStart() {
 
   useEffect(() => {
     let active = true
+    const cloudPromise = isAuthenticated ? defaultCloudWorksheetStore.list() : Promise.resolve([])
     Promise.allSettled([
       defaultLocalWorksheetStore.listProjects(),
-      defaultCloudWorksheetStore.list(),
+      cloudPromise,
     ]).then(([localRes, cloudRes]) => {
       if (!active) return
       const combined: RecentEntry[] = []
@@ -957,7 +958,7 @@ export function DashboardQuickStart() {
     return () => {
       active = false
     }
-  }, [])
+  }, [isAuthenticated])
 
   const filteredEditions = useMemo(() => {
     return EDITIONS.filter(ed => {
@@ -1083,12 +1084,12 @@ export function DashboardQuickStart() {
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] bg-[#b83724]"
+                      className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] bg-[var(--atelier-correction)]"
                     />
                   )}
                   <span
                     className={`font-mono text-[11px] pt-0.5 tabular-nums shrink-0 ${
-                      isSelected ? 'text-[#b83724] font-semibold' : 'text-slate-400'
+                      isSelected ? 'text-[var(--atelier-correction)] font-semibold' : 'text-slate-400'
                     }`}
                   >
                     {ed.code}
@@ -1273,7 +1274,7 @@ export function DashboardQuickStart() {
 
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <Link
-              href="/werkzeuge/vertretung"
+              href="/dashboard/werkzeug/vertretung"
               className="px-3 py-2 rounded-lg border border-gray-300 text-xs font-medium text-slate-700 hover:bg-gray-100 transition-colors"
             >
               Vertretung (20 s)

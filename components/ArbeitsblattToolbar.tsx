@@ -283,8 +283,8 @@ export function ArbeitsblattToolbar({
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Weitere Optionen</span>
             {!showProOptions && (
-              <span className="hidden xl:inline text-[10px] font-normal text-[#7a746c]">
-                · Format · ○◇△ · Word · Live
+              <span className="hidden xl:inline text-[10px] font-normal text-[#5f5a53]">
+                · S/W · Schrift · 3 Niveaus · Word
               </span>
             )}
             <ChevronDown
@@ -295,10 +295,21 @@ export function ArbeitsblattToolbar({
         </div>
       </div>
 
-      {/* ── ZONE 2: EINKLAPPBARE PROFI-OPTIONEN (BLEIBT FÜR A11Y/TESTS IM DOM) ── */}
+      {/* Sichtbare Inline-Erklärung, wenn Drucken gesperrt ist (auch für iPad/Touch lesbar) */}
+      {printDisabled && isMathSheet && mathPrintCheck.errors.length > 0 && (
+        <div
+          role="alert"
+          className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-950"
+        >
+          <strong>Drucken noch nicht möglich:</strong> {mathPrintCheck.errors.join(' · ')}
+        </div>
+      )}
+
+      {/* ── ZONE 2: EINKLAPPBARE PROFI-OPTIONEN (hidden verhindert Tab-Fokus-Leck) ── */}
       <div
         data-toolbar-zone="controls"
         data-pro-options-open={showProOptions ? 'true' : 'false'}
+        hidden={!showProOptions}
         className={`grid grid-cols-1 gap-2.5 transition-all duration-200 ${
           showProOptions
             ? 'mt-2.5 max-h-[1200px] opacity-100 border-t border-[#dfdad0] pt-2.5'
@@ -564,13 +575,13 @@ export function ArbeitsblattToolbar({
               }
               className="flex-1 min-w-[180px] rounded-lg border border-[#dfdad0] bg-[#faf8f4] px-2.5 py-1.5 text-xs text-[#14161a]"
             >
-              <option value="standard">Standard (bisherige Schrift)</option>
+              <option value="standard">Standard (Grundschul-Druckschrift)</option>
               <option value="andika">Andika · Leseschrift</option>
               <option value="nunito">Nunito · Rund &amp; freundlich</option>
               <option value="lexend">Lexend · Klar &amp; luftig</option>
               <option value="atkinson">Atkinson Hyperlegible · Markant &amp; klar</option>
             </select>
-            <p className="text-[11px] text-[#54504a]">Für Schüler- und Lösungsblatt. Lokal eingebunden.</p>
+            <p className="text-[11px] text-[#54504a]">Für Schüler- und Lösungsblatt. Ohne externe Server geladen.</p>
             {!fontReady && (
               <p role="status" className="text-xs text-[#54504a]">
                 {fontError || 'Schrift wird geladen …'}
@@ -716,7 +727,7 @@ export function ArbeitsblattToolbar({
 
             {!showNotenraster && setQrSelfCheck && (
               <label
-                title="Druckt einen scharfen S/W-QR-Code mit verschlüsselten Lösungen (100 % lokal auf dem Gerät, keine Server-Speicherung)"
+                title="Druckt einen QR-Code zur Selbstkontrolle aufs Schülerblatt (funktioniert direkt auf dem Tablet, ohne Anmeldung)."
                 className={`inline-flex items-center gap-1.5 min-h-[34px] text-xs cursor-pointer select-none px-2.5 py-1 rounded-lg border transition-colors focus-within:ring-2 focus-within:ring-[#1d3c6a] focus-within:ring-offset-1 ${
                   qrSelfCheck
                     ? 'bg-[#14161a] text-[#faf8f4] border-[#14161a] font-semibold'

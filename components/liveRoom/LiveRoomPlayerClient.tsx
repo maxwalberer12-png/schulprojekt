@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, Star } from 'lucide-react'
 import {
   ANIMAL_AVATARS,
+  ANIMAL_AVATAR_ICONS,
   ANSWER_SHAPES,
   formatPinDisplay,
   type LiveRoomPublicState,
@@ -31,6 +32,7 @@ export function LiveRoomPlayerClient() {
   const [stationDone, setStationDone] = useState(false)
 
   const playerIdRef = useRef<string>('')
+  const expectedHostIdRef = useRef<string | null>(null)
   const transportRef = useRef<LiveRoomTransport | null>(null)
 
   useEffect(() => {
@@ -49,9 +51,14 @@ export function LiveRoomPlayerClient() {
           return
         }
       }
-      const qPin = new URLSearchParams(window.location.search).get('pin')
+      const params = new URLSearchParams(window.location.search)
+      const qPin = params.get('pin')
       if (qPin) {
         setPinInput(qPin.replace(/\D/g, '').slice(0, 6))
+      }
+      const qHost = params.get('h')
+      if (qHost && /^host-[a-z0-9]{4,16}$/.test(qHost)) {
+        expectedHostIdRef.current = qHost
       }
     }
     syncFromUrl()
@@ -66,8 +73,18 @@ export function LiveRoomPlayerClient() {
 
     const unsub = transport.subscribe(msg => {
       if (msg.type === 'state' && msg.payload) {
+        if (expectedHostIdRef.current && msg.senderId !== expectedHostIdRef.current) return
         const next = msg.payload as unknown as LiveRoomPublicState
-        setRoomState(next)
+        if (!next || typeof next.phase !== 'string' || typeof next.roundIndex !== 'number') return
+        setRoomState(prev => {
+          if (next.phase === 'lobby') {
+            setSubmittedRound(-1)
+            setSelectedChoice(null)
+          } else if (prev && prev.roundIndex !== next.roundIndex) {
+            setSelectedChoice(null)
+          }
+          return next
+        })
       }
     })
 
@@ -240,7 +257,7 @@ export function LiveRoomPlayerClient() {
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-[#54504a]">6-stelliger Raum-Code</span>
+            <span className="text-xs font-bold text-[#54504a]">Zahlencode von der Tafel</span>
             <input
               type="text"
               inputMode="numeric"
@@ -253,21 +270,24 @@ export function LiveRoomPlayerClient() {
           </label>
 
           <div className="space-y-2">
-            <p className="text-xs font-bold text-[#54504a]">Dein Tier-Avatar</p>
-            <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
+            <p className="text-xs font-bold text-[#54504a]">Wähle dein Tier</p>
+            <div data-avatar-picker="true" className="grid grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
               {ANIMAL_AVATARS.map(name => (
                 <button
                   key={name}
                   type="button"
                   aria-pressed={avatar === name}
                   onClick={() => setAvatar(name)}
-                  className={`min-h-[42px] rounded-xl border px-2.5 text-xs font-semibold text-left transition-colors ${
+                  className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-2.5 text-xs font-semibold text-left transition-colors ${
                     avatar === name
                       ? 'border-[#14161a] bg-[#14161a] text-[#faf8f4]'
                       : 'border-[#dcd7cd] bg-[#faf8f4] text-[#14161a] hover:border-[#14161a]'
                   }`}
                 >
-                  {name}
+                  <span aria-hidden="true" className="text-base leading-none shrink-0">
+                    {ANIMAL_AVATAR_ICONS[name]}
+                  </span>
+                  <span className="truncate">{name}</span>
                 </button>
               ))}
             </div>
@@ -295,7 +315,7 @@ export function LiveRoomPlayerClient() {
     >
       <header className="flex items-center justify-between rounded-2xl border border-[#dcd7cd] bg-white px-4 py-2.5 text-xs font-bold">
         <span>{avatar}</span>
-        <span className="font-mono text-[#54504a]">PIN {formatPinDisplay(activePin || '')}</span>
+        <span className="font-mono text-[#54504a]">Code {formatPinDisplay(activePin || '')}</span>
       </header>
 
       <main className="my-auto py-6">
@@ -337,9 +357,11 @@ export function LiveRoomPlayerClient() {
         ) : roomState.phase === 'reveal' ? (
           <div className="rounded-3xl border border-[#dcd7cd] bg-white p-8 text-center space-y-3 shadow-sm">
             <h1 className="text-2xl font-bold">
-              {selectedChoice !== null && selectedChoice === roomState.correctIndex
-                ? 'Super! Richtig!'
-                : 'Prima probiert!'}
+              {submittedRound !== roomState.roundIndex
+                ? 'Zeit abgelaufen – gleich geht es weiter!'
+                : selectedChoice !== null && selectedChoice === roomState.correctIndex
+                  ? 'Super! Richtig!'
+                  : 'Prima probiert!'}
             </h1>
             {roomState.explanation && (
               <p className="text-sm text-[#54504a]">{roomState.explanation}</p>

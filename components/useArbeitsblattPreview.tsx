@@ -1,7 +1,5 @@
 'use client'
 import { requireWorksheetExportLogin } from '@/lib/worksheetExportAccess'
-import { captureWorksheetGraphicsFromDom, fetchImageAsPngBytes } from '@/lib/docx/domGraphicCapture'
-import { buildDocxFilename, buildWorksheetDocxBlob } from '@/lib/docx/worksheetDocxBuilder'
 import { inspectDocumentLayout } from '@/lib/worksheetDocument'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useWorksheetHistoryParticipant } from './WorksheetHistory'
@@ -702,8 +700,9 @@ export function useArbeitsblattPreview({
     try {
       await document.fonts.ready
       const css = collectActiveStylesCss()
-      const wrapperAttr = `data-color-mode="${colorMode}"`
-      const html = `<div id="arbeitsblatt-print-area" ${wrapperAttr}>${area.innerHTML}</div>`
+      const clone = area.cloneNode(true) as HTMLElement
+      clone.setAttribute('data-color-mode', colorMode)
+      const html = clone.outerHTML
       const safeTitle = (parsed.title || 'arbeitsblatt').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'arbeitsblatt'
       const res = await fetch('/api/export-pdf', {
         method: 'POST',
@@ -746,6 +745,13 @@ export function useArbeitsblattPreview({
     if (isExportingDocx || !allTasks.length) return
     setIsExportingDocx(true)
     try {
+      const [
+        { captureWorksheetGraphicsFromDom, fetchImageAsPngBytes },
+        { buildDocxFilename, buildWorksheetDocxBlob },
+      ] = await Promise.all([
+        import('@/lib/docx/domGraphicCapture'),
+        import('@/lib/docx/worksheetDocxBuilder'),
+      ])
       const targetView: 'student' | 'solution' | 'both' = printBoth ? 'both' : viewTab
       const area = printAreaRef.current
       const studentGraphics =

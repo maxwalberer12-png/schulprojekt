@@ -97,12 +97,20 @@ export function CustomWordsStudioClient() {
   const [mode, setMode] = useState<CustomStudioMode>(initialPreset.mode)
   const [grade, setGrade] = useState<1 | 2 | 3 | 4>(initialPreset.grade)
   const [title, setTitle] = useState<string>('Lernwörter-Training')
-  const [rawInput, setRawInput] = useState<string>(initialPreset.rawInput)
+  const [draftsByMode, setDraftsByMode] = useState<Record<CustomStudioMode, string>>(() => ({
+    words_de: CUSTOM_STUDIO_PRESETS.find(p => p.mode === 'words_de')?.rawInput || '',
+    vocab_pairs: CUSTOM_STUDIO_PRESETS.find(p => p.mode === 'vocab_pairs')?.rawInput || '',
+    cloze_text: CUSTOM_STUDIO_PRESETS.find(p => p.mode === 'cloze_text')?.rawInput || '',
+  }))
+  const rawInput = draftsByMode[mode]
+  const setRawInput = (next: string) => {
+    setDraftsByMode(prev => ({ ...prev, [mode]: next }))
+  }
   const [outputKind, setOutputKind] = useState<CustomOutputKind>('lineatur_copy')
   const [viewMode, setViewMode] = useState<'student' | 'solution'>('student')
   const [colorMode, setColorMode] = useState<'color' | 'bw'>('bw')
   const [seed, setSeed] = useState<number>(1)
-  const [selectedGaps, setSelectedGaps] = useState<number[]>([])
+  const [selectedGaps, setSelectedGaps] = useState<number[] | null>(null)
   const [quizNotice, setQuizNotice] = useState<string | null>(null)
 
   const isSolution = viewMode === 'solution'
@@ -130,9 +138,9 @@ export function CustomWordsStudioClient() {
 
   const effectiveGaps = useMemo(() => {
     if (mode !== 'cloze_text') return []
+    if (selectedGaps === null) return autoSelectClozeIndices(clozeTokens, 8)
     const validSet = new Set(clozeTokens.filter(t => t.isWord).map(t => t.index))
-    const filtered = selectedGaps.filter(idx => validSet.has(idx))
-    return filtered.length > 0 ? filtered : autoSelectClozeIndices(clozeTokens, 8)
+    return selectedGaps.filter(idx => validSet.has(idx))
   }, [mode, clozeTokens, selectedGaps])
 
   const clozeWordBank = useMemo(
@@ -165,27 +173,22 @@ export function CustomWordsStudioClient() {
   const switchMode = (nextMode: CustomStudioMode) => {
     setMode(nextMode)
     setQuizNotice(null)
-    const preset = CUSTOM_STUDIO_PRESETS.find(p => p.mode === nextMode)
-    if (preset) {
-      setRawInput(preset.rawInput)
-      setGrade(preset.grade)
-      setTitle(
-        nextMode === 'words_de'
-          ? 'Lernwörter-Training'
-          : nextMode === 'vocab_pairs'
-            ? 'Vokabel-Training'
-            : 'Mein Lückentext'
-      )
-    }
+    setTitle(
+      nextMode === 'words_de'
+        ? 'Lernwörter-Training'
+        : nextMode === 'vocab_pairs'
+          ? 'Vokabel-Training'
+          : 'Mein Lückentext'
+    )
     if (nextMode === 'words_de') setOutputKind('lineatur_copy')
     else if (nextMode === 'vocab_pairs') setOutputKind('matching')
     else setOutputKind('cloze')
-    setSelectedGaps([])
+    setSelectedGaps(null)
   }
 
   const toggleClozeGap = (index: number) => {
     setSelectedGaps(prev => {
-      const base = prev.length > 0 ? prev : effectiveGaps
+      const base = prev !== null ? prev : effectiveGaps
       return base.includes(index) ? base.filter(i => i !== index) : [...base, index]
     })
   }
@@ -218,7 +221,7 @@ export function CustomWordsStudioClient() {
       ? [
           ['lineatur_copy', 'Abschreiben (Lineatur)'],
           ['syllables', 'Silben schwingen'],
-          ['word_scramble', 'Buchstabensalat & Vokale'],
+          ['word_scramble', 'Buchstabensalat'],
           ['suchsel', 'Suchsel-Rätsel'],
         ]
       : mode === 'vocab_pairs'
@@ -230,10 +233,10 @@ export function CustomWordsStudioClient() {
         : [['cloze', 'Lückentext + Wortspeicher']]
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 pb-12">
+    <div className="mx-auto w-full max-w-6xl space-y-6 pb-12 print:space-y-0 print:pb-0">
       <style dangerouslySetInnerHTML={{ __html: PRINT_STYLES }} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_1fr] print:block">
         {/* ── LINKE EINGABE-SPALTE ── */}
         <section
           aria-label="Eigene Inhalte eingeben"
@@ -270,10 +273,21 @@ export function CustomWordsStudioClient() {
                 key={p.id}
                 type="button"
                 onClick={() => {
+                  const defaultForMode =
+                    CUSTOM_STUDIO_PRESETS.find(x => x.mode === p.mode)?.rawInput || ''
+                  const current = draftsByMode[p.mode]
+                  if (
+                    current.trim() &&
+                    current !== defaultForMode &&
+                    current !== p.rawInput &&
+                    !window.confirm('Deine eigenen Eingaben durch dieses Beispiel ersetzen?')
+                  ) {
+                    return
+                  }
                   setMode(p.mode)
                   setGrade(p.grade)
-                  setRawInput(p.rawInput)
-                  setSelectedGaps([])
+                  setDraftsByMode(prev => ({ ...prev, [p.mode]: p.rawInput }))
+                  setSelectedGaps(null)
                   setOutputKind(
                     p.mode === 'words_de'
                       ? 'lineatur_copy'
@@ -451,7 +465,7 @@ export function CustomWordsStudioClient() {
               className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#14161a] px-4 text-xs font-bold text-[#faf8f4] hover:bg-[#262a33]"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
-              <span>Arbeitsblatt drucken / PDF</span>
+              <span>{isSolution ? 'Lösungsblatt drucken / PDF' : 'Schülerblatt drucken / PDF'}</span>
             </button>
 
             <div className="grid grid-cols-2 gap-2">
@@ -486,7 +500,7 @@ export function CustomWordsStudioClient() {
         <article
           id="eigene-woerter-print-area"
           data-custom-preview="true"
-          className="arbeitsblatt-page mx-auto w-full max-w-[794px] rounded-xl border border-[#c5bfb3] bg-white p-6 text-[#14161a] shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none"
+          className="arbeitsblatt-page atelier-paper mx-auto w-full max-w-[794px] rounded-xl border border-[#c5bfb3] bg-white p-6 text-[#14161a] shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none"
         >
           <header className="border-b-2 border-[#14161a] pb-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#54504a] print:text-black">
@@ -667,6 +681,12 @@ export function CustomWordsStudioClient() {
                       {suchselOutput.result.words.map(w => w.word).join('  ·  ')}
                     </span>
                   </div>
+                  {suchselOutput.skippedWords.length > 0 && (
+                    <p className="no-print text-[11px] text-[#5f5a53]">
+                      Hinweis: Folgende Einträge konnten nicht im Suchsel platziert werden:{' '}
+                      <strong>{suchselOutput.skippedWords.join(', ')}</strong>
+                    </p>
+                  )}
                 </>
               ) : null}
             </section>

@@ -1,16 +1,28 @@
 import ToolGrid from '@/components/dashboard/ToolGrid'
 import { DashboardQuickStart } from '@/components/dashboard/DashboardQuickStart'
 import { TOOLS, TOOL_CATEGORIES } from '@/config/tools.config'
+import { createClient, hasSupabaseConfig } from '@/lib/supabase/server'
 
 export const metadata = {
   title: 'Dashboard – Schul-Assistent',
 }
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  let isAuthenticated = false
+  if (hasSupabaseConfig()) {
+    try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      isAuthenticated = Boolean(user)
+    } catch {
+      isAuthenticated = false
+    }
+  }
+
   return (
     <div className="flex flex-col h-full">
       {/* 4-Fächer-Schnellstart, letzte Entwürfe & Workflow-Übersicht */}
-      <DashboardQuickStart />
+      <DashboardQuickStart isAuthenticated={isAuthenticated} />
 
       {/* Weitere Werkzeuge erst einblenden, wenn mehr als ein Tool registriert ist */}
       {TOOLS.length > 1 && (

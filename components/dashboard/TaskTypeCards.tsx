@@ -20,8 +20,8 @@ import { resolveMathTopicRoute } from '@/lib/curriculum/mathe/mathTopicRoutes'
 import './task-type-cards.css'
 
 const titles: Record<string, string> = {
-  schuettelboxen: 'Schüttelboxen', rechenhaeuser: 'Rechenhäuser', rechendreiecke: 'Rechendreiecke',
-  zahlenmauern: 'Zahlenmauern', zwanzigerfeld: 'Punktefeld', kopfrechnen: 'Kopfrechnen',
+  schuettelboxen: 'Schüttel\u00ADboxen', rechenhaeuser: 'Rechen\u00ADhäuser', rechendreiecke: 'Rechen\u00ADdreiecke',
+  zahlenmauern: 'Zahlen\u00ADmauern', zwanzigerfeld: 'Punktefeld', kopfrechnen: 'Kopfrechnen',
   zerlegung_entdecken: 'Zerlegungen untersuchen',
 }
 

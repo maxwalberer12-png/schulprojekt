@@ -45,9 +45,9 @@ function consumeRateLimit(bucket: Map<string, number[]>, key: string, max: numbe
   return true
 }
 
-async function hasAuthenticatedUser(): Promise<boolean> {
+async function getAuthenticatedUserId(): Promise<string | null> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) {
-    return false
+    return null
   }
   try {
     const supabase = createClient()
@@ -55,9 +55,9 @@ async function hasAuthenticatedUser(): Promise<boolean> {
       data: { user },
       error,
     } = await supabase.auth.getUser()
-    return !error && Boolean(user)
+    return !error && user?.id ? user.id : null
   } catch {
-    return false
+    return null
   }
 }
 
@@ -144,11 +144,20 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const currentState = body.currentState || {
-      subject: 'Mathematik' as const,
-      grade: 1 as const,
-      activeCardKeys: [],
-      demandPlans: {},
+    const rawState = body.currentState
+    const safeActiveCards = Array.isArray(rawState?.activeCardKeys)
+      ? rawState.activeCardKeys
+          .filter((k): k is string => typeof k === 'string')
+          .slice(0, 20)
+          .map(k => applyPiiFilter(k.slice(0, 60)).filtered)
+      : []
+    const currentState = {
+      subject: (typeof rawState?.subject === 'string' ? rawState.subject : 'Mathematik') as 'Mathematik' | 'Deutsch' | 'Sachunterricht (HSU)' | 'Englisch',
+      grade: ([1, 2, 3, 4].includes(Number(rawState?.grade)) ? Number(rawState?.grade) : 1) as 1 | 2 | 3 | 4,
+      topicId: typeof rawState?.topicId === 'string' ? applyPiiFilter(rawState.topicId.slice(0, 80)).filtered : undefined,
+      topicTitle: typeof rawState?.topicTitle === 'string' ? applyPiiFilter(rawState.topicTitle.slice(0, 160)).filtered : undefined,
+      activeCardKeys: safeActiveCards,
+      demandPlans: rawState?.demandPlans && typeof rawState.demandPlans === 'object' ? rawState.demandPlans : {},
     }
     const preferAi = Boolean(body.preferAi)
 
@@ -166,18 +175,20 @@ export async function POST(req: NextRequest) {
         hasChanges: Object.keys(local.plan).length > 0,
         needsClarification: local.needsClarification,
       }
-      return NextResponse.json(response)
+      return NextResponse.json(response, { headers: { 'Cache-Control': 'private, no-store' } })
     }
 
     // 3. Protect external/local LLM compute: require signed-in user (except explicit local dev bypass),
-    // respect ALLOW_LLM_GENERATION=false, and apply stricter per-minute LLM rate limit.
+    // respect ALLOW_LLM_GENERATION=false, and apply stricter per-user/minute LLM rate limit.
     const llmDisabled = process.env.ALLOW_LLM_GENERATION === 'false'
     const allowDevLlm =
       process.env.NODE_ENV === 'development' &&
       process.env.ALLOW_DEV_AUTH_BYPASS === 'true'
-    const canUseLlm = !llmDisabled && (allowDevLlm || (await hasAuthenticatedUser()))
+    const authUserId = !llmDisabled ? await getAuthenticatedUserId() : null
+    const canUseLlm = !llmDisabled && (allowDevLlm || Boolean(authUserId))
+    const llmRateKey = authUserId ? `u:${authUserId}` : clientKey
 
-    if (!canUseLlm || !consumeRateLimit(llmHits, clientKey, MAX_LLM_PER_WINDOW)) {
+    if (!canUseLlm || !consumeRateLimit(llmHits, llmRateKey, MAX_LLM_PER_WINDOW)) {
       const fallbackResponse: WorksheetAssistantResponse = {
         reply: local.confident
           ? local.reply
@@ -189,7 +200,7 @@ export async function POST(req: NextRequest) {
         hasChanges: Object.keys(local.plan).length > 0,
         needsClarification: local.needsClarification,
       }
-      return NextResponse.json(fallbackResponse)
+      return NextResponse.json(fallbackResponse, { headers: { 'Cache-Control': 'private, no-store' } })
     }
 
     // 4. Direct LLM path: local Ollama (skipped on Vercel loopback) first, then optional Mistral Small (EU)

@@ -161,7 +161,7 @@ function main() {
   assert.equal(pgHtml1, pgHtml2, 'LiveLandingPlayground muss deterministisch (SSR-sicher) rendern')
   assert.equal((pgHtml1.match(/<h1[ >]/g) || []).length, 0, 'LiveLandingPlayground darf KEIN <h1> enthalten')
   assert((pgHtml1.match(/<h2[ >]/g) || []).length === 1, 'LiveLandingPlayground sollte <h2> nutzen')
-  for (const marker of ['Neu würfeln', 'Schüler', 'Lösung', 'Genau dieses Blatt im Atelier öffnen', '/dashboard/tool/aufgaben-differenziert?']) {
+  for (const marker of ['Neu würfeln', 'Schüler', 'Lösung', 'Vollständiges Arbeitsblatt dazu erstellen', '/dashboard/tool/aufgaben-differenziert?']) {
     assert(pgHtml1.includes(marker), `LiveLandingPlayground: erwarteter Text fehlt: ${marker}`)
   }
   console.log('OK: LiveLandingPlayground SSR & Determinismus')

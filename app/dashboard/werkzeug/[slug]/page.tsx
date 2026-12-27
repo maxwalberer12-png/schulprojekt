@@ -79,15 +79,15 @@ export default function AtelierToolPage({ params }: { params: { slug: string } }
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
-      <header className="no-print border-b border-[#dfdad0] pb-4">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#54504a]">
+    <div className="mx-auto w-full max-w-6xl space-y-6 print:max-w-none print:space-y-0">
+      <header className="no-print border-b border-[var(--atelier-border)] pb-4">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--atelier-ink-soft)]">
           {meta.eyebrow}
         </p>
-        <h1 className="mt-1 atelier-serif text-3xl font-normal tracking-tight text-[#14161a]">
+        <h1 className="mt-1 atelier-serif text-3xl font-normal tracking-tight text-[var(--atelier-ink)]">
           {meta.title}
         </h1>
-        <p className="mt-1.5 max-w-3xl text-sm text-[#54504a]">{meta.description}</p>
+        <p className="mt-1.5 max-w-3xl text-sm text-[var(--atelier-ink-soft)]">{meta.description}</p>
       </header>
 
       {params.slug === 'eigene-woerter' && <CustomWordsStudioClient />}

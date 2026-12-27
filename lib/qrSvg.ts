@@ -1,4 +1,4 @@
-// Pure ISO/IEC 18004 Byte-Mode QR Code Generator (Versions 1-12, ECC Level L)
+// Pure ISO/IEC 18004 Byte-Mode QR Code Generator (Versions 1-25, ECC Level L)
 // Zero external dependencies. Safe for both browser and Node.js runtimes.
 
 export interface QrSolutionItem {
@@ -15,6 +15,7 @@ export interface QrSolutionPayload {
 export interface QrSvgOptions {
   sizePx?: number
   quietZone?: number
+  ariaLabel?: string
 }
 
 interface EccSpec {
@@ -28,7 +29,7 @@ interface EccSpec {
   alignmentCenters: number[]
 }
 
-// ISO/IEC 18004 Table 7, Table 9, Table 1 & Annex E for ECC Level L (Versions 1-12)
+// ISO/IEC 18004 Table 7, Table 9, Table 1 & Annex E for ECC Level L (Versions 1-25)
 const ECC_L_SPECS: Record<number, EccSpec> = {
   1: { ecPerBlock: 7, g1Blocks: 1, g1DataCw: 19, g2Blocks: 0, g2DataCw: 0, maxByteCapacity: 17, remainderBits: 0, alignmentCenters: [] },
   2: { ecPerBlock: 10, g1Blocks: 1, g1DataCw: 34, g2Blocks: 0, g2DataCw: 0, maxByteCapacity: 32, remainderBits: 7, alignmentCenters: [6, 18] },
@@ -42,10 +43,23 @@ const ECC_L_SPECS: Record<number, EccSpec> = {
   10: { ecPerBlock: 18, g1Blocks: 2, g1DataCw: 68, g2Blocks: 2, g2DataCw: 69, maxByteCapacity: 271, remainderBits: 0, alignmentCenters: [6, 28, 50] },
   11: { ecPerBlock: 20, g1Blocks: 4, g1DataCw: 81, g2Blocks: 0, g2DataCw: 0, maxByteCapacity: 321, remainderBits: 0, alignmentCenters: [6, 30, 54] },
   12: { ecPerBlock: 24, g1Blocks: 2, g1DataCw: 92, g2Blocks: 2, g2DataCw: 93, maxByteCapacity: 367, remainderBits: 0, alignmentCenters: [6, 32, 58] },
+  13: { ecPerBlock: 26, g1Blocks: 4, g1DataCw: 107, g2Blocks: 0, g2DataCw: 0, maxByteCapacity: 425, remainderBits: 0, alignmentCenters: [6, 34, 62] },
+  14: { ecPerBlock: 30, g1Blocks: 3, g1DataCw: 115, g2Blocks: 1, g2DataCw: 116, maxByteCapacity: 458, remainderBits: 3, alignmentCenters: [6, 26, 46, 66] },
+  15: { ecPerBlock: 22, g1Blocks: 5, g1DataCw: 87, g2Blocks: 1, g2DataCw: 88, maxByteCapacity: 520, remainderBits: 3, alignmentCenters: [6, 26, 48, 70] },
+  16: { ecPerBlock: 24, g1Blocks: 5, g1DataCw: 98, g2Blocks: 1, g2DataCw: 99, maxByteCapacity: 586, remainderBits: 3, alignmentCenters: [6, 26, 50, 74] },
+  17: { ecPerBlock: 28, g1Blocks: 1, g1DataCw: 107, g2Blocks: 5, g2DataCw: 108, maxByteCapacity: 644, remainderBits: 3, alignmentCenters: [6, 30, 54, 78] },
+  18: { ecPerBlock: 30, g1Blocks: 5, g1DataCw: 120, g2Blocks: 1, g2DataCw: 121, maxByteCapacity: 718, remainderBits: 3, alignmentCenters: [6, 30, 56, 82] },
+  19: { ecPerBlock: 28, g1Blocks: 3, g1DataCw: 113, g2Blocks: 4, g2DataCw: 114, maxByteCapacity: 792, remainderBits: 3, alignmentCenters: [6, 30, 58, 86] },
+  20: { ecPerBlock: 28, g1Blocks: 3, g1DataCw: 107, g2Blocks: 5, g2DataCw: 108, maxByteCapacity: 858, remainderBits: 3, alignmentCenters: [6, 34, 62, 90] },
+  21: { ecPerBlock: 28, g1Blocks: 4, g1DataCw: 116, g2Blocks: 4, g2DataCw: 117, maxByteCapacity: 929, remainderBits: 4, alignmentCenters: [6, 28, 50, 72, 94] },
+  22: { ecPerBlock: 28, g1Blocks: 2, g1DataCw: 111, g2Blocks: 7, g2DataCw: 112, maxByteCapacity: 1003, remainderBits: 4, alignmentCenters: [6, 26, 50, 74, 98] },
+  23: { ecPerBlock: 30, g1Blocks: 4, g1DataCw: 121, g2Blocks: 5, g2DataCw: 122, maxByteCapacity: 1091, remainderBits: 4, alignmentCenters: [6, 30, 54, 78, 102] },
+  24: { ecPerBlock: 30, g1Blocks: 6, g1DataCw: 117, g2Blocks: 4, g2DataCw: 118, maxByteCapacity: 1171, remainderBits: 4, alignmentCenters: [6, 28, 54, 80, 106] },
+  25: { ecPerBlock: 26, g1Blocks: 8, g1DataCw: 106, g2Blocks: 4, g2DataCw: 107, maxByteCapacity: 1273, remainderBits: 4, alignmentCenters: [6, 32, 58, 84, 110] },
 }
 
 const MIN_VERSION = 1
-const MAX_VERSION = 12
+const MAX_VERSION = 25
 const MAX_PAYLOAD_TOKEN_LEN = 300
 const MAX_DECODE_TOKEN_LEN = 2048
 
@@ -638,10 +652,11 @@ export function renderQrSvgMarkup(text: string, opts?: QrSvgOptions): string {
   const heightAttr = escapeXmlAttr(String(sizePx))
   const viewBoxAttr = escapeXmlAttr(`0 0 ${viewSize} ${viewSize}`)
   const pathData = escapeXmlAttr(pathParts.join(''))
+  const ariaLabelAttr = escapeXmlAttr(opts?.ariaLabel || 'QR-Code zur Selbstkontrolle')
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${widthAttr}" height="${heightAttr}" ` +
-    `viewBox="${viewBoxAttr}" shape-rendering="crispEdges" role="img" aria-label="QR-Code zur Selbstkontrolle">` +
+    `viewBox="${viewBoxAttr}" shape-rendering="crispEdges" role="img" aria-label="${ariaLabelAttr}">` +
     `<rect width="${escapeXmlAttr(String(viewSize))}" height="${escapeXmlAttr(String(viewSize))}" fill="#ffffff"/>` +
     `<path d="${pathData}" fill="#000000"/>` +
     `</svg>`
@@ -701,9 +716,14 @@ function encodeCompactPayload(payload: CompactPayload): string {
 }
 
 /**
- * Encodes a worksheet solution payload into a compact Base64URL token (<= 300 chars).
+ * Encodes a worksheet solution payload into a compact Base64URL token (default <= 300 chars).
  */
-export function encodeQrSolutionPayload(title: string, items: QrSolutionItem[]): string {
+export function encodeQrSolutionPayload(
+  title: string,
+  items: QrSolutionItem[],
+  maxTokenLen = MAX_PAYLOAD_TOKEN_LEN
+): string {
+  const limit = Math.max(40, Math.min(MAX_PAYLOAD_TOKEN_LEN, Math.floor(maxTokenLen)))
   const normalizedTitle = String(title ?? '').replace(/\s+/g, ' ').trim()
   const normalizedItems: Array<[number, string, string[]]> = []
 
@@ -722,7 +742,7 @@ export function encodeQrSolutionPayload(title: string, items: QrSolutionItem[]):
 
   let candidate: CompactPayload = { t: normalizedTitle, i: normalizedItems }
   let token = encodeCompactPayload(candidate)
-  if (token.length <= MAX_PAYLOAD_TOKEN_LEN) return token
+  if (token.length <= limit) return token
 
   // Step 1: Progressively trim title length
   for (const maxTitle of [48, 32, 20, 12, 0]) {
@@ -731,7 +751,7 @@ export function encodeQrSolutionPayload(title: string, items: QrSolutionItem[]):
       i: normalizedItems,
     }
     token = encodeCompactPayload(candidate)
-    if (token.length <= MAX_PAYLOAD_TOKEN_LEN) return token
+    if (token.length <= limit) return token
   }
 
   // Step 2: Progressively shorten labels and answers while preserving items
@@ -749,10 +769,10 @@ export function encodeQrSolutionPayload(title: string, items: QrSolutionItem[]):
     ])
     candidate = { t: shortenedTitle, i: compactItems }
     token = encodeCompactPayload(candidate)
-    if (token.length <= MAX_PAYLOAD_TOKEN_LEN) return token
+    if (token.length <= limit) return token
   }
 
-  // Step 3: Drop trailing items until token fits strictly within 300 characters
+  // Step 3: Drop trailing items until token fits strictly within limit characters
   const minimalItems: Array<[number, string, string[]]> = normalizedItems.map(([n, lbl, ans]) => [
     n,
     clampString(lbl, 6),
@@ -761,7 +781,7 @@ export function encodeQrSolutionPayload(title: string, items: QrSolutionItem[]):
   while (minimalItems.length > 1) {
     minimalItems.pop()
     token = encodeCompactPayload({ t: shortenedTitle, i: minimalItems })
-    if (token.length <= MAX_PAYLOAD_TOKEN_LEN) return token
+    if (token.length <= limit) return token
   }
 
   // Step 4: Last-resort tightening of the single remaining item / empty title

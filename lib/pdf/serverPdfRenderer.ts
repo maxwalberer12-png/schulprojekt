@@ -18,6 +18,7 @@ const CHROME_CANDIDATES = [
 const ALLOWED_LOCAL_PREFIXES = ['/fonts/', '/site/fonts/', '/illustrations/']
 const DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|jpg|webp|svg\+xml);base64,[a-z0-9+/=\s]+$/i
 const MAX_CONCURRENT_RENDERS = 2
+const MAX_QUEUED_RENDERS = 6
 
 let activeRenders = 0
 const renderWaitQueue: Array<() => void> = []
@@ -26,6 +27,9 @@ function acquireRenderSlot(): Promise<void> {
   if (activeRenders < MAX_CONCURRENT_RENDERS) {
     activeRenders += 1
     return Promise.resolve()
+  }
+  if (renderWaitQueue.length >= MAX_QUEUED_RENDERS) {
+    return Promise.reject(new Error('PDF_QUEUE_FULL'))
   }
   return new Promise(resolve => {
     renderWaitQueue.push(() => {
@@ -100,7 +104,34 @@ function sanitizeResourceUrl(rawUrl: string, safeOrigin: string | null): string 
     return normalizedCheck
   }
 
-  if (trimmed.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(normalizedCheck)) {
+  if (trimmed.startsWith('//')) {
+    return null
+  }
+
+  // Allow absolute http(s) URLs ONLY for loopback or configured local origin on allowed asset prefixes (fixes @font-face CSSRule.cssText)
+  if (/^https?:\/\//i.test(normalizedCheck)) {
+    try {
+      const parsed = new URL(normalizedCheck)
+      const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+        ? (() => {
+            try { return new URL(process.env.NEXT_PUBLIC_SITE_URL!.trim()).host.toLowerCase() } catch { return null }
+          })()
+        : null
+      const host = parsed.hostname.toLowerCase()
+      const isAllowedHost =
+        host === '127.0.0.1' ||
+        host === 'localhost' ||
+        (siteOrigin !== null && parsed.host.toLowerCase() === siteOrigin)
+      if (!isAllowedHost) return null
+      if (!ALLOWED_LOCAL_PREFIXES.some(p => parsed.pathname.startsWith(p))) return null
+      if (parsed.pathname.includes('..') || parsed.pathname.includes('\\')) return null
+      return safeOrigin ? `${safeOrigin}${parsed.pathname}` : parsed.pathname
+    } catch {
+      return null
+    }
+  }
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(normalizedCheck)) {
     return null
   }
 
@@ -117,11 +148,20 @@ function sanitizeResourceUrl(rawUrl: string, safeOrigin: string | null): string 
   return safeOrigin ? `${safeOrigin}${trimmed}` : trimmed
 }
 
+function decodeCssEscapes(input: string): string {
+  return input
+    .replace(/\\([0-9a-fA-F]{1,6})[\t\n\f\r ]?/g, (_, hex: string) => {
+      const cp = parseInt(hex, 16)
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''
+    })
+    .replace(/\\([^\n\r\f0-9a-fA-F])/g, '$1')
+}
+
 export function sanitizePrintCss(rawCss: string, localOrigin?: string): string {
   if (typeof rawCss !== 'string' || !rawCss) return ''
   const safeOrigin = normalizeLocalOrigin(localOrigin)
 
-  let css = rawCss.replace(/\/\*[\s\S]*?\*\//g, '')
+  let css = decodeCssEscapes(rawCss.replace(/\/\*[\s\S]*?\*\//g, ''))
   // Prevent closing a wrapping <style> element
   css = css.replace(/<\/?\s*style\b[^>]*>/gi, '')
   // Remove @import rules (terminated by ; or newline/EOF)
@@ -242,11 +282,16 @@ export function sanitizePrintDocumentHtml(rawHtml: string, localOrigin?: string)
     return `<style${cleanAttrs}>${cleanCss}</style>`
   })
 
-  // Sanitize opening tag attributes (preserving closing tags and inline SVG structure)
-  html = html.replace(/<([a-zA-Z][a-zA-Z0-9:-]*)(\s[^>]*?)?(\s*\/?)>/g, (full, tagName: string, attrs: string | undefined, selfClose: string) => {
+  // Sanitize opening tag attributes (handles > inside quoted attributes and / attribute separators without corrupting URLs inside quotes)
+  html = html.replace(/<([a-zA-Z][a-zA-Z0-9:-]*)((?:[\s/]+[^\s=/>"']+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)(\s*\/?)>/g, (full, tagName: string, attrs: string | undefined, selfClose: string) => {
     const lowerTag = tagName.toLowerCase()
     if (lowerTag === 'style') return full
-    const cleanAttrs = attrs ? sanitizeTagAttributes(attrs, safeOrigin) : ''
+    const normalizedAttrs = attrs
+      ? attrs
+          .replace(/^[\s/]+/, ' ')
+          .replace(/("[^"]*"|'[^']*')|\/+/g, (m, quoted: string | undefined) => (quoted ? quoted : ' '))
+      : ''
+    const cleanAttrs = normalizedAttrs ? sanitizeTagAttributes(normalizedAttrs, safeOrigin) : ''
     return `<${tagName}${cleanAttrs}${selfClose}>`
   })
 
@@ -269,6 +314,9 @@ export function buildPrintableHtmlDocument(
   localOrigin?: string
 ): string {
   const safeTitle = escapeHtmlText((title || 'Arbeitsblatt').slice(0, 200))
+  const safeOrigin = normalizeLocalOrigin(localOrigin)
+  const cspOrigin = safeOrigin ? ` ${safeOrigin}` : ''
+  const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:${cspOrigin}; font-src 'self' data:${cspOrigin}; style-src 'unsafe-inline'; script-src 'none';">`
   const safeCss = sanitizePrintCss(stylesCss || '', localOrigin)
   const safeBody = sanitizePrintDocumentHtml(bodyHtml || '', localOrigin)
 
@@ -277,6 +325,7 @@ export function buildPrintableHtmlDocument(
     '<html lang="de">',
     '<head>',
     '<meta charset="utf-8">',
+    cspMeta,
     `<title>${safeTitle}</title>`,
     '<style>',
     '@page { size: A4 portrait; margin: 10mm 12mm; }',
@@ -298,6 +347,7 @@ class CDPClient {
     number,
     { resolve: (value: unknown) => void; reject: (reason: Error) => void; timer: ReturnType<typeof setTimeout> }
   >()
+  private eventHandlers = new Map<string, Array<(params: Record<string, unknown>) => void>>()
 
   constructor(socket: WebSocket) {
     this.socket = socket
@@ -305,8 +355,17 @@ class CDPClient {
       try {
         const message = JSON.parse(String(event.data)) as {
           id?: number
+          method?: string
+          params?: Record<string, unknown>
           error?: { message?: string }
           result?: unknown
+        }
+        if (typeof message.method === 'string') {
+          const handlers = this.eventHandlers.get(message.method)
+          if (handlers) {
+            for (const fn of handlers) fn(message.params || {})
+          }
+          return
         }
         if (typeof message.id !== 'number') return
         const request = this.pending.get(message.id)
@@ -346,6 +405,12 @@ class CDPClient {
       })
       this.socket.send(JSON.stringify({ id, method, params }))
     })
+  }
+
+  on(method: string, handler: (params: Record<string, unknown>) => void): void {
+    const list = this.eventHandlers.get(method) || []
+    list.push(handler)
+    this.eventHandlers.set(method, list)
   }
 
   close(): void {
@@ -491,41 +556,53 @@ export async function renderHtmlToPdfBuffer(
 
     await cdp.send('Page.enable', {}, remainingMs())
     await cdp.send('Runtime.enable', {}, remainingMs())
+    // Disable arbitrary page script execution & strictly intercept HTTP(S) to prevent localhost SSRF
+    await cdp.send('Emulation.setScriptExecutionDisabled', { value: true }, remainingMs())
+    const appPort = /^\d{1,5}$/.test(process.env.PORT?.trim() || '') ? process.env.PORT!.trim() : '3000'
+    const allowedOriginPrefix = `http://127.0.0.1:${appPort}`
+    cdp.on('Fetch.requestPaused', params => {
+      const requestId = typeof params.requestId === 'string' ? params.requestId : ''
+      const reqObj = params.request as { url?: string } | undefined
+      const reqUrl = typeof reqObj?.url === 'string' ? reqObj.url : ''
+      let allowed = false
+      try {
+        const parsed = new URL(reqUrl)
+        const originMatches = parsed.origin === allowedOriginPrefix
+        const pathMatches = ALLOWED_LOCAL_PREFIXES.some(p => parsed.pathname.startsWith(p))
+        const cleanPath = !parsed.pathname.includes('..') && !parsed.pathname.includes('\\') && !parsed.search
+        allowed = originMatches && pathMatches && cleanPath
+      } catch {
+        allowed = false
+      }
+      if (requestId) {
+        cdp?.send(
+          allowed ? 'Fetch.continueRequest' : 'Fetch.failRequest',
+          allowed ? { requestId } : { requestId, errorReason: 'BlockedByClient' },
+          3000
+        ).catch(() => {})
+      }
+    })
+    await cdp.send(
+      'Fetch.enable',
+      { patterns: [{ urlPattern: 'http://*' }, { urlPattern: 'https://*' }] },
+      remainingMs()
+    )
 
     const tree = await cdp.send<{ frameTree: { frame: { id: string } } }>('Page.getFrameTree', {}, remainingMs())
     const frameId = tree?.frameTree?.frame?.id
     if (!frameId) throw new Error('Hauptframe konnte nicht ermittelt werden.')
 
+    // Wait for Page.loadEventFired (script-free!) plus a short settle window for font/layout flush
+    const loadedPromise = new Promise<void>(resolve => {
+      const timer = setTimeout(resolve, Math.min(2500, remainingMs()))
+      cdp?.on('Page.loadEventFired', () => {
+        clearTimeout(timer)
+        resolve()
+      })
+    })
     await cdp.send('Page.setDocumentContent', { frameId, html: htmlDocument }, remainingMs())
-
-    // Wait briefly for fonts, images, and layout stabilization
-    await cdp.send(
-      'Runtime.evaluate',
-      {
-        expression: `(async () => {
-          if (document.fonts && document.fonts.ready) {
-            await Promise.race([
-              document.fonts.ready,
-              new Promise(r => setTimeout(r, 3000))
-            ]);
-          }
-          const imgs = Array.from(document.images || []);
-          if (imgs.length > 0) {
-            await Promise.race([
-              Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
-                img.addEventListener('load', res, { once: true });
-                img.addEventListener('error', res, { once: true });
-              }))),
-              new Promise(r => setTimeout(r, 4000))
-            ]);
-          }
-          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        })()`,
-        awaitPromise: true,
-        returnByValue: true,
-      },
-      remainingMs()
-    )
+    await loadedPromise
+    await new Promise(resolve => setTimeout(resolve, 250))
 
     const pdfResult = await cdp.send<{ data?: string }>(
       'Page.printToPDF',
@@ -552,6 +629,7 @@ export async function renderHtmlToPdfBuffer(
     if (cdp) cdp.close()
     terminateProcess(child)
     if (userDataDir) {
+      await new Promise(resolve => setTimeout(resolve, 120))
       try {
         fs.rmSync(userDataDir, { recursive: true, force: true })
       } catch {

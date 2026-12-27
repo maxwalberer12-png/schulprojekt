@@ -82,17 +82,12 @@ export function QrSolutionCheckClient() {
 
       {state.status === 'ready' ? (
         <section aria-label="Selbstkontrolle">
-          <div className="mb-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[#b7d6c0] bg-[#eef7f0] px-3.5 py-1.5 text-xs font-semibold text-[#184d2a]">
-            <span aria-hidden="true">✓</span>
-            <span>100 % lokal auf diesem Gerät · Keine Anmeldung · Keine Speicherung</span>
-          </div>
-
           <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-[#14161a] sm:text-3xl">
             {state.payload.title || 'Lösungen kontrollieren'}
           </h1>
 
           <p className="mt-2 text-sm text-[#4a453f] sm:text-base">
-            Tippe auf eine Aufgabe, um die Lösung aufzudecken oder wieder zu verbergen.
+            Tippe auf eine Aufgabe, um die Lösung zu sehen.
           </p>
 
           <div className="mt-6 rounded-2xl border border-[#dcd7cd] bg-[#faf8f4] p-4 shadow-sm sm:p-5">
@@ -105,7 +100,7 @@ export function QrSolutionCheckClient() {
                 onClick={toggleAll}
                 className="qr-check-btn min-h-[48px] rounded-xl border border-[#14161a] bg-[#14161a] px-4 py-2.5 text-sm font-semibold text-[#faf8f4] active:scale-[0.99]"
               >
-                {allRevealed ? 'Alle verbergen' : 'Alle aufdecken'}
+                {allRevealed ? 'Alle verstecken' : 'Alle Lösungen zeigen'}
               </button>
             </div>
 
@@ -141,7 +136,7 @@ export function QrSolutionCheckClient() {
                   >
                     <div className="flex w-full items-center justify-between gap-3">
                       <span className="min-w-0 flex-1 break-words text-base font-bold text-[#14161a] sm:text-lg">
-                        {isOpen ? `Aufgabe ${item.n}` : `Aufgabe ${item.n} kontrollieren`}
+                        {isOpen ? `Aufgabe ${item.n}` : `Aufgabe ${item.n} ansehen`}
                         {item.label ? (
                           <span className="ml-2 font-medium text-[#54504a]">({item.label})</span>
                         ) : null}
@@ -153,7 +148,7 @@ export function QrSolutionCheckClient() {
                             : 'shrink-0 rounded-full bg-[#ebe6dc] px-3 py-1 text-xs font-bold text-[#14161a]'
                         }
                       >
-                        {isOpen ? 'Verbergen' : 'Aufdecken'}
+                        {isOpen ? 'Wieder verstecken' : 'Lösung zeigen'}
                       </span>
                     </div>
 
@@ -176,44 +171,28 @@ export function QrSolutionCheckClient() {
               )
             })}
           </ul>
-
-          <div className="mt-8 border-t border-[#dcd7cd] pt-5 text-center">
-            <a
-              href="/dashboard/tool/aufgaben-differenziert"
-              className="qr-check-btn inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#c5bfb3] bg-[#faf8f4] px-5 py-2.5 text-sm font-semibold text-[#14161a] hover:border-[#14161a]"
-            >
-              Eigenes Arbeitsblatt erstellen
-            </a>
-          </div>
         </section>
       ) : (
         <section
           aria-label="Hinweis zum QR-Code"
           className="rounded-2xl border border-[#dcd7cd] bg-[#faf8f4] p-6 text-center shadow-sm sm:p-8"
         >
-          <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#b7d6c0] bg-[#eef7f0] px-3.5 py-1.5 text-xs font-semibold text-[#184d2a]">
-            <span aria-hidden="true">✓</span>
-            <span>100 % lokal auf diesem Gerät · Keine Speicherung</span>
-          </p>
-
           <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-[#14161a] sm:text-3xl">
             Scanne den QR-Code auf deinem Arbeitsblatt
           </h1>
 
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#4a453f] sm:text-base">
             {state.status === 'invalid'
-              ? 'Dieser QR-Link konnte leider nicht gelesen werden. Bitte scanne den QR-Code auf deinem Arbeitsblatt noch einmal.'
-              : 'Richte die Kamera deines Tablets oder Smartphones auf den QR-Code unten auf dem Blatt. Die Lösungen werden direkt hier ohne Anmeldung angezeigt.'}
+              ? 'Dieser QR-Code konnte leider nicht gelesen werden. Halte die Kamera bitte noch einmal auf den QR-Code.'
+              : 'Halte die Kamera auf den QR-Code auf deinem Arbeitsblatt. Dann siehst du hier sofort die Lösungen.'}
           </p>
 
-          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a
-              href="/dashboard/tool/aufgaben-differenziert"
-              className="qr-check-btn inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#14161a] px-5 py-3 text-sm font-semibold text-[#faf8f4] hover:bg-[#2a2d33] sm:w-auto"
-            >
+          <p className="mt-6 text-[11px] text-[#5f5a53]">
+            Für Lehrkräfte:{' '}
+            <a href="/dashboard/tool/aufgaben-differenziert" className="underline underline-offset-2 hover:text-[#14161a]">
               Zum Arbeitsblatt-Generator
             </a>
-          </div>
+          </p>
         </section>
       )}
     </div>

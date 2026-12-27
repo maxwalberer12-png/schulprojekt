@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { useModalFocusTrap } from '@/lib/useModalFocusTrap'
 import type { GeneratedTask } from '@/types/tools'
 import {
   extractCardPairsFromTasks,
@@ -337,6 +338,8 @@ export function SmartboardPresenter({ open, onClose, title, tasks, renderTask }:
   const safeIndex = total > 0 ? Math.min(currentIndex, total - 1) : 0
   const activeSlide = !useRealRenderer && total > 0 ? slides[safeIndex] : null
   const activeTask = useRealRenderer && total > 0 ? realTasks[safeIndex] : null
+  const modalRef = useRef<HTMLDivElement | null>(null)
+  useModalFocusTrap(open, modalRef, onClose)
 
   useEffect(() => {
     if (!open) return
@@ -348,6 +351,9 @@ export function SmartboardPresenter({ open, onClose, title, tasks, renderTask }:
     if (!open) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const tag = target?.tagName?.toLowerCase()
+      const isInteractive = tag === 'button' || tag === 'a' || tag === 'input' || tag === 'select' || tag === 'textarea'
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
@@ -359,7 +365,7 @@ export function SmartboardPresenter({ open, onClose, title, tasks, renderTask }:
         event.preventDefault()
         setShowSolution(false)
         setCurrentIndex(prev => Math.min(Math.max(0, total - 1), prev + 1))
-      } else if (event.key === ' ' || event.code === 'Space') {
+      } else if ((event.key === ' ' || event.code === 'Space') && !isInteractive) {
         event.preventDefault()
         setShowSolution(prev => !prev)
       }
@@ -390,10 +396,10 @@ export function SmartboardPresenter({ open, onClose, title, tasks, renderTask }:
       aria-label={`Smartboard-Präsentation: ${title}`}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black p-4 text-white"
     >
-      <div className="flex aspect-video w-full max-w-[1440px] flex-col justify-between border-2 border-white bg-white p-6 text-black">
+      <div ref={modalRef} className="flex aspect-video w-full max-w-[1440px] flex-col justify-between border-2 border-white bg-white p-6 text-black">
         <header className="flex items-center justify-between gap-4 border-b-2 border-black pb-3">
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-bold text-black">{title}</h1>
+            <h2 className="truncate text-xl font-bold text-black">{title}</h2>
             <p className="text-sm font-medium text-neutral-700" aria-live="polite">
               {total > 0 ? `Aufgabe ${safeIndex + 1} von ${total}` : 'Keine Aufgaben vorhanden'}
             </p>
@@ -431,7 +437,7 @@ export function SmartboardPresenter({ open, onClose, title, tasks, renderTask }:
           </div>
         </header>
 
-        <main
+        <div
           aria-live="polite"
           className="flex flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-4 text-center"
         >
@@ -489,7 +495,7 @@ export function SmartboardPresenter({ open, onClose, title, tasks, renderTask }:
               Für diese Präsentation wurden keine Aufgaben gefunden.
             </p>
           )}
-        </main>
+        </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-black pt-3">
           <button

@@ -1,5 +1,7 @@
 'use client'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import dynamic from 'next/dynamic'
+import { requireWorksheetExportLogin } from '@/lib/worksheetExportAccess'
 import { ArbeitsblattToolbar, WorksheetIdentitySettings } from './ArbeitsblattToolbar'
 import { WorksheetHeaderPortal } from './WorksheetHeaderPortal'
 import { WorksheetToolsPortal } from './WorksheetToolsPortal'
@@ -18,8 +20,10 @@ import { PARENT_FOOTER_ENTRIES } from '@/lib/inclusionAndParents'
 import { TRIPLET_META, getTripletBadgeTitle, buildTripletVariantNote } from '@/lib/differentiationTriplet'
 import { encodeQrSolutionPayload, renderQrSvgMarkup } from '@/lib/qrSvg'
 import type { BatchPacketSpec } from '@/lib/batchPrintPacket'
-import { BatchPacketDialog } from './BatchPacketPrintLayer'
-import { A5HalfSheetView, A6FlashcardsView, SmartboardPresenter } from './formats/WorksheetAltFormats'
+const BatchPacketDialog = dynamic(() => import('./BatchPacketPrintLayer').then(m => m.BatchPacketDialog), { ssr: false })
+const A5HalfSheetView = dynamic(() => import('./formats/WorksheetAltFormats').then(m => m.A5HalfSheetView), { ssr: false })
+const A6FlashcardsView = dynamic(() => import('./formats/WorksheetAltFormats').then(m => m.A6FlashcardsView), { ssr: false })
+const SmartboardPresenter = dynamic(() => import('./formats/WorksheetAltFormats').then(m => m.SmartboardPresenter), { ssr: false })
 import { ArrowUp, ArrowDown, Trash2 } from 'lucide-react'
 import { IllustrationLibrary, WorksheetIllustrationLayer, useWorksheetIllustrations } from './WorksheetIllustrationLibrary'
 import { MathWorkGridPanel } from './mathe/MathWorkGridPanel'
@@ -123,20 +127,33 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
     preview.qrSelfCheck && !showNotenraster && allTasks.length > 0
       ? (() => {
           const compactGroups = extractCompactAnswersForTasks(allTasks, allTasks)
+          if (compactGroups.every(g => g.answers.length === 0)) return null
+          const prefix = `${clientOrigin || 'https://schul-assistent.local'}/loesung#d=`
+          const maxTokenLen = Math.max(40, 360 - new TextEncoder().encode(prefix).length)
           const token = encodeQrSolutionPayload(
             parsed.title || 'Arbeitsblatt',
             compactGroups.map(g => ({
               n: g.taskNumber,
               label: `Aufgabe ${g.taskNumber}`,
               answers: g.answers,
-            }))
+            })),
+            maxTokenLen
           )
-          const url = `${clientOrigin || 'https://schul-assistent.local'}/loesung#d=${token}`
-          return { url, svg: renderQrSvgMarkup(url, { sizePx: 60, quietZone: 2 }) }
+          const url = `${prefix}${token}`
+          try {
+            return { url, svg: renderQrSvgMarkup(url, { sizePx: 60, quietZone: 2, ariaLabel: 'QR-Code zur Selbstkontrolle' }) }
+          } catch {
+            return null
+          }
         })()
       : null
-  const handlePrintBatchPacket = () => {
+  const handlePrintBatchPacket = async () => {
     if (!activePacketSpec) return
+    const alreadyAllowed =
+      typeof document !== 'undefined' &&
+      document.documentElement.dataset.worksheetExportAllowed === 'true'
+    if (!alreadyAllowed && !(await requireWorksheetExportLogin())) return
+    await document.fonts.ready
     setActiveBatchPrint(activePacketSpec)
     setBatchPacketKind(null)
     window.setTimeout(() => {
@@ -174,17 +191,22 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
   const illustrations = useWorksheetIllustrations(preview.pageOwners || pages.map(() => '0'))
   const currentPage = Math.min(activePage, Math.max(0, pages.length - 1))
   const visualHeight = Math.ceil((1122 * pages.length + 24 * Math.max(0, pages.length - 1)) * zoomScale)
+  const { onDocumentLayout, activeDocumentPage } = props
+  const pageOwners = preview.pageOwners
+  const zoomScaleRef = useRef(zoomScale)
+  zoomScaleRef.current = zoomScale
   useEffect(() => {
-    props.onDocumentLayout?.(pages, preview.pageOwners || pages.map(() => '0'), !isMathSheet || mathPrintCheck.ready)
-  }, [pages, preview.pageOwners, isMathSheet, mathPrintCheck, props.onDocumentLayout])
-  const pageOwnersKey = JSON.stringify(preview.pageOwners || [])
+    onDocumentLayout?.(pages, pageOwners || pages.map(() => '0'), !isMathSheet || mathPrintCheck.ready)
+  }, [pages, pageOwners, isMathSheet, mathPrintCheck, onDocumentLayout])
+  const pageOwnersKey = JSON.stringify(pageOwners || [])
   useEffect(() => {
-    const index = preview.pageOwners?.indexOf(props.activeDocumentPage || '0') ?? 0
+    const owners: string[] = JSON.parse(pageOwnersKey)
+    const index = owners.indexOf(activeDocumentPage || '0')
     if (index >= 0) {
-      containerRef.current?.scrollTo({ top: index * (1122 + 24) * zoomScale })
+      containerRef.current?.scrollTo({ top: index * (1122 + 24) * zoomScaleRef.current })
       setActivePage(index)
     }
-  }, [props.activeDocumentPage, pageOwnersKey, zoomScale])
+  }, [activeDocumentPage, pageOwnersKey, containerRef])
   const scrollToPage = (index: number) => {
     const next = Math.max(0, Math.min(index, pages.length - 1))
     containerRef.current?.scrollTo({ top: next * (1122 + 24) * zoomScale })
@@ -374,9 +396,9 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                     ))}
                   </div>
                 )}
-                <h1 className="font-sans font-bold text-gray-950 text-lg leading-tight mb-2">
+                <h2 className="font-sans font-bold text-gray-950 text-lg leading-tight mb-2">
                   {entry.isSolution ? `Lösungen: ${packetTitle}` : packetTitle}
-                </h1>
+                </h2>
                 <div className="space-y-3">
                   {packetTasks.map((task, tIdx) => (
                     <div key={`${entry.id}-t-${tIdx}`} className="task-block break-inside-avoid">
@@ -816,9 +838,9 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
                   )}
 
                   <div className="mb-2">
-                    <h1 className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0">
+                    <h2 className="font-sans font-bold text-gray-950 text-lg leading-tight mb-0">
                       Lösungen: {parsed.title} {isSubsequentPage ? <span className="text-gray-400 text-sm font-normal font-sans">(Fortsetzung)</span> : null}
-                    </h1>
+                    </h2>
                   </div>
 
                   </div>
@@ -865,7 +887,7 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
           </div>
 
           {/* Fußzeile Lösungsblatt */}
-          <div className={`arbeitsblatt-footer border-t border-gray-300 pt-2 mt-4 ${isMathSheet ? 'print:mt-2 print:pt-1.5 ' : ''}flex justify-between items-center text-xs text-gray-400`}>
+          <div className={`arbeitsblatt-footer border-t border-gray-300 pt-2 mt-4 ${isMathSheet ? 'print:mt-2 print:pt-1.5 ' : ''}flex justify-between items-center text-xs text-gray-600`}>
             <span>Schul-Assistent Grundschule · Lehrkraft-Exemplar</span>
             <span>{hasMultiplePages ? `Seite ${pageIdx + 1} von ${totalPagesCount}` : 'Lösungsblatt'}</span>
           </div>
@@ -879,22 +901,26 @@ function StyledArbeitsblattPreview(props: ArbeitsblattPreviewProps) {
 </div>
 
       {/* ── 1-Klick-Klassensatz-Sammeldruck Dialog ───────────────── */}
-      <BatchPacketDialog
-        packet={activePacketSpec}
-        includeSolutions={batchIncludeSolutions}
-        onIncludeSolutionsChange={setBatchIncludeSolutions}
-        onClose={() => setBatchPacketKind(null)}
-        onPrintPacket={handlePrintBatchPacket}
-      />
+      {activePacketSpec && (
+        <BatchPacketDialog
+          packet={activePacketSpec}
+          includeSolutions={batchIncludeSolutions}
+          onIncludeSolutionsChange={setBatchIncludeSolutions}
+          onClose={() => setBatchPacketKind(null)}
+          onPrintPacket={handlePrintBatchPacket}
+        />
+      )}
 
       {/* ── 16:9 Smartboard-Präsentationsmodus ───────────────────── */}
-      <SmartboardPresenter
-        open={Boolean(preview.smartboardOpen)}
-        onClose={() => preview.setSmartboardOpen(false)}
-        title={parsed.title}
-        tasks={allTasks}
-        renderTask={(task, sol) => renderMathTask(task, colorMode, sol, deutschRenderOptions)}
-      />
+      {preview.smartboardOpen && (
+        <SmartboardPresenter
+          open={true}
+          onClose={() => preview.setSmartboardOpen(false)}
+          title={parsed.title}
+          tasks={allTasks}
+          renderTask={(task, sol) => renderMathTask(task, colorMode, sol, deutschRenderOptions)}
+        />
+      )}
 
       {/* ── Print-Styles für DIN A4 ──────────────────────────────── */}
       <ArbeitsblattPrintStyles />

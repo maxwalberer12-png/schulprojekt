@@ -444,15 +444,27 @@
   border: 0;
   border-radius: 0;
 }
+.root :global(.demo-paper .preview-trigger)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52px;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
 .root :global(.demo-paper .preview-trigger img) {
   height: auto;
   width: 100%;
   position: absolute;
-  top: -72px;
+  top: -64px;
   left: 0;
   aspect-ratio: 893 / 1263;
 }
 .root :global(.demo-paper .preview-affordance) {
+  z-index: 2;
   bottom: 12px;
   right: 12px;
   font-size: 11px;

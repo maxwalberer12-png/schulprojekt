@@ -137,7 +137,7 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
         setScanHint(
           data?.hint ||
             data?.error ||
-            'Foto-Scan ist hier nicht aktiviert. Kopiere den Text einfach per iOS Live Text / Android Lens in das Feld oben.'
+            'Foto-Erkennung ist hier noch nicht aktiviert. Tippe einfach 2–3 Beispielaufgaben oben ins Textfeld ein.'
         )
         return
       }
@@ -148,11 +148,11 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
       } else {
         setScanHint(
           payload?.error ||
-            'Das Foto konnte nicht eindeutig ausgewertet werden. Kopiere den Text einfach in das Feld oben.'
+            'Das Foto konnte nicht eindeutig ausgewertet werden. Tippe einfach 2–3 Beispielaufgaben oben ins Textfeld ein.'
         )
       }
     } catch {
-      setScanHint('Foto-Scan nicht erreichbar. Nutze direkt den Text-Kloner oben (0 €, sofort lokal).')
+      setScanHint('Foto-Erkennung ist gerade nicht erreichbar. Tippe die Beispielaufgaben einfach direkt oben ein.')
     } finally {
       setScanLoading(false)
     }
@@ -164,28 +164,29 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
     <section
       data-worksheet-assistant="true"
       aria-label="KI-Arbeitsblatt-Helfer"
-      className="rounded-xl border border-blue-200/80 bg-gradient-to-b from-blue-50/70 to-white p-3 space-y-2.5 shadow-sm"
+      className="rounded-xl border border-[var(--atelier-border)] bg-[var(--atelier-surface)] p-3 space-y-2.5 shadow-sm"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-600 text-white">
-            <Sparkles className="w-3.5 h-3.5" />
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#1d3c6a] text-white">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-xs font-bold text-slate-900 leading-tight">KI-Helfer</h3>
-            <p className="text-[10px] text-slate-500 leading-tight">Blatt per Text bauen oder anpassen</p>
+            <h3 className="text-xs font-bold text-[var(--atelier-ink)] leading-tight">KI-Helfer</h3>
+            <p className="text-[10px] text-[var(--atelier-ink-soft)] leading-tight">Blatt per Text bauen oder anpassen</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
             data-assistant-ai-toggle="true"
+            aria-pressed={preferAi}
             onClick={() => setPreferAi(v => !v)}
             title={preferAi ? 'Erweiterte Freitext-Erkennung aktiv (für frei formulierte Wünsche)' : 'Sofort-Modus aktiv (klicken für erweiterte Freitext-Erkennung)'}
             className={`rounded-full border px-2 py-0.5 text-[9.5px] font-semibold transition-colors cursor-pointer ${
               preferAi
-                ? 'bg-blue-600 border-blue-600 text-white'
-                : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'
+                ? 'bg-[#1d3c6a] border-[#1d3c6a] text-white'
+                : 'bg-[var(--atelier-surface-elevated)] border-[var(--atelier-border)] text-[var(--atelier-ink-soft)] hover:border-[#1d3c6a]'
             }`}
           >
             {preferAi ? 'Freitext' : 'Sofort'}
@@ -196,18 +197,18 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
               data-assistant-undo="true"
               onClick={onUndoLastPlan}
               title="Letzte Anpassung rückgängig machen"
-              className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[9.5px] font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-700 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--atelier-surface-elevated)] border border-[var(--atelier-border)] px-2 py-0.5 text-[9.5px] font-semibold text-[var(--atelier-ink-soft)] hover:border-[#1d3c6a] hover:text-[var(--atelier-accent)] cursor-pointer"
             >
-              <RotateCcw className="w-2.5 h-2.5" />
+              <RotateCcw className="w-2.5 h-2.5" aria-hidden="true" />
               Zurück
             </button>
           )}
-          {lastSource && (
+          {(lastSource === 'ollama' || lastSource === 'mistral') && (
             <span
               data-assistant-source={lastSource}
-              className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[9.5px] font-semibold text-slate-600"
+              className="rounded-full bg-[var(--atelier-surface-elevated)] border border-[var(--atelier-border)] px-2 py-0.5 text-[9.5px] font-semibold text-[var(--atelier-ink-soft)]"
             >
-              {lastSource === 'ollama' || lastSource === 'mistral' ? 'KI-Helfer' : 'Sofort'}
+              KI aktiv
             </span>
           )}
         </div>
@@ -223,11 +224,12 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
         <input
           type="text"
           data-assistant-input="true"
+          aria-label="Wunsch für das Arbeitsblatt eingeben"
           value={input}
           onChange={e => setInput(e.target.value)}
           disabled={loading}
-          placeholder="z. B. Probearbeit Mathe K3, Förderblatt Deutsch, einfacher…"
-          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          placeholder="z. B. Probearbeit Mathe Kl. 3, Förderblatt Deutsch, einfacher …"
+          className="min-w-0 flex-1 rounded-lg border border-[var(--atelier-border)] bg-[var(--atelier-surface-elevated)] px-2.5 py-1.5 text-xs text-[var(--atelier-ink)] placeholder-[var(--atelier-ink-soft)] focus:border-[#1d3c6a] focus:outline-none focus:ring-1 focus:ring-[#1d3c6a]"
         />
         {speechSupported && (
           <button
@@ -240,10 +242,10 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
             className={`inline-flex items-center justify-center rounded-lg border px-2 py-1.5 transition-colors cursor-pointer ${
               listening
                 ? 'border-red-400 bg-red-50 text-red-700'
-                : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                : 'border-[var(--atelier-border)] bg-[var(--atelier-surface-elevated)] text-[var(--atelier-ink-soft)] hover:text-[var(--atelier-ink)]'
             }`}
           >
-            {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+            {listening ? <MicOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Mic className="w-3.5 h-3.5" aria-hidden="true" />}
           </button>
         )}
         <button
@@ -251,9 +253,9 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
           data-assistant-submit="true"
           disabled={loading || !input.trim()}
           aria-label="Anfrage senden"
-          className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-2.5 py-1.5 text-white hover:bg-blue-700 disabled:opacity-40 transition-colors cursor-pointer"
+          className="atelier-cta inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 disabled:opacity-40 transition-colors cursor-pointer"
         >
-          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Send className="w-3.5 h-3.5" aria-hidden="true" />}
         </button>
       </form>
 
@@ -264,7 +266,7 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
             type="button"
             disabled={loading}
             onClick={() => void submit(q)}
-            className="text-left rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] text-slate-700 hover:border-blue-300 hover:bg-blue-50/50 transition-colors cursor-pointer leading-snug"
+            className="text-left rounded-md border border-[var(--atelier-border)] bg-[var(--atelier-surface-elevated)] px-2 py-1 text-[10px] text-[var(--atelier-ink-soft)] hover:border-[#1d3c6a] hover:text-[var(--atelier-ink)] transition-colors cursor-pointer leading-snug"
           >
             {q}
           </button>
@@ -272,10 +274,10 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
       </div>
 
       {history.length > 1 && (
-        <div className="space-y-1 border-t border-slate-200/70 pt-1.5">
+        <div className="space-y-1 border-t border-[var(--atelier-border)] pt-1.5">
           {history.slice(0, -1).map((turn, idx) => (
-            <div key={idx} className="text-[10px] text-slate-500 truncate" title={`${turn.prompt} → ${turn.reply}`}>
-              <span className="font-semibold text-slate-600">Du:</span> {turn.prompt}
+            <div key={idx} className="text-[10px] text-[var(--atelier-ink-soft)] truncate" title={`${turn.prompt} → ${turn.reply}`}>
+              <span className="font-semibold text-[var(--atelier-ink)]">Du:</span> {turn.prompt}
             </div>
           ))}
         </div>
@@ -284,6 +286,7 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
       {latest && (
         <div
           data-assistant-reply="true"
+          role="status"
           className={
             latest.needsClarification
               ? 'rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] text-amber-950 leading-snug'
@@ -295,49 +298,50 @@ export function WorksheetAssistantPanel({ currentState, onApplyPlan, onUndoLastP
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700">
           {error}
         </div>
       )}
 
-      <div className="border-t border-slate-200/80 pt-2">
+      <div className="border-t border-[var(--atelier-border)] pt-2">
         <button
           type="button"
           data-textbook-clone-toggle="true"
           onClick={() => setCloneOpen(v => !v)}
           aria-expanded={cloneOpen}
-          className="inline-flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-blue-300 hover:bg-blue-50/40 transition-colors cursor-pointer"
+          className="inline-flex w-full items-center justify-between rounded-lg border border-[var(--atelier-border)] bg-[var(--atelier-surface-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--atelier-ink)] hover:border-[#1d3c6a] transition-colors cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5">
-            <BookCopy className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
-            <span>Schulbuch-Klon</span>
+            <BookCopy className="w-3.5 h-3.5 text-[var(--atelier-accent)]" aria-hidden="true" />
+            <span>Ähnliche Aufgaben erstellen</span>
           </span>
-          <span className="text-[10px] font-normal text-slate-500">{cloneOpen ? 'Schließen' : 'Parallelblatt'}</span>
+          <span className="text-[10px] font-normal text-[var(--atelier-ink-soft)]">{cloneOpen ? 'Schließen' : 'Parallelblatt'}</span>
         </button>
 
         {cloneOpen && (
-          <div data-textbook-clone-panel="true" className="mt-2 space-y-2 rounded-lg border border-slate-200 bg-white p-2.5">
-            <p className="text-[10px] leading-snug text-slate-600">
+          <div data-textbook-clone-panel="true" className="mt-2 space-y-2 rounded-lg border border-[var(--atelier-border)] bg-[var(--atelier-surface-elevated)] p-2.5">
+            <p className="text-[10px] leading-snug text-[var(--atelier-ink-soft)]">
               Aufgaben oder Buchausschnitt einfügen — wir erkennen Typ, Zahlenraum &amp; Zehnerübergang und erzeugen <strong>100 % neue Parallelaufgaben</strong>.
             </p>
             <textarea
               data-textbook-clone-input="true"
+              aria-label="Beispielaufgaben aus dem Schulbuch einfügen"
               rows={2}
               value={cloneText}
               onChange={e => setCloneText(e.target.value)}
               placeholder="z. B. S. 42: 14+8, 27+6, 39+5"
-              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-[var(--atelier-border)] bg-[var(--atelier-surface-elevated)] px-2 py-1.5 text-xs text-[var(--atelier-ink)] placeholder-[var(--atelier-ink-soft)] focus:border-[#1d3c6a] focus:outline-none focus:ring-1 focus:ring-[#1d3c6a]"
             />
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 data-textbook-clone-apply="true"
                 onClick={handleApplyTextbookClone}
-                className="flex-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                className="atelier-cta flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
               >
                 Parallelblatt bauen
               </button>
-              <label className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[10.5px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <label className="inline-flex items-center gap-1 rounded-lg border border-[var(--atelier-border)] bg-[var(--atelier-surface-elevated)] px-2 py-1.5 text-[10.5px] font-semibold text-[var(--atelier-ink)] hover:border-[#1d3c6a] cursor-pointer">
                 <Upload className="w-3 h-3" aria-hidden="true" />
                 <span>{scanLoading ? 'Scan …' : 'Foto'}</span>
                 <input

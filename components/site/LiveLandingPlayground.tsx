@@ -581,8 +581,8 @@ export function LiveLandingPlayground() {
       <div className="llp-paper mt-4 rounded-xl p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#14161a] pb-3">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a746c]">
-              {worksheet.subtitle} · Satz #{seed}
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5f5a53]">
+              {worksheet.subtitle} · Beispiel {seed}
             </p>
             <h3 className="mt-0.5 text-base font-bold text-[#14161a] sm:text-lg">
               {worksheet.title}
@@ -632,16 +632,15 @@ export function LiveLandingPlayground() {
           ))}
         </ol>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e1d7] pt-3.5">
-          <span className="font-mono text-[11px] text-[#7a746c]">
-            Deterministisches Vorschau-Set #{seed}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e1d7] pt-3.5 mt-5">
+          <span className="font-mono text-[11px] text-[#5f5a53]">
+            Aufgabensatz {seed}
           </span>
           <a
             href={worksheet.deepLink}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#14161a] px-4 py-2 text-xs font-semibold text-[#faf8f4] transition-colors hover:bg-[#2a2e35] sm:text-sm"
           >
-            <span>Genau dieses Blatt im Atelier öffnen</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <span>Vollständiges Arbeitsblatt dazu erstellen ↗</span>
           </a>
         </div>
       </div>

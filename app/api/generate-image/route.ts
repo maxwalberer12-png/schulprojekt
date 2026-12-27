@@ -1,13 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server'
 import sharp from 'sharp'
 import crypto from 'crypto'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, hasSupabaseConfig } from '@/lib/supabase/server'
 import { applyPiiFilter } from '@/lib/pii-filter'
 import { buildMossPrompt, MossLayoutJson } from '@/lib/moss-adapter'
 import { submitComfyPrompt, pollComfyHistory, isComfyConnectionError } from '@/lib/comfyImageClient'
 import { removeWorksheetImageBackground } from '@/lib/worksheetImageBackground'
 
 export const maxDuration = 300 // Local model warm-up plus a measured ~119s rendering.
+
+const IMAGE_NO_STORE = {
+  'Cache-Control': 'private, no-store',
+  'X-Content-Type-Options': 'nosniff',
+}
+const imageRateHits = new Map<string, number[]>()
+function checkImageRateLimit(userId: string): boolean {
+  const now = Date.now()
+  const recent = (imageRateHits.get(userId) || []).filter(ts => now - ts < 60_000)
+  if (recent.length >= 4) {
+    imageRateHits.set(userId, recent)
+    return false
+  }
+  recent.push(now)
+  imageRateHits.set(userId, recent)
+  if (imageRateHits.size > 500) {
+    imageRateHits.forEach((list, k) => {
+      if (list.every(ts => now - ts >= 60_000)) imageRateHits.delete(k)
+    })
+  }
+  return true
+}
+function clampDim(val: unknown): number {
+  const n = Number(val)
+  if (!Number.isFinite(n)) return 1024
+  return Math.max(256, Math.min(1024, Math.round(n / 64) * 64))
+}
 
 interface GenerateImageRequest {
   thema?: string
@@ -22,6 +49,12 @@ interface GenerateImageRequest {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!hasSupabaseConfig()) {
+      return NextResponse.json(
+        { error: 'Anmeldedienst nicht konfiguriert.' },
+        { status: 503, headers: IMAGE_NO_STORE }
+      )
+    }
     // 1. Auth-Prüfung: Nur angemeldete Nutzer dürfen generieren
     const supabase = createClient()
     const {
@@ -32,7 +65,14 @@ export async function POST(req: NextRequest) {
     if (authError || !user) {
       return NextResponse.json(
         { error: 'Nicht autorisiert. Bitte melde dich an.' },
-        { status: 401 }
+        { status: 401, headers: IMAGE_NO_STORE }
+      )
+    }
+
+    if (!checkImageRateLimit(user.id)) {
+      return NextResponse.json(
+        { error: 'Zu viele Bildanfragen in kurzer Zeit. Bitte warte kurz.' },
+        { status: 429, headers: IMAGE_NO_STORE }
       )
     }
 
@@ -65,8 +105,8 @@ export async function POST(req: NextRequest) {
       fach,
       motiv: filteredMotiv,
       stil,
-      width: body.width || 1024,
-      height: body.height || 1024,
+      width: clampDim(body.width),
+      height: clampDim(body.height),
       anzahlObjekte: body.anzahlObjekte,
     })
 
@@ -162,20 +202,22 @@ export async function POST(req: NextRequest) {
         ? mossPrompt
         : (mossPrompt as MossLayoutJson).summary?.caption || JSON.stringify(mossPrompt)
 
-    return NextResponse.json({
-      imageUrl: `data:image/png;base64,${finalPngBuffer.toString('base64')}`,
-      promptUsed: promptSummary,
-      position: body.position || 'header',
-      isLayout,
-      seed,
-      provider: 'ComfyUI (MOSS-Image INT8)',
-    })
+    return NextResponse.json(
+      {
+        imageUrl: `data:image/png;base64,${finalPngBuffer.toString('base64')}`,
+        promptUsed: promptSummary,
+        position: body.position || 'header',
+        isLayout,
+        seed,
+        provider: 'ComfyUI (MOSS-Image INT8)',
+      },
+      { headers: IMAGE_NO_STORE }
+    )
   } catch (error: unknown) {
     console.error('[/api/generate-image] Fehler:', error)
-    const message = error instanceof Error ? error.message : 'Unerwarteter Fehler'
     return NextResponse.json(
-      { error: `Bildgenerierung fehlgeschlagen: ${message}` },
-      { status: 500 }
+      { error: 'Bildgenerierung fehlgeschlagen. Bitte später erneut versuchen.' },
+      { status: 500, headers: IMAGE_NO_STORE }
     )
   }
 }

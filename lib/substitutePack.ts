@@ -455,6 +455,6 @@ export function buildSubstitutePack(
       'Selbstkontrolle & Abschluss (ca. 2 Min.): Lösungen gemeinsam vorlesen oder am Tisch abgleichen und eine kurze Rückmeldung zur Stunde geben.',
     ],
     stations,
-    createdLabel: `Klasse ${safeGrade} · ${safeDuration} Min. · Variante #${safeSeed}`,
+    createdLabel: `Klasse ${safeGrade} · ${safeDuration} Min. · Aufgabensatz ${safeSeed}`,
   }
 }

@@ -25,7 +25,8 @@ const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi
 const IBAN_RE = /\b[A-Z]{2}\d{2}(?:[ -]?\d{4}){3,6}(?:[ -]?\d{1,4})?\b/gi
 const PHONE_RE = /(?:\+49|0049|0)(?:[\s./-]*\d){6,13}\b/g
 const BIRTHDATE_RE = /\b((?:(?:geb\.?|geboren)(?:\s+am)?|geburtsdatum|geburtstag)\s*[:.]?\s*)(\d{1,2}\.\d{1,2}\.\d{2,4}|\d{4}-\d{2}-\d{2})/gi
-const SALUTATION_NAME_RE = /\b(Herrn?|Frau|Familie|Fam\.|Schüler(?:in)?|Kind)\s+([A-ZÄÖÜ][a-zäöüß-]{2,}(?:\s+[A-ZÄÖÜ][a-zäöüß-]{2,})?)/g
+const SALUTATION_NAME_RE = /\b(Herrn?|Frau|Familie|Fam\.|Schüler(?:in)?|Kind)\s+([A-ZÄÖÜa-zäöüß][a-zäöüß-]{2,}(?:\s+[A-ZÄÖÜa-zäöüß][a-zäöüß-]{2,})?)/gi
+const CONTEXT_LOWER_NAME_RE = /\b(für|fuer|von|bei|mit|schüler|schueler|schülerin|kind)\s+([a-zäöüß]{3,})(?:\s+([a-zäöüß]{2,}))?\b/gi
 const STREET_ADDRESS_RE = /\b[A-ZÄÖÜ][a-zäöüß-]+(?:straße|strasse|str\.|weg|allee|platz|gasse)\s+\d+[a-zA-Z]?\b/g
 const WORD_RE = /\b([A-ZÄÖÜ][a-zäöüß]{2,})\b/g
 
@@ -75,6 +76,12 @@ export function applyPiiFilter(text: string): {
   filtered = filtered.replace(SALUTATION_NAME_RE, (_match, salutation: string) => {
     replacements++
     return `${salutation} [NAME]`
+  })
+
+  filtered = filtered.replace(CONTEXT_LOWER_NAME_RE, (full, prefix: string, first: string, second?: string) => {
+    if (!KNOWN_FIRST_NAMES.has(first.toLowerCase())) return full
+    replacements++
+    return second ? `${prefix} [KIND] [NAME]` : `${prefix} [KIND]`
   })
 
   filtered = filtered.replace(WORD_RE, match => {

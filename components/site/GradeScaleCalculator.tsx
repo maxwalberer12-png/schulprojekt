@@ -83,7 +83,7 @@ export function GradeScaleCalculator() {
         : 'Notenskala 1 (beste Note) bis 6 (Ungenügend)'
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 print:space-y-0">
       <style>{`
         @media print {
           @page {
@@ -111,6 +111,9 @@ export function GradeScaleCalculator() {
             border: 0 !important;
             box-shadow: none !important;
             padding: 0 !important;
+          }
+          #arbeitsblatt-print-area header {
+            display: flex !important;
           }
         }
       `}</style>
@@ -275,7 +278,7 @@ export function GradeScaleCalculator() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="button inline-flex items-center gap-2"
+            className="atelier-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             Als PDF / Drucken

@@ -297,10 +297,10 @@ function getVisionConfig(): {
   return null
 }
 
-async function stripExifAndNormalize(payload: DecodedImagePayload): Promise<DecodedImagePayload> {
+async function stripExifAndNormalize(payload: DecodedImagePayload): Promise<DecodedImagePayload | null> {
   try {
     const rawBuffer = Buffer.from(payload.base64, 'base64')
-    const cleaned = await sharp(rawBuffer)
+    const cleaned = await sharp(rawBuffer, { limitInputPixels: 25_000_000 })
       .rotate()
       .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
       .jpeg({ quality: 82 })
@@ -311,15 +311,19 @@ async function stripExifAndNormalize(payload: DecodedImagePayload): Promise<Deco
       byteLength: cleaned.byteLength,
     }
   } catch {
-    return payload
+    // Fail closed: never forward unstripped raw bytes (may contain EXIF/GPS metadata) to an external API.
+    return null
   }
 }
 
 async function extractMetadataWithVision(
   payload: DecodedImagePayload,
   config: { endpoint: string; apiKey: string; model: string }
-): Promise<string | null> {
+): Promise<{ ok: true; text: string } | { ok: false; code: 'INVALID_IMAGE' | 'VISION_REQUEST_FAILED' }> {
   const sanitizedPayload = await stripExifAndNormalize(payload)
+  if (!sanitizedPayload) {
+    return { ok: false, code: 'INVALID_IMAGE' }
+  }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 25_000)
 
@@ -356,14 +360,14 @@ async function extractMetadataWithVision(
       }),
     })
 
-    if (!res.ok) return null
+    if (!res.ok) return { ok: false, code: 'VISION_REQUEST_FAILED' }
     const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string } }>
     }
     const text = data.choices?.[0]?.message?.content?.trim()
-    return text || null
+    return text ? { ok: true, text } : { ok: false, code: 'VISION_REQUEST_FAILED' }
   } catch {
-    return null
+    return { ok: false, code: 'VISION_REQUEST_FAILED' }
   } finally {
     clearTimeout(timer)
   }
@@ -458,7 +462,17 @@ export async function POST(req: NextRequest) {
     parsedImage.payload,
     visionConfig
   )
-  if (!extracted) {
+  if (!extracted.ok) {
+    if (extracted.code === 'INVALID_IMAGE') {
+      return NextResponse.json(
+        {
+          error: 'Das Bild konnte nicht sicher bereinigt oder gelesen werden. Bitte lade ein gültiges JPG-, PNG- oder WebP-Foto hoch.',
+          code: 'INVALID_IMAGE',
+          hint: LOCAL_CLONER_HINT,
+        },
+        { status: 422, headers: NO_STORE_HEADERS }
+      )
+    }
     return NextResponse.json(
       {
         error: 'Der Foto-Scan konnte aktuell nicht abgeschlossen werden.',
@@ -469,7 +483,7 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const cloneResult = parseTextbookSnippet(extracted)
+  const cloneResult = parseTextbookSnippet(extracted.text)
   return NextResponse.json(cloneResult, {
     status: cloneResult.ok ? 200 : 422,
     headers: NO_STORE_HEADERS,

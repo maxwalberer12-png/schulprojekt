@@ -404,10 +404,18 @@ export function buildLiveQuizFromCustomStudio(params: {
   } else if (params.mode === 'vocab_pairs') {
     const pairs = parseVocabPairs(params.rawInput)
     if (pairs.length < 2) return null
-    const allRights = pairs.map(p => p.right)
+    const seenRights = new Set<string>()
+    const allRights: string[] = []
+    for (const p of pairs) {
+      const k = p.right.toLowerCase()
+      if (!seenRights.has(k)) {
+        seenRights.add(k)
+        allRights.push(p.right)
+      }
+    }
     for (const pair of pairs.slice(0, 10)) {
       const distractors = shuffleDeterministic(
-        allRights.filter(r => r !== pair.right),
+        allRights.filter(r => r.toLowerCase() !== pair.right.toLowerCase()),
         rng
       ).slice(0, 3)
       while (distractors.length < 3) distractors.push(`Option ${distractors.length + 1}`)

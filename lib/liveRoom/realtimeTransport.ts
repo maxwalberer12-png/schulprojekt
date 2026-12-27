@@ -96,6 +96,7 @@ export function createLiveRoomTransport(pin: string): LiveRoomTransport {
     try {
       if (typeof window !== 'undefined') {
         window.removeEventListener('storage', storageListener)
+        window.localStorage?.removeItem(storageKey)
       }
       bc?.removeEventListener('message', bcListener)
       bc?.close()

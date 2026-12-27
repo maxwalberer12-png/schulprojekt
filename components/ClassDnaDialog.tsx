@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useModalFocusTrap } from '@/lib/useModalFocusTrap'
 import {
   Accessibility,
   Check,
@@ -62,24 +63,14 @@ export default function ClassDnaDialog({ open, onClose, value, onSave }: ClassDn
   const parentLangId = useId()
 
   const [draft, setDraft] = useState<TeacherClassDna>(value)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useModalFocusTrap(open, dialogRef, onClose)
 
   useEffect(() => {
     if (open) {
       setDraft({ ...value })
     }
   }, [open, value])
-
-  useEffect(() => {
-    if (!open) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, onClose])
 
   if (!open) return null
 
@@ -109,6 +100,7 @@ export default function ClassDnaDialog({ open, onClose, value, onSave }: ClassDn
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -121,7 +113,7 @@ export default function ClassDnaDialog({ open, onClose, value, onSave }: ClassDn
             </span>
             <div>
               <h2 id={titleId} className="text-base font-semibold tracking-tight text-stone-900">
-                Klassen-DNA einrichten
+                Klassenprofil &amp; Voreinstellungen
               </h2>
               <p className="mt-0.5 text-xs leading-relaxed text-stone-600">
                 Persönliche Voreinstellungen für Region, Schrift, Druckbild und Inklusion auf diesem Gerät.
@@ -372,7 +364,7 @@ export default function ClassDnaDialog({ open, onClose, value, onSave }: ClassDn
             {activeParentEntry && (
               <div className="rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2.5">
                 <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-stone-500">
-                  Vorschau ({activeParentEntry.label} · {activeParentEntry.dir.toUpperCase()})
+                  Vorschau ({activeParentEntry.label}{activeParentEntry.dir === 'rtl' ? ' · rechts nach links' : ''})
                 </p>
                 <p
                   dir={activeParentEntry.dir}
@@ -400,7 +392,7 @@ export default function ClassDnaDialog({ open, onClose, value, onSave }: ClassDn
             className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-stone-900 bg-stone-900 px-4 text-sm font-medium text-white transition-colors hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
-            Klassen-DNA speichern
+            Einstellungen speichern
           </button>
         </div>
       </div>

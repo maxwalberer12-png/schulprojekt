@@ -2,16 +2,18 @@
 import { requireWorksheetExportLogin } from '@/lib/worksheetExportAccess'
 import { BasicTablesControls } from './BasicTablesControls'
 import { isBasicTablesTopic, type BasicTablesSettings } from '@/lib/generators/mathe/basicTimesTables'
-import { applyTaskRowDensity, taskDensityValue, rowDensityChoices, rowDensityRestriction, rowDensityTypeKey } from '@/lib/taskRowDensity'
+import { applyTaskRowDensity, taskDensityValue, rowDensityTypeKey } from '@/lib/taskRowDensity'
 import { applyTaskGraphicSize, normalizeTaskGraphicSize, type TaskGraphicSize } from '@/lib/taskGraphicSize'
 import { composeWorksheetDocument } from '@/lib/worksheetDocument'
 import { buildWorksheetShareUrl, parseWorksheetShareCounts, type ProbearbeitGroup } from '@/lib/worksheetEnhancements'
 
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
+import dynamic from 'next/dynamic'
 import { WorksheetHistoryProvider, WorksheetHistoryControls, useWorksheetHistory, useWorksheetHistoryParticipant } from '../WorksheetHistory'
 import { mathCard } from '@/lib/curriculum/mathe/mathTaskRegistry'
-import UnifiedWorksheetArchive from '../UnifiedWorksheetArchive'
-import ProbearbeitEvaluator from '../ProbearbeitEvaluator'
+const UnifiedWorksheetArchive = dynamic(() => import('../UnifiedWorksheetArchive'), { ssr: false })
+const ProbearbeitEvaluator = dynamic(() => import('../ProbearbeitEvaluator'), { ssr: false })
+const MarkdownOutput = dynamic(() => import('./MarkdownOutput'), { ssr: false })
 import { CLASS_DNA_UPDATED_EVENT, DEFAULT_CLASS_DNA, loadClassDna, type TeacherClassDna } from '@/lib/teacherProfile'
 import { buildTripletFormPatch, type TripletTier } from '@/lib/differentiationTriplet'
 import {
@@ -39,11 +41,9 @@ import {
   ArrowLeft, Clock, Sparkles, FileText, Mail, BookOpen, Layers,
   TrendingUp, ClipboardList, ClipboardCheck, CalendarDays, Target,
   LayoutGrid, BookMarked, Search, FileSignature, Stamp, ChevronDown,
-  Info, Wand2, Copy, Check, Square, RotateCcw, AlertCircle, ShieldCheck,
+  Info, Wand2, Copy, Check, Square, RotateCcw, AlertCircle,
   Printer, Layout, Sliders
 } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import type { Tool, ToolInputField, GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import { updateWorksheet } from '@/lib/worksheetUpdate'
 import { mathTaskDemandLevel, readMathTaskDemandPlans, type MathTaskDemandLevel } from '@/lib/mathTaskDemandPlan'
@@ -62,7 +62,7 @@ import { getLocalLanguageTopics, generateLocalLanguageArbeitsblatt, resolveLocal
 import { getHsuTopics, HSU_LABELS } from '@/lib/curriculum/sachunterricht/hsu'
 import { generateHsuArbeitsblatt, resolveHsuTopic } from '@/lib/generators/sachunterricht/hsuGenerator'
 import { resolveDeutschTaskSelection } from '@/lib/curriculum/deutsch/deutsch'
-import { applyDeutschDifferentiation, readDeutschCardLevels, type DeutschNiveau } from '@/lib/deutschDifferentiation'
+import { applyDeutschDifferentiation, readDeutschCardLevels } from '@/lib/deutschDifferentiation'
 import { BlankWorksheet, GeneratorWorkspaceStyles } from '@/components/GeneratorWorkspace'
 import ArbeitsblattPreview from '@/components/ArbeitsblattPreview'
 import type { WorksheetIdentityFields } from '@/components/WorksheetStudentHeader'
@@ -71,7 +71,6 @@ import { MATHE_KEY_TO_LABEL, MATHE_LABEL_TO_KEY } from '@/lib/curriculum/mathe/m
 import { MATH_UI_TOPICS } from '@/lib/curriculum/mathe/mathUiTopics'
 import { mathTopicModule } from '@/lib/curriculum/mathe/mathTaskRegistry'
 import { resolveMathTopicRoute } from '@/lib/curriculum/mathe/mathTopicRoutes'
-import { resolveLehrplanStandard } from '@/lib/curriculum/mathe/resolver'
 import {
   generateUniversalMathArbeitsblatt,
   getTopicConfig,
@@ -1939,6 +1938,30 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
               .map(k => MATHE_KEY_TO_LABEL[k] || k)
               .join(', ')
           }
+        } else if (targetFachForTopic === 'Sachunterricht (HSU)') {
+          const hsuList = getHsuTopics(targetGradeForTopic)
+          const hsuMatch =
+            (plan.topicId && hsuList.find(t => t.id === plan.topicId)) ||
+            (plan.topicTitle && hsuList.find(t => t.label.toLowerCase() === plan.topicTitle!.toLowerCase())) ||
+            hsuList[0]
+          if (hsuMatch) {
+            next.thema = hsuMatch.label
+            if (!plan.cardKeys || plan.cardKeys.length === 0) {
+              next.aufgabentypen = (hsuMatch.types || []).slice(0, 2).map(k => (HSU_LABELS as Record<string, string>)[k] || k).join(', ')
+            }
+          }
+        } else if (targetFachForTopic === 'Englisch') {
+          const enList = getLocalLanguageTopics('Englisch', targetGradeForTopic)
+          const enMatch =
+            (plan.topicId && enList.find(t => t.id === plan.topicId)) ||
+            (plan.topicTitle && enList.find(t => t.label.toLowerCase() === plan.topicTitle!.toLowerCase())) ||
+            enList[0]
+          if (enMatch) {
+            next.thema = enMatch.label
+            if (!plan.cardKeys || plan.cardKeys.length === 0) {
+              next.aufgabentypen = (enMatch.types || []).slice(0, 2).map(k => (LOCAL_TYPE_LABELS as Record<string, string>)[k] || k).join(', ')
+            }
+          }
         } else if (plan.topicTitle) {
           next.thema = plan.topicTitle
         }
@@ -2007,6 +2030,19 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   const [smartboardOpen, setSmartboardOpen] = useState(false)
   const [evaluatorOpen, setEvaluatorOpen] = useState(false)
   const [rightWorkbenchTab, setRightWorkbenchTab] = useState<'helfer' | 'format' | 'archiv'>('helfer')
+  const [archiveMounted, setArchiveMounted] = useState(false)
+  useEffect(() => {
+    if (rightWorkbenchTab === 'archiv') {
+      setArchiveMounted(true)
+      return
+    }
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search)
+      if (sp.get('openLocal') || sp.get('openCloud')) {
+        setArchiveMounted(true)
+      }
+    }
+  }, [rightWorkbenchTab])
 
   useEffect(() => {
     const applyDna = (next: TeacherClassDna, explicitSave: boolean) => {
@@ -2045,20 +2081,22 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       const key = event.key.toLowerCase()
       if (key === 'p') {
         event.preventDefault()
-        handleChange('show_notenraster', formValues.show_notenraster === 'true' ? 'false' : 'true')
+        setFormValues(prev => ({
+          ...prev,
+          show_notenraster: prev.show_notenraster === 'true' ? 'false' : 'true',
+        }))
       } else if (key === 's') {
         event.preventDefault()
         setSmartboardOpen(open => !open)
       } else if (key === 'r') {
         event.preventDefault()
         worksheetCache.current.tasks.clear()
-        void handleGenerate(true)
+        void liveGenerateRef.current?.(true)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isWorksheet, formValues.show_notenraster])
+  }, [isWorksheet])
 
   const parsedTasksForTools = useMemo<GeneratedTask[]>(() => {
     try {
@@ -2085,25 +2123,54 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
 
   const handleMoveTask = (taskId: number | string, direction: 'up' | 'down') => {
     try {
-      const source = JSON.parse(output || '{}') as GeneratedWorksheet
+      const doc = JSON.parse(documentOutput || '{}') as GeneratedWorksheet
+      const found = Array.isArray(doc.tasks) ? doc.tasks.find(t => String(t.id) === String(taskId)) : undefined
+      const owner = found?.documentPageId || activeDocumentPage
+      const ownerTasks = Array.isArray(doc.tasks)
+        ? doc.tasks.filter(t => (t.documentPageId || '0') === owner)
+        : []
+      const localIdx = found ? ownerTasks.findIndex(t => String(t.id) === String(taskId)) : -1
+      const rawOwner = owner === activeDocumentPage ? output : pageDrafts.current[owner]?.raw || output
+      const source = JSON.parse(rawOwner || '{}') as GeneratedWorksheet
       if (!Array.isArray(source.tasks)) return
-      const idx = source.tasks.findIndex(t => String(t.id) === String(taskId))
+      const idx = localIdx >= 0 ? localIdx : source.tasks.findIndex(t => String(t.id) === String(taskId))
       const targetIdx = direction === 'up' ? idx - 1 : idx + 1
       if (idx < 0 || targetIdx < 0 || targetIdx >= source.tasks.length) return
       const nextTasks = [...source.tasks]
       const [moved] = nextTasks.splice(idx, 1)
       nextTasks.splice(targetIdx, 0, moved)
-      setOutput(JSON.stringify({ ...source, tasks: nextTasks }))
+      const nextRaw = JSON.stringify({ ...source, tasks: nextTasks })
+      if (owner === activeDocumentPage || !pageDrafts.current[owner]) setOutput(nextRaw)
+      else {
+        pageDrafts.current[owner].raw = nextRaw
+        setDocumentPageIds(ids => [...ids])
+      }
     } catch { /* Ignore unstructured drafts */ }
   }
 
   const handleRemoveTask = (taskId: number | string) => {
     try {
-      const source = JSON.parse(output || '{}') as GeneratedWorksheet
+      const doc = JSON.parse(documentOutput || '{}') as GeneratedWorksheet
+      const found = Array.isArray(doc.tasks) ? doc.tasks.find(t => String(t.id) === String(taskId)) : undefined
+      const owner = found?.documentPageId || activeDocumentPage
+      const ownerTasks = Array.isArray(doc.tasks)
+        ? doc.tasks.filter(t => (t.documentPageId || '0') === owner)
+        : []
+      const localIdx = found ? ownerTasks.findIndex(t => String(t.id) === String(taskId)) : -1
+      const rawOwner = owner === activeDocumentPage ? output : pageDrafts.current[owner]?.raw || output
+      const source = JSON.parse(rawOwner || '{}') as GeneratedWorksheet
       if (!Array.isArray(source.tasks) || source.tasks.length <= 1) return
-      const nextTasks = source.tasks.filter(t => String(t.id) !== String(taskId))
+      const nextTasks =
+        localIdx >= 0
+          ? source.tasks.filter((_, i) => i !== localIdx)
+          : source.tasks.filter(t => String(t.id) !== String(taskId))
       if (nextTasks.length === source.tasks.length) return
-      setOutput(JSON.stringify({ ...source, tasks: nextTasks }))
+      const nextRaw = JSON.stringify({ ...source, tasks: nextTasks })
+      if (owner === activeDocumentPage || !pageDrafts.current[owner]) setOutput(nextRaw)
+      else {
+        pageDrafts.current[owner].raw = nextRaw
+        setDocumentPageIds(ids => [...ids])
+      }
     } catch { /* Ignore unstructured drafts */ }
   }
 
@@ -2482,10 +2549,10 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                                     disabled={isGenerating}
                                     aria-pressed={active}
                                     onClick={() => handleChange('fach', opt)}
-                                    className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                    className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atelier-accent)] ${
                                       active
-                                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                                        : 'bg-white text-gray-700 border-gray-200 hover:border-blue-300 hover:bg-blue-50/50'
+                                        ? 'atelier-pill-active border-transparent shadow-xs'
+                                        : 'bg-white text-gray-700 border-gray-200 hover:border-[#c5bfb3] hover:bg-gray-50'
                                     }`}
                                   >
                                     {opt === 'Sachunterricht (HSU)' ? 'HSU (Sachunterricht)' : opt}
@@ -3133,9 +3200,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                 /* ── REINE TEXT- / MARKDOWN-ANSICHT ──────────────── */
                 <div className="flex-1 p-6 overflow-y-auto">
                   <div className="prose prose-sm max-w-none prose-headings:font-bold prose-headings:text-gray-900 prose-p:text-gray-700 prose-p:leading-relaxed prose-table:border prose-th:bg-gray-50 prose-th:border prose-td:border prose-th:p-2 prose-td:p-2">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {output}
-                    </ReactMarkdown>
+                    <MarkdownOutput content={output} />
                     {isGenerating && (
                       <span className="inline-block w-2 h-4 bg-blue-600 animate-pulse ml-1 align-middle rounded-sm" />
                     )}
@@ -3237,7 +3302,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                     </div>
 
                     <div className={rightWorkbenchTab === 'archiv' ? 'space-y-2.5' : 'hidden'}>
-                      <UnifiedWorksheetArchive />
+                      {archiveMounted && <UnifiedWorksheetArchive />}
                     </div>
 
                     <div className={rightWorkbenchTab === 'format' ? 'space-y-2.5 text-xs text-slate-600' : 'hidden'}>
@@ -3474,9 +3539,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
           aria-label="Ausgewählte Seite entfernen" title={activeDocumentPage === '0' ? 'Seite 1 bleibt immer bestehen' : 'Ausgewählte Seite entfernen'}>− Seite</button>
         <span aria-live="polite">Aufgaben für Seite {Math.max(0, physicalPageOwners.indexOf(activeDocumentPage)) + 1}</span>
       </footer>}
-      {isWorksheet && (
+      {isWorksheet && evaluatorOpen && (
         <ProbearbeitEvaluator
-          open={evaluatorOpen}
+          open={true}
           onClose={() => setEvaluatorOpen(false)}
           totalPoints={computeWorksheetTotalPoints(parsedTasksForTools) || 20}
           regionId={classDna.region}

@@ -35,8 +35,19 @@ function loadComponent(filePath) {
   })
 
   const m = { exports: {} }
+  const localRequire = (id) => {
+    if (id.startsWith('.')) {
+      const base = path.resolve(path.dirname(filePath), id)
+      for (const candidate of [base, base + '.tsx', base + '.ts', base + '.js', path.join(base, 'index.tsx'), path.join(base, 'index.ts')]) {
+        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+          return loadComponent(candidate)
+        }
+      }
+    }
+    return require(id)
+  }
   const fn = new Function('require', 'module', 'exports', result.outputText)
-  fn(require, m, m.exports)
+  fn(localRequire, m, m.exports)
   return m.exports
 }
 

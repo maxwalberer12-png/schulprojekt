@@ -4,6 +4,7 @@
   [data-dashboard-theme="light"] {
     color-scheme: light;
     background-color: #f4f1ea;
+    --dashboard-foreground: #14161a;
     --dashboard-muted-foreground: #6b655c;
     --dashboard-panel: #faf8f4;
     --dashboard-muted: #ece7dd;
@@ -56,6 +57,7 @@
     color-scheme: dark;
     color: #e8ecf2;
     background-color: #0c0f14;
+    --dashboard-foreground: #e8ecf2;
     --dashboard-muted-foreground: #96a0b0;
     --dashboard-panel: #12161e;
     --dashboard-muted: #191f2a;
@@ -76,14 +78,69 @@
   [data-dashboard-theme="dark"] :is(.bg-gray-100, .bg-slate-100, .bg-stone-100, .bg-zinc-100, [class*="bg-slate-50/"], [class*="bg-gray-50/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *) {
     background-color: var(--dashboard-muted);
   }
-  [data-dashboard-theme="dark"] :is(.text-gray-800, .text-gray-900, .text-gray-950, .text-slate-800, .text-slate-900, .text-slate-950):not(.arbeitsblatt-page, .arbeitsblatt-page *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *) {
+  [data-dashboard-theme="dark"] :is(.text-gray-800, .text-gray-900, .text-gray-950, .text-slate-800, .text-slate-900, .text-slate-950, .text-stone-800, .text-stone-900, .text-stone-950):not(.arbeitsblatt-page, .arbeitsblatt-page *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
     color: #eef3fb;
   }
-  [data-dashboard-theme="dark"] :is(.text-gray-400, .text-gray-500, .text-gray-600, .text-gray-700, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700):not(.arbeitsblatt-page, .arbeitsblatt-page *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *) {
+  [data-dashboard-theme="dark"] :is(.text-gray-400, .text-gray-500, .text-gray-600, .text-gray-700, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700, .text-stone-400, .text-stone-500, .text-stone-600, .text-stone-700):not(.arbeitsblatt-page, .arbeitsblatt-page *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
     color: #b8c7da;
   }
-  [data-dashboard-theme="dark"] :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100, .border-slate-200, .border-slate-300):not(.arbeitsblatt-page, .arbeitsblatt-page *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *) {
+  [data-dashboard-theme="dark"] :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100, .border-slate-200, .border-slate-300, .border-stone-100, .border-stone-200, .border-stone-300):not(.arbeitsblatt-page, .arbeitsblatt-page *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
     border-color: var(--dashboard-border);
+  }
+  [data-dashboard-theme="dark"] :is(.divide-gray-100, .divide-gray-200, .divide-slate-100, .divide-slate-200, .divide-stone-100, .divide-stone-200) > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--dashboard-border);
+  }
+  /* Atelier arbitrary hex utility dark-mode overrides (strictly excluding printable paper & QR boxes) */
+  [data-dashboard-theme="dark"] .bg-\[\#ffffff\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    background-color: var(--dashboard-panel);
+  }
+  [data-dashboard-theme="dark"] :is(.bg-\[\#faf8f4\], .bg-\[\#f4f1ea\], .bg-\[\#f5f2eb\]):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    background-color: var(--atelier-surface);
+  }
+  [data-dashboard-theme="dark"] :is(.bg-\[\#ece7dd\], [class*="bg-[#ece7dd/"], .bg-\[\#ebe6dc\], .bg-\[\#dcd7cd\]):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    background-color: var(--dashboard-muted);
+  }
+  [data-dashboard-theme="dark"] .text-\[\#14161a\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    color: var(--atelier-ink);
+  }
+  [data-dashboard-theme="dark"] :is(.text-\[\#54504a\], .text-\[\#7a746c\]):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    color: var(--atelier-ink-soft);
+  }
+  [data-dashboard-theme="dark"] .text-\[\#1d3c6a\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    color: var(--atelier-accent);
+  }
+  [data-dashboard-theme="dark"] .text-\[\#b83724\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    color: var(--atelier-correction);
+  }
+  [data-dashboard-theme="dark"] :is(.border-\[\#dfdad0\], .border-\[\#dcd7cd\], .border-\[\#c5bfb3\], .border-\[\#ece7dd\], .border-\[\#e5dfd4\]):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    border-color: var(--atelier-border);
+  }
+  [data-dashboard-theme="dark"] :is(.bg-\[\#14161a\], .bg-stone-900):not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    background-color: #f2f0ea;
+    color: #111318;
+  }
+  [data-dashboard-theme="dark"] :is(.bg-\[\#14161a\], .bg-stone-900) :is(.text-\[\#faf8f4\], .text-white):not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *),
+  [data-dashboard-theme="dark"] :is(.bg-\[\#14161a\], .bg-stone-900):is(.text-\[\#faf8f4\], .text-white):not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) {
+    color: #111318;
+  }
+  [data-dashboard-theme="dark"] .bg-\[\#14161a\] .text-\[\#dcd7cd\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) {
+    color: #4b5563;
+  }
+  [data-dashboard-theme="dark"] .border-\[\#14161a\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, [data-blank-a4], [data-blank-a4] *, .a4-paper-thumb, .a4-paper-thumb *, .atelier-paper, .atelier-paper *, [data-qr-box], [data-qr-box] *) {
+    border-color: #6b778c;
+  }
+  [data-dashboard-theme="dark"] .bg-\[\#eef7f0\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) {
+    background-color: #14382d;
+  }
+  [data-dashboard-theme="dark"] .text-\[\#184d2a\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) {
+    color: #9de6bd;
+  }
+  [data-dashboard-theme="dark"] .border-\[\#b7d6c0\]:not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) {
+    border-color: #2b664f;
+  }
+  [data-dashboard-theme="dark"] :is(button, a, label):is([class*="hover:bg-[#ece7dd]"], [class*="hover:bg-[#faf8f4]"], [class*="hover:bg-[#f4f1ea]"]):hover:not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) {
+    background-color: #253042;
+    color: var(--atelier-ink);
   }
   [data-dashboard-theme="dark"] :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])):not(.arbeitsblatt-page, .arbeitsblatt-page *) {
     color: #edf3fc;
@@ -97,9 +154,9 @@
   [data-dashboard-theme="dark"] :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, [class*="text-blue-950"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #a7ccff; }
   [data-dashboard-theme="dark"] :is(.border-blue-100, .border-blue-200):not(.arbeitsblatt-page, .arbeitsblatt-page *) { border-color: #34547a; }
   [data-dashboard-theme="dark"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, [class*="bg-emerald-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #14382d; }
-  [data-dashboard-theme="dark"] :is(.text-green-600, .text-green-700, .text-green-800, .text-emerald-600, .text-emerald-700, .text-emerald-800):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #9de6bd; }
-  [data-dashboard-theme="dark"] :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, [class*="bg-amber-50/"], [class*="bg-amber-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #3b2d17; }
-  [data-dashboard-theme="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #f8d38b; }
+  [data-dashboard-theme="dark"] :is(.text-green-600, .text-green-700, .text-green-800, .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950):not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) { color: #9de6bd; }
+  [data-dashboard-theme="dark"] :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, [class*="bg-amber-50/"], [class*="bg-amber-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) { background-color: #3b2d17; }
+  [data-dashboard-theme="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950):not(.arbeitsblatt-page, .arbeitsblatt-page *, .atelier-paper, .atelier-paper *) { color: #f8d38b; }
   [data-dashboard-theme="dark"] :is(.bg-violet-50, .bg-violet-100, .bg-purple-50, .bg-purple-100, [class*="bg-violet-100/"], [class*="bg-purple-100/"]):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #2d1f47; }
   [data-dashboard-theme="dark"] :is(.text-violet-700, .text-violet-800, .text-purple-700, .text-purple-800):not(.arbeitsblatt-page, .arbeitsblatt-page *) { color: #d8c2ff; }
   [data-dashboard-theme="dark"] :is(.bg-red-50, .bg-rose-50):not(.arbeitsblatt-page, .arbeitsblatt-page *) { background-color: #41232d; }
@@ -129,10 +186,38 @@
   [data-dashboard-theme="dark"] .preview-extras { background-color: var(--dashboard-panel); border-color: var(--dashboard-border); }
   [data-dashboard-theme="dark"] :focus-visible { outline-color: #8cbcff; }
   [data-dashboard-theme="dark"] :is(.generator-settings, .worksheet-viewport, aside) { scrollbar-color: #607590 #131e2e; }
-  [data-dashboard-theme="dark"] :is(.arbeitsblatt-page, [data-blank-a4], .a4-paper-thumb) {
+  [data-dashboard-theme="dark"] :is(.arbeitsblatt-page, [data-blank-a4], .a4-paper-thumb, [data-qr-box]) {
     color-scheme: light;
     color: #111827;
     background-color: #ffffff;
+  }
+  [data-dashboard-theme="dark"] :is(.bg-white, .bg-gray-50, .bg-slate-50, .bg-stone-50, .bg-zinc-50):is([data-qr-box], [data-qr-box] *) {
+    background-color: #ffffff;
+    color: #14161a;
+  }
+  [data-dashboard-theme] :is(aside nav, .generator-settings, .worksheet-viewport, [data-avatar-picker]) {
+    scrollbar-width: thin;
+  }
+  [data-dashboard-theme="light"] :is(aside nav, .generator-settings, .worksheet-viewport, [data-avatar-picker]) {
+    scrollbar-color: #c5bfb3 transparent;
+  }
+  [data-dashboard-theme="dark"] :is(aside nav, .generator-settings, .worksheet-viewport, [data-avatar-picker]) {
+    scrollbar-color: #3b475c transparent;
+  }
+  [data-dashboard-theme] :is(aside nav, .generator-settings, .worksheet-viewport, [data-avatar-picker])::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  [data-dashboard-theme] :is(aside nav, .generator-settings, .worksheet-viewport, [data-avatar-picker])::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  [data-dashboard-theme="light"] :is(aside nav, .generator-settings, .worksheet-viewport, [data-avatar-picker])::-webkit-scrollbar-thumb {
+    background-color: #c5bfb3;
+    border-radius: 9999px;
+  }
+  [data-dashboard-theme="dark"] :is(aside nav, .generator-settings, .worksheet-viewport, [data-avatar-picker])::-webkit-scrollbar-thumb {
+    background-color: #3b475c;
+    border-radius: 9999px;
   }
   .a4-paper-thumb {
     color-scheme: light;
@@ -154,7 +239,7 @@
     background-size: 18px 18px;
   }
   .atelier-serif {
-    font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    font-family: var(--font-serif);
   }
   .atelier-lighttable {
     background-color: #ebe6dc;
