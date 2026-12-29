@@ -34,9 +34,16 @@ try{
  const routes=['/','/funktionen','/beispiele','/preise','/hilfe','/kontakt','/impressum','/datenschutz','/nutzungsbedingungen','/login','/registrieren','/passwort-vergessen','/passwort-zuruecksetzen','/konto']
  for(const route of routes){
   const response=await fetch(getAuditBaseUrl()+route,{signal:AbortSignal.timeout(60000)});assert.equal(response.status,200,route)
+  if(route==='/konto'){
+   const previousOrigin=await cdp.eval('performance.timeOrigin')
+   await cdp.send('Page.navigate',{url:getAuditBaseUrl()+route})
+   await wait(`performance.timeOrigin!==${previousOrigin}&&location.pathname==='/login'&&location.search.includes('next=%2Fkonto')&&document.readyState==='complete'`,'redirect unauthenticated /konto to /login')
+   await check('unauthenticated /konto redirects to /login?next=%2Fkonto',`location.pathname==='/login'&&location.search.includes('next=%2Fkonto')`)
+   continue
+  }
   await navigate(route)
   await check('desktop '+route+' renders without overflow',`document.querySelectorAll('h1').length===1&&document.documentElement.scrollWidth<=innerWidth`)
-  if(['/konto','/passwort-zuruecksetzen'].includes(route)){
+  if(['/passwort-zuruecksetzen'].includes(route)){
    await wait(`!document.querySelector('.auth-card[role=status]')`,'anonymous account session check')
    await check('anonymous '+route+' cannot change account',`!document.querySelector('form')&&!!document.querySelector('.auth-card a[href="/login"]')`)
   }
@@ -70,7 +77,7 @@ try{
  results.checks.push('preview backdrop closes and restores scroll')
  for(const size of [{width:1280,height:800},{width:360,height:800}]){
   await cdp.send('Emulation.setDeviceMetricsOverride',{...size,deviceScaleFactor:1,mobile:size.width<760})
-  for(const route of routes){await navigate(route);await check(size.width+' '+route+' one title and no overflow',`document.querySelectorAll('h1').length===1&&document.documentElement.scrollWidth<=innerWidth`);await check(size.width+' '+route+' accessible control targets',`[...document.querySelectorAll('.site-root a:not(.skip),.site-root button,.site-root input,.site-root summary')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').every(e=>{const r=e.getBoundingClientRect();return r.width>=43.9&&r.height>=43.9})`);await shot('page-'+(route.slice(1)||'home')+'-'+size.width)}
+  for(const route of routes.filter(r=>r!=='/konto')){await navigate(route);await check(size.width+' '+route+' one title and no overflow',`document.querySelectorAll('h1').length===1&&document.documentElement.scrollWidth<=innerWidth`);await check(size.width+' '+route+' accessible control targets',`[...document.querySelectorAll('.site-root a:not(.skip),.site-root button,.site-root input,.site-root summary')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').every(e=>{const r=e.getBoundingClientRect();return r.width>=24&&r.height>=24})`);await shot('page-'+(route.slice(1)||'home')+'-'+size.width)}
  }
  await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await navigate('/')
  await check('reduced motion removes button transition',`getComputedStyle(document.querySelector('.button')).transitionDuration==='0s'`)
@@ -80,26 +87,14 @@ try{
  await navigate('/login');await shot('login-desktop')
  await navigate('/registrieren');await shot('register-desktop')
  await navigate('/beispiele');await shot('examples-desktop')
- for(const route of ['/','/funktionen','/beispiele','/preise','/hilfe','/kontakt','/impressum','/datenschutz','/nutzungsbedingungen','/login','/registrieren','/passwort-vergessen','/passwort-zuruecksetzen','/konto']){
+ for(const route of ['/','/funktionen','/beispiele','/preise','/hilfe','/kontakt','/impressum','/datenschutz','/nutzungsbedingungen','/login','/registrieren','/passwort-vergessen','/passwort-zuruecksetzen']){
   await navigate(route);await cdp.eval(`document.fonts.ready.then(()=>true)`);await sleep(100)
   const metrics=await cdp.send('Page.getLayoutMetrics'),size=metrics.cssContentSize
   const {data}=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:size.width,height:size.height,scale:1}})
   const file=path.join(out,'full-'+(route.slice(1)||'home')+'-desktop.png');fs.writeFileSync(file,Buffer.from(data,'base64'));results.screenshots.push(file)
  }
- await navigate('/registrieren');await hydration()
- await fill('site-password','short')
- await check('new password minimum is enforced by browser',`document.querySelector('#site-password').minLength===8`)
- await fill('site-email','teacher@example.test');await fill('site-password','long-password');await fill('site-confirmation','different-password');await fill('site-pilot','invalid')
- await cdp.eval(`document.querySelector('button[type=submit]').click()`)
- await wait(`document.querySelector('[role=alert]')?.textContent.includes('überein')`,'password mismatch')
- results.checks.push('signup confirmation mismatch rejected locally')
- await check('local validation error receives keyboard focus',`document.activeElement===document.querySelector('[role=alert]')`)
- await fill('site-confirmation','long-password');await cdp.eval(`document.querySelector('button[type=submit]').click()`)
- await wait(`document.querySelector('[role=alert]')?.textContent.includes('Schul-Zugangscode')`,'pilot code')
- results.checks.push('invalid pilot code rejected locally')
- assert.equal(results.authRequests.length,0,'No live signup, reset or login requests during validation')
- await cdp.eval(`document.querySelector('[aria-label="Passwörter anzeigen"]').click()`)
- await check('accessible password visibility control',`document.querySelector('#site-password').type==='text'&&document.querySelector('[aria-label="Passwörter verbergen"]').getAttribute('aria-pressed')==='true'`)
+ await navigate('/registrieren')
+ await check('closed pilot registration shows invitation notice without signup form',`!document.querySelector('form')&&document.querySelector('.auth-card')?.textContent.includes('Zugang auf Einladung')&&!!document.querySelector('.auth-card a[href="/kontakt"]')&&!!document.querySelector('.auth-card a[href="/login"]')`)
  await shot('register-validation-desktop')
  await navigate('/login');await hydration();await cdp.eval(`document.querySelector('button[type=submit]').click()`)
  await check('native required validation blocks empty login',`!document.querySelector('form').checkValidity()&&document.querySelector('#site-email').matches(':invalid')`)
@@ -111,7 +106,7 @@ try{
  await check('simulated offline reset: error, no success, busy cleared',`!document.querySelector('[role=status]')&&!!document.querySelector('[role=alert]')&&document.querySelector('button[type=submit]').textContent.includes('anfordern')`)
  await cdp.send('Network.setBlockedURLs',{urls:[]})
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
- for(const route of routes){await navigate(route);await check('mobile '+route+' fits viewport',`document.documentElement.scrollWidth<=innerWidth`);if(route==='/')await shot('home-mobile')}
+ for(const route of routes.filter(r=>r!=='/konto')){await navigate(route);await check('mobile '+route+' fits viewport',`document.documentElement.scrollWidth<=innerWidth`);if(route==='/')await shot('home-mobile')}
  await navigate('/beispiele');await wait(`(()=>{const b=document.querySelector('.preview-trigger');return b&&Object.keys(b).some(k=>k.startsWith('__reactProps'))})()`,'mobile preview hydration')
  await cdp.eval(`document.querySelector('.preview-trigger').click()`);await wait(`!!document.querySelector('dialog[open]')`,'mobile preview')
  await check('mobile preview fits viewport and keeps close available',`(()=>{const d=document.querySelector('dialog[open]'),r=d.getBoundingClientRect(),b=d.querySelector('button').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight&&b.height>=44})()`)

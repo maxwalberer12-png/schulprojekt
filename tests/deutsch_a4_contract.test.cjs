@@ -1,7 +1,14 @@
 // TASK-032: genuine DOM bounds, never infer printable completeness from A4 metadata.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const path = require('node:path')
+const Module = require('node:module')
 const ts = require('typescript')
+const root = path.resolve(__dirname, '..')
+const origResolve = Module._resolveFilename
+Module._resolveFilename = function (name, ...args) {
+  return origResolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...args)
+}
 require.extensions['.ts'] = (m, f) => m._compile(ts.transpileModule(fs.readFileSync(f, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, f)
 const { usesMeasuredWorksheetLayout, isMathWorksheet, getMathTaskGridCols } = require('../lib/mathWorksheetPagination.ts')
 assert.equal(getMathTaskGridCols({ type: 'umstellprobe_3', items: [{}, {}, {}] }), 1, 'Full-width German writing tasks must split at individual exercises')

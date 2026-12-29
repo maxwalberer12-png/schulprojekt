@@ -31,7 +31,7 @@ function errorResponse(err: unknown) {
       code: mapped.code,
       ...(mapped.serverRevision !== undefined ? { serverRevision: mapped.serverRevision } : {}),
     },
-    { status: mapped.status }
+    { status: mapped.status, headers: { 'Cache-Control': 'private, no-store' } }
   )
 }
 
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
         error: 'Supabase ist in dieser Umgebung nicht konfiguriert.',
         code: 'CONFIG_MISSING',
       },
-      { status: 503 }
+      { status: 503, headers: { 'Cache-Control': 'private, no-store' } }
     )
   }
 
@@ -59,7 +59,7 @@ export async function GET(request: Request) {
           error: 'Bitte melde dich an, um deine gespeicherten Arbeitsblätter zu sehen.',
           code: 'UNAUTHENTICATED',
         },
-        { status: 401 }
+        { status: 401, headers: { 'Cache-Control': 'private, no-store' } }
       )
     }
 
@@ -98,7 +98,10 @@ export async function GET(request: Request) {
       )
     }
 
-    return NextResponse.json({ worksheets: items }, { status: 200 })
+    return NextResponse.json(
+      { worksheets: items },
+      { status: 200, headers: { 'Cache-Control': 'private, no-store' } }
+    )
   } catch (err) {
     return errorResponse(err)
   }

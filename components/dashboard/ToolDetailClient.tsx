@@ -37,12 +37,13 @@ import {
 import { WorksheetAssistantPanel } from './WorksheetAssistantPanel'
 import type { WorksheetAssistantActionPlan } from '@/lib/worksheetAssistantTypes'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   ArrowLeft, Clock, Sparkles, FileText, Mail, BookOpen, Layers,
   TrendingUp, ClipboardList, ClipboardCheck, CalendarDays, Target,
   LayoutGrid, BookMarked, Search, FileSignature, Stamp, ChevronDown,
   Info, Wand2, Copy, Check, Square, RotateCcw, AlertCircle,
-  Printer, Layout, Sliders
+  Printer, Layout, Sliders, X
 } from 'lucide-react'
 import type { Tool, ToolInputField, GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import { updateWorksheet } from '@/lib/worksheetUpdate'
@@ -1744,11 +1745,15 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     } catch { /* Unstructured streamed text has no editable structured tasks. */ }
   }
   const { style: sheetGraphicStyle, setStyle: setSheetGraphicStyle } = useWorksheetSheetGraphicStyle()
-  const appliedQueryRef = useRef(false)
+  const searchParams = useSearchParams()
+  const queryString = searchParams?.toString() ?? ''
+  const lastAppliedQueryRef = useRef<string | null>(null)
   useEffect(() => {
-    if (!isWorksheet || appliedQueryRef.current || typeof window === 'undefined') return
-    appliedQueryRef.current = true
-    const params = new URLSearchParams(window.location.search)
+    if (!isWorksheet || typeof window === 'undefined') return
+    if (lastAppliedQueryRef.current === queryString) return
+    lastAppliedQueryRef.current = queryString
+
+    const params = new URLSearchParams(queryString)
     // Wenn ein gespeichertes Arbeitsblatt direkt geöffnet wird, Query-Defaults nicht anwenden.
     if (params.get('openLocal') || params.get('openCloud')) return
 
@@ -1761,6 +1766,22 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
     const qCounts = params.get('counts')
 
     if (!qFach && !qKlasse && !qTopic && !qCards && !qMode && !qLineatur && !qCounts) return
+
+    // Wenn nur ?mode=probearbeit (z.B. aus Sidebar oder Übersicht) ohne neues Fach/Thema geklickt wurde:
+    // Bestehendes Blatt direkt auf Probearbeit umschalten — oder bei leerem Blatt sofort 2 passende Aufgaben aktivieren.
+    if (qMode === 'probearbeit' && !qFach && !qKlasse && !qTopic && !qCards && !qCounts) {
+      setFormValues(prev => {
+        const hasCards = Boolean(prev.aufgabentypen && prev.aufgabentypen.trim().length > 0)
+        const autoCards = hasCards ? prev.aufgabentypen : availableTaskTypes.slice(0, 2).join(', ')
+        return {
+          ...prev,
+          aufgabentypen: autoCards,
+          show_notenraster: 'true',
+          ...(qLineatur === '1' ? { use_lineatur: 'true' } : {}),
+        }
+      })
+      return
+    }
 
     const nextFach =
       qFach && ['Mathematik', 'Deutsch', 'Sachunterricht (HSU)', 'Englisch'].includes(qFach)
@@ -1792,6 +1813,9 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       resolvedThema = matched?.titel || gradeTopics[0]?.titel
       if (requestedKeys.length > 0) {
         resolvedCards = requestedKeys.map(k => MATHE_KEY_TO_LABEL[k] || k)
+      } else if (qMode === 'probearbeit' && resolvedThema) {
+        const cfg = getTopicConfig(clampedGrade, resolvedThema)
+        resolvedCards = (cfg.availableTaskTypes || []).slice(0, 2).map(k => MATHE_KEY_TO_LABEL[k] || k)
       }
     } else if (normalizedSubject === 'Deutsch') {
       const deTopics =
@@ -1864,7 +1888,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
       use_lineatur: qLineatur === '1' ? 'true' : prev.use_lineatur,
     }))
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isWorksheet])
+  }, [isWorksheet, queryString])
   const [assistantUndoSnapshot, setAssistantUndoSnapshot] = useState<{
     formValues: Record<string, string>
     taskCounts: Record<string, number>
@@ -2030,7 +2054,24 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
   const [smartboardOpen, setSmartboardOpen] = useState(false)
   const [evaluatorOpen, setEvaluatorOpen] = useState(false)
   const [rightWorkbenchTab, setRightWorkbenchTab] = useState<'helfer' | 'format' | 'archiv'>('helfer')
+  const [workbenchDrawerOpen, setWorkbenchDrawerOpen] = useState(false)
   const [archiveMounted, setArchiveMounted] = useState(false)
+  const toggleWorkbenchDrawer = (tab: 'helfer' | 'format' | 'archiv') => {
+    if (workbenchDrawerOpen && rightWorkbenchTab === tab) {
+      setWorkbenchDrawerOpen(false)
+    } else {
+      setRightWorkbenchTab(tab)
+      setWorkbenchDrawerOpen(true)
+    }
+  }
+  useEffect(() => {
+    if (!workbenchDrawerOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWorkbenchDrawerOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [workbenchDrawerOpen])
   useEffect(() => {
     if (rightWorkbenchTab === 'archiv') {
       setArchiveMounted(true)
@@ -2493,19 +2534,19 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
         {/* Linke Spalte – Formular (2/5) */}
         <div className="generator-settings no-print lg:col-span-2">
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-            {/* Formular-Header */}
-            <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
-              <div>
-                <h2 className="font-semibold text-gray-900 text-sm">Angaben ausfüllen</h2>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  Pflichtfelder sind mit <span className="text-red-400">*</span> markiert.
-                </p>
+            {!isWorksheet && (
+              <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
+                <div>
+                  <h2 className="font-semibold text-gray-900 text-sm">Angaben ausfüllen</h2>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    Pflichtfelder sind mit <span className="text-red-400">*</span> markiert.
+                  </p>
+                </div>
               </div>
-            </div>
-
+            )}
 
             {/* Felder */}
-            <div className="p-6 space-y-5">
+            <div className={isWorksheet ? 'p-4 space-y-4' : 'p-6 space-y-5'}>
               {isWorksheet ? (
                 <>
                   {/* Gruppe 1: Fach & Jahrgangsstufe */}
@@ -2521,9 +2562,8 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                         <>
                           <div>
                             <div className="flex items-center justify-between mb-1.5">
-                              <label htmlFor={fieldIdFor('fach')} className="block text-xs font-semibold text-gray-700">
+                              <label htmlFor={fieldIdFor('fach')} className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500">
                                 {fachField?.label || 'Fach'}
-                                {fachField?.required && <span className="text-red-400 ml-1">*</span>}
                               </label>
                             </div>
                             <select
@@ -2539,7 +2579,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                               <option value="" disabled>Bitte auswählen...</option>
                               {fachOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                             </select>
-                            <div role="group" aria-label="Fach auswählen" className="grid grid-cols-2 gap-1.5">
+                            <div role="group" aria-label="Fach auswählen" className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-gray-100/90 border border-gray-200/80">
                               {fachOptions.map(opt => {
                                 const active = (formValues.fach || 'Mathematik') === opt
                                 return (
@@ -2548,14 +2588,15 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                                     type="button"
                                     disabled={isGenerating}
                                     aria-pressed={active}
+                                    title={opt}
                                     onClick={() => handleChange('fach', opt)}
-                                    className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atelier-accent)] ${
+                                    className={`px-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atelier-accent)] truncate ${
                                       active
-                                        ? 'atelier-pill-active border-transparent shadow-xs'
-                                        : 'bg-white text-gray-700 border-gray-200 hover:border-[#c5bfb3] hover:bg-gray-50'
+                                        ? 'atelier-pill-active shadow-xs'
+                                        : 'text-gray-600 hover:text-gray-900 hover:bg-white/60'
                                     }`}
                                   >
-                                    {opt === 'Sachunterricht (HSU)' ? 'HSU (Sachunterricht)' : opt}
+                                    {shortFachLabel(opt)}
                                   </button>
                                 )
                               })}
@@ -2563,9 +2604,8 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                           </div>
 
                           <div>
-                            <label htmlFor={fieldIdFor('klasse')} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                            <label htmlFor={fieldIdFor('klasse')} className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
                               {klasseField?.label || 'Klassenstufe'}
-                              {klasseField?.required && <span className="text-red-400 ml-1">*</span>}
                             </label>
                             <select
                               id={fieldIdFor('klasse')}
@@ -2582,7 +2622,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                                 <option key={opt} value={opt}>{opt}</option>
                               ))}
                             </select>
-                            <div role="group" aria-label="Klassenstufe auswählen" className="grid grid-cols-4 gap-1.5">
+                            <div role="group" aria-label="Klassenstufe auswählen" className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-gray-100/90 border border-gray-200/80">
                               {klasseOptions.map(opt => {
                                 const disabledForEnglish = isEnglish && !/^[34]/.test(opt)
                                 const active = formValues.klasse === opt
@@ -2594,12 +2634,12 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                                     aria-pressed={active}
                                     onClick={() => handleChange('klasse', opt)}
                                     title={disabledForEnglish ? 'Englisch startet in Bayern ab der 3. Klasse' : opt}
-                                    className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                                       disabledForEnglish
-                                        ? 'bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed'
+                                        ? 'text-gray-300 cursor-not-allowed'
                                         : active
-                                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs cursor-pointer'
-                                        : 'bg-white text-gray-700 border-gray-200 hover:border-slate-400 hover:bg-slate-50 cursor-pointer'
+                                        ? 'bg-slate-900 text-white shadow-xs cursor-pointer'
+                                        : 'text-gray-600 hover:text-gray-900 hover:bg-white/60 cursor-pointer'
                                     }`}
                                   >
                                     {opt.replace('. Klasse', '. Kl.')}
@@ -2607,6 +2647,78 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                                 )
                               })}
                             </div>
+                          </div>
+
+                          {/* Blattmodus: Übungsblatt oder Probearbeit (immer 1-Klick sichtbar) */}
+                          <div>
+                            <span className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+                              Blattmodus
+                            </span>
+                            <div role="group" aria-label="Blattmodus auswählen" className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-gray-100/90 border border-gray-200/80">
+                              <button
+                                type="button"
+                                disabled={isGenerating}
+                                aria-pressed={formValues.show_notenraster !== 'true'}
+                                onClick={() => handleChange('show_notenraster', 'false')}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atelier-accent)] ${
+                                  formValues.show_notenraster !== 'true'
+                                    ? 'bg-white text-slate-900 shadow-xs border border-gray-200/80'
+                                    : 'text-gray-600 hover:text-gray-900 hover:bg-white/60'
+                                }`}
+                              >
+                                Übungsblatt
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isGenerating}
+                                aria-pressed={formValues.show_notenraster === 'true'}
+                                onClick={() => {
+                                  setFormValues(prev => {
+                                    const hasCards = Boolean(prev.aufgabentypen && prev.aufgabentypen.trim().length > 0)
+                                    return {
+                                      ...prev,
+                                      show_notenraster: 'true',
+                                      aufgabentypen: hasCards ? prev.aufgabentypen : availableTaskTypes.slice(0, 2).join(', '),
+                                    }
+                                  })
+                                }}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b83724] ${
+                                  formValues.show_notenraster === 'true'
+                                    ? 'bg-[#b83724] text-white shadow-xs'
+                                    : 'text-gray-600 hover:text-gray-900 hover:bg-white/60'
+                                }`}
+                              >
+                                Probearbeit
+                              </button>
+                            </div>
+                            {formValues.show_notenraster === 'true' && (
+                              <div className="mt-2 flex items-center justify-between gap-1.5 rounded-xl border border-[#b83724]/25 bg-[#b83724]/5 px-2.5 py-1.5 text-xs">
+                                <div className="inline-flex items-center gap-1" role="group" aria-label="Probearbeit Gruppe A oder B">
+                                  {(['A', 'B'] as const).map(grp => (
+                                    <button
+                                      key={grp}
+                                      type="button"
+                                      aria-pressed={probearbeitGroup === grp}
+                                      onClick={() => handleProbearbeitGroupChange(grp)}
+                                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                                        probearbeitGroup === grp
+                                          ? 'bg-[#b83724] text-white'
+                                          : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+                                      }`}
+                                    >
+                                      Gruppe {grp}
+                                    </button>
+                                  ))}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setEvaluatorOpen(true)}
+                                  className="text-[11px] font-semibold text-[#b83724] hover:underline cursor-pointer"
+                                >
+                                  Auswerten
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </>
                       )
@@ -3245,16 +3357,36 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
           </div>
         </div>
 
-        {isWorksheet && <aside data-worksheet-advanced className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
-                    <div id="worksheet-tools-slot" />
+        {isWorksheet && workbenchDrawerOpen && (
+          <div
+            aria-hidden="true"
+            onClick={() => setWorkbenchDrawerOpen(false)}
+            className="no-print absolute inset-0 z-30 bg-black/15 backdrop-blur-[1px]"
+          />
+        )}
+
+        {isWorksheet && <aside data-worksheet-advanced data-drawer-open={workbenchDrawerOpen ? 'true' : 'false'} aria-hidden={!workbenchDrawerOpen} className="worksheet-advanced no-print" aria-label="Erweiterte Einstellungen">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-200">
+                      <span className="text-xs font-semibold text-gray-900 tracking-tight">
+                        {rightWorkbenchTab === 'helfer' ? 'KI-Helfer & Verlauf' : rightWorkbenchTab === 'archiv' ? 'Gespeicherte Blätter' : 'Blatt-Optionen & Differenzierung'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setWorkbenchDrawerOpen(false)}
+                        aria-label="Seitenleiste schließen"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
                     <div
                       role="tablist"
                       aria-label="Werkbank-Bereiche"
-                      className="grid grid-cols-3 gap-1 p-1 mb-2.5 rounded-xl bg-gray-100 border border-gray-200 text-[11px] font-semibold"
+                      className="grid grid-cols-3 gap-1 p-1 mb-3 rounded-xl bg-gray-100 border border-gray-200 text-[11px] font-semibold"
                     >
                       {([
-                        ['helfer', 'Helfer'],
-                        ['format', 'Format'],
+                        ['helfer', 'KI-Helfer'],
+                        ['format', 'Optionen'],
                         ['archiv', 'Archiv'],
                       ] as const).map(([tabId, label]) => (
                         <button
@@ -3264,7 +3396,7 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                           data-workbench-tab={tabId}
                           aria-selected={rightWorkbenchTab === tabId}
                           onClick={() => setRightWorkbenchTab(tabId)}
-                          className={`min-h-[34px] rounded-lg transition-colors ${
+                          className={`min-h-[32px] rounded-lg transition-colors ${
                             rightWorkbenchTab === tabId
                               ? 'bg-white text-slate-900 shadow-sm border border-gray-200'
                               : 'text-gray-600 hover:text-gray-900 border border-transparent'
@@ -3273,6 +3405,10 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
                           {label}
                         </button>
                       ))}
+                    </div>
+
+                    <div className={rightWorkbenchTab === 'format' ? 'block' : 'hidden'}>
+                      <div id="worksheet-tools-slot" />
                     </div>
 
                     <div className={rightWorkbenchTab === 'helfer' ? 'space-y-2.5' : 'hidden'}>
@@ -3537,7 +3673,50 @@ function StyledWorksheetEditor({ tool }: ToolDetailClientProps) {
         <button type="button" data-add-page onClick={addDocumentPage} disabled={isGenerating || !documentLayoutReady} aria-label="Seite hinzufügen">+ Seite</button>
         <button type="button" data-remove-page onClick={removeDocumentPage} disabled={activeDocumentPage === '0' || isGenerating || !documentLayoutReady}
           aria-label="Ausgewählte Seite entfernen" title={activeDocumentPage === '0' ? 'Seite 1 bleibt immer bestehen' : 'Ausgewählte Seite entfernen'}>− Seite</button>
-        <span aria-live="polite">Aufgaben für Seite {Math.max(0, physicalPageOwners.indexOf(activeDocumentPage)) + 1}</span>
+        <span aria-live="polite" className="hidden sm:inline">Aufgaben für Seite {Math.max(0, physicalPageOwners.indexOf(activeDocumentPage)) + 1}</span>
+        <div className="ml-auto flex items-center gap-1" role="group" aria-label="Werkbank öffnen">
+          <button
+            type="button"
+            data-drawer-trigger="helfer"
+            aria-expanded={workbenchDrawerOpen && rightWorkbenchTab === 'helfer'}
+            onClick={() => toggleWorkbenchDrawer('helfer')}
+            className={`!inline-flex items-center gap-1.5 !rounded-lg !border !px-2.5 !py-1 !text-xs font-medium ${
+              workbenchDrawerOpen && rightWorkbenchTab === 'helfer'
+                ? '!bg-slate-900 !text-white !border-slate-900'
+                : '!border-gray-200 !bg-white !text-gray-700 hover:!bg-gray-50'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>KI-Helfer</span>
+          </button>
+          <button
+            type="button"
+            data-drawer-trigger="format"
+            aria-expanded={workbenchDrawerOpen && rightWorkbenchTab === 'format'}
+            onClick={() => toggleWorkbenchDrawer('format')}
+            className={`!inline-flex items-center gap-1.5 !rounded-lg !border !px-2.5 !py-1 !text-xs font-medium ${
+              workbenchDrawerOpen && rightWorkbenchTab === 'format'
+                ? '!bg-slate-900 !text-white !border-slate-900'
+                : '!border-gray-200 !bg-white !text-gray-700 hover:!bg-gray-50'
+            }`}
+          >
+            <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Optionen</span>
+          </button>
+          <button
+            type="button"
+            data-drawer-trigger="archiv"
+            aria-expanded={workbenchDrawerOpen && rightWorkbenchTab === 'archiv'}
+            onClick={() => toggleWorkbenchDrawer('archiv')}
+            className={`!inline-flex items-center gap-1.5 !rounded-lg !border !px-2.5 !py-1 !text-xs font-medium ${
+              workbenchDrawerOpen && rightWorkbenchTab === 'archiv'
+                ? '!bg-slate-900 !text-white !border-slate-900'
+                : '!border-gray-200 !bg-white !text-gray-700 hover:!bg-gray-50'
+            }`}
+          >
+            <span>Archiv</span>
+          </button>
+        </div>
       </footer>}
       {isWorksheet && evaluatorOpen && (
         <ProbearbeitEvaluator

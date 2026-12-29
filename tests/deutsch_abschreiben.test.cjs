@@ -281,7 +281,7 @@ for (const grade of [1, 2, 3, 4]) {
   )
 
   // Negativfall 2: Verfälschter/unvollständiger Lösungstext
-  const mutatedHtmlTruncated = validSolHtml.replace(deterministicFixtures[0].vorlageSatz, 'Unvollstaendig...')
+  const mutatedHtmlTruncated = validSolHtml.replace(/(<text\b[^>]*>)[\s\S]*?(<\/text>)/, '$1Unvollstaendig...$2')
   assert.throws(
     () => verifySolutionMarkup(mutatedHtmlTruncated, deterministicFixtures[0].vorlageSatz),
     /Assertion failed: Expected solution text/,

@@ -105,12 +105,12 @@ for (let i = 1; i < detailsSplit.length; i++) {
 
 // d) Secondary options inside <details>
 const allDetailsContent = detailsSplit.slice(1).join('</details>')
-assert.ok(allDetailsContent.includes('id="math-demand-mode"') || allDetailsContent.includes('math-demand-mode'), 'math-demand-mode must be inside <details>')
+assert.ok(allDetailsContent.includes('Anforderungsbereiche'), 'Demand area settings must be inside <details>')
 assert.ok(allDetailsContent.includes('id="kontext"'), 'Thematischer Kontext must be inside <details> as an advanced setting')
 assert.ok(allDetailsContent.includes('show_rechenkaestchen') || allDetailsContent.includes('Rechenkästchen'), 'Rechenkästchen option must be inside <details>')
 assert.ok(allDetailsContent.includes('show_loesung') || allDetailsContent.includes('Lösungsblatt'), 'Lösungsblatt option must be inside <details>')
 assert.ok(allDetailsContent.includes('show_notenraster') || allDetailsContent.includes('Notenraster'), 'Notenraster option must be inside <details>')
-assert.ok(allDetailsContent.includes('show_illustration') || allDetailsContent.includes('Illustration &amp; Bild') || allDetailsContent.includes('Illustration & Bild'), 'Illustration option must be inside <details>')
+assert.ok(!allDetailsContent.includes('Bild generieren'), 'Legacy inline AI image generation UI must remain removed')
 
 // e) The generation action must remain outside every closed disclosure.
 function findGenerationButton(html) {

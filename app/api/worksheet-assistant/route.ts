@@ -131,16 +131,31 @@ export async function POST(req: NextRequest) {
     if (!consumeRateLimit(totalHits, clientKey, MAX_TOTAL_PER_WINDOW)) {
       return NextResponse.json(
         { error: 'Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment.' },
-        { status: 429 }
+        { status: 429, headers: { 'Cache-Control': 'private, no-store' } }
       )
     }
 
-    const body = (await req.json()) as Partial<WorksheetAssistantRequest>
+    let body: Partial<WorksheetAssistantRequest>
+    try {
+      const parsed = await req.json()
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return NextResponse.json(
+          { error: 'Ungültiges JSON-Format.' },
+          { status: 400, headers: { 'Cache-Control': 'private, no-store' } }
+        )
+      }
+      body = parsed as Partial<WorksheetAssistantRequest>
+    } catch {
+      return NextResponse.json(
+        { error: 'Ungültiges JSON-Format.' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store' } }
+      )
+    }
     const rawMessage = typeof body.message === 'string' ? body.message.trim() : ''
     if (!rawMessage || rawMessage.length > 600) {
       return NextResponse.json(
         { error: 'Bitte gib eine kurze Anfrage (1–600 Zeichen) ein.' },
-        { status: 400 }
+        { status: 400, headers: { 'Cache-Control': 'private, no-store' } }
       )
     }
 
@@ -264,7 +279,7 @@ export async function POST(req: NextRequest) {
         const ollamaRes = await tryOllamaQwen(systemPrompt, userPrompt)
         if (ollamaRes) {
           const built = parseAndRespond(ollamaRes.text, 'ollama', ollamaRes.model)
-          if (built) return NextResponse.json(built)
+          if (built) return NextResponse.json(built, { headers: { 'Cache-Control': 'private, no-store' } })
         }
       } catch (ollamaErr) {
         console.warn('[worksheet-assistant] Ollama Qwen fallback:', ollamaErr)
@@ -283,7 +298,7 @@ export async function POST(req: NextRequest) {
           temperature: 0.2,
         })
         const built = parseAndRespond(text, 'mistral', 'mistral-small-latest')
-        if (built) return NextResponse.json(built)
+        if (built) return NextResponse.json(built, { headers: { 'Cache-Control': 'private, no-store' } })
       } catch (aiErr) {
         console.warn('[worksheet-assistant] Mistral fallback to local planner:', aiErr)
       }
@@ -297,12 +312,12 @@ export async function POST(req: NextRequest) {
       hasChanges: Object.keys(local.plan).length > 0,
       needsClarification: local.needsClarification,
     }
-    return NextResponse.json(fallbackResponse)
+    return NextResponse.json(fallbackResponse, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (err) {
     console.error('[worksheet-assistant] Error:', err)
     return NextResponse.json(
       { error: 'Anfrage konnte nicht verarbeitet werden.' },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store' } }
     )
   }
 }

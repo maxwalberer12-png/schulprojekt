@@ -4,7 +4,6 @@ import {
   Printer,
   Contrast,
   Palette,
-  BookOpen,
   FileText,
   FileCheck,
   FileDown,
@@ -136,46 +135,29 @@ export function ArbeitsblattToolbar({
   return (
     <div
       data-atelier-toolbar="true"
-      className="worksheet-toolbar no-print bg-[#faf8f4] border-b border-[#dfdad0] px-4 py-2.5"
+      className="worksheet-toolbar no-print bg-white/95 backdrop-blur-xs border-b border-gray-200/80 px-3.5 py-2"
     >
       {/* ── ZONE 1: RUHIGE 1-ZEILEN-KERNLEISTE (FOKUS-MODUS) ── */}
       <div
         data-toolbar-zone="primary"
-        className="flex flex-wrap items-center justify-between gap-2.5"
+        className="flex flex-wrap items-center justify-between gap-2"
       >
-        {/* Titel & Seitenumfang */}
-        <div className="worksheet-toolbar-heading flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg border border-[#dfdad0] bg-white text-[#1d3c6a] flex items-center justify-center shrink-0">
-            <BookOpen className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-semibold text-[#14161a] text-sm leading-tight truncate">
-              {totalPagesCount > 1
-                ? `Arbeitsblatt-Vorschau (${totalPagesCount} DIN-A4-Seiten)`
-                : 'Arbeitsblatt-Vorschau (1 DIN-A4-Seite)'}
-            </h3>
-            <p className="text-[11px] text-[#54504a] leading-tight">
-              Druckfertige DIN-A4-Kopiervorlage
-            </p>
-          </div>
-        </div>
-
-        {/* Mitte: Ansicht & Blattmodus */}
+        {/* Links: Ansicht & Blattmodus */}
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label="Ansichtsmodus: Schülerblatt oder Lösungsblatt"
-            className="flex items-center bg-[#ece7dd] p-1 rounded-xl border border-[#dfdad0]"
+            className="flex items-center bg-gray-100/90 p-0.5 rounded-lg border border-gray-200/80"
           >
             <button
               type="button"
               onClick={() => setViewTab('student')}
               aria-pressed={viewTab === 'student'}
               data-active={viewTab === 'student'}
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
+              className={`min-h-[40px] px-3 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
                 viewTab === 'student'
-                  ? 'bg-white text-[#14161a] shadow-sm font-bold border border-[#c5bfb3] ring-1 ring-[#1d3c6a]/15'
-                  : 'text-[#54504a] hover:text-[#14161a] border border-transparent'
+                  ? 'bg-white text-[#14161a] shadow-xs font-semibold border border-gray-200/80'
+                  : 'text-gray-600 hover:text-[#14161a] border border-transparent'
               }`}
             >
               <FileText className="w-3.5 h-3.5 text-[#1d3c6a]" aria-hidden="true" />
@@ -186,10 +168,10 @@ export function ArbeitsblattToolbar({
               onClick={() => setViewTab('solution')}
               aria-pressed={viewTab === 'solution'}
               data-active={viewTab === 'solution'}
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
+              className={`min-h-[40px] px-3 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
                 viewTab === 'solution'
-                  ? 'bg-white text-[#14161a] shadow-sm font-bold border border-[#c5bfb3] ring-1 ring-[#1d3c6a]/15'
-                  : 'text-[#54504a] hover:text-[#14161a] border border-transparent'
+                  ? 'bg-white text-[#14161a] shadow-xs font-semibold border border-gray-200/80'
+                  : 'text-gray-600 hover:text-[#14161a] border border-transparent'
               }`}
             >
               <FileCheck className="w-3.5 h-3.5 text-[#1d3c6a]" aria-hidden="true" />
@@ -201,30 +183,30 @@ export function ArbeitsblattToolbar({
             <div
               role="group"
               aria-label="Blattmodus: Übungsblatt oder Probearbeit"
-              className="flex items-center bg-[#ece7dd] p-1 rounded-xl border border-[#dfdad0]"
+              className="flex items-center bg-gray-100/90 p-0.5 rounded-lg border border-gray-200/80"
             >
               <button
                 type="button"
                 data-mode-toggle="uebungsblatt"
                 onClick={() => onNotenrasterChange(false)}
                 aria-pressed={!showNotenraster}
-                className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
                   !showNotenraster
-                    ? 'bg-white text-[#14161a] shadow-sm font-bold border border-[#c5bfb3]'
-                    : 'text-[#54504a] hover:text-[#14161a] border border-transparent'
+                    ? 'bg-white text-[#14161a] shadow-xs border border-gray-200/80'
+                    : 'text-gray-600 hover:text-[#14161a] border border-transparent'
                 }`}
               >
-                Übungsblatt
+                Übung
               </button>
               <button
                 type="button"
                 data-mode-toggle="probearbeit"
                 onClick={() => onNotenrasterChange(true)}
                 aria-pressed={Boolean(showNotenraster)}
-                className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
                   showNotenraster
-                    ? 'bg-white text-[#b83724] shadow-sm font-bold border border-[#b83724]/40 ring-1 ring-[#b83724]/20'
-                    : 'text-[#54504a] hover:text-[#14161a] border border-transparent'
+                    ? 'bg-white text-[#b83724] shadow-xs border border-[#b83724]/30'
+                    : 'text-gray-600 hover:text-[#14161a] border border-transparent'
                 }`}
                 title="Kopfzeile mit Name, Datum, Klasse, Punkten, Note & regionalem Notenschlüssel"
               >
@@ -232,13 +214,17 @@ export function ArbeitsblattToolbar({
               </button>
             </div>
           )}
+
+          <span className="hidden xl:inline-flex items-center text-[11px] font-mono text-gray-400 px-1.5 tabular-nums">
+            {totalPagesCount > 1 ? `${totalPagesCount} Seiten` : '1 Seite · DIN A4'}
+          </span>
         </div>
 
         {/* Rechts: Beide drucken, Hauptdruck-CTA & Profi-Toggle */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <label
             title="Schüler- und Lösungsblatt zusammen drucken"
-            className="inline-flex items-center gap-1.5 min-h-[40px] text-xs text-[#54504a] cursor-pointer select-none px-2.5 py-1.5 bg-white rounded-xl border border-[#dfdad0] hover:border-[#c5bfb3] focus-within:ring-2 focus-within:ring-[#1d3c6a] focus-within:ring-offset-1"
+            className="inline-flex items-center gap-1.5 min-h-[34px] text-xs text-gray-600 cursor-pointer select-none px-2.5 py-1 bg-white rounded-lg border border-gray-200 hover:border-gray-300 focus-within:ring-2 focus-within:ring-[#1d3c6a] focus-within:ring-offset-1"
           >
             <input
               type="checkbox"
@@ -247,7 +233,7 @@ export function ArbeitsblattToolbar({
               aria-label="Schüler- und Lösungsblatt zusammen drucken"
               className="w-3.5 h-3.5 accent-[#1d3c6a] rounded focus:ring-0 cursor-pointer"
             />
-            <span>Beide drucken</span>
+            <span>Mit Lösung</span>
           </label>
 
           <button
@@ -255,10 +241,14 @@ export function ArbeitsblattToolbar({
             data-print-current-sheet
             onClick={handlePrint}
             disabled={printDisabled}
-            title={isMathSheet && mathPrintCheck.errors.length ? mathPrintCheck.errors.join(' · ') : undefined}
-            className="min-h-[40px] atelier-cta inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-semibold shadow-sm hover:shadow transition-all active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-2"
+            title={
+              printDisabled && isMathSheet && mathPrintCheck.errors.length > 0
+                ? 'Ein Aufgabenblock passt noch nicht auf eine Seite – bitte Mehrblatt wählen oder Aufgaben reduzieren.'
+                : undefined
+            }
+            className="min-h-[34px] atelier-cta inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg text-xs font-semibold shadow-xs hover:shadow transition-all active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-2"
           >
-            <Printer className="w-4 h-4" aria-hidden="true" />
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
               {printBoth
                 ? 'Schüler- und Lösungsblatt drucken / PDF'
@@ -274,19 +264,14 @@ export function ArbeitsblattToolbar({
             aria-expanded={showProOptions}
             onClick={toggleProOptions}
             title="Weitere Optionen: Format (A5/A6/Tafel), Differenzierung ○◇△, QR-Check, Word-Export, Korrektur & Live-Raum"
-            className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
+            className={`min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d3c6a] focus-visible:ring-offset-1 ${
               showProOptions
-                ? 'bg-[#ece7dd] border-[#c5bfb3] text-[#14161a]'
-                : 'bg-white border-[#dfdad0] text-[#54504a] hover:border-[#c5bfb3] hover:text-[#14161a]'
+                ? 'bg-gray-100 border-gray-300 text-[#14161a]'
+                : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:text-[#14161a]'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Weitere Optionen</span>
-            {!showProOptions && (
-              <span className="hidden xl:inline text-[10px] font-normal text-[#5f5a53]">
-                · S/W · Schrift · 3 Niveaus · Word
-              </span>
-            )}
+            <span>Mehr</span>
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform ${showProOptions ? 'rotate-180' : ''}`}
               aria-hidden="true"
@@ -301,7 +286,7 @@ export function ArbeitsblattToolbar({
           role="alert"
           className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-950"
         >
-          <strong>Drucken noch nicht möglich:</strong> {mathPrintCheck.errors.join(' · ')}
+          <strong>Drucken noch nicht möglich:</strong> Ein Aufgabenblock passt noch nicht auf eine Seite – bitte Mehrblatt wählen oder Aufgaben reduzieren.
         </div>
       )}
 

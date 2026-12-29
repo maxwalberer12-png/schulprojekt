@@ -147,7 +147,7 @@ export function TaskTypeCards({ grade, topic, types, activeTypes, counts, densit
               {TASK_GRAPHIC_SIZES.map(size => <option key={size.value} value={size.value}>{size.label}</option>)}
             </AppSelect>
           </label>}
-        </div> : <div className="task-type-card-hint">Zum Blatt hinzufügen</div>}
+        </div> : null}
       </div>
     })}
   </div>

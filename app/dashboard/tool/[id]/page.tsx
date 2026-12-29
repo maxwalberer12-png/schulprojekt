@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { TOOLS } from '@/config/tools.config'
 import ToolDetailClient from '@/components/dashboard/ToolDetailClient'
@@ -21,5 +22,9 @@ export default function ToolPage({ params }: Props) {
   const tool = getActiveToolById(params.id)
   if (!tool) notFound()
 
-  return <ToolDetailClient tool={tool} />
+  return (
+    <Suspense fallback={null}>
+      <ToolDetailClient tool={tool} />
+    </Suspense>
+  )
 }

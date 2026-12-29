@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Cloud, HardDrive } from 'lucide-react'
+import { ArrowUpRight, Cloud, HardDrive, Plus, ClipboardCheck, Zap } from 'lucide-react'
 import {
   defaultLocalWorksheetStore,
   type LocalWorksheetSummary,
@@ -982,25 +982,98 @@ export function DashboardQuickStart({ isAuthenticated = false }: { isAuthenticat
   )
 
   return (
-    <section
-      aria-label="Lehrmittel-Atelier Lichttisch"
-      className="grid grid-cols-1 xl:grid-cols-[minmax(330px,430px)_1fr] gap-0 border border-gray-200 rounded-2xl overflow-hidden bg-white min-h-[calc(100vh-112px)]"
-    >
-      {/* ── LINKE SPALTE: SCHWEIZER WERK-KATALOG ── */}
-      <div className="flex flex-col border-b xl:border-b-0 xl:border-r border-gray-200 bg-white">
-        {/* Kopf */}
-        <div className="px-6 pt-6 pb-5 border-b border-gray-200 space-y-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <h1 className="atelier-serif text-[26px] font-normal tracking-tight text-slate-900 leading-none">
-              Unterrichtsmaterial
-            </h1>
-            <span className="font-mono text-[10.5px] tracking-widest text-slate-400 uppercase tabular-nums">
-              {filteredEditions.length} / {EDITIONS.length}
-            </span>
-          </div>
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* ── RUHIGER EINSTIEGS-KOPF MIT KLARER HAUPTAKTION ── */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="atelier-serif text-3xl font-normal tracking-tight text-slate-900 leading-tight">
+            Werkstatt
+          </h1>
+          <p className="text-sm text-slate-500">
+            Starte ein leeres Blatt oder wähle eine fertige Vorlage aus dem Katalog.
+          </p>
+        </div>
 
-          {/* Fach- & Jahrgangsregister (monochrom, keine bunten Pills) */}
-          <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link
+            href="/dashboard/werkzeug/vertretung"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-medium text-slate-700 hover:bg-gray-50 transition-colors"
+          >
+            <Zap className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+            <span>Vertretung (20 s)</span>
+          </Link>
+          <Link
+            href="/dashboard/tool/aufgaben-differenziert?mode=probearbeit"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-medium text-slate-700 hover:bg-gray-50 transition-colors"
+          >
+            <ClipboardCheck className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+            <span>Probearbeit</span>
+          </Link>
+          <Link
+            href="/dashboard/tool/aufgaben-differenziert"
+            className="atelier-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Neues Arbeitsblatt</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* ── ZULETZT BEARBEITET (HORIZONTAL, NUR WENN VORHANDEN) ── */}
+      {recentItems.length > 0 && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Zuletzt bearbeitet
+            </h2>
+            <Link
+              href="/dashboard/tool/aufgaben-differenziert"
+              className="text-xs text-slate-500 hover:text-slate-900 transition-colors"
+            >
+              Alle im Editor →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {recentItems.map(item => {
+              const openParam = item.source === 'cloud' ? 'openCloud' : 'openLocal'
+              const href = `/dashboard/tool/aufgaben-differenziert?${openParam}=${encodeURIComponent(item.rawId)}`
+              return (
+                <Link
+                  key={item.id}
+                  href={href}
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200/90 bg-white px-4 py-3 hover:border-gray-300 hover:shadow-xs transition-all"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 truncate">
+                      {item.source === 'cloud' ? (
+                        <Cloud className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      ) : (
+                        <HardDrive className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      )}
+                      <span className="truncate">{item.title}</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                      {item.subject} · Kl. {item.grade}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[10.5px] text-slate-400 shrink-0 tabular-nums">
+                    {formatShortDate(item.updatedAt)}
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── RUHIGER VORLAGEN-KATALOG + DIN-A4-VORSCHAU ── */}
+      <section
+        aria-label="Vorlagen-Katalog und Vorschau"
+        className="grid grid-cols-1 xl:grid-cols-[minmax(320px,390px)_1fr] gap-0 border border-gray-200/90 rounded-2xl overflow-hidden bg-white shadow-2xs"
+      >
+        {/* Linke Spalte: Filter & Vorlagenliste */}
+        <div className="flex flex-col border-b xl:border-b-0 xl:border-r border-gray-200/80 bg-white">
+          <div className="px-5 py-4 border-b border-gray-100 space-y-3">
             <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Fach">
               {SUBJECT_FILTERS.map(tab => {
                 const active = subjectFilter === tab.id
@@ -1011,7 +1084,7 @@ export function DashboardQuickStart({ isAuthenticated = false }: { isAuthenticat
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSubjectFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                       active
                         ? 'atelier-pill-active'
                         : 'text-slate-600 hover:bg-gray-100 hover:text-slate-900'
@@ -1023,8 +1096,8 @@ export function DashboardQuickStart({ isAuthenticated = false }: { isAuthenticat
               })}
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-slate-400">
                 Jahrgang
               </span>
               <div className="inline-flex items-center gap-1" role="group" aria-label="Jahrgangsstufe">
@@ -1036,7 +1109,7 @@ export function DashboardQuickStart({ isAuthenticated = false }: { isAuthenticat
                       type="button"
                       aria-pressed={active}
                       onClick={() => setGradeFilter(tab.id)}
-                      className={`min-w-[28px] px-2 py-0.5 rounded text-xs font-mono transition-colors ${
+                      className={`min-w-[28px] px-2 py-0.5 rounded-md text-xs font-medium transition-colors ${
                         active
                           ? 'atelier-pill-active font-semibold'
                           : 'text-slate-500 hover:bg-gray-100 hover:text-slate-900'
@@ -1049,252 +1122,171 @@ export function DashboardQuickStart({ isAuthenticated = false }: { isAuthenticat
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Nummerierter Katalog (Hover/Focus steuert den Lichttisch live) */}
-        <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
-          {filteredEditions.length === 0 ? (
-            <div className="px-6 py-12 text-center space-y-2">
-              <p className="text-sm text-slate-500">Keine Vorlage für diese Auswahl.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubjectFilter('Alle')
-                  setGradeFilter('Alle')
-                }}
-                className="text-xs font-medium text-slate-900 underline underline-offset-4"
-              >
-                Filter zurücksetzen
-              </button>
-            </div>
-          ) : (
-            filteredEditions.map(ed => {
-              const isSelected = activeEdition.id === ed.id
-              const href = buildEditionHref(ed, gradeFilter, probearbeitMode)
-              return (
-                <Link
-                  key={ed.id}
-                  href={href}
-                  onMouseEnter={() => setActiveId(ed.id)}
-                  onFocus={() => setActiveId(ed.id)}
-                  className={`group flex items-start gap-3.5 px-6 py-3.5 transition-colors relative ${
-                    isSelected ? 'bg-gray-100' : 'hover:bg-gray-50'
-                  }`}
+          {/* Vorlagenliste */}
+          <div className="flex-1 overflow-y-auto max-h-[540px] divide-y divide-gray-100">
+            {filteredEditions.length === 0 ? (
+              <div className="px-6 py-12 text-center space-y-2">
+                <p className="text-sm text-slate-500">Keine Vorlage für diese Auswahl.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubjectFilter('Alle')
+                    setGradeFilter('Alle')
+                  }}
+                  className="text-xs font-medium text-slate-900 underline underline-offset-4"
                 >
-                  {isSelected && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] bg-[var(--atelier-correction)]"
-                    />
-                  )}
-                  <span
-                    className={`font-mono text-[11px] pt-0.5 tabular-nums shrink-0 ${
-                      isSelected ? 'text-[var(--atelier-correction)] font-semibold' : 'text-slate-400'
+                  Filter zurücksetzen
+                </button>
+              </div>
+            ) : (
+              filteredEditions.map(ed => {
+                const isSelected = activeEdition.id === ed.id
+                const href = buildEditionHref(ed, gradeFilter, probearbeitMode)
+                return (
+                  <Link
+                    key={ed.id}
+                    href={href}
+                    onMouseEnter={() => setActiveId(ed.id)}
+                    onFocus={() => setActiveId(ed.id)}
+                    className={`group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors relative ${
+                      isSelected ? 'bg-gray-50' : 'hover:bg-gray-50/60'
                     }`}
                   >
-                    {ed.code}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-medium text-slate-900 leading-snug truncate">
-                      {ed.title}
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] rounded-r bg-[var(--atelier-accent)]"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13.5px] font-medium text-slate-900 leading-snug truncate">
+                        {ed.title}
+                      </div>
+                      <div className="text-[11.5px] text-slate-500 truncate mt-0.5">
+                        {ed.subtitle}
+                      </div>
                     </div>
-                    <div className="text-[11.5px] text-slate-500 truncate mt-0.5">
-                      {ed.subtitle}
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-right pt-0.5">
-                    <span className="font-mono text-[10.5px] text-slate-500 tabular-nums">
+                    <span className="shrink-0 rounded-md bg-gray-100 px-2 py-0.5 text-[10.5px] font-medium text-slate-600 tabular-nums">
                       {ed.subjectCode} · {ed.gradeLabel}
                     </span>
-                  </div>
-                </Link>
-              )
-            })
-          )}
-        </div>
-
-        {/* Zuletzt gespeichert (nur sichtbar, wenn echte Dokumente vorhanden sind) */}
-        {recentItems.length > 0 && (
-          <div className="border-t border-gray-200 px-6 py-4 space-y-2 bg-gray-50/70">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
-                Zuletzt bearbeitet
-              </span>
-              <Link
-                href="/dashboard/tool/aufgaben-differenziert"
-                className="text-[11px] text-slate-600 hover:text-slate-900 underline underline-offset-4"
-              >
-                Archiv
-              </Link>
-            </div>
-            <ul className="space-y-1.5">
-              {recentItems.map(item => {
-                const openParam = item.source === 'cloud' ? 'openCloud' : 'openLocal'
-                const href = `/dashboard/tool/aufgaben-differenziert?${openParam}=${encodeURIComponent(item.rawId)}`
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={href}
-                      className="flex items-center justify-between gap-2 text-xs text-slate-700 hover:text-slate-900"
-                    >
-                      <span className="flex items-center gap-1.5 min-w-0">
-                        {item.source === 'cloud' ? (
-                          <Cloud className="w-3 h-3 text-slate-400 shrink-0" />
-                        ) : (
-                          <HardDrive className="w-3 h-3 text-slate-400 shrink-0" />
-                        )}
-                        <span className="truncate font-medium">{item.title}</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-400 shrink-0 tabular-nums">
-                        {formatShortDate(item.updatedAt)}
-                      </span>
-                    </Link>
-                  </li>
+                  </Link>
                 )
-              })}
-            </ul>
-          </div>
-        )}
-      </div>
-
-      {/* ── RECHTE SPALTE: BELEUCHTETER DIN-A4-LICHTTISCH ── */}
-      <div className="atelier-lighttable flex flex-col justify-between min-h-[620px]">
-        {/* Kalibriertes Millimeter-Lineal & Prüf-Instrumente */}
-        <div className="border-b border-gray-200/80 bg-white/80 backdrop-blur-sm px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          {/* Millimeter-Skala */}
-          <div
-            aria-hidden="true"
-            className="hidden sm:flex items-center gap-3 font-mono text-[9.5px] text-slate-400 tabular-nums select-none"
-          >
-            <span className="text-[#b83724] font-semibold">0 mm</span>
-            <span>·</span>
-            <span>70</span>
-            <span>·</span>
-            <span>140</span>
-            <span>·</span>
-            <span>210 mm</span>
-          </div>
-
-          {/* Direkte Prüf-Umschalter für das Blatt */}
-          <div className="flex flex-wrap items-center gap-2 ml-auto">
-            <div
-              role="group"
-              aria-label="Blattansicht"
-              className="inline-flex items-center rounded-lg border border-gray-200 bg-white p-0.5 text-xs"
-            >
-              <button
-                type="button"
-                aria-pressed={!showSolution}
-                onClick={() => setShowSolution(false)}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                  !showSolution ? 'atelier-pill-active' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Schülerblatt
-              </button>
-              <button
-                type="button"
-                aria-pressed={showSolution}
-                onClick={() => setShowSolution(true)}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                  showSolution ? 'atelier-pill-active' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Lösungsblatt
-              </button>
-            </div>
-
-            <button
-              type="button"
-              aria-pressed={bwPreview}
-              onClick={() => setBwPreview(prev => !prev)}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
-                bwPreview
-                  ? 'atelier-pill-active border-transparent'
-                  : 'border-gray-200 bg-white text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              S/W-Kopie
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={probearbeitMode}
-              onClick={() => setProbearbeitMode(prev => !prev)}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
-                probearbeitMode
-                  ? 'atelier-pill-active border-transparent'
-                  : 'border-gray-200 bg-white text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Probearbeit
-            </button>
+              })
+            )}
           </div>
         </div>
 
-        {/* Zentrale DIN-A4-Papierbühne */}
-        <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
-          <Link
-            href={activeHref}
-            className="group relative w-full max-w-[430px] focus:outline-none"
-          >
-            <div
-              data-bw={bwPreview ? 'true' : 'false'}
-              className="atelier-paper aspect-[210/297] w-full rounded-[3px] border border-slate-300/90 p-6 sm:p-7 flex flex-col justify-between transition-transform duration-200 group-hover:-translate-y-0.5"
-            >
-              <div className="select-none">
-                <LiveA4Preview
-                  edition={activeEdition}
-                  solution={showSolution}
-                  probearbeit={probearbeitMode}
-                />
+        {/* Rechte Spalte: Ruhige DIN-A4-Vorschau */}
+        <div className="atelier-lighttable flex flex-col justify-between min-h-[540px]">
+          <div className="border-b border-gray-200/70 bg-white/80 backdrop-blur-xs px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500 truncate">
+              Vorschau · {activeEdition.title}
+            </span>
+
+            <div className="flex items-center gap-1.5 ml-auto">
+              <div
+                role="group"
+                aria-label="Blattansicht"
+                className="inline-flex items-center rounded-lg border border-gray-200 bg-white p-0.5 text-xs"
+              >
+                <button
+                  type="button"
+                  aria-pressed={!showSolution}
+                  onClick={() => setShowSolution(false)}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                    !showSolution ? 'atelier-pill-active' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Schüler
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showSolution}
+                  onClick={() => setShowSolution(true)}
+                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                    showSolution ? 'atelier-pill-active' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Lösung
+                </button>
               </div>
 
-              <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[7px] font-mono text-slate-400">
-                <span>{activeEdition.competency}</span>
-                <span>
-                  {probearbeitMode ? 'Probearbeit · ' : ''}
-                  {showSolution ? 'Lösung' : 'Seite 1'}
-                </span>
-              </div>
-            </div>
-          </Link>
-        </div>
+              <button
+                type="button"
+                aria-pressed={bwPreview}
+                onClick={() => setBwPreview(prev => !prev)}
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                  bwPreview
+                    ? 'atelier-pill-active border-transparent'
+                    : 'border-gray-200 bg-white text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                S/W
+              </button>
 
-        {/* Präzise Druck-Fußzeile & Hauptaktion */}
-        <div className="border-t border-gray-200/80 bg-white/90 backdrop-blur-sm px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-slate-900 truncate">
-              {activeEdition.title}
-            </div>
-            <div className="font-mono text-[11px] text-slate-500 mt-0.5 truncate">
-              DIN A4 · {activeEdition.subject} · {activeEdition.gradeLabel} · {activeEdition.competency}
+              <button
+                type="button"
+                aria-pressed={probearbeitMode}
+                onClick={() => setProbearbeitMode(prev => !prev)}
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                  probearbeitMode
+                    ? 'atelier-pill-active border-transparent'
+                    : 'border-gray-200 bg-white text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Probearbeit
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <Link
-              href="/dashboard/werkzeug/vertretung"
-              className="px-3 py-2 rounded-lg border border-gray-300 text-xs font-medium text-slate-700 hover:bg-gray-100 transition-colors"
-            >
-              Vertretung (20 s)
-            </Link>
-            <Link
-              href="/dashboard/tool/aufgaben-differenziert"
-              className="px-3.5 py-2 rounded-lg border border-gray-300 text-xs font-medium text-slate-700 hover:bg-gray-100 transition-colors"
-            >
-              Leeres Blatt
-            </Link>
+          {/* Zentrale DIN-A4-Papierbühne */}
+          <div className="flex-1 flex items-center justify-center p-6 sm:p-8">
             <Link
               href={activeHref}
-              className="atelier-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
+              className="group relative w-full max-w-[390px] focus:outline-none"
             >
-              <span>Im Editor öffnen</span>
+              <div
+                data-bw={bwPreview ? 'true' : 'false'}
+                className="atelier-paper aspect-[210/297] w-full rounded-[3px] border border-slate-300/90 p-6 flex flex-col justify-between transition-transform duration-200 group-hover:-translate-y-0.5"
+              >
+                <div className="select-none">
+                  <LiveA4Preview
+                    edition={activeEdition}
+                    solution={showSolution}
+                    probearbeit={probearbeitMode}
+                  />
+                </div>
+
+                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[7px] font-mono text-slate-400">
+                  <span>{activeEdition.competency}</span>
+                  <span>
+                    {probearbeitMode ? 'Probearbeit · ' : ''}
+                    {showSolution ? 'Lösung' : 'Seite 1'}
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </div>
+
+          {/* Klare Fußzeile */}
+          <div className="border-t border-gray-200/70 bg-white/90 backdrop-blur-xs px-5 py-3.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-slate-500 truncate">
+                {activeEdition.subject} · {activeEdition.gradeLabel} · {activeEdition.competency}
+              </div>
+            </div>
+
+            <Link
+              href={activeHref}
+              className="atelier-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0"
+            >
+              <span>Vorlage im Editor öffnen</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

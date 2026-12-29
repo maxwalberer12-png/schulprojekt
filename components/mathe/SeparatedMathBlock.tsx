@@ -10,7 +10,7 @@ export function SeparatedMathBlock({ task, colorMode, solution = false }: { task
   return <div data-separated-type={task.type} className="grid gap-3 my-1.5" style={{ gridTemplateColumns: `repeat(${task.paginationGridCols || (spec.mode === 'word' ? task.rowDensity || 2 : 2)}, minmax(0, 1fr))` }}>
     {task.items.map((raw, index) => {
       const data = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
-      return <div key={index} data-density-item data-math-measure-item={String(data.prefix || `${index + 1})`)} className="min-w-0 break-inside-avoid text-sm text-slate-900">
+      return <div key={index} data-density-item={task.paginationGridCols === 1 ? undefined : true} data-math-measure-item={String(data.prefix || `${index + 1})`)} className="min-w-0 break-inside-avoid text-sm text-slate-900">
         {spec.mode === 'cupRead' && <div className="flex justify-center mb-2"><MeasuringCupSVG levelMl={Number(data.fillMl)} colorMode={colorMode} /></div>}
         {spec.mode === 'scaleRead' && <div className="flex justify-center mb-2"><ScaleSVG weights={data.weights as number[]} colorMode={colorMode} /></div>}
         {(spec.mode === 'dotCount' || spec.mode === 'dotComplement') && <div className="flex justify-center mb-2"><HundredDotFieldSVG count={Number(data.count)} colorMode={colorMode} /></div>}

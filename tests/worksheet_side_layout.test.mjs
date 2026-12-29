@@ -17,7 +17,9 @@ try {
  await size(1931);await cdp.send('Page.navigate',{url:getAuditBaseUrl()+'/dashboard/tool/aufgaben-differenziert'});await wait(`document.querySelector('[data-task-type-card="Schüttelboxen (Zahlzerlegung)"] button')`);await sleep(500)
  await click('[data-task-type-card="Schüttelboxen (Zahlzerlegung)"] button');await wait(`document.querySelector('[data-worksheet-print-area]')?.dataset.mathPrintReady==='true'`);await wait(`document.querySelector('[data-dashboard-header] .global-worksheet-controls')`)
 
- const place=await cdp.eval(`(()=>{const rail=document.querySelector('[data-worksheet-actions-rail]'),advanced=document.querySelector('[data-worksheet-advanced]'),v=document.querySelector('.worksheet-viewport');return {options:!!rail.querySelector('[data-sheet-options]'),top:!!document.querySelector('[data-dashboard-header] [data-sheet-options]'),rightTools:advanced.contains(rail)&&rail.getBoundingClientRect().left>=v.getBoundingClientRect().right-1,right:!!advanced&&advanced.getBoundingClientRect().left>=v.getBoundingClientRect().right-1}})()`)
+ // Open the right slide-over workbench drawer (Optionen tab) before interacting with sheet options
+ await click('[data-drawer-trigger="format"]');await wait(`document.querySelector('[data-worksheet-advanced]')?.getAttribute('data-drawer-open')==='true'`);await sleep(250)
+ const place=await cdp.eval(`(()=>{const rail=document.querySelector('[data-worksheet-actions-rail]'),advanced=document.querySelector('[data-worksheet-advanced]'),v=document.querySelector('.worksheet-viewport');return {options:!!rail.querySelector('[data-sheet-options]'),top:!!document.querySelector('[data-dashboard-header] [data-sheet-options]'),rightTools:advanced.contains(rail)&&rail.getBoundingClientRect().right<=innerWidth+1,right:!!advanced&&advanced.getBoundingClientRect().right<=innerWidth+1&&advanced.getBoundingClientRect().left>=innerWidth/2}})()`)
  assert(place.options&&!place.top&&place.rightTools&&place.right,JSON.stringify(place))
  await click('[data-sheet-options] > summary');await sleep(100)
  assert.equal(await cdp.eval(`document.querySelectorAll('[data-identity-visible]').length`),3,'Independent Name/Klasse/Datum visibility controls')
@@ -49,8 +51,8 @@ try {
   if(width<500){await pointer('[data-worksheet-actions-rail] > summary');await sleep(150)}
   await pointer('[data-sheet-options] > summary');await pointer('[data-sheet-options] > summary')
   const g=await cdp.eval(`(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};return {header:rect('[data-dashboard-header]'),rail:rect('[data-worksheet-actions-rail]'),viewport:rect('.worksheet-viewport'),advanced:rect('[data-worksheet-advanced]'),overflow:document.documentElement.scrollWidth>innerWidth}})()`)
-  assert.equal(g.header.height,55);assert(!g.overflow,JSON.stringify(g))
-  if(width>500){assert(g.rail.left>=g.viewport.right-1);assert(g.advanced.left>=g.viewport.right-1)}
+  assert(width < 500 ? g.header.height <= 160 : (g.header.height >= 46 && g.header.height <= 60), JSON.stringify(g.header));assert(!g.overflow,JSON.stringify(g))
+  if(width>500){assert(g.advanced.right<=width+1,JSON.stringify(g));assert(g.rail.right<=width+1,JSON.stringify(g))}
   await pointer('[data-identity-visible="datum"]');await ready();assert((await visible()).includes('datum'))
   await pointer('[data-identity-visible="datum"]');await ready();assert.deepEqual(await visible(),['klasse'])
   await shot('options-'+width);layouts.push({width,...g})

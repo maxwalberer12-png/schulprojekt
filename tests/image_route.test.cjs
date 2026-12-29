@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),Module=require('node:modul
 const root=path.resolve(__dirname,'..'),resolve=Module._resolveFilename,load=Module._load;
 let user=null;
 Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?path.join(root,name.slice(2)):name,...args)};
-Module._load=function(name,...args){if(name==='@/lib/supabase/server')return {createClient:()=>({auth:{getUser:async()=>({data:{user}})}})};return load.call(this,name,...args)};
+Module._load=function(name,...args){if(name==='@/lib/supabase/server')return {hasSupabaseConfig:()=>true,createClient:()=>({auth:{getUser:async()=>({data:{user}})}})};return load.call(this,name,...args)};
 require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,f);
 const {POST}=require('../app/api/generate-image/route.ts');
 const originalFetch=global.fetch,originalError=console.error,originalLog=console.log;
@@ -16,7 +16,7 @@ const originalFetch=global.fetch,originalError=console.error,originalLog=console
   user={id:'test-user'};
   const offline=await POST(request());assert.equal(offline.status,503);assert.equal((await offline.json()).code,'COMFYUI_OFFLINE');
   global.fetch=async url=>String(url).endsWith('/prompt')?Response.json({prompt_id:'job'}):Response.json({job:{status:{status_str:'error',messages:['Execution failed']}}});
-  const failed=await POST(request());assert.equal(failed.status,500);assert((await failed.json()).error.includes('Inferenz-Fehler'));
+  const failed=await POST(request());assert.equal(failed.status,500);assert((await failed.json()).error.includes('Bildgenerierung fehlgeschlagen'));
   if(process.argv.includes('--live')){
     global.fetch=originalFetch;
     const started=Date.now();

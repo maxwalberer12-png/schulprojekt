@@ -1341,6 +1341,7 @@ export function generateUniversalTaskWithConfig(
       task = generateGeldRechnenTask(count)
       break
     }
+    case 'geld_vergleich_k2':
     case 'geld_vergleich': {
       const isGrade2 = grade === 2 || rawType === 'geld_vergleich_k2'
       task = generateGeldVergleichTask(count, isGrade2 ? 2 : 1)
@@ -1792,6 +1793,7 @@ export function generateUniversalTaskWithConfig(
       })
       break
     }
+    case 'sachaufgaben_k2':
     case 'sachaufgaben': {
       task = generateRechengeschichtenTask({
         count,
