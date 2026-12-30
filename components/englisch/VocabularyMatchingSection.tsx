@@ -2,7 +2,8 @@ import React from 'react'
 import type {MatchingViewTask} from '../../lib/generators/englisch/localTaskContract'
 export function VocabularyMatchingSection({task,showSolutions=false,colorMode='bw'}:{task:MatchingViewTask;showSolutions?:boolean;colorMode?:'color'|'bw'}){
  if(!task.items.length)return null
- return <section lang="de" data-color-mode={colorMode} style={{fontSize:16,color:'#111'}}><p style={{margin:'0 0 12px'}}>{task.instruction}</p>{task.items.map((item,i)=><div key={item.id} data-local-exercise={item.id} style={{breakInside:'avoid',marginBottom:18}}><h4 style={{fontSize:16,margin:'0 0 8px'}}>Aufgabe {i+1}</h4><div style={{display:'grid',gridTemplateColumns:'28% 37% 35%',fontWeight:700,marginBottom:6}}><span lang="en-GB">English</span><span>Antwort</span><span>Bedeutungen</span></div>{item.left.map((word,j)=>{
+ const offset=task.workGridItemOffset||0
+ return <section lang="de" data-color-mode={colorMode} style={{fontSize:16,color:'#111'}}>{task.items.map((item,i)=><div key={item.id} data-local-exercise={item.id} style={{breakInside:'avoid',marginBottom:18}}><h4 style={{fontSize:16,margin:'0 0 8px'}}>Aufgabe {offset+i+1}</h4><div style={{display:'grid',gridTemplateColumns:'28% 37% 35%',fontWeight:700,marginBottom:6}}><span lang="en-GB">English</span><span>Antwort</span><span>Bedeutungen</span></div>{item.left.map((word,j)=>{
  const answer=showSolutions?task.solutionItems.find(s=>s.id===item.id)?.answers.find(a=>a.wordId===word.id):undefined
  const index=answer?item.right.findIndex(r=>r.id===answer.meaningId):-1
  if(showSolutions&&index<0)throw new Error('Incomplete matching solution')

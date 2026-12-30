@@ -32,6 +32,7 @@ export function taskDensityValue(settings: Record<string, number>, type: string)
 
 export function rowDensityRestriction(type: string): string | undefined {
   const key = rowDensityTypeKey(type)
+  if (key === 'raetsel_kreuzwort') return 'Kreuzworträtsel mit Hinweisliste: volle Breite.'
   if (/^(strichliste_zaehlen|geometrie_formen_zaehlen|raum_gitter_orientierung|raum_pfeile_zaehlen|raum_gitter_zeichnen|zahlenstrahl_1000|zahlenstrahl|balkendiagramm_k3|diagramm_k2|diagramm|tabelle_k2|tabellen|kombinatorik_k2|wuerfelnetze)$/.test(key)) return 'Gemeinsame Grafik: bleibt einmal in voller Breite.'
   if (/messen|massstab|maßstab|recht.*winkel|kreis.*zeichnen/.test(key)) return 'Maßhaltige Zeichnung: feste Größe und volle Breite.'
   if (/lesetext|lesespur|abschreib|schlangen|buchstaben_training|lese_mal/.test(key)) return 'Zusammenhängender Text oder Schreibauftrag: volle Breite.'

@@ -2,7 +2,7 @@ import type { GeneratedTask, GeneratedWorksheet } from '@/types/tools'
 import type { EnglishDialogueItem, EnglishDialogueSolution } from './curriculum/englisch/englisch'
 import { mathTaskDemandLevel } from './mathTaskDemandPlan'
 
-export const worksheetTaskKey = (task: GeneratedTask) => JSON.stringify([task.type || '', task.title, ...(task.type === 'rechenhaeuser' && task.houseFloors ? [task.houseFloors] : []), ...(task.items.some(mathTaskDemandLevel) ? ['demand-plan'] : [])])
+export const worksheetTaskKey = (task: GeneratedTask) => JSON.stringify([task.type || '', task.title, ...(task.type === 'rechenhaeuser' && task.houseFloors ? [task.houseFloors] : []), ...(task.items.some(mathTaskDemandLevel) ? ['demand-plan'] : []), ...(task.deutschNiveau ? [task.deutschNiveau] : [])])
 
 /** Retain the longest version of each block, including its matching solutions. */
 export function updateWorksheet(generated: GeneratedWorksheet, cache: Map<string, GeneratedTask>): GeneratedWorksheet {
@@ -28,9 +28,34 @@ export function updateWorksheet(generated: GeneratedWorksheet, cache: Map<string
       cache.set(key, next)
       return next
     }
-    const items = [...previous.items, ...task.items.slice(previous.items.length)]
-    const solutionItems = task.solutionItems && previous.solutionItems
-      ? [...previous.solutionItems, ...task.solutionItems.slice(previous.items.length)]
+    const getItemId = (item: unknown): string | null =>
+      item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string'
+        ? (item as { id: string }).id
+        : null
+    const seenIds = new Set<string>()
+    for (const prevItem of previous.items) {
+      const id = getItemId(prevItem)
+      if (id !== null) seenIds.add(id)
+    }
+    const extraItems: unknown[] = []
+    const extraSolutions: unknown[] = []
+    const hasPairedSolutions = Boolean(task.solutionItems && previous.solutionItems)
+    task.items.forEach((candidate, idx) => {
+      const id = getItemId(candidate)
+      if (id !== null) {
+        if (!seenIds.has(id)) {
+          seenIds.add(id)
+          extraItems.push(candidate)
+          if (hasPairedSolutions) extraSolutions.push(task.solutionItems![idx])
+        }
+      } else if (idx >= previous.items.length) {
+        extraItems.push(candidate)
+        if (hasPairedSolutions) extraSolutions.push(task.solutionItems![idx])
+      }
+    })
+    const items = [...previous.items, ...extraItems]
+    const solutionItems = hasPairedSolutions
+      ? [...previous.solutionItems!, ...extraSolutions]
       : task.solutionItems
     // Display identities belong to the retained items, not the fresh candidate
     // block. In particular, a materialized continuation must keep its overrides.

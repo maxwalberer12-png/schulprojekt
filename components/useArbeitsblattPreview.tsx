@@ -46,6 +46,7 @@ export function useArbeitsblattPreview({
   preferredColorMode,
   regionId,
   parentFooterLang,
+  inclusionMode,
   customizationSource,
 }: ArbeitsblattPreviewProps) {
   // ── Umschalter: [ 📝 Schülerblatt (Standard) | 🔑 Lösungsblatt ] ──
@@ -106,6 +107,11 @@ export function useArbeitsblattPreview({
     key: string
     snapshot: MathDomMeasurementSnapshot
   } | null>(null)
+  const mathDomSnapshotStateRef = useRef<{
+    key: string
+    snapshot: MathDomMeasurementSnapshot
+  } | null>(null)
+  mathDomSnapshotStateRef.current = mathDomSnapshotState
 
   // ── Vorschau-Skalierung (DIN-A4 Responsive Fit) ───────────────────
   const [zoomMode, setZoomMode] = useState<'fit-width' | 'fit-page' | 'custom'>('fit-page')
@@ -233,6 +239,10 @@ export function useArbeitsblattPreview({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preferredColorMode])
+
+  const taskCountsKey = useMemo(() => JSON.stringify(taskCounts || {}), [taskCounts])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stableTaskCounts = useMemo(() => taskCounts, [taskCountsKey])
 
   // ── Parser: Zerlegt Output strikt in GeneratedWorksheet ──────────
   const parsed: ParsedWorksheetState = useMemo(() => {
@@ -573,13 +583,13 @@ export function useArbeitsblattPreview({
             const isMathSubjectSheet = isMathWorksheet(formValues) || /^hsu_/.test(rawType) || isLocalLanguageType(rawType)
             const specificCount = (() => {
               if (typeof tRec.sourceTopicId === 'string' || typeof tRec.documentPageId === 'string') return undefined
-              if (!taskCounts || Object.keys(taskCounts).length === 0) {
+              if (!stableTaskCounts || Object.keys(stableTaskCounts).length === 0) {
                 return isMathSubjectSheet ? undefined : tasksPerLevel
               }
-              if (typeof taskCounts[rawType] === 'number') return taskCounts[rawType]
-              if (type && typeof taskCounts[type] === 'number') return taskCounts[type]
-              if (typeof taskCounts[taskTitle] === 'number') return taskCounts[taskTitle]
-              for (const [key, val] of Object.entries(taskCounts)) {
+              if (typeof stableTaskCounts[rawType] === 'number') return stableTaskCounts[rawType]
+              if (type && typeof stableTaskCounts[type] === 'number') return stableTaskCounts[type]
+              if (typeof stableTaskCounts[taskTitle] === 'number') return stableTaskCounts[taskTitle]
+              for (const [key, val] of Object.entries(stableTaskCounts)) {
                 const kLow = key.toLowerCase()
                 if (taskTitle.toLowerCase().includes(kLow) || (type && type.toLowerCase().includes(kLow)) || (rawType && rawType.toLowerCase().includes(kLow))) {
                   return val
@@ -669,7 +679,7 @@ export function useArbeitsblattPreview({
       isFallback: true,
       rawFallback: trimmedRaw,
     }
-  }, [rawContent, formValues, taskCounts])
+  }, [rawContent, formValues, stableTaskCounts])
 
   const [isExportingDocx, setIsExportingDocx] = useState(false)
   const [isExportingPdf, setIsExportingPdf] = useState(false)
@@ -1062,14 +1072,19 @@ export function useArbeitsblattPreview({
   }
 
   // ── Dynamische Paginierung mit voller DIN-A4-Raumausnutzung (ohne Zerschneiden von Aufgabenblöcken) ──
-  const taskCountsKey = useMemo(() => JSON.stringify(taskCounts || {}), [taskCounts])
-
   const layoutSnapshotKey = useMemo(
     () =>
       JSON.stringify([
         rawContent,
         showStudentHeader,
         identityFields,
+        showNotenraster,
+        probearbeitGroup,
+        inclusionMode,
+        effectiveFoldSolutionStrip,
+        effectiveQrSelfCheck,
+        tripletTier,
+        parentFooterLang,
         formValues.thema,
         formValues.klasse,
         formValues.seitenumfang,
@@ -1086,6 +1101,13 @@ export function useArbeitsblattPreview({
       rawContent,
       showStudentHeader,
       identityFields,
+      showNotenraster,
+      probearbeitGroup,
+      inclusionMode,
+      effectiveFoldSolutionStrip,
+      effectiveQrSelfCheck,
+      tripletTier,
+      parentFooterLang,
       formValues.thema,
       formValues.klasse,
       formValues.seitenumfang,
@@ -1370,133 +1392,141 @@ export function useArbeitsblattPreview({
       if (mathLayout && !mathLayout.integrity.valid) geometryErrors.push('Aufgaben-/Lösungszuordnung ist nicht vollständig.')
       if (mathLayout?.singlePageOverflow) geometryErrors.push('Für diesen Umfang bitte Mehrblatt wählen oder Aufgaben reduzieren.')
       if (mathLayout?.oversizedTasks.length) geometryErrors.push('Ein Aufgabenblock ist höher als eine A4-Seite.')
-      setMathPrintCheck({ ready: true, errors: geometryErrors })
 
-      setMathDomSnapshotState((prevState) => {
-        if (measurePassRef.current >= 12) return prevState
-        const prevSnap = prevState?.key === layoutSnapshotKey ? prevState.snapshot : null
-        const nextTasks: Record<string, TaskDomMeasurement> = {}
+      const prevState = mathDomSnapshotStateRef.current
+      const prevSnap = prevState?.key === layoutSnapshotKey ? prevState.snapshot : null
+      const nextTasks: Record<string, TaskDomMeasurement> = {}
 
-        const validTaskIds = new Set<string>(allTasks.map((t) => String(t.id ?? '')))
-        const allSeenIds = new Set<string>([
-          ...Object.keys(taskMapByView.student),
-          ...Object.keys(taskMapByView.solution),
+      const validTaskIds = new Set<string>(allTasks.map((t) => String(t.id ?? '')))
+      const allSeenIds = new Set<string>([
+        ...Object.keys(taskMapByView.student),
+        ...Object.keys(taskMapByView.solution),
+      ])
+
+      for (const taskId of Array.from(allSeenIds)) {
+        if (!validTaskIds.has(taskId)) continue
+        const s = taskMapByView.student[taskId]
+        const l = taskMapByView.solution[taskId]
+        const existing = prevSnap?.tasks?.[taskId]
+        const origTask = allTasks.find((t) => String(t.id ?? '') === taskId)
+        const expectedItems = Array.isArray(origTask?.items) ? origTask!.items.length : 1
+
+        const currentHeaderH = Math.max(s?.headerH || 0, l?.headerH || 0)
+        const headerHeightPx =
+          currentHeaderH > 0 ? currentHeaderH : existing?.headerHeightPx || 22
+        const currentContHeaderH = Math.max(s?.contHeaderH || 0, l?.contHeaderH || 0)
+        const continuationHeaderHeightPx =
+          currentContHeaderH > 0 ? currentContHeaderH : existing?.continuationHeaderHeightPx || 20
+        const completeBodies = [s, l].filter(view => view?.itemCount === expectedItems)
+        const bodyHeightPx = completeBodies.length
+          ? Math.max(16, ...completeBodies.map(view => view!.bodyH))
+          : Math.max(s?.bodyH || 0, l?.bodyH || 0, existing?.bodyHeightPx || 0, 16)
+        const itemCount = expectedItems
+        const gridCols =
+          s?.gridCols ||
+          l?.gridCols ||
+          (origTask ? getMathTaskGridCols(origTask, expectedItems) : 1)
+
+        const individualPrefixes = new Set([
+          ...Object.keys(existing?.itemHeightsByPrefixPx || {}),
+          ...Object.keys(s?.itemHeights || {}),
+          ...Object.keys(l?.itemHeights || {}),
         ])
-
-        for (const taskId of Array.from(allSeenIds)) {
-          if (!validTaskIds.has(taskId)) continue
-          const s = taskMapByView.student[taskId]
-          const l = taskMapByView.solution[taskId]
-          const existing = prevSnap?.tasks?.[taskId]
-          const origTask = allTasks.find((t) => String(t.id ?? '') === taskId)
-          const expectedItems = Array.isArray(origTask?.items) ? origTask!.items.length : 1
-
-          const currentHeaderH = Math.max(s?.headerH || 0, l?.headerH || 0)
-          const headerHeightPx =
-            currentHeaderH > 0 ? currentHeaderH : existing?.headerHeightPx || 22
-          const currentContHeaderH = Math.max(s?.contHeaderH || 0, l?.contHeaderH || 0)
-          const continuationHeaderHeightPx =
-            currentContHeaderH > 0 ? currentContHeaderH : existing?.continuationHeaderHeightPx || 20
-          // Complete current measurements replace stale, larger chunk layouts.
-          // Keeping the historical maximum permanently reserves space for rows
-          // that disappeared when pagination changed the number of columns.
-          const completeBodies = [s, l].filter(view => view?.itemCount === expectedItems)
-          const bodyHeightPx = completeBodies.length
-            ? Math.max(16, ...completeBodies.map(view => view!.bodyH))
-            : Math.max(s?.bodyH || 0, l?.bodyH || 0, existing?.bodyHeightPx || 0, 16)
-          const itemCount = expectedItems
-          const gridCols =
-            s?.gridCols ||
-            l?.gridCols ||
-            (origTask ? getMathTaskGridCols(origTask, expectedItems) : 1)
-
-          const individualPrefixes = new Set([
-            ...Object.keys(existing?.itemHeightsByPrefixPx || {}),
-            ...Object.keys(s?.itemHeights || {}),
-            ...Object.keys(l?.itemHeights || {}),
-          ])
-          const itemHeightsByPrefixPx = individualPrefixes.size
-            ? Object.fromEntries(
-                Array.from(individualPrefixes).map(prefix => {
-                  const currentItemH = Math.max(s?.itemHeights[prefix] || 0, l?.itemHeights[prefix] || 0)
-                  return [
-                    prefix,
-                    currentItemH > 0 ? currentItemH : existing?.itemHeightsByPrefixPx?.[prefix] || 0,
-                  ]
-                })
-              )
-            : undefined
-          const currentSystematicExtra = Math.max(
-            ...[s, l].map(view =>
-              view && view.rowHeights.length > 1
-                ? Math.max(0, view.rowHeights[0] - Math.max(...view.rowHeights.slice(1)))
-                : 0
+        const itemHeightsByPrefixPx = individualPrefixes.size
+          ? Object.fromEntries(
+              Array.from(individualPrefixes).map(prefix => {
+                const currentItemH = Math.max(s?.itemHeights[prefix] || 0, l?.itemHeights[prefix] || 0)
+                return [
+                  prefix,
+                  currentItemH > 0 ? currentItemH : existing?.itemHeightsByPrefixPx?.[prefix] || 0,
+                ]
+              })
             )
+          : undefined
+        const currentSystematicExtra = Math.max(
+          ...[s, l].map(view =>
+            view && view.rowHeights.length > 1
+              ? Math.max(0, view.rowHeights[0] - Math.max(...view.rowHeights.slice(1)))
+              : 0
           )
-          nextTasks[taskId] = {
-            taskId,
-            totalHeightPx: headerHeightPx + bodyHeightPx,
-            headerHeightPx,
-            continuationHeaderHeightPx,
-            bodyHeightPx,
-            itemCount,
-            gridCols,
-            itemHeightsByPrefixPx,
-            systematicRowExtraPx: origTask?.items.some(item => typeof item === 'object' && item !== null && (item as Record<string, unknown>).systematic === true)
-              ? currentSystematicExtra > 0
-                ? currentSystematicExtra
-                : existing?.systematicRowExtraPx || 0
-              : undefined,
+        )
+        nextTasks[taskId] = {
+          taskId,
+          totalHeightPx: headerHeightPx + bodyHeightPx,
+          headerHeightPx,
+          continuationHeaderHeightPx,
+          bodyHeightPx,
+          itemCount,
+          gridCols,
+          itemHeightsByPrefixPx,
+          systematicRowExtraPx: origTask?.items.some(item => typeof item === 'object' && item !== null && (item as Record<string, unknown>).systematic === true)
+            ? currentSystematicExtra > 0
+              ? currentSystematicExtra
+              : existing?.systematicRowExtraPx || 0
+            : undefined,
+        }
+      }
+
+      const nextSnap: MathDomMeasurementSnapshot = {
+        innerWidthPx: MATH_A4_INNER_WIDTH_PX,
+        printableHeightPx: MATH_A4_PRINTABLE_HEIGHT_PX,
+        safetyBufferPx: prevSnap?.safetyBufferPx ?? 8,
+        page1ChromeHeightPx:
+          measuredP1Chrome > 0 ? measuredP1Chrome : prevSnap?.page1ChromeHeightPx,
+        subsequentChromeHeightPx:
+          measuredSubChrome > 0 ? measuredSubChrome : prevSnap?.subsequentChromeHeightPx,
+        footerHeightPx:
+          measuredFooter > 0 ? measuredFooter : prevSnap?.footerHeightPx,
+        compactionStage: mathLayout?.compactionStage ?? 0,
+        tasks: nextTasks,
+      }
+
+      let isConverged = false
+      if (prevSnap) {
+        const chromeDiff =
+          Math.abs((nextSnap.page1ChromeHeightPx || 0) - (prevSnap.page1ChromeHeightPx || 0)) +
+          Math.abs(
+            (nextSnap.subsequentChromeHeightPx || 0) - (prevSnap.subsequentChromeHeightPx || 0)
+          ) +
+          Math.abs((nextSnap.footerHeightPx || 0) - (prevSnap.footerHeightPx || 0))
+
+        let maxTaskDiff = 0
+        for (const id of Object.keys(nextTasks)) {
+          const prevT = prevSnap.tasks[id]
+          const nextT = nextTasks[id]
+          if (!prevT) {
+            maxTaskDiff = 999
+            break
           }
+          maxTaskDiff = Math.max(
+            maxTaskDiff,
+            Math.abs(nextT.totalHeightPx - prevT.totalHeightPx),
+            Math.abs((nextT.systematicRowExtraPx || 0) - (prevT.systematicRowExtraPx || 0))
+          )
         }
 
-        const nextSnap: MathDomMeasurementSnapshot = {
-          innerWidthPx: MATH_A4_INNER_WIDTH_PX,
-          printableHeightPx: MATH_A4_PRINTABLE_HEIGHT_PX,
-          safetyBufferPx: prevSnap?.safetyBufferPx ?? 8,
-          page1ChromeHeightPx:
-            measuredP1Chrome > 0 ? measuredP1Chrome : prevSnap?.page1ChromeHeightPx,
-          subsequentChromeHeightPx:
-            measuredSubChrome > 0 ? measuredSubChrome : prevSnap?.subsequentChromeHeightPx,
-          footerHeightPx:
-            measuredFooter > 0 ? measuredFooter : prevSnap?.footerHeightPx,
-          compactionStage: mathLayout?.compactionStage ?? 0,
-          tasks: nextTasks,
-        }
+        nextSnap.safetyBufferPx = updateMathMeasurementSafetyBuffer(prevSnap.safetyBufferPx, measuredOverrunPx, chromeDiff <= 2 && maxTaskDiff <= 2)
+        const safetyDiff = Math.abs((nextSnap.safetyBufferPx ?? 8) - (prevSnap.safetyBufferPx ?? 8))
+        isConverged = chromeDiff <= 2 && maxTaskDiff <= 2 && safetyDiff === 0
+      }
 
-        if (prevSnap) {
-          const chromeDiff =
-            Math.abs((nextSnap.page1ChromeHeightPx || 0) - (prevSnap.page1ChromeHeightPx || 0)) +
-            Math.abs(
-              (nextSnap.subsequentChromeHeightPx || 0) - (prevSnap.subsequentChromeHeightPx || 0)
-            ) +
-            Math.abs((nextSnap.footerHeightPx || 0) - (prevSnap.footerHeightPx || 0))
+      const willPublishCheck = isConverged || geometryErrors.length === 0 || measurePassRef.current >= 12
+      if (willPublishCheck) {
+        setMathPrintCheck(prev =>
+          prev.ready === true &&
+          prev.errors.length === geometryErrors.length &&
+          prev.errors.every((e, i) => e === geometryErrors[i])
+            ? prev
+            : { ready: true, errors: geometryErrors }
+        )
+      } else {
+        setMathPrintCheck(prev => (!prev.ready && prev.errors.length === 0 ? prev : { ready: false, errors: [] }))
+      }
 
-          let maxTaskDiff = 0
-          for (const id of Object.keys(nextTasks)) {
-            const prevT = prevSnap.tasks[id]
-            const nextT = nextTasks[id]
-            if (!prevT) {
-              maxTaskDiff = 999
-              break
-            }
-            maxTaskDiff = Math.max(
-              maxTaskDiff,
-              Math.abs(nextT.totalHeightPx - prevT.totalHeightPx),
-              Math.abs((nextT.systematicRowExtraPx || 0) - (prevT.systematicRowExtraPx || 0))
-            )
-          }
-
-          nextSnap.safetyBufferPx = updateMathMeasurementSafetyBuffer(prevSnap.safetyBufferPx, measuredOverrunPx, chromeDiff <= 2 && maxTaskDiff <= 2)
-          const safetyDiff = Math.abs((nextSnap.safetyBufferPx ?? 8) - (prevSnap.safetyBufferPx ?? 8))
-          if (chromeDiff <= 2 && maxTaskDiff <= 2 && safetyDiff === 0) {
-            return prevState
-          }
-        }
-
+      if (!isConverged && measurePassRef.current < 12) {
         measurePassRef.current += 1
-        return { key: layoutSnapshotKey, snapshot: nextSnap }
-      })
+        setMathDomSnapshotState({ key: layoutSnapshotKey, snapshot: nextSnap })
+      }
     }
 
     const scheduleAfterAssets = () => {
@@ -1510,13 +1540,17 @@ export function useArbeitsblattPreview({
       setMathPrintCheck({ ready: false, errors: [] })
       scheduleAfterAssets()
     }
+    const onExternalLoad = (event: Event) => {
+      if (event.target instanceof HTMLImageElement) onExternalChange()
+    }
     const container = printAreaRef.current
-    container?.addEventListener('load', onExternalChange, true)
+    container?.addEventListener('load', onExternalLoad, true)
     container?.addEventListener('input', onExternalChange)
     document.fonts?.addEventListener('loadingdone', onExternalChange)
     const resizeObserver = new ResizeObserver(scheduleAfterAssets)
     container?.querySelectorAll('.math-page-main').forEach(el => resizeObserver.observe(el))
 
+    const fallbackTimer = window.setTimeout(scheduleAfterAssets, 50)
     if (typeof document !== 'undefined' && 'fonts' in document && document.fonts?.ready) {
       document.fonts.ready.then(scheduleAfterAssets).catch(scheduleAfterAssets)
     } else {
@@ -1525,9 +1559,10 @@ export function useArbeitsblattPreview({
 
     return () => {
       cancelled = true
+      window.clearTimeout(fallbackTimer)
       if (rafId) window.cancelAnimationFrame(rafId)
       resizeObserver.disconnect()
-      container?.removeEventListener('load', onExternalChange, true)
+      container?.removeEventListener('load', onExternalLoad, true)
       container?.removeEventListener('input', onExternalChange)
       document.fonts?.removeEventListener('loadingdone', onExternalChange)
     }

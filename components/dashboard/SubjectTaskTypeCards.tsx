@@ -38,18 +38,18 @@ function SubjectCardThumbnail({ typeLabel }: { typeLabel: string }) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 6,
-        padding: '10px 8px',
+        gap: 4,
+        padding: '6px 6px',
       }}
     >
       <img
         src={src}
         alt={alt}
-        className="w-14 h-14 object-contain drop-shadow-xs select-none pointer-events-none"
+        className="w-11 h-11 object-contain drop-shadow-xs select-none pointer-events-none"
         loading="lazy"
       />
       <span
-        className="text-[11px] font-semibold px-2 py-0.5 rounded-full truncate max-w-[92%]"
+        className="text-[10.5px] leading-tight font-semibold px-2 py-0.5 rounded-full truncate max-w-[94%]"
         style={{
           color: accent,
           backgroundColor: '#ffffffd9',
@@ -206,9 +206,7 @@ export function SubjectTaskTypeCards({
                   </label>
                 )}
               </div>
-            ) : (
-              <div className="task-type-card-hint">Zum Blatt hinzufügen</div>
-            )}
+            ) : null}
           </div>
         )
       })}

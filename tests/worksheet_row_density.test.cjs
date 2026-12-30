@@ -69,6 +69,7 @@ const {HSU_TOPICS}=require('../lib/curriculum/sachunterricht/hsu.ts');const {gen
 for(const topic of HSU_TOPICS)for(const task of generateHsuArbeitsblatt({grade:topic.grades[0],thema:topic.id,taskCounts:Object.fromEntries(topic.types.map(type=>[type,2]))}).tasks)extra.push({label:'hsu:'+topic.id,task:applyTaskRowDensity(task,2)});
 const {getLocalLanguageTopics,generateLocalLanguageArbeitsblatt}=require('../lib/generators/englisch/localLanguageGenerator.ts');
 for(const subject of ['Englisch','Deutsch'])for(const topic of getLocalLanguageTopics(subject,3))for(const type of topic.types){
+ if(!rowDensityChoices(type).length)continue;
  const task=generateLocalLanguageArbeitsblatt({subject,grade:3,thema:topic.id,selectedTaskTypes:[type],taskCounts:{[type]:2}}).tasks[0];extra.push({label:subject+':'+type,task:applyTaskRowDensity(task,2)});
 }
 for(const fixture of extra)for(const solution of [false,true]){

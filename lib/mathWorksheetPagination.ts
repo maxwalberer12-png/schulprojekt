@@ -518,6 +518,18 @@ export function estimateMathTaskHeight(
       h += 14
     }
   }
+  if (tType === 'raetsel_suchsel') {
+    const cols = task.rowDensity || 1
+    return h + Math.ceil(itemCount / cols) * 440
+  }
+  if (tType === 'raetsel_kreuzwort') return h + itemCount * 620
+  if (tType === 'english_matching') return h + itemCount * 240
+  if (tType === 'english_reading') return h + 170 + itemCount * 42
+  if (tType === 'english_dialogue') return h + 60 + Math.ceil(itemCount / 2) * 140
+  if (tType === 'english_listening') return h + 70 + itemCount * 65
+  if (tType === 'english_sentences') return h + 60 + itemCount * 48
+  if (tType === 'hsu_beschriftung') return h + itemCount * 360
+  if (tType === 'hsu_zuordnung' || tType === 'hsu_quiz' || tType === 'hsu_zeitstrahl' || tType === 'hsu_lueckentext') return h + itemCount * 110
 
   // 1. Sachaufgaben & Rechengeschichten (nach tatsächlicher Teilaufgabenanzahl und Kartenform)
   if (/rechengeschicht|sachaufgabe|textaufgabe/i.test(meta)) {
@@ -1377,51 +1389,76 @@ export function measureMathTaskHeightWithSnapshot(
       : Math.min(26, baseHeaderH)
   const headerH = Math.max(16, (isCont ? contHeaderH : baseHeaderH) - stageHeaderSaved)
 
-  const sizedGraphics = supportsTaskGraphicSize(task.type || '')
-  if ((sizedGraphics || task.items.some(mathTaskDemandLevel)) && targetCount === measuredItemCount && !isCont) return Math.ceil(measured.totalHeightPx)
-  const individualHeights = measured.itemHeightsByPrefixPx
-  if (individualHeights && task.items.length) {
-    const heights = task.items.slice(0, targetCount).map((item, index) => {
-      if (hasWorkGrid(task)) return individualHeights[workGridPrefix(task, index)]
-      const prefix = typeof item === 'object' && item !== null ? ((item as { prefix?: string }).prefix || ((/^hsu_/.test(task.type||'') || isLocalLanguageType(task.type)) ? (item as {id?:string}).id : undefined)) : undefined
-      return prefix ? individualHeights[prefix] : undefined
-    })
-    if (heights.length === targetCount && heights.every(height => typeof height === 'number' && height > 0)) {
-      if (task.items.some(mathTaskDemandLevel) || task.type === 'zahlenraetsel') {
-        const rows: number[] = []
-        let used = 0
-        const carry = (task.items[0] as {carryPlan?:boolean})?.carryPlan
-        const capacity = 12
-        const spans = worksheetRowSpans(task)
-        heights.forEach((height, index) => {
-          const span = spans[index]
-          if (!used || used + span > capacity) {
-            rows.push(height!)
-            used = span
-          } else {
-            rows[rows.length - 1] = Math.max(rows[rows.length - 1], height!)
-            used += span
-          }
-        })
-        const rowGap = !carry && task.type && isRelationDemandType(task.type) ? 4 : 8
-        return Math.ceil(headerH + rows.reduce((sum, height) => sum + height, 0) + Math.max(0, rows.length - 1) * rowGap)
-      }
-      const separatedGrid = Boolean(SEPARATED_MATH_TASKS[task.type || ''] && !SEPARATED_MATH_TASKS[task.type || ''].renderer)
-      if (task.rowDensity || sizedGraphics || separatedGrid) {
-        const columns = getMathTaskGridCols(task)
-        let rowsHeight = 0
-        for (let i = 0; i < heights.length; i += columns) rowsHeight += Math.max(...heights.slice(i, i + columns) as number[])
-        const graphicSpacing = sizedGraphics || separatedGrid ? 12 + Math.max(0, Math.ceil(heights.length / columns) - 1) * 12 : 0
-        return Math.ceil(headerH + rowsHeight + graphicSpacing)
-      }
-      return Math.ceil(headerH + heights.reduce<number>((sum, height) => sum + (height || 0), 0))
-    }
-  }
-
   const bodyH =
     measured.bodyHeightPx !== undefined && measured.bodyHeightPx > 0
       ? measured.bodyHeightPx
       : Math.max(16, measured.totalHeightPx - baseHeaderH)
+
+  const sizedGraphics = supportsTaskGraphicSize(task.type || '')
+  if ((sizedGraphics || task.items.some(mathTaskDemandLevel)) && targetCount === measuredItemCount && !isCont) return Math.ceil(measured.totalHeightPx)
+  const individualHeights = measured.itemHeightsByPrefixPx
+  if (individualHeights && task.items.length) {
+    const resolveHeight = (item: unknown, index: number): number | undefined => {
+      if (hasWorkGrid(task)) return individualHeights[workGridPrefix(task, index)]
+      const prefix = typeof item === 'object' && item !== null ? ((item as { prefix?: string }).prefix || ((/^hsu_/.test(task.type||'') || isLocalLanguageType(task.type)) ? (item as {id?:string}).id : undefined)) : undefined
+      return prefix ? individualHeights[prefix] : undefined
+    }
+    const heights = task.items.slice(0, targetCount).map(resolveHeight)
+    if (heights.length === targetCount && heights.every(height => typeof height === 'number' && height > 0)) {
+      const computeSectionHeight = (itemHeights: number[], itemSlice: unknown[]): number => {
+        if (itemSlice.some(mathTaskDemandLevel) || task.type === 'zahlenraetsel') {
+          const rows: number[] = []
+          let used = 0
+          const carry = (itemSlice[0] as {carryPlan?:boolean})?.carryPlan
+          const capacity = 12
+          const spans = balancedDemandSpans(task.type || '', itemSlice, task.rowDensity)
+          const effectiveSpans = task.type === 'zahlenraetsel' && !itemSlice.some(mathTaskDemandLevel)
+            ? itemSlice.map(() => 6)
+            : task.type === 'zwanzigerfeld'
+            ? itemSlice.map(x => mathTaskDemandLevel(x) === 'AB_I' ? 4 : 12)
+            : spans
+          itemHeights.forEach((height, index) => {
+            const span = effectiveSpans[index]
+            if (!used || used + span > capacity) {
+              rows.push(height)
+              used = span
+            } else {
+              rows[rows.length - 1] = Math.max(rows[rows.length - 1], height)
+              used += span
+            }
+          })
+          const rowGap = !carry && task.type && isRelationDemandType(task.type) ? 4 : 8
+          return rows.reduce((sum, height) => sum + height, 0) + Math.max(0, rows.length - 1) * rowGap
+        }
+        const separatedGrid = Boolean(SEPARATED_MATH_TASKS[task.type || ''] && !SEPARATED_MATH_TASKS[task.type || ''].renderer)
+        if (task.rowDensity || sizedGraphics || separatedGrid) {
+          const columns = getMathTaskGridCols(task)
+          let rowsHeight = 0
+          for (let i = 0; i < itemHeights.length; i += columns) rowsHeight += Math.max(...itemHeights.slice(i, i + columns))
+          const graphicSpacing = sizedGraphics || separatedGrid ? 12 + Math.max(0, Math.ceil(itemHeights.length / columns) - 1) * 12 : 0
+          return rowsHeight + graphicSpacing
+        }
+        return itemHeights.reduce<number>((sum, height) => sum + height, 0)
+      }
+
+      const hasSharedBodyOverhead = /^english_(reading|listening|dialogue|sentences)$/.test(task.type || '')
+      const computedHeight = computeSectionHeight(heights as number[], task.items.slice(0, targetCount))
+      if (!hasSharedBodyOverhead) {
+        return Math.ceil(headerH + computedHeight)
+      }
+      const allHeights = task.items.map(resolveHeight)
+      const hasAllHeights = allHeights.every(height => typeof height === 'number' && height > 0)
+      const fullIndividualHeight = hasAllHeights
+        ? computeSectionHeight(allHeights as number[], task.items)
+        : computedHeight
+      const fixedBodyOverhead = Math.max(0, bodyH - fullIndividualHeight)
+
+      if (targetCount === measuredItemCount && !isCont && measured.totalHeightPx > 0) {
+        return Math.max(Math.ceil(headerH + computedHeight + fixedBodyOverhead), Math.ceil(measured.totalHeightPx))
+      }
+      return Math.ceil(headerH + computedHeight + fixedBodyOverhead)
+    }
+  }
 
   if (
     targetCount === measuredItemCount &&

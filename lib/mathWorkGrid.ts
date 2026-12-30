@@ -39,5 +39,5 @@ export function workGridPrefix(task: GeneratedTask, index: number): string {
 export function workGridSingleTask(task: GeneratedTask, index: number): GeneratedTask {
   const item = task.items[index], prefix = workGridPrefix(task, index)
   const value = item && typeof item === 'object' ? { ...item, prefix } : typeof item === 'string' && !/^\s*([a-z]\)|\d+[.)])/i.test(item) ? `${prefix} ${item}` : item
-  return { ...task, workGridRows: undefined, items: [value], solutionItems: task.solutionItems ? [task.solutionItems[index]] : undefined }
+  return { ...task, workGridRows: undefined, workGridItemOffset: (task.workGridItemOffset || 0) + index, items: [value], solutionItems: task.solutionItems ? [task.solutionItems[index]] : undefined }
 }

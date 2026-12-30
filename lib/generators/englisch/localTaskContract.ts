@@ -5,7 +5,7 @@ import type {Cell,Direction} from '../raetsel/puzzleContract'
 import {DIRECTIONS} from '../raetsel/puzzleContract'
 import type {SuchselPlacement} from '../raetsel/suchsel'
 import type {CrosswordEntry,CrosswordAnswer} from '../raetsel/kreuzwort'
-export type MatchingViewTask=Pick<MatchingTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
+export type MatchingViewTask=Pick<MatchingTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'> & {workGridItemOffset?:number}
 export type SentenceViewTask=Pick<EnglishSentenceTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'> & {deutschNiveau?:GeneratedTask['deutschNiveau']}
 export type ReadingViewTask=Pick<EnglishReadingTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'>
 export type DialogueViewTask=Pick<EnglishDialogueTask,'id'|'type'|'title'|'instruction'|'items'|'solutionItems'> & Pick<GeneratedTask,'dialogueWordBank'>
@@ -40,7 +40,7 @@ const listeningSolution=(v:unknown):v is EnglishListeningSolution=>record(v)&&te
 /** One validated boundary from legacy unknown[] tasks to explicit render contracts. */
 export function toLocalRenderableTask(task:GeneratedTask):LocalRenderableTask|null{
  if(!isLocalLanguageType(task.type))return null
- const base={id:String(task.id),title:task.title,instruction:task.instruction},items=task.items,solutions=task.solutionItems??[]
+ const base={id:String(task.id),title:task.title,instruction:task.instruction,...(typeof task.workGridItemOffset==='number'?{workGridItemOffset:task.workGridItemOffset}:{})},items=task.items,solutions=task.solutionItems??[]
  if(task.type==='english_matching'&&items.every(matchingItem)&&solutions.every(matchingSolution))return {...base,type:'english_matching',items,solutionItems:solutions}
  if(task.type==='english_sentences'&&items.every(sentenceItem)&&solutions.every(sentenceSolution))return {...base,type:'english_sentences',items,solutionItems:solutions,deutschNiveau:task.deutschNiveau}
  if(task.type==='english_reading'&&items.every(readingItem)&&solutions.every(readingSolution))return {...base,type:'english_reading',items,solutionItems:solutions}
